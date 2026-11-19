@@ -69,6 +69,60 @@ class TestSyntheticOnlyInTests:
         assert load_source("synthetic:seed=1,bars=10").identity["kind"] == "SYNTHETIC"
 
 
+class TestLegacyBacktestScriptAdapter:
+    """run_legacy_backtest_script: the envelope owns the data, the script's own logic runs unchanged."""
+
+    def _run(self, tmp_path, legacy_main, extra=(), **kw):
+        from research.study.backtest import run_legacy_backtest_script
+        argv = ["--source", "synthetic:seed=3,bars=120", "--out", str(tmp_path / "run"), "--instrument", "XAUUSD",
+                *extra]
+        return run_legacy_backtest_script(SPEC, legacy_main, argv, **kw)
+
+    def test_script_receives_window_csv_instrument_and_its_own_args(self, tmp_path):
+        seen = {}
+
+        def legacy(argv):
+            seen["argv"] = list(argv)
+            out = Path(argv[argv.index("--output-dir") + 1])
+            (out / "trades.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+            return 0
+
+        assert self._run(tmp_path, legacy, ["--variants", "V1,V2"], output_flag="--output-dir") == 0
+        argv = seen["argv"]
+        assert argv[:2] == ["--variants", "V1,V2"]
+        csv = Path(argv[argv.index("--csv") + 1])
+        assert csv.exists() and csv.parent == tmp_path / "run" / "inputs"
+        assert argv[argv.index("--instrument") + 1] == "XAUUSD"
+        man = json.loads((tmp_path / "run" / MANIFEST_NAME).read_text(encoding="utf-8"))
+        assert man["status"] == "COMPLETED" and man["summary"]["instrument"] == "XAUUSD"
+        assert any(a["path"] == "backtest/trades.csv" and a["sha256"] for a in man["artifacts"])
+        assert man["notes"]["backtests"][0]["legacy_argv"] == ["--variants", "V1,V2"]
+
+    def test_nonzero_return_marks_the_run_failed(self, tmp_path):
+        with pytest.raises(RuntimeError, match="returned 3"):
+            self._run(tmp_path, lambda argv: 3)
+        man = json.loads((tmp_path / "run" / MANIFEST_NAME).read_text(encoding="utf-8"))
+        assert man["status"] == "FAILED"
+
+    def test_script_owned_out_flag_is_not_swallowed(self, tmp_path):
+        seen = {}
+
+        def legacy(argv):
+            seen["argv"] = list(argv)
+            return 0
+
+        from research.study.backtest import run_legacy_backtest_script
+        argv = ["--source", "synthetic:seed=3,bars=120", "--run-dir", str(tmp_path / "run"), "--out", "x.json",
+                "--instrument", "XAUUSD"]
+        run_legacy_backtest_script(SPEC, legacy, argv, run_dir_flag="--run-dir")
+        assert seen["argv"][:2] == ["--out", "x.json"] and (tmp_path / "run" / MANIFEST_NAME).exists()
+
+    def test_missing_source_is_refused(self):
+        from research.study.backtest import run_legacy_backtest_script
+        with pytest.raises(SystemExit):
+            run_legacy_backtest_script(SPEC, lambda argv: 0, ["--instrument", "XAUUSD"])
+
+
 @pytest.mark.slow
 class TestRunBacktestOnSynthetic:
     def test_runner_completes_and_manifest_records_config(self, tmp_path):

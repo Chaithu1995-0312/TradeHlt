@@ -60,6 +60,29 @@ _ROOT = Path(__file__).resolve().parents[2]
 _SRC  = _ROOT / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
+
+# -- study envelope entry ---------------------------------------------------------------------
+# This script's body is module-level code. Run as a program, the envelope cuts the 3-month window
+# from `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` and re-runs this file on it (`--csv`).
+if __name__ == "__main__":
+    import runpy
+
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("p3c_zone_relax_diag", workflow="W4", title="P3c zone-relax diagnostic")
+
+    def _on_window(argv):
+        old = sys.argv
+        sys.argv = [__file__, *argv]
+        try:
+            runpy.run_path(__file__, run_name="__study_window__")
+        finally:
+            sys.argv = old
+        return 0
+
+    raise SystemExit(run_legacy_backtest_script(SPEC, _on_window, default_instrument="XAUUSD",
+                                                output_flag="--output-dir"))
 os.chdir(_ROOT)
 
 # =============================================================================

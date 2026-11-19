@@ -117,7 +117,7 @@ def _verdict(v0: dict, r: dict) -> dict:
             "checks": checks, "PASS": all(checks.values())}
 
 
-def main(argv=None) -> int:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--instrument", default="BNBUSDT")
     ap.add_argument("--csv", default=None)
@@ -125,7 +125,7 @@ def main(argv=None) -> int:
                     help="expansion | displacement | body | all")
     ap.add_argument("--output-dir", default=str(_ROOT / "results" / "detection_sweep" / "_runs"))
     ap.add_argument("--results-json", default=None)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     instrument = args.instrument
     csv_path = args.csv or str(_ROOT / "data" / f"{instrument}_M15.csv")
@@ -180,6 +180,22 @@ def main(argv=None) -> int:
     }, indent=2), encoding="utf-8")
     print(f"\nOUTPUT:detection_sweep:{out.resolve()}")
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("detection_sweep", workflow="W4", title="CRT detection-parameter sweep")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    The envelope cuts the window and runs `_legacy_main` on it through `--csv`; all other arguments
+    are the script's own."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag='--output-dir', run_dir_flag='--out')
 
 
 if __name__ == "__main__":

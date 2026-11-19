@@ -1,4 +1,4 @@
-﻿"""
+"""
 phase1_shadow_memory_subsystem_probe.py
 =======================================
 MEASURE-ONLY probe (no src/ edits): census Phase-1 XAUUSD shadow displacement
@@ -670,7 +670,7 @@ def _render_note(a: dict) -> str:
     ]) + "\n"
 
 
-def main() -> int:
+def _legacy_main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--csv", default=_DEFAULT_CSV)
     p.add_argument("--instrument", default=_DEFAULT_INSTRUMENT)
@@ -680,7 +680,7 @@ def main() -> int:
             _ROOT / "results" / "analysis" / "phase1_resolver_replay" / "memory_subsystem_probe_run"
         ),
     )
-    args = p.parse_args()
+    args = p.parse_args(argv)
 
     _OUT_DIR.mkdir(parents=True, exist_ok=True)
     Path(args.output).mkdir(parents=True, exist_ok=True)
@@ -729,6 +729,22 @@ def main() -> int:
     safe_print(f"Wrote: {_ARTIFACT_MD}")
     safe_print(f"Wrote: {_NOTE_MD}")
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("shadow_memory_subsystem_probe", workflow="W4", title="Phase-1 shadow memory subsystem probe")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    The envelope cuts the window and runs `_legacy_main` on it through `--csv`; all other arguments
+    are the script's own."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag='--output', run_dir_flag='--out')
 
 
 if __name__ == "__main__":

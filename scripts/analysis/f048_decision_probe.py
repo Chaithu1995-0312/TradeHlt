@@ -32,13 +32,13 @@ _ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT / "src"))
 
 
-def main() -> int:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--csv", required=True)
     ap.add_argument("--instrument", default=None,
                     help="defaults to the CSV stem's leading symbol (e.g. XAUUSD from XAUUSD_M15)")
     ap.add_argument("--out", default=None, help="optional JSON dump of the tally")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     csv_path = Path(args.csv)
     instr = args.instrument or csv_path.stem.split("_")[0].upper()
@@ -120,6 +120,22 @@ def main() -> int:
         }, indent=2), encoding="utf-8")
         print(f"written -> {args.out}")
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("f048_decision_probe", workflow="W4", title="F-048 decision probe tally")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    The envelope cuts the window and runs `_legacy_main` on it through `--csv`; all other arguments
+    are the script's own."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag=None, run_dir_flag='--run-dir')
 
 
 if __name__ == "__main__":

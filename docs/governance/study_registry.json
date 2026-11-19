@@ -19,15 +19,15 @@
  ],
  "counts": {
   "W1": 57,
-  "W10": 48,
+  "W10": 53,
   "W2": 27,
-  "W3": 31,
-  "W4": 60,
-  "W5": 55,
-  "W6": 20,
+  "W3": 16,
+  "W4": 64,
+  "W5": 58,
+  "W6": 22,
   "W7": 6,
   "W8": 15,
-  "W9": 50
+  "W9": 51
  },
  "rows": [
   {
@@ -287,9 +287,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -490,12 +488,9 @@
     "CONTRACT",
     "COST",
     "FRAMEWORK",
-    "STATE",
     "WALK"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "measurement",
     "qualification"
    ],
@@ -547,20 +542,16 @@
     "COST",
     "FEATURES",
     "FRAMEWORK",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "forensics",
     "hypotheses",
     "indicators",
-    "measurement",
     "provenance",
     "registry",
     "weekly_sweep"
@@ -681,17 +672,13 @@
   {
    "path": "scripts/research/build_clean_labels_tn_env.py",
    "scr_id": "SCR-243",
-   "workflow": "W3",
+   "workflow": "W10",
    "family": "clean_labels",
    "stages": [
-    "CONTRACT",
-    "STATE",
-    "WALK"
+    "CONTRACT"
    ],
    "research_packages": [
-    "clean_labels",
-    "contracts",
-    "measurement"
+    "clean_labels"
    ],
    "sibling_scripts": [],
    "envelope": "LEGACY",
@@ -708,7 +695,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W10"
   },
   {
    "path": "scripts/research/build_crt_zone_crosstab.py",
@@ -813,13 +800,9 @@
     "COST",
     "FEATURES",
     "LOAD",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
-    "measurement",
     "zone_mapping"
    ],
    "sibling_scripts": [],
@@ -848,13 +831,9 @@
     "COST",
     "FEATURES",
     "LOAD",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
-    "measurement",
     "zone_mapping"
    ],
    "sibling_scripts": [],
@@ -1006,17 +985,13 @@
   {
    "path": "scripts/research/build_rr_dataset_from_clean_labels.py",
    "scr_id": "SCR-253",
-   "workflow": "W3",
+   "workflow": "W10",
    "family": "clean_labels",
    "stages": [
-    "CONTRACT",
-    "STATE",
-    "WALK"
+    "CONTRACT"
    ],
    "research_packages": [
-    "clean_labels",
-    "contracts",
-    "measurement"
+    "clean_labels"
    ],
    "sibling_scripts": [],
    "envelope": "LEGACY",
@@ -1031,7 +1006,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W10"
   },
   {
    "path": "scripts/research/build_trace_corpus.py",
@@ -1052,9 +1027,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -1193,15 +1166,22 @@
    "workflow": "W4",
    "family": "crt_occupancy",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [
     "crt_occupancy_lib.py"
    ],
-   "envelope": "LEGACY",
-   "lines": 100,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 113,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": true,
@@ -1363,8 +1343,6 @@
     "WALK"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "measurement"
    ],
    "sibling_scripts": [
@@ -1516,9 +1494,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -1564,9 +1540,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -1775,17 +1749,13 @@
   {
    "path": "scripts/research/erp_synth_4h_trace.py",
    "scr_id": "SCR-265",
-   "workflow": "W3",
+   "workflow": "W5",
    "family": "erp_synth",
    "stages": [
     "CONTRACT",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
-   "research_packages": [
-    "contracts",
-    "measurement"
-   ],
+   "research_packages": [],
    "sibling_scripts": [],
    "envelope": "LEGACY",
    "lines": 971,
@@ -1799,7 +1769,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W5"
   },
   {
    "path": "scripts/research/execution_planner_replay.py",
@@ -1808,17 +1778,19 @@
    "family": "execution_planner",
    "stages": [
     "BACKTEST",
-    "LOAD",
-    "STATE",
-    "WALK"
+    "COST",
+    "LOAD"
    ],
    "research_packages": [
-    "oracle"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 777,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 793,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner",
     "run_backtest"
@@ -1839,17 +1811,11 @@
    "workflow": "W3",
    "family": "exit_geometry",
    "stages": [
-    "BACKTEST",
-    "CONTRACT",
     "COST",
     "LOAD",
-    "STATE",
     "WALK"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
-    "measurement",
     "oracle"
    ],
    "sibling_scripts": [],
@@ -1920,16 +1886,12 @@
   {
    "path": "scripts/research/gate0_tn_env_feasibility.py",
    "scr_id": "SCR-269",
-   "workflow": "W3",
+   "workflow": "W10",
    "family": "zone_label_audit",
    "stages": [
-    "CONTRACT",
-    "STATE",
-    "WALK"
+    "CONTRACT"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "zone_label_audit"
    ],
    "sibling_scripts": [],
@@ -1945,7 +1907,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W10"
   },
   {
    "path": "scripts/research/gate_measurement_m_gate_01.py",
@@ -2035,18 +1997,14 @@
     "COST",
     "FEATURES",
     "FRAMEWORK",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
     "adapters",
     "candle_state",
-    "contracts",
-    "costs",
     "exit_grid",
     "hypotheses",
     "indicators",
-    "measurement",
     "provenance",
     "registry",
     "weekly_sweep"
@@ -2847,12 +2805,10 @@
    "stages": [
     "BACKTEST",
     "CONTRACT",
-    "LOAD",
-    "STATE"
+    "LOAD"
    ],
    "research_packages": [
     "adapters",
-    "contracts",
     "goal_alignment"
    ],
    "sibling_scripts": [],
@@ -2899,19 +2855,13 @@
   {
    "path": "scripts/research/opportunity_scanner.py",
    "scr_id": "SCR-284",
-   "workflow": "W3",
+   "workflow": "W5",
    "family": "opportunity_scanner",
    "stages": [
-    "CONTRACT",
     "FEATURES",
-    "LOAD",
-    "STATE",
-    "WALK"
+    "LOAD"
    ],
-   "research_packages": [
-    "contracts",
-    "measurement"
-   ],
+   "research_packages": [],
    "sibling_scripts": [],
    "envelope": "LEGACY",
    "lines": 302,
@@ -2928,7 +2878,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W5"
   },
   {
    "path": "scripts/research/oracle_pattern_scan.py",
@@ -3049,18 +2999,14 @@
     "COST",
     "FEATURES",
     "FRAMEWORK",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
     "adapters",
     "candle_state",
-    "contracts",
-    "costs",
     "exit_grid",
     "hypotheses",
     "indicators",
-    "measurement",
     "path",
     "registry",
     "weekly_sweep"
@@ -3140,13 +3086,10 @@
     "CONTRACT",
     "COST",
     "FRAMEWORK",
-    "STATE",
     "WALK"
    ],
    "research_packages": [
     "conditional_entropy_grid",
-    "contracts",
-    "costs",
     "indicators",
     "measurement",
     "process_characterization",
@@ -3180,20 +3123,16 @@
     "COST",
     "FEATURES",
     "FRAMEWORK",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
     "adapters",
     "candle_state",
     "config",
-    "contracts",
-    "costs",
     "exit_grid",
     "forensics",
     "hypotheses",
     "indicators",
-    "measurement",
     "provenance",
     "registry",
     "weekly_sweep"
@@ -3254,14 +3193,9 @@
    "stages": [
     "BACKTEST",
     "CONTRACT",
-    "COST",
-    "STATE",
-    "WALK"
+    "COST"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
-    "measurement",
     "provenance",
     "selection_effect"
    ],
@@ -3344,14 +3278,11 @@
     "CONTRACT",
     "COST",
     "FRAMEWORK",
-    "STATE",
     "STATS",
     "WALK"
    ],
    "research_packages": [
     "config",
-    "contracts",
-    "costs",
     "cross_sectional",
     "measurement",
     "provenance",
@@ -3383,14 +3314,11 @@
     "CONTRACT",
     "COST",
     "FRAMEWORK",
-    "STATE",
     "STATS",
     "WALK"
    ],
    "research_packages": [
     "config",
-    "contracts",
-    "costs",
     "cross_sectional",
     "measurement",
     "provenance",
@@ -3432,9 +3360,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3472,14 +3398,11 @@
     "CONTRACT",
     "COST",
     "FRAMEWORK",
-    "STATE",
     "STATS",
     "WALK"
    ],
    "research_packages": [
     "config",
-    "contracts",
-    "costs",
     "cross_sectional",
     "measurement",
     "provenance",
@@ -3521,9 +3444,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3562,14 +3483,11 @@
     "COST",
     "FRAMEWORK",
     "LOAD",
-    "STATE",
     "WALK"
    ],
    "research_packages": [
     "config",
-    "contracts",
     "controls",
-    "costs",
     "indicators",
     "measurement",
     "provenance",
@@ -3614,9 +3532,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3664,9 +3580,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3714,9 +3628,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3766,9 +3678,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3817,9 +3727,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3868,9 +3776,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3918,9 +3824,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -3967,9 +3871,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -4017,9 +3919,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -4198,12 +4098,9 @@
     "CONTRACT",
     "COST",
     "LOAD",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "provenance",
     "zone_label_audit"
    ],
@@ -4275,11 +4172,10 @@
   {
    "path": "scripts/research/run_bar_pipeline.py",
    "scr_id": "SCR-517",
-   "workflow": "W3",
+   "workflow": "W4",
    "family": "bar_pipeline",
    "stages": [
     "BACKTEST",
-    "CONTRACT",
     "COST",
     "FEATURES",
     "LOAD",
@@ -4288,9 +4184,6 @@
    ],
    "research_packages": [
     "bar_pipeline",
-    "contracts",
-    "costs",
-    "measurement",
     "oracle",
     "resample"
    ],
@@ -4307,16 +4200,15 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/run_candidate_comparison.py",
    "scr_id": "SCR-538",
-   "workflow": "W3",
+   "workflow": "W4",
    "family": "bar_pipeline",
    "stages": [
     "BACKTEST",
-    "CONTRACT",
     "COST",
     "FEATURES",
     "LOAD",
@@ -4327,8 +4219,6 @@
    "research_packages": [
     "bar_pipeline",
     "candidate_comparison",
-    "contracts",
-    "costs",
     "measurement",
     "oracle",
     "resample",
@@ -4347,7 +4237,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/run_crt_state_on_mt5_xauusd.py",
@@ -4384,15 +4274,11 @@
    "family": "clean_labels",
    "stages": [
     "CONTRACT",
-    "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
    "research_packages": [
     "clean_labels",
-    "contracts",
-    "envelope_offline",
-    "measurement"
+    "envelope_offline"
    ],
    "sibling_scripts": [],
    "envelope": "LEGACY",
@@ -4452,9 +4338,7 @@
     "adapters",
     "candle_state",
     "config",
-    "contracts",
     "controls",
-    "costs",
     "hypotheses",
     "indicators",
     "measurement",
@@ -4559,14 +4443,11 @@
     "LOAD",
     "SCORING",
     "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
    "research_packages": [
     "clean_labels",
-    "contracts",
     "envelope_offline",
-    "measurement",
     "model_runners"
    ],
    "sibling_scripts": [],
@@ -4601,8 +4482,6 @@
     "WALK"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "measurement",
     "provenance",
     "qualification",
@@ -4637,14 +4516,11 @@
     "LOAD",
     "SCORING",
     "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
    "research_packages": [
     "clean_labels",
-    "contracts",
     "envelope_offline",
-    "measurement",
     "model_runners"
    ],
    "sibling_scripts": [],
@@ -4776,23 +4652,18 @@
   {
    "path": "scripts/research/state_entry_walk.py",
    "scr_id": "SCR-511",
-   "workflow": "W3",
+   "workflow": "W4",
    "family": "evidence",
    "stages": [
     "BACKTEST",
-    "CONTRACT",
     "COST",
     "LOAD",
-    "STATE",
     "WALK"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "evidence",
     "indicators",
     "measurement",
-    "oracle",
     "provenance",
     "state_entry"
    ],
@@ -4812,21 +4683,18 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/story_library_build.py",
    "scr_id": "SCR-323",
-   "workflow": "W3",
+   "workflow": "W5",
    "family": "synthetic",
    "stages": [
     "CONTRACT",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "synthetic"
    ],
    "sibling_scripts": [],
@@ -4842,7 +4710,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W5"
   },
   {
    "path": "scripts/research/sujan_trade_decode.py",
@@ -4873,20 +4741,14 @@
   {
    "path": "scripts/research/timeframe_ladder.py",
    "scr_id": "SCR-514",
-   "workflow": "W3",
+   "workflow": "W4",
    "family": "timeframe_ladder",
    "stages": [
     "BACKTEST",
-    "CONTRACT",
     "COST",
-    "STATE",
-    "WALK"
+    "STATE"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
-    "measurement",
-    "oracle",
     "resample",
     "timeframe_ladder"
    ],
@@ -4903,7 +4765,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/trace_geometry.py",
@@ -5014,15 +4876,11 @@
    "family": "clean_labels",
    "stages": [
     "CONTRACT",
-    "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
    "research_packages": [
     "clean_labels",
-    "contracts",
-    "envelope_offline",
-    "measurement"
+    "envelope_offline"
    ],
    "sibling_scripts": [],
    "envelope": "LEGACY",
@@ -5125,9 +4983,7 @@
    "stages": [
     "COST"
    ],
-   "research_packages": [
-    "costs"
-   ],
+   "research_packages": [],
    "sibling_scripts": [],
    "envelope": "LEGACY",
    "lines": 98,
@@ -5243,15 +5099,11 @@
     "COST",
     "LOAD",
     "STATE",
-    "STATS",
-    "WALK"
+    "STATS"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "indicators",
     "mc_kit",
-    "measurement",
     "provenance",
     "visual_crt"
    ],
@@ -5716,14 +5568,9 @@
    "family": "xauusd_gaussian",
    "stages": [
     "CONTRACT",
-    "COST",
-    "STATE",
-    "WALK"
+    "COST"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
-    "measurement",
     "provenance"
    ],
    "sibling_scripts": [],
@@ -5784,12 +5631,9 @@
     "CONTRACT",
     "COST",
     "FRAMEWORK",
-    "STATE",
     "WALK"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "measurement",
     "provenance",
     "qualification"
@@ -5866,16 +5710,12 @@
   {
    "path": "scripts/research/xauusd_price_cost_trace.py",
    "scr_id": "SCR-336",
-   "workflow": "W3",
+   "workflow": "W10",
    "family": "xau_metals_protocol",
    "stages": [
-    "CONTRACT",
-    "STATE",
-    "WALK"
+    "CONTRACT"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "xau_metals_protocol"
    ],
    "sibling_scripts": [],
@@ -5894,7 +5734,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W10"
   },
   {
    "path": "scripts/research/zone_gate_threshold_sweep.py",
@@ -5925,13 +5765,9 @@
    "family": "zone_label_audit",
    "stages": [
     "CONTRACT",
-    "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "zone_label_audit"
    ],
    "sibling_scripts": [
@@ -5954,17 +5790,12 @@
   {
    "path": "scripts/research/zone_x_o4_gap_study.py",
    "scr_id": "SCR-367",
-   "workflow": "W3",
+   "workflow": "W10",
    "family": "zone_x",
    "stages": [
-    "CONTRACT",
-    "COST",
-    "STATE",
-    "WALK"
+    "COST"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "provenance"
    ],
    "sibling_scripts": [],
@@ -5982,7 +5813,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W10"
   },
   {
    "path": "scripts/training/_write_hashes_closure_narrative.py",
@@ -6222,13 +6053,9 @@
     "FEATURES",
     "LOAD",
     "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
-   "research_packages": [
-    "contracts",
-    "measurement"
-   ],
+   "research_packages": [],
    "sibling_scripts": [],
    "envelope": "LEGACY",
    "lines": 999,
@@ -6330,7 +6157,6 @@
     "STATS"
    ],
    "research_packages": [
-    "costs",
     "mc_kit",
     "probes"
    ],
@@ -6362,7 +6188,6 @@
     "STATS"
    ],
    "research_packages": [
-    "costs",
     "mc_kit",
     "probes"
    ],
@@ -6587,13 +6412,9 @@
     "CONTRACT",
     "LOAD",
     "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
-   "research_packages": [
-    "contracts",
-    "measurement"
-   ],
+   "research_packages": [],
    "sibling_scripts": [],
    "envelope": "LEGACY",
    "lines": 526,
@@ -6634,19 +6455,15 @@
   {
    "path": "scripts/analysis/build_decision_atlas.py",
    "scr_id": "SCR-384",
-   "workflow": "W3",
+   "workflow": "W6",
    "family": "mc_kit",
    "stages": [
     "CONTRACT",
     "LOAD",
-    "STATE",
-    "STATS",
-    "WALK"
+    "STATS"
    ],
    "research_packages": [
-    "contracts",
     "mc_kit",
-    "measurement",
     "probes"
    ],
    "sibling_scripts": [],
@@ -6664,7 +6481,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/analysis/build_equation_map.py",
@@ -6672,19 +6489,11 @@
    "workflow": "W1",
    "family": "gpu",
    "stages": [
-    "BACKTEST",
-    "CONTRACT",
     "COST",
-    "STATE",
-    "TRAIN",
-    "WALK"
+    "TRAIN"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "gpu",
-    "measurement",
-    "oracle",
     "trade_trace"
    ],
    "sibling_scripts": [],
@@ -6938,13 +6747,20 @@
    "workflow": "W4",
    "family": "consensus_sweep",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 353,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 369,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -7332,15 +7148,19 @@
    "stages": [
     "BACKTEST",
     "COST",
+    "LOAD",
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 441,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 460,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner",
     "run_backtest"
@@ -7383,13 +7203,20 @@
    "workflow": "W4",
    "family": "detection_sweep",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 187,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 203,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -7454,13 +7281,20 @@
    "family": "equation_validation",
    "stages": [
     "BACKTEST",
-    "FEATURES"
+    "COST",
+    "FEATURES",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 231,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 252,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -7530,13 +7364,20 @@
    "family": "f048_decision",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "SCORING"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 127,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 143,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8556,19 +8397,15 @@
   {
    "path": "scripts/analysis/p001_excursion_probe.py",
    "scr_id": "SCR-390",
-   "workflow": "W3",
+   "workflow": "W6",
    "family": "mc_kit",
    "stages": [
     "CONTRACT",
     "LOAD",
-    "STATE",
-    "STATS",
-    "WALK"
+    "STATS"
    ],
    "research_packages": [
-    "contracts",
     "mc_kit",
-    "measurement",
     "probes"
    ],
    "sibling_scripts": [],
@@ -8586,7 +8423,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/analysis/p1_sweep_memory_diag.py",
@@ -8595,13 +8432,20 @@
    "family": "p1_sweep",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 239,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 268,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8609,7 +8453,7 @@
    "reads_results": false,
    "reads_logs": true,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8622,13 +8466,20 @@
    "family": "p2_disp",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 345,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 374,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8636,7 +8487,7 @@
    "reads_results": false,
    "reads_logs": true,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8649,13 +8500,20 @@
    "family": "p3a_zone",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 363,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 386,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8663,7 +8521,7 @@
    "reads_results": false,
    "reads_logs": true,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8699,13 +8557,20 @@
    "workflow": "W4",
    "family": "p3b_session",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 340,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 363,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8713,7 +8578,7 @@
    "reads_results": false,
    "reads_logs": true,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8726,13 +8591,20 @@
    "family": "p3c1_build",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 427,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 450,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8740,7 +8612,7 @@
    "reads_results": false,
    "reads_logs": false,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8753,13 +8625,20 @@
    "family": "p3c_zone",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 520,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 543,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8767,7 +8646,7 @@
    "reads_results": false,
    "reads_logs": true,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8780,13 +8659,20 @@
    "family": "p4_execution",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 532,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 555,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8794,7 +8680,7 @@
    "reads_results": false,
    "reads_logs": false,
    "reads_source": true,
-   "has_main": false,
+   "has_main": true,
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
@@ -8859,15 +8745,17 @@
     "STATS"
    ],
    "research_packages": [
-    "costs",
     "mc_kit",
     "probes",
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 1403,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 1419,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner",
     "research.probes"
@@ -8893,14 +8781,10 @@
     "COST",
     "LOAD",
     "STATE",
-    "STATS",
-    "WALK"
+    "STATS"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "mc_kit",
-    "measurement",
     "probes",
     "provenance"
    ],
@@ -8984,15 +8868,10 @@
     "CONTRACT",
     "COST",
     "LOAD",
-    "STATE",
-    "STATS",
-    "WALK"
+    "STATS"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "mc_kit",
-    "measurement",
     "probes",
     "provenance"
    ],
@@ -9045,15 +8924,19 @@
    "stages": [
     "BACKTEST",
     "COST",
+    "LOAD",
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 736,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 752,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -9868,13 +9751,20 @@
    "workflow": "W4",
    "family": "session_sweep",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 459,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 475,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -9928,15 +9818,19 @@
    "stages": [
     "BACKTEST",
     "COST",
+    "LOAD",
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 484,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 500,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -9958,15 +9852,19 @@
    "stages": [
     "BACKTEST",
     "COST",
+    "LOAD",
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 421,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 437,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -10013,7 +9911,6 @@
     "STATS"
    ],
    "research_packages": [
-    "costs",
     "mc_kit",
     "probes"
    ],
@@ -10071,14 +9968,10 @@
     "COST",
     "LOAD",
     "STATE",
-    "STATS",
-    "WALK"
+    "STATS"
    ],
    "research_packages": [
-    "contracts",
-    "costs",
     "mc_kit",
-    "measurement",
     "probes"
    ],
    "sibling_scripts": [],
@@ -10359,9 +10252,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Pinned to the full-corpus sha256 (CORPUS_PIN); a 3-month window cannot satisfy the pin. One-off baseline trace, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -10479,16 +10372,12 @@
   {
    "path": "scripts/analysis/zone_assignment_parity_probe.py",
    "scr_id": "SCR-130",
-   "workflow": "W3",
+   "workflow": "W9",
    "family": "probes",
    "stages": [
-    "CONTRACT",
-    "STATE",
-    "WALK"
+    "CONTRACT"
    ],
    "research_packages": [
-    "contracts",
-    "measurement",
     "probes",
     "zone_label_audit",
     "zone_mapping"
@@ -10508,7 +10397,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W3"
+   "effective_workflow": "W9"
   },
   {
    "path": "scripts/analysis/zone_registry_builder.py",

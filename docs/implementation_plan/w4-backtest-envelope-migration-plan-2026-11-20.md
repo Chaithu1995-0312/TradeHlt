@@ -229,3 +229,20 @@ Re-check `git status` before each wave and commit only explicit paths.
 ## History
 
 - 2026-11-20: plan written from the AST/text survey of the 61 LEGACY W4 rows.
+
+## Progress: Wave 2 (2026-11-20)
+
+19 of the 20 Wave 2 scripts run on the envelope. `research.study.backtest.run_legacy_backtest_script`
+takes `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD`, cuts the 3-month window (plus warmup) with
+`derive_window`, and runs the script's own logic on it through `--csv`; the other arguments stay the
+script's. Module-level scripts (`p1`–`p4`, `p3c1`) re-run themselves through `runpy` on the window.
+Real 3-month run: `crt_occupancy_feeder_smoke` on 2026-02-01..2026-04-30 (5,865 rows, 78 warmup) COMPLETED in 219 s.
+
+- `xauusd_crt_baseline_trace` is not migrated: it is pinned to the full-corpus sha256, which a window cannot
+  satisfy. Registry status `ONE_OFF`.
+- `crt_occupancy_feeder_smoke --limit N` fails whenever N is below the feed count (the CRT run binding needs the full
+  admitted feed). The failure predates the migration; run it with a large `--limit`.
+- Not run end to end on real data (each is about 7 minutes per BacktestRunner pass; sweeps multiply it): the other 18
+  scripts are covered by the adapter tests and by `tests/research/test_study_backtest_scripts.py` (entry point,
+  W4 spec, synthetic refused outside tests).
+- Wave 3 (12 frame-based CRT replay, 6 multi-instrument) is next.

@@ -220,7 +220,7 @@ def _build_grid(signals_list: list[int], agreements_list: list[float]) -> list[t
     return [BASELINE] + rest if BASELINE in [(s, a) for s in signals_list for a in agreements_list] else rest
 
 
-def main(argv=None) -> int:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--instrument", default="BNBUSDT")
     ap.add_argument("--csv", default=None)
@@ -346,6 +346,22 @@ def main(argv=None) -> int:
     }, indent=2), encoding="utf-8")
     print(f"OUTPUT:consensus_sweep:{out.resolve()}")
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("consensus_sweep", workflow="W4", title="Consensus signal/agreement sweep")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    The envelope cuts the window and runs `_legacy_main` on it through `--csv`; all other arguments
+    are the script's own."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag='--output-dir', run_dir_flag='--out')
 
 
 if __name__ == "__main__":

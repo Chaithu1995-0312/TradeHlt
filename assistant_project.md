@@ -417,3 +417,13 @@ Open Questions: 8 pre-existing failures in test_decision_chain_registry / test_o
 Next Step: Wave 2 of the W4 migration plan.
 ---
 
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-20
+Topic: W4 Wave 2 - 19 BacktestRunner scripts on the study envelope
+Decision/Output: Added research.study.backtest.run_legacy_backtest_script: the envelope cuts the 3-month window (derive_window + warmup) from --source and runs the script's own logic on it through --csv; module-level p* scripts re-run themselves through runpy on the window. Migrated session_sweep, detection_sweep, consensus_sweep, execution_planner_replay, f048_decision_probe, three shadow/soft-conf probes, crt_occupancy_feeder_smoke, phase1_resolver_replay_evidence, equation_validation (run/check), crt_xauusd_runtime_trace, p1, p2, p3a, p3b, p3c, p3c1, p4. xauusd_crt_baseline_trace marked ONE_OFF (full-corpus hash pin). Registry: 27 of 369 on the envelope. Real 3-month run (occupancy smoke, 5,865 rows) COMPLETED in 219 s. Tests: 85 passed (envelope, registry, boundary, backtest adapter); 38 entry-point tests (slow, ~130 s).
+Belief Update / ROI / Goal: Goal: every research script on the envelope with historical windows. Belief: wrapping the existing script logic is enough for BacktestRunner probes; rewriting each is not needed. crt_occupancy_feeder_smoke --limit below the feed count fails in the CRT run binding (predates this change). Knowledge ROI: medium. Action: Wave 3.
+Open Questions: Only one of the 19 scripts was run end to end on real data (about 7 minutes per BacktestRunner pass).
+Next Step: Wave 3 (12 frame-based CRT replay scripts, 6 multi-instrument scripts).
+---
+

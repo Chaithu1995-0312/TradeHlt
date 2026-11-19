@@ -106,3 +106,89 @@ def run_backtest(run: StudyRun, data: StudyData, cfg: Any, *, config_version: Op
         "active_version": get_active_version(), "config_version": config_version or get_active_version(),
         "pinned": bool(pinned), "overrides": dict(overrides or {})})
     return metrics, runner, window
+
+
+# --------------------------------------------------------------------------------------------
+# Legacy BacktestRunner scripts
+# --------------------------------------------------------------------------------------------
+def default_window_cfg(instrument: str):
+    """The production-default BacktestConfig for `instrument`, used only to size the window lead-in
+    (warmup / HTF fields come from the active config's `backtest` section, not from a script's
+    sweep variants)."""
+    from runtime.backtest_v2 import BacktestConfig, MultiInstrumentRunner
+
+    return BacktestConfig.from_prod_config(
+        instrument=instrument, pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(instrument, 0.0001),
+        scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
+
+
+def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrument: Optional[str] = None,
+                               csv_flag: str = "--csv", instrument_flag: Optional[str] = "--instrument",
+                               output_flag: Optional[str] = None, run_dir_flag: str = "--out",
+                               description: Optional[str] = None) -> int:
+    """Put a script that builds its own BacktestRunner(s) on the study envelope.
+
+    The envelope owns the data: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` is cut into one
+    3-month window (plus warmup) in the run folder, and `legacy_main(argv)` runs unchanged on that
+    file via its own `csv_flag`. Everything else on the command line goes to the script as before.
+    `output_flag` redirects the script's output directory into the run folder; its files are
+    recorded in the manifest. `run_dir_flag` renames the envelope's `--out` when the script has its
+    own `--out`.
+    """
+    import argparse
+
+    from research.study.envelope import run_study, study_parser
+
+    if run_dir_flag == "--out":
+        parser = study_parser(spec, description)
+    else:                                                       # the script owns --out: envelope uses another flag
+        parser = argparse.ArgumentParser(description=description or spec.title)
+        parser.add_argument("--source", required=True,
+                            help="corpus:<path>@YYYY-MM-DD..YYYY-MM-DD (at most max_window_months)")
+        parser.add_argument(run_dir_flag, dest="out", default=None, help="run folder")
+        parser.add_argument("--run-id", default=None)
+    parser.add_argument("--instrument", default=default_instrument,
+                        help="instrument (config key; default the source's instrument)")
+    args, rest = parser.parse_known_args(list(argv) if argv is not None else None)
+    study_argv = ["--source", args.source]
+    if args.out:
+        study_argv += [run_dir_flag, args.out]
+    if args.run_id:
+        study_argv += ["--run-id", args.run_id]
+    if args.instrument:
+        study_argv += ["--instrument", args.instrument]
+
+    def body(run: StudyRun, data: StudyData, a) -> dict:
+        instrument = (a.instrument or data.instrument).upper()
+        window = backtest_window(run, data, default_window_cfg(instrument))
+        legacy_argv = list(rest) + [csv_flag, window["path"]]
+        if instrument_flag:
+            legacy_argv += [instrument_flag, instrument]
+        if output_flag:
+            out_dir = run.dir / BACKTEST_DIR
+            out_dir.mkdir(parents=True, exist_ok=True)
+            legacy_argv += [output_flag, str(out_dir)]
+        print(f"[study] {spec.study_id}: window {window['first_utc']} .. {window['last_utc']} "
+              f"({window['rows']} rows, {window['warmup_bars']} warmup) -> {window['path']}", flush=True)
+        try:
+            rc = legacy_main(legacy_argv)
+        except SystemExit as exc:                                   # a script's own sys.exit
+            rc = exc.code if isinstance(exc.code, int) else (0 if exc.code in (None, 0) else 1)
+            if rc != 0:
+                raise StudySourceError(f"{spec.study_id}: script exited: {exc.code}") from exc
+        if rc not in (None, 0):
+            raise RuntimeError(f"{spec.study_id}: script returned {rc}")
+        bt_dir = run.dir / BACKTEST_DIR
+        if bt_dir.exists():
+            for p in sorted(bt_dir.rglob("*")):
+                if p.is_file():
+                    _register(run, p)
+        from config_layer.production_config import get_active_version
+        run.notes.setdefault("backtests", []).append({
+            "instrument": instrument, "window": window, "output_dir": BACKTEST_DIR,
+            "active_version": get_active_version(), "config_version": get_active_version(),
+            "pinned": False, "overrides": {}, "legacy_argv": rest})
+        return {"instrument": instrument, "window_rows": window["rows"], "warmup_bars": window["warmup_bars"],
+                "first_utc": window["first_utc"], "last_utc": window["last_utc"]}
+
+    return run_study(spec, body, study_argv, parser)

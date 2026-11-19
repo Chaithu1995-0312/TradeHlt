@@ -7,27 +7,27 @@
    "id": "tests/research/test_study_backtest.py::TestBacktestWindow",
    "file": "tests/research/test_study_backtest.py",
    "class": "TestBacktestWindow",
-   "seconds": 5.537,
+   "seconds": 3.032,
    "tests": 3,
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "measured_utc": "2026-11-19T20:49:07+00:00",
    "python": "3.12.14",
-   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+   "git_commit": "afb02016247d227bf730f74098ab620687093016"
   },
   {
-   "id": "tests/research/test_study_backtest.py::TestRunBacktestOnSynthetic",
+   "id": "tests/research/test_study_backtest.py::TestLegacyBacktestScriptAdapter",
    "file": "tests/research/test_study_backtest.py",
-   "class": "TestRunBacktestOnSynthetic",
-   "seconds": 110.363,
-   "tests": 1,
+   "class": "TestLegacyBacktestScriptAdapter",
+   "seconds": 6.865,
+   "tests": 4,
    "failed": 0,
    "skipped": 0,
-   "slow": true,
-   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "slow": false,
+   "measured_utc": "2026-11-19T20:49:07+00:00",
    "python": "3.12.14",
-   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+   "git_commit": "afb02016247d227bf730f74098ab620687093016"
   },
   {
    "id": "tests/research/test_study_backtest.py::TestSyntheticOnlyInTests",
@@ -38,9 +38,22 @@
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "measured_utc": "2026-11-19T20:49:07+00:00",
    "python": "3.12.14",
-   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+   "git_commit": "afb02016247d227bf730f74098ab620687093016"
+  },
+  {
+   "id": "tests/research/test_study_backtest_scripts.py",
+   "file": "tests/research/test_study_backtest_scripts.py",
+   "class": "",
+   "seconds": 131.406,
+   "tests": 38,
+   "failed": 0,
+   "skipped": 0,
+   "slow": true,
+   "measured_utc": "2026-11-19T20:49:07+00:00",
+   "python": "3.12.14",
+   "git_commit": "afb02016247d227bf730f74098ab620687093016"
   },
   {
    "id": "tests/research/test_study_envelope.py::TestConfig",

@@ -215,16 +215,37 @@ def cmd_check(args: argparse.Namespace) -> None:
     print("\n".join(lines))
 
 
-def main() -> None:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--csv", default=str(WINDOW), help="declared window corpus (default: last 2 months)")
     c = sub.add_parser("check")
     c.add_argument("--run-dir", required=True, help="the run_* folder written by `run`")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     {"run": cmd_run, "check": cmd_check}[args.cmd](args)
 
 
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("equation_validation", workflow="W4", title="Equation validation run over a declared window")
+
+
+def main(argv=None) -> int:
+    """`run` executes on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    `check --run-dir <run_*>` verifies a finished run and needs no source."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["check"]:
+        _legacy_main(argv)
+        return 0
+    if argv[:1] == ["run"]:
+        argv = argv[1:]
+    return run_legacy_backtest_script(SPEC, lambda a: _legacy_main(["run", *a]), argv, default_instrument="XAUUSD",
+                                      instrument_flag=None)
+
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

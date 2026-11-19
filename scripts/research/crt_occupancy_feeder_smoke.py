@@ -33,7 +33,7 @@ from crt_occupancy_lib import (  # noqa: E402
 )
 
 
-def _parse_args() -> argparse.Namespace:
+def _parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="REM-CRT-02 CRT occupancy feeder smoke")
     ap.add_argument("--limit", type=int, default=3000, help="Max candles to stream (smoke)")
     ap.add_argument(
@@ -45,11 +45,11 @@ def _parse_args() -> argparse.Namespace:
     ap.add_argument("--csv", type=str, default=CSV_DEFAULT)
     ap.add_argument("--instrument", type=str, default=INSTRUMENT_DEFAULT)
     ap.add_argument("--version", type=str, default=VERSION_DEFAULT)
-    return ap.parse_args()
+    return ap.parse_args(argv)
 
 
-def main() -> int:
-    args = _parse_args()
+def _legacy_main(argv=None) -> int:
+    args = _parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
     log = logging.getLogger("crt_occupancy_feeder_smoke")
 
@@ -93,6 +93,19 @@ def main() -> int:
         )
     )
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("crt_occupancy_feeder_smoke", workflow="W4", title="CRT occupancy feeder smoke")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months)."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag="--out-dir", run_dir_flag="--out")
 
 
 if __name__ == "__main__":

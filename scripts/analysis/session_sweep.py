@@ -328,7 +328,7 @@ def _run_oos_mode(args, instrument: str, csv_path: str, output_dir: str) -> int:
     return 0
 
 
-def main() -> int:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Phase 6c staged session sweep (+ OOS mode)")
     ap.add_argument("--instrument", default="BNBUSDT")
     ap.add_argument("--csv", default=None, help="Data CSV (default data/<INSTR>_M15.csv)")
@@ -346,7 +346,7 @@ def main() -> int:
                          "in BOTH IS and OOS (OOS mode only).")
     ap.add_argument("--results-json", default=None,
                     help="Output JSON (default results/session_sweep/<instr-lower>[_oos].json)")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     instrument = args.instrument
     csv_path = args.csv or str(_ROOT / "data" / f"{instrument}_M15.csv")
@@ -452,6 +452,22 @@ def main() -> int:
               "do not trust any variant delta. STOP and reconcile against the baseline. ***")
         return 2
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("session_sweep", workflow="W4", title="Staged session sweep (+ OOS mode)")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    The envelope cuts the window and runs `_legacy_main` on it through `--csv`; all other arguments
+    are the script's own."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag='--output-dir', run_dir_flag='--out')
 
 
 if __name__ == "__main__":

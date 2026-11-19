@@ -30,6 +30,9 @@ os.environ.setdefault("BACKTEST_ENGINE_GATE", "0")
 from research.provenance import sha256_file as _sha256  # noqa: E402 — research-framework Phase 1 dedup
 
 
+_CSV_PATH = "data/mt5/XAUUSD_M15.csv"   # the study envelope passes the window through --csv
+
+
 def _run_backtest(output_dir: str, enable_trace: bool, trace_path: Path | None) -> dict:
     from config_layer.config_builder import ConfigBuilder
     from config_layer.crt_engine_v2 import CRTEngine, Direction
@@ -42,7 +45,7 @@ def _run_backtest(output_dir: str, enable_trace: bool, trace_path: Path | None) 
     )
 
     instrument = "XAUUSD"
-    csv_path = "data/mt5/XAUUSD_M15.csv"
+    csv_path = _CSV_PATH
     crt_cfg = load_prod_config_from_registry(PROD_VERSION, instrument)
     cfg = BacktestConfig.from_prod_config(crt_config=crt_cfg, instrument=instrument, pip_size=0.01, scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
     cfg.instrument = instrument
@@ -398,11 +401,14 @@ def _compare(baseline: dict, traced: dict) -> dict:
     }
 
 
-def main() -> int:
+def _legacy_main(argv=None) -> int:
+    global _CSV_PATH
     ap = argparse.ArgumentParser()
+    ap.add_argument("--csv", default=_CSV_PATH)
     ap.add_argument("--mode", choices=["baseline", "trace", "both"], default="both")
     ap.add_argument("--output-dir", default="results/crt_xauusd_trace_run")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
+    _CSV_PATH = args.csv
     root = Path(args.output_dir)
     root.mkdir(parents=True, exist_ok=True)
 
@@ -434,6 +440,19 @@ def main() -> int:
         print(json.dumps(cmp, indent=2), flush=True)
         return 0 if cmp["TRACE_BEHAVIOR_PARITY"] == "PASS" else 2
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("crt_xauusd_runtime_trace", workflow="W4", title="CRT XAUUSD runtime trace (baseline vs trace)")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months)."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      instrument_flag=None, output_flag="--output-dir")
 
 
 if __name__ == "__main__":

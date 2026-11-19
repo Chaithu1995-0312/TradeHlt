@@ -1002,7 +1002,7 @@ def _resolver_create_census_main(args: argparse.Namespace) -> int:
     return 0
 
 
-def main() -> int:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--csv", default=str(_DEFAULT_CSV))
     ap.add_argument("--instrument", default="XAUUSD")
@@ -1025,7 +1025,7 @@ def main() -> int:
         action="store_true",
         help="Count resolver HTF-DISP CREATE on the frozen grain only. No four-arm H20.",
     )
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1396,6 +1396,22 @@ def _legacy_engine_shadow_main(args, out_dir: Path, csv_path: Path, cost_model) 
     print("LEGACY engine-shadow object — not the authorized four-arm.")
     _print_scoreboard([mem_row, tb_row, al_row], "legacy-engine-shadow", case_call)
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("phase1_resolver_replay_evidence", workflow="W4", title="Phase-1 resolver replay evidence")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months).
+
+    The envelope cuts the window and runs `_legacy_main` on it through `--csv`; all other arguments
+    are the script's own."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag='--out-dir', run_dir_flag='--study-dir')
 
 
 if __name__ == "__main__":
