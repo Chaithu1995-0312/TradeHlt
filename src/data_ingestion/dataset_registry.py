@@ -113,11 +113,22 @@ def _load_schema(schema_path: Optional[Path] = None) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=8)
+def _schema_validator(schema_json: str):
+    schema = json.loads(schema_json)
+    cls = jsonschema.validators.validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema)
+
+
 def _validate_against_schema(raw: dict, *, schema_path: Optional[Path] = None) -> None:
     """Fail-closed schema validation -- makes the declared vocabulary load-bearing."""
     schema = _load_schema(schema_path)
     try:
-        jsonschema.validate(raw, schema)
+        # Same checks as jsonschema.validate(); the schema check and validator build are cached per schema text.
+        error = jsonschema.exceptions.best_match(_schema_validator(json.dumps(schema, sort_keys=True)).iter_errors(raw))
+        if error is not None:
+            raise error
     except jsonschema.ValidationError as exc:
         raise DatasetAdmissionError(
             f"{raw.get('dataset_id', '<unknown>')}: schema validation failed at "

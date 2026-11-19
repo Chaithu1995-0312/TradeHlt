@@ -196,9 +196,14 @@ class TrainingTrigger:
         cutoff = time.time() - (self.cfg.drift_window_hours * 3600.0)
         kinds  = set(self.cfg.drift_event_kinds)
         count  = 0
+        # Speed-up only (same result): a record can only match if its raw line contains one of the
+        # kind names verbatim, so other lines skip json.loads. Kinds needing JSON escaping disable it.
+        needles = tuple(kinds) if kinds and all(k.isascii() and k.isprintable() and '"' not in k and chr(92) not in k for k in kinds) else ()
         try:
             with log_path.open("r", encoding="utf-8") as fh:
                 for line in fh:
+                    if needles and not any(n in line for n in needles):
+                        continue
                     line = line.strip()
                     if not line:
                         continue
