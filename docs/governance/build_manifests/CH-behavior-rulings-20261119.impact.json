@@ -1,0 +1,63 @@
+{
+  "change_id": "CH-behavior-rulings-20261119",
+  "objective": "Resolve the named FAILING-TESTS behavior rulings against approved contracts, repair rejection logging and stale semantic fixtures, and reconcile only ledger rows proven by executed tests.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "src/config_layer/execution_planner.py",
+    "src/features/crt_state_resolver.py",
+    "tests/test_execution_planner.py",
+    "tests/test_resolver_metadata.py",
+    "tests/test_crt_state_resolver_sweep_geometry.py",
+    "tests/strategies/test_s7_observation_evidence.py",
+    "tests/test_feature_readiness.py",
+    "tests/test_feature_structural_states.py",
+    "tests/test_feature_structural_states_complex.py",
+    "tests/research/test_shape_statistics.py",
+    "docs/topics/execution-planning.md",
+    "docs/analysis/behavior-rulings-2026-11-19.md",
+    "docs/analysis/behavior-rulings-2026-11-19.json",
+    "docs/current-findings.md",
+    "assistant_project.md",
+    "HtmlArtifacts/behavior_rulings_20261119.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-behavior-rulings-20261119.impact.json",
+    "docs/governance/build_manifests/CH-behavior-rulings-20261119.completion.json",
+    "src/features/market_context.py",
+    "src/features/market_shape.py",
+    "tests/features/test_market_shape.py",
+    "tests/test_market_context.py",
+    "tests/test_atr_name_guard.py"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/change_contracts.json",
+    "configs/production/ACTIVE_VERSION",
+    "src/config_layer/execution_planner.py",
+    "src/core/gate_intelligence.py",
+    "src/features/feature_states.py",
+    "src/features/feature_schema.py",
+    "src/features/crt_state_resolver.py",
+    "src/strategies/base_strategy.py",
+    "docs/current-findings.md F-135",
+    "docs/topics/execution-planning.md",
+    "C:/Users/Hi/Documents/Codex/2026-11-18/chec/outputs/test-validation-plan/FAILING-TESTS.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only task-owned logging/doc/test changes; retain original ledger rows and before/after evidence. No active config, gate eligibility, risk/account restriction or formula change is authorized by this repair.",
+  "scope_note": "Logging None safely is decision-neutral. CONTINUATION remains unsupported. Resolver fixtures distinguish transport keys from qualified identities; strict invalid-measurement policy remains fail-closed. Whole shared-worktree gate may remain blocked by concurrent changes. Current vector transport bindings must also be honored by observation-only context/shape consumers; legacy colliding identity names cannot override current transport meaning. Historical synthetic oracle atr keys remain explicitly relative private inputs. The new candidate_comparison output atr field was reviewed as direct FM-074 price units and is pinned with a unit-sensitive regression, not renamed as a canonical ratio.",
+  "additional_checks": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py"
+  ]
+}

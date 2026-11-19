@@ -1,0 +1,9 @@
+{
+  "archive": "source_snapshot_v2_1.zip",
+  "archive_sha256": "2d615b2b85413ee14b3f4962310083e14d60b1db77f31e79052b2f4392b45cd8",
+  "parent_snapshot_id": "dd0f63c4590c531d42837ba6cc641a9ccb7684d7a9d77fdf5a79876b0a79e6b2",
+  "profile_revision": "2.1",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "snapshot_manifest": "snapshot_manifest_v2_1.json",
+  "snapshot_manifest_sha256": "d48507e259ac99b84e9c68c019ea7a00a364d254ecd3e4f1073ada4689b040a9"
+}

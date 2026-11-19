@@ -1,0 +1,166 @@
+{
+  "schema": "lookup-finite-carriers/v1",
+  "domains": {
+    "subjects": {
+      "kind": "FINITE_IDS",
+      "cardinality": 11264,
+      "representation": "original universe.jsonl inventory IDs",
+      "selector": "All original subjects"
+    },
+    "requirements": {
+      "kind": "FINITE_IDS",
+      "cardinality": 130285,
+      "representation": "Original atom IDs union amendment IDs",
+      "selector": "All effective requirements, including failed/open obligations"
+    },
+    "collections": {
+      "kind": "FINITE_IDS",
+      "cardinality": 74258,
+      "representation": "set_requirements.jsonl set IDs",
+      "selector": "All collection requirements"
+    },
+    "classes": {
+      "kind": "FINITE_IDS",
+      "cardinality": 13,
+      "representation": "llm_lookup_assertion_classes.json class IDs",
+      "selector": "Registered lookup assessment classes only"
+    },
+    "checks": {
+      "kind": "FINITE_IDS",
+      "cardinality": 5,
+      "representation": [
+        "discovery",
+        "meaning",
+        "mapping",
+        "composition",
+        "freshness"
+      ],
+      "selector": "All five required checks"
+    },
+    "files": {
+      "kind": "FINITE_FILES",
+      "cardinality": 4283,
+      "representation": "source_manifest.json source_files",
+      "selector": "Every admitted source file"
+    },
+    "design_documents": {
+      "kind": "FINITE_IDS",
+      "cardinality": 563,
+      "representation": "original subject IDs",
+      "selector": "All original design-policy document candidates, regardless of status"
+    },
+    "source_symbols": {
+      "kind": "FINITE_IDS",
+      "cardinality": 7293,
+      "representation": "original subject IDs",
+      "selector": "Original source declarations; supplemental declarations have AST identities"
+    },
+    "identity_subjects": {
+      "kind": "FINITE_IDS",
+      "cardinality": 681,
+      "representation": "original subject IDs",
+      "selector": "Declared concept/formula/slot/representation/branch identities and unresolved strategy candidates"
+    },
+    "config_leaves": {
+      "kind": "FINITE_IDS",
+      "cardinality": 1659,
+      "representation": "original subject IDs",
+      "selector": "Original active config leaf paths; values omitted"
+    },
+    "divergences": {
+      "kind": "FINITE_IDS",
+      "cardinality": 98,
+      "representation": "original subject IDs",
+      "selector": "All declared divergence records"
+    },
+    "terminal_patterns": {
+      "kind": "FINITE_IDS",
+      "cardinality": 26,
+      "representation": "original subject IDs",
+      "selector": "Declared exact/prefix patterns; not expanded runtime strings"
+    },
+    "scope_gaps": {
+      "kind": "FINITE_IDS",
+      "cardinality": 10,
+      "representation": "original subject IDs",
+      "selector": "All named original scope gaps"
+    },
+    "registry_fields": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 66018,
+      "representation": "anchors.jsonl FIELD addresses",
+      "selector": "All fields of explicitly selected structured authorities; containers included"
+    },
+    "ast_nodes": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 3092271,
+      "representation": "Per-file ast.walk ordinal range [0,ast_node_count)",
+      "selector": "All AST occurrences, including unmaterialized nodes",
+      "files": 2534
+    },
+    "call_sites": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 186124,
+      "representation": "AST ordinals filtered by node_type=Call",
+      "selector": "Every AST call site in admitted Python"
+    },
+    "comparison_sites": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 46316,
+      "representation": "AST ordinals filtered by node_type=Compare",
+      "selector": "Every syntactic comparison"
+    },
+    "decision_sites": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 61694,
+      "representation": "AST type filter",
+      "selector": "Every listed control/decision occurrence"
+    },
+    "signature_inputs": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 32969,
+      "representation": "AST ordinals filtered by node_type=arg",
+      "selector": "Every declared signature argument"
+    },
+    "explicit_outputs": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 16963,
+      "representation": "AST type filter",
+      "selector": "Every explicit return/yield occurrence"
+    },
+    "expression_sites": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 1666333,
+      "representation": "AST ordinals with isinstance(node,ast.expr)",
+      "selector": "All syntax expressions; actual effects/dataflow not inferred"
+    },
+    "proof_record_files": {
+      "kind": "FINITE_FILES",
+      "cardinality": 1130,
+      "representation": "source_manifest file IDs filtered by declared path/suffix",
+      "selector": "Candidate evidence containers; existence never proves execution"
+    },
+    "proof_record_lines": {
+      "kind": "FINITE_ADDRESSES",
+      "cardinality": 397653,
+      "representation": "Per-evidence-file line range [1,line_count]",
+      "selector": "All lines in candidate evidence containers; not parsed execution records"
+    },
+    "document_spans": {
+      "kind": "FACTORED_INTERVALS",
+      "cardinality": 165186816952,
+      "representation": "(file_id,start,end), 0 <= start < end <= codepoints",
+      "selector": "All nonempty contiguous Unicode-codepoint intervals in admitted Markdown",
+      "segmented_sentences": false
+    },
+    "text_spans": {
+      "kind": "FACTORED_INTERVALS",
+      "cardinality": 7592093079088,
+      "representation": "(file_id,start,end), 0 <= start < end <= codepoints",
+      "selector": "All nonempty contiguous Unicode-codepoint intervals in admitted text",
+      "segmented_atoms": false
+    }
+  },
+  "interpretation": "These are finite candidate carriers. Domain cardinalities are not semantic-member counts or a lookup/TRUTH denominator. Products denote possible role assignments, never asserted relations.",
+  "interval_policy": "All codepoint boundaries are addressable. Multi-span/non-contiguous atoms, implicit assertions and unregistered vocabulary require a separate segmentation/representation decision."
+}

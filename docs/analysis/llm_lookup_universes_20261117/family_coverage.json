@@ -1,0 +1,2410 @@
+{
+  "schema": "lookup-family-coverage/v1",
+  "families": {
+    "affected_assertion_set": {
+      "total": 98,
+      "unresolved": 98,
+      "status_counts": {
+        "UNRESOLVED": 98
+      }
+    },
+    "affected_decision_set": {
+      "total": 1659,
+      "unresolved": 1659,
+      "status_counts": {
+        "UNRESOLVED": 1659
+      }
+    },
+    "boundary_set": {
+      "total": 569,
+      "unresolved": 568,
+      "status_counts": {
+        "UNRESOLVED": 568,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "caller_set": {
+      "total": 7293,
+      "unresolved": 4377,
+      "status_counts": {
+        "CANDIDATE_MEMBERS_EXPANDED": 2916,
+        "UNRESOLVED": 4377
+      }
+    },
+    "comparison_rule_set": {
+      "total": 79,
+      "unresolved": 79,
+      "status_counts": {
+        "UNRESOLVED": 79
+      }
+    },
+    "composed_claim_set": {
+      "total": 79,
+      "unresolved": 79,
+      "status_counts": {
+        "UNRESOLVED": 79
+      }
+    },
+    "composition_binding_set": {
+      "total": 96,
+      "unresolved": 96,
+      "status_counts": {
+        "UNRESOLVED": 96
+      }
+    },
+    "configuration_set": {
+      "total": 7435,
+      "unresolved": 5367,
+      "status_counts": {
+        "UNRESOLVED": 5367,
+        "CANDIDATE_MEMBERS_EXPANDED": 2068
+      }
+    },
+    "conflict_set": {
+      "total": 569,
+      "unresolved": 568,
+      "status_counts": {
+        "UNRESOLVED": 568,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "consumer_set": {
+      "total": 2340,
+      "unresolved": 2187,
+      "status_counts": {
+        "UNRESOLVED": 2187,
+        "CANDIDATE_MEMBERS_EXPANDED": 153
+      }
+    },
+    "dependency_binding_set": {
+      "total": 7391,
+      "unresolved": 7391,
+      "status_counts": {
+        "UNRESOLVED": 7391
+      }
+    },
+    "design_set": {
+      "total": 8527,
+      "unresolved": 7840,
+      "status_counts": {
+        "UNRESOLVED": 7840,
+        "CANDIDATE_MEMBERS_EXPANDED": 687
+      }
+    },
+    "divergence_set": {
+      "total": 69,
+      "unresolved": 0,
+      "status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 46,
+        "EMPTY_DECLARED_PROJECTION": 23
+      }
+    },
+    "dynamic_surface_inventory": {
+      "total": 803,
+      "unresolved": 803,
+      "status_counts": {
+        "UNRESOLVED": 803
+      }
+    },
+    "emitter_set": {
+      "total": 26,
+      "unresolved": 26,
+      "status_counts": {
+        "UNRESOLVED": 26
+      }
+    },
+    "emitter_variant_binding_set": {
+      "total": 26,
+      "unresolved": 26,
+      "status_counts": {
+        "UNRESOLVED": 26
+      }
+    },
+    "entry_rule_set": {
+      "total": 17,
+      "unresolved": 17,
+      "status_counts": {
+        "UNRESOLVED": 17
+      }
+    },
+    "evidence_gap_set": {
+      "total": 675,
+      "unresolved": 675,
+      "status_counts": {
+        "UNRESOLVED": 675
+      }
+    },
+    "executed_evidence_set": {
+      "total": 669,
+      "unresolved": 669,
+      "status_counts": {
+        "UNRESOLVED": 669
+      }
+    },
+    "forbidden_conclusion_set": {
+      "total": 1685,
+      "unresolved": 1685,
+      "status_counts": {
+        "UNRESOLVED": 1685
+      }
+    },
+    "input_set": {
+      "total": 7310,
+      "unresolved": 756,
+      "status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 6072,
+        "EMPTY_DECLARED_PROJECTION": 282,
+        "UNRESOLVED": 756,
+        "CANDIDATE_MEMBERS_EXPANDED": 200
+      }
+    },
+    "interpretation_contract_set": {
+      "total": 79,
+      "unresolved": 79,
+      "status_counts": {
+        "UNRESOLVED": 79
+      }
+    },
+    "loader_set": {
+      "total": 1659,
+      "unresolved": 1659,
+      "status_counts": {
+        "UNRESOLVED": 1659
+      }
+    },
+    "open_debt_set": {
+      "total": 98,
+      "unresolved": 96,
+      "status_counts": {
+        "UNRESOLVED": 96,
+        "CANDIDATE_MEMBERS_EXPANDED": 2
+      }
+    },
+    "outcome_claim_set": {
+      "total": 17,
+      "unresolved": 17,
+      "status_counts": {
+        "UNRESOLVED": 17
+      }
+    },
+    "output_set": {
+      "total": 7293,
+      "unresolved": 0,
+      "status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 5463,
+        "EMPTY_DECLARED_PROJECTION": 1830
+      }
+    },
+    "parameter_set": {
+      "total": 789,
+      "unresolved": 633,
+      "status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 127,
+        "EMPTY_DECLARED_PROJECTION": 29,
+        "UNRESOLVED": 633
+      }
+    },
+    "permitted_conclusion_set": {
+      "total": 1659,
+      "unresolved": 1659,
+      "status_counts": {
+        "UNRESOLVED": 1659
+      }
+    },
+    "policy_decision_binding_set": {
+      "total": 1659,
+      "unresolved": 1659,
+      "status_counts": {
+        "UNRESOLVED": 1659
+      }
+    },
+    "prose_atom_inventory": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "qualifier_set": {
+      "total": 669,
+      "unresolved": 72,
+      "status_counts": {
+        "CANDIDATE_MEMBERS_EXPANDED": 597,
+        "UNRESOLVED": 72
+      }
+    },
+    "reader_interpretation_binding_set": {
+      "total": 2242,
+      "unresolved": 2207,
+      "status_counts": {
+        "UNRESOLVED": 2207,
+        "CANDIDATE_MEMBERS_EXPANDED": 35
+      }
+    },
+    "reason_variant_set": {
+      "total": 26,
+      "unresolved": 0,
+      "status_counts": {
+        "CANDIDATE_MEMBERS_EXPANDED": 26
+      }
+    },
+    "registry_identity_set": {
+      "total": 600,
+      "unresolved": 434,
+      "status_counts": {
+        "UNRESOLVED": 434,
+        "DECLARED_PROJECTION_ENUMERATED": 166
+      }
+    },
+    "requirement_binding_set": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "requirement_evidence_set": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "requirement_identity_set": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "requirement_reader_set": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "requirement_set": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "requirement_symbol_set": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "schema_set": {
+      "total": 1659,
+      "unresolved": 1659,
+      "status_counts": {
+        "UNRESOLVED": 1659
+      }
+    },
+    "scope_inventory": {
+      "total": 10,
+      "unresolved": 10,
+      "status_counts": {
+        "UNRESOLVED": 10
+      }
+    },
+    "selector_rule_set": {
+      "total": 96,
+      "unresolved": 96,
+      "status_counts": {
+        "UNRESOLVED": 96
+      }
+    },
+    "sentence_inventory": {
+      "total": 563,
+      "unresolved": 562,
+      "status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "supersession_set": {
+      "total": 569,
+      "unresolved": 568,
+      "status_counts": {
+        "UNRESOLVED": 568,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "term_provenance_set": {
+      "total": 1244,
+      "unresolved": 1243,
+      "status_counts": {
+        "UNRESOLVED": 1243,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      }
+    },
+    "threshold_rule_set": {
+      "total": 79,
+      "unresolved": 79,
+      "status_counts": {
+        "UNRESOLVED": 79
+      }
+    },
+    "transformation_set": {
+      "total": 1892,
+      "unresolved": 1892,
+      "status_counts": {
+        "UNRESOLVED": 1892
+      }
+    }
+  },
+  "strata": [
+    {
+      "stratum_id": "lookup-stratum:019fa757c98cc00132efbd49",
+      "family": "consumer_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "e9c52ae6d72b35fc07a7cbdc073957a2fe3a3e7e53c9956bb4c10f71acbd1286",
+      "context_rows_sha256": "4476851cc72a8c0a2c216c3b6dc9768ae823b7da3eaaaed047d57e7348225f6c",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00cbc3353a42604295ac445c",
+        "lookup-atom:04768edc81ef1aa1cd02aae9",
+        "lookup-atom:06a3448226381cbf39092de7"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:08cea17ad36acb1cf54891b9",
+      "family": "evidence_gap_set",
+      "subject_kind": "authority_document",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 6,
+      "set_ids_sha256": "2e83eb33ec549a7591ba4a593352e3073cd72f61189dca1a1a2b94f2f97260b1",
+      "context_rows_sha256": "5bee69c63cb0b3a9dce538e449de1f639910da4ee1f83f77246fd1b0c5f80c6d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:2b761bc18f8011b48992b6fd",
+        "lookup-atom:a0cd8ecc5ca9e4552dc10889",
+        "lookup-atom:b1531d35eaf37275c5e495e4"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:0b6b17c6ac6bcd8256fb5590",
+      "family": "dependency_binding_set",
+      "subject_kind": "recorded_divergence",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 98,
+      "set_ids_sha256": "74ef847c86dc953f67184b11b8fccb06286e161726a8ecf412e2d11fba5f425c",
+      "context_rows_sha256": "03d91b1c247b748a56ca044a6d8e0e7bf7cf0d9338f95e10c5851ab6d6401870",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:05b916a797ee60b79bd5429d",
+        "lookup-atom:090e2c30d77d1d382e80c6d1",
+        "lookup-atom:0913704938c0b3db6f17ce7b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:0bb79cf5f5e82dafd4412c6c",
+      "family": "design_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "01f1eb67322399eb95c08f0f459ab77b3c81a879e66fc2b497f2b81d62d956cf",
+      "context_rows_sha256": "1ac389b777245b03e7c1b9aa40265aaea529f8ad14ec17e24f53b04a79c4453a",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00975a697e552a7cc995f7fb",
+        "lookup-atom:00a2ec9a9278a7619027f69e",
+        "lookup-atom:00ab518223ace7dafd3ad218"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:0bba0580afb97e7498cba0d5",
+      "family": "requirement_identity_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "dd6fbb698befb047113899dddeabcbe913de40e814d66253db2c9159353a0d2c",
+      "context_rows_sha256": "15224bb6c30cc9b4a241f4a243e22b6feecd9642998d2bf8709946d5772482b6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:ccf40e8b8b46f86c701d5357"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:0bee426cd9de745638b4e405",
+      "family": "policy_decision_binding_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "672a28c2357d6dfcd95195ef35fac5e27cc13acd85b5c899d739b3ede8463ba4",
+      "context_rows_sha256": "a480feac185c34d6d7670684245a334f4e6c6564990156109025b5be27c8f302",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:005c31b1be8d5a5d8423925c",
+        "lookup-atom:01035944f0335fadd5b54c74",
+        "lookup-atom:013708d9bec819a72b996a88"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:0f4c0bac8f2701ab80ba6ce2",
+      "family": "outcome_claim_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "84e46982e12060ee4ff02a2fc7ea87e89e22fb3e4e015b26cecc91690c751d26",
+      "context_rows_sha256": "9b79383d28a66aa06ce0419b2c553ac418340294034a40096d22472205549da2",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0038b9a858a4aae6e1c6a11b",
+        "lookup-atom:1c591ecbdebaa9b746a2d88a",
+        "lookup-atom:3496a212538c00e5de2f96bd"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:0f50c8490bd040c0735f4565",
+      "family": "output_set",
+      "subject_kind": "source_symbol",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 7293,
+      "set_ids_sha256": "268ac7495dda8d77db0fa781d7f22c2aac909b3c76045e522e61e21b966ce32b",
+      "context_rows_sha256": "1baca4e6e152db248ab1b9e76aa90c12ec36e09b9d000a1abf1015baf3aebf7e",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0003fedf39b844239621df21",
+        "lookup-atom:000f24c05e9fa542f77b860c",
+        "lookup-atom:00116c55dd3226c4e34b31ab"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:116e3c139ffe31424102cb75",
+      "family": "requirement_binding_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "b22fc69913a9b73a143820e86e8281c6cc34c6e6f88e2e1fd81444f3d20a5785",
+      "context_rows_sha256": "11edabd568e7b80d118d6d999a0b9cc1bd8e0189249153c559ea85984e4b069b",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:008213cbffe7affe31f208a9",
+        "lookup-atom:00b5c90bab86d9783aeae492",
+        "lookup-atom:0125c8abfc0aed3997a3ae82"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:1415a80fc4f05fa07033df79",
+      "family": "dependency_binding_set",
+      "subject_kind": "source_symbol",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 7293,
+      "set_ids_sha256": "39faea84752d49bb6ca181bb38951c9348eb98c925a711f1bcd653cd2769bcf9",
+      "context_rows_sha256": "e55d49046e8db5ecfe4c03c8900a9d408fe46bb92d6a738e4f1c16128df71020",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:001012abb71482d26faaeaa4",
+        "lookup-atom:0016e19b477f9455852a08c1",
+        "lookup-atom:002fcee0dea2ca1d9c5329eb"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:16107cf2a6658716be3f3c28",
+      "family": "reader_interpretation_binding_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "57e93ede65ea0ab2089c2da3873805a140da9dad2f148edb39e24b54c5d7d157",
+      "context_rows_sha256": "d80d07b388378d6c47721c668aefd9a278218ba15cd7ed4fae328712b82a0da1",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00a49a6a3fe56fbb44b44896",
+        "lookup-atom:01ca1a8d7d77bfbaa92f6881",
+        "lookup-atom:0223d63aad1a6a64ac5eab77"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:1675780f5fb4f043602d3122",
+      "family": "reason_variant_set",
+      "subject_kind": "terminal_reason",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 26,
+      "set_ids_sha256": "b9a60971d43ea23fe89656b0fa798067778e720fab753aa7c4ba36897788065b",
+      "context_rows_sha256": "e5b3fbc27894039b82cf743c620027088f24886dee2c936459bee2bce84ed794",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:03fe5b0fc86ea897ebc909db",
+        "lookup-atom:0a4812e0bf41b36d6a645cba",
+        "lookup-atom:0be9cbe499895ec98ac03947"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:1b4c840eccac05c56d8234f0",
+      "family": "transformation_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "c824e556a0399c27aed13f7e259a8b40322914d6f9e45e7866809e7336415935",
+      "context_rows_sha256": "f05a005826ddad9417264c4a89d76389f4b3eaa00f6cb22572d25a63705a94a3",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:196d0060010a1b3bdc7620f3",
+        "lookup-atom:1ee73f15610a5eb7f8243aa1",
+        "lookup-atom:24f21c913b30f895b0a2cbe9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:1d48eab4c99c34fbe4f4355a",
+      "family": "evidence_gap_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "6c5a61d9d2876645294fc1139a9f39ed17e9c3ec8074c48490574764dcb1345c",
+      "context_rows_sha256": "7b0341009f194a5d1ed7be0cd0ad5f15ef2e3549be13d16492a976a0947efbb1",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:06fd04382dabd8d64fab7e2b",
+        "lookup-atom:080f7fb2ae55db3ee2fcafd5",
+        "lookup-atom:097bd9015d721c15f4943e5b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:20e7e64c2d4a3491c99815a6",
+      "family": "interpretation_contract_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "f6caea91e5627fbc855fc74501d2f5a28f7f433ac25451148e78efda3d5b0030",
+      "context_rows_sha256": "e8cfc56ce2afe5cc4c9c06d7d65ac204dfa0a4a80268f175ce6c6c5dc5f9ea18",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0bfcd45fc8129e0da00d02c9",
+        "lookup-atom:1610f61cda1525fdad6fc253",
+        "lookup-atom:1971683baa25adc0875ea1af"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:211848bd17ffa3a986f96003",
+      "family": "emitter_set",
+      "subject_kind": "terminal_reason",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 26,
+      "set_ids_sha256": "ec46c23812fe06566c5fc9e139b18eb24061e6b6c1ef1eaede474715bec66938",
+      "context_rows_sha256": "52302688b4c80645ae81223ecdc027668df5648463f9ab012a3f6970b67078a8",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:17ab60809de1fd5d8a1a2b02",
+        "lookup-atom:22ac28588a198f743644346c",
+        "lookup-atom:2a37294c14001ab6c6f7c34c"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:228beb37d1e9ca7614b07782",
+      "family": "composition_binding_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "be5a7cc6bf9ed03cb1e6831f8914067e4a4042834b0033e5e503fabd9b5e49c4",
+      "context_rows_sha256": "a6f44c2a10423da0712017d15d5277af2111f24c27532a421af111b1b9002c15",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:01182f285c58ea89bcd9fa07",
+        "lookup-atom:0a54a87597423f0668afb6b6",
+        "lookup-atom:3535e220a81242cd46b4c174"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:257a12a802888c9ea29a273a",
+      "family": "boundary_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "b8acfba7defebe1e84ea25d1ff10862f3ecc8eacf3f94c0b1677b797258fb026",
+      "context_rows_sha256": "3051d59f680184c4e23788dc0c9c0beb8222b77504784b0683347963d05ae5ea",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:3f8155a7c32dff53606b2c6a"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:26d0666f2179496e903abcf9",
+      "family": "requirement_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "b28284fcbfc79ebea0d2af31efa1dcec818f42c8005ddf7989abfc75f21b9e39",
+      "context_rows_sha256": "faedaad11bbd70604580919692d691596d7076e8eeb32d69edf52f507abcafcc",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:2a8d6a476ef212dd75f862f0"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:26e40ed7d12324fe3c1c89e2",
+      "family": "scope_inventory",
+      "subject_kind": "scope_gap",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 10,
+      "set_ids_sha256": "8db1a840f91240fb4e83946e438cbb1ffe3d8beb99cf9acabe0bf14785c24b8e",
+      "context_rows_sha256": "70c3d5444e47c29561f8760611d5168d78a23ca09f99d974aa64c00fd2550d8b",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:2bb627d2af8ef139f6f572ff",
+        "lookup-atom:4d715bbc039250facda6755c",
+        "lookup-atom:51e119720b14e6f57047f3d4"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:27b60091ed6cb8dfbc6e8984",
+      "family": "configuration_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "871b4334c3c39be989194380e31d59f94be309b4f3e7330446f7c880b26412e5",
+      "context_rows_sha256": "c33e02b8f1497d31cfb9b065171afeaca78ca3703ba2ccb96834d7b24e3ae117",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:266572f5aab877e7f9ad0aed",
+        "lookup-atom:6d48df56e33a9bc6b1dbdecd",
+        "lookup-atom:ab94f03f07a471490263239c"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:2a04ce95c56362c3c234b976",
+      "family": "parameter_set",
+      "subject_kind": "concept_input_edge",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 125,
+      "set_ids_sha256": "b5748de83c56d93ee0f00a0bcc18715df9a98eb0704a38a27df0f05473e84c00",
+      "context_rows_sha256": "5e9906c0cbc85cf73de22c1e9e3e410ecf582528da2c5a39081c901347d7c937",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:016ce1bf436a86b301244602",
+        "lookup-atom:016d61b4499dec409d78fa0a",
+        "lookup-atom:01b11069dd135b2369b00ea1"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:2d8faa01ccf642f3ae924172",
+      "family": "evidence_gap_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "0018d8168f95e0982c6b6809740a122e5901a29aac549662fd583b69b40dc235",
+      "context_rows_sha256": "bb44588d5b0744dae5a489bd02c33330b6dee73e5a4a15df42b4b286a9c667b6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0429856f08914662de2dc168",
+        "lookup-atom:0e9bba2de09dd826ea4fd9d6",
+        "lookup-atom:105bb7d57c3dc57254fcb2f6"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:305c44b9fbec0193b0906eb5",
+      "family": "term_provenance_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "b652dd9711f4d769844a819a416958fbc5576a2c40cbdb839c7b75b159295a6d",
+      "context_rows_sha256": "1e0f97aabdd83adfc8ff77fa58f5528cf11010de0558f4d40ddc95b29da3046d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:01d010470b4fe6aa114d3595",
+        "lookup-atom:06ae41e40bf10dda237a9ee8",
+        "lookup-atom:0de42c33b6ed72ca38149d98"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:317a7ee28b1272b2ced1fcbf",
+      "family": "term_provenance_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "8cac3704b51a4571d77d17431ba1617f58f6cb970aad4404e45eb8068dac14dc",
+      "context_rows_sha256": "407b1218f61d6458381d108d38804630dbb2c74a2d43abecb0974ea79dfcbd04",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:070a4fdfa32f1c2674460223",
+        "lookup-atom:074ee11342c8ef3769440633",
+        "lookup-atom:086a1b1d9d7fe34626b5dc94"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:36ec0ab54d511651b24bb785",
+      "family": "requirement_identity_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "e1512dc83728e95aaa7b036a6ba765c81f240a8f24606d66f32f4e4974103989",
+      "context_rows_sha256": "cf3cd867e8c46a3781d793f41f284a9f25e58a7e61bb850f81242713d0a2e154",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:013e5a48847bfaa25b5b455e",
+        "lookup-atom:0157267aafe6c93ab81f779c",
+        "lookup-atom:0181cb669e025d27bfd83044"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:377fed133519f4b60aa77976",
+      "family": "registry_identity_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "04fedeb118c1aafc153f97249be65c3adc9d164dc94935c313f09f1778af3e15",
+      "context_rows_sha256": "4cf6c9217a456dc3669924eb10a10f2ebd81c0bbe937cbd16c85d8e32eb5f625",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0d8251e9d9a5868f0bc8085c",
+        "lookup-atom:2871454614f1ccacd74f459b",
+        "lookup-atom:28dabf2358db07bb24db68e0"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:3bd76541cf59dfc8933c15bb",
+      "family": "consumer_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "d9f3a0e0f77ceae43a07a061a7e33fde96a99dd257226e73217afaab9dfc2e09",
+      "context_rows_sha256": "75c1fdf295dabdf3310b2a9790a3cd0cc142c9c3fe4d21a495101a0d60a9dfe4",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:342b25c365e8890d5061520c",
+        "lookup-atom:a7a5f48c886d89f1f82041ec",
+        "lookup-atom:c026cdf18c12dd0818185d23"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:3bdf963be13cf373187825a3",
+      "family": "sentence_inventory",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "36cfdf26a4b3261e2fcdf6cd0460d0787bef674e30b91e520d1b895f1fd50b4b",
+      "context_rows_sha256": "e1c03b8c231922ae7d63583dd8136d741789a0e97e585a47a87a76e163da6131",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:5d13fde62ec937089b96fefd"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:3ed8d8f418af57608d67f5a9",
+      "family": "qualifier_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "76ea937ed140aa526f3009d13f656836f3485e5bd8d1bd635ee8967f0e269dc2",
+      "context_rows_sha256": "9749252e0d7decd28665caf7c0df054e8f31586bf3f1814398de6781438e773d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:09f4f31c05c8f434ca0a32b2",
+        "lookup-atom:1873c2ddfe42875eb389a3bb",
+        "lookup-atom:23e756f2902f181beeeff61b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:416f4a1493584e8a92a126cb",
+      "family": "supersession_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "8c9e4d87da20e66b62f9a380f1da214d652c416475750d801a8c83a1468861e4",
+      "context_rows_sha256": "a6ddcc73082d4409fd4128e1e207838c1c962c96b002c2e16fd6423c0961a21d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00ef58035d8b364d2fdb1e82",
+        "lookup-atom:0131e08cfbda35a1e1d8e107",
+        "lookup-atom:01eac98e7bb97ff48a9206af"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:4247b6f038f9c1f7ad9672e6",
+      "family": "prose_atom_inventory",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "a30ca470688e5f8ad670f4f035b5b2fa7a486204bd54701f67e0427f7e2f88ad",
+      "context_rows_sha256": "24864cb44e394d9b1a7759db735bb41fde5d9523330090eb21432c863fa584c6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:bdbbacf8d56116bbb1c2c383"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:4480e7ab13a584d22a1c7f62",
+      "family": "input_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "e5ab0eeba360c37521b98eee87aabdfcc6bf45838b4021d183781bfab6b0d8b0",
+      "context_rows_sha256": "6cef7914f408257d1df39e4172012cb00eccb40998919af42c06a2f30b55dec4",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:04ceeaf3f447ee9aa6ce4ec0",
+        "lookup-atom:47f37a33f943bdc92457d01f",
+        "lookup-atom:513c16b8febcb48d4684ae67"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:47b13dee5144d2b5b4e69f41",
+      "family": "consumer_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "3160eb2405deecf59d60b80c3d756e6129a8a512c9a6c4d87ce10ecd1cdb3375",
+      "context_rows_sha256": "7f821bbb824ff5a124c2e8e8e1465fe67b0b62711962c1f115ec652440d8d487",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:003f744a19a4b27ea1793ca8",
+        "lookup-atom:007c84912cba3bf996d2891e",
+        "lookup-atom:00874c873cd3d1763848ee2e"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:4997acbb3479cb2c65fd782d",
+      "family": "composition_binding_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "2769cbfde4a0d2fd526ff06b355a7735ceb13790c594c154df35a38e72cee79e",
+      "context_rows_sha256": "1c66cfcec140b90c8ccb33fa921ac1448a3badff901f8ce1066ec07c2c861c08",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:02e8c984e1360e86db54e81b",
+        "lookup-atom:03c5b6585b5be9c4b1eb7602",
+        "lookup-atom:232d1796eda229e5cb2d8d04"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:4a0a4ed7c19e2dc804529ecc",
+      "family": "design_set",
+      "subject_kind": "source_symbol",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 7293,
+      "set_ids_sha256": "86875172444be893e6ad2f91dfe856dbadb5dc76d8311ccdf3ef384a90c667b7",
+      "context_rows_sha256": "0eb4dd369be732a584e7909c929abf882f91671a8862a098317bfa36a6388d47",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00020feb3f9c670693b738e4",
+        "lookup-atom:001793dbb71be886ad08af99",
+        "lookup-atom:0017f989fdb3817bdd1fbdf2"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:4be5fce88060b157b2cf86d1",
+      "family": "requirement_symbol_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "405e0485b52e479dd313a4bb9453d0aeb6f8b9623748d9772313275328eb632b",
+      "context_rows_sha256": "5af0490ea5f49797caa85d01bb96930d661e314b263a0b3158a1514f02a4388f",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:c7d465f9f1afa68d24928283"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:4e04f17ad59276e1f2226dde",
+      "family": "caller_set",
+      "subject_kind": "source_symbol",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 7293,
+      "set_ids_sha256": "a2bfb27f9e0f7adb5efe7eab98ad6e6f9b9fa298d402fce2690832ff01e74780",
+      "context_rows_sha256": "4e3c49b8194bd8785c707f93b834738605d9522a3614c18ac78dbd1f3c2bf719",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000452a0da918b6822444700",
+        "lookup-atom:0004a454323c6cec2c94875b",
+        "lookup-atom:0010384b19a515ec9518eaae"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:5583b47e67ad700433600003",
+      "family": "executed_evidence_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "1b88c3182e739324bd09bb69c8bbe9b087796631bea599c3652f077e5f6e0175",
+      "context_rows_sha256": "c265fe77616e50c896eeb46595197a6fbad4e4f35ae6dfa443683df71c8ec867",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00d6d70300189b94c2c18f67",
+        "lookup-atom:0599e86be77e09cb497d3b87",
+        "lookup-atom:08df99813c75869e7ba0e833"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:5a426a8ddcdd25b66750aa8b",
+      "family": "requirement_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "fbee11577e6bd91f787345b93b55276c2944ea4250c08270ddf23c6bb923e9d1",
+      "context_rows_sha256": "4cfda4dfa4a46580f57c6ca7bb24918e05447184595ae0d557d00e83d477f044",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:006d1a9b3f4971cc22437afc",
+        "lookup-atom:00e3b4edc5b1284b885cfc32",
+        "lookup-atom:00ff43142697c8350d79f932"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:5b159481dddd802cfb8eb783",
+      "family": "parameter_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "d0a3e268754bfed910c5cc7a1a77c91fb546b7c753f3a3e8a0036043ecaf8028",
+      "context_rows_sha256": "b80960aaf987c19d9750aebf3b1b2cd4fa2dff2a3fab517362dd0b4e5444b0c6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0015ea03263166a10ace832d",
+        "lookup-atom:01063f9bf9ad401d2767819d",
+        "lookup-atom:05da5f67d819159f425adbd0"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:62075e3588fad1e073c3f974",
+      "family": "reader_interpretation_binding_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "260ce7e85d4a7137a286af72e7c75f9ae92e771809426006e374f25558813743",
+      "context_rows_sha256": "2b9f851d856457dd1aa6f62f15c1f5fec74e50a0daad0678ead7dce2cabe5139",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0175352b3d7e7eef51107746",
+        "lookup-atom:04bbbfa9bb009d055774f37d",
+        "lookup-atom:061524ec650cb4ba1c15f87a"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:62d69a79b2c6b85edf9dc04f",
+      "family": "parameter_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "9466c89d3ab0b475e1c5d194a8e3b34c515211105c2166e8d4727826e0201427",
+      "context_rows_sha256": "b66b1ad059819c4df53e1a7789548d836b2df07ae2c5298257b2cb5a0830e066",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00a643d306288ac07a40f9a3",
+        "lookup-atom:0310692e42f312e426448a3c",
+        "lookup-atom:0eae901c7602f10b0720068b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:68904481a43637c0399783dc",
+      "family": "emitter_variant_binding_set",
+      "subject_kind": "terminal_reason",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 26,
+      "set_ids_sha256": "81556f096db2ce827040dd35ede86f16eb30c075ebb4f995d93e601fe4514867",
+      "context_rows_sha256": "a87af75f125047c0a81554539cbe1749cb11a8ebc5c1edf2c9c35fd89a8d4c91",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:07c9960e242966201104239f",
+        "lookup-atom:0a68b986eb8d48f6f5b590dd",
+        "lookup-atom:0d3f2b7c43f25db54cda572a"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:6ab6dfc6f5ad4e5dd3198d7d",
+      "family": "qualifier_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "02aa50724fc1752f88fa5d28a867119d7e9ab4cc5cbfb6b49b08b82cd8663909",
+      "context_rows_sha256": "3faab67e8f73731d208e94199c1bb8377b0697bc99fb6dfc81a0033feb77b726",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0057915cacf47a1e6df366e7",
+        "lookup-atom:0078463cfaa177ccabc876d8",
+        "lookup-atom:00a4a5da34eb4b38fa1b0dd6"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:6e1a4e9c6bc53b9cdf07214a",
+      "family": "evidence_gap_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "e2428b3956c0592fd68cd190bb90d70ac8a7fc657b1d3dd9d20344eb8195fc96",
+      "context_rows_sha256": "68322a94cdc0e63f3e240e7afc3af7033a93aa0b3ace9c9ce999fc61a0fd6a73",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0052338fc0d9ad4509795329",
+        "lookup-atom:04c9b58f9d259983573fc144",
+        "lookup-atom:0c0cba775ffffefd04b901d9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:706efe265c72cc59b997c2c2",
+      "family": "term_provenance_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "a57d62d8f4aedc95c948f1f67a0d497c15dbf61808cfa010949748034818d436",
+      "context_rows_sha256": "5e5f617bc493af086661924bd08d810a3d1f9d069cc38b46e2a6972c78334bb3",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:007be6c1aafc40147801f43b",
+        "lookup-atom:00c77cd191d3799c7f0e1f3f",
+        "lookup-atom:00fc3e99229c2f8b1875e885"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:7160d14ac823a61d1bba752a",
+      "family": "qualifier_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "0598076abc6a5f943b4386e6eb00bc750dc07aa1b939655649931b95a972324e",
+      "context_rows_sha256": "f2c40a9d956525c742b5b36ad5a3c1c791a0a1f4906d80502ac6a7399ccaff04",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:01383ac2e54f6f06c5590f2e",
+        "lookup-atom:06d78d07677e66fb38ef6b05",
+        "lookup-atom:08a18f685344e5bf4694233b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:71ae4ee25eafa4baa5df5d3f",
+      "family": "executed_evidence_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "f772695bab1add3bb2be65607e7d0bb73169d43e752f79a4de5099ef4738a3e6",
+      "context_rows_sha256": "51aa7ed7c1f676ca79f65c023d21c057487f23393e467c518c2a5f2bc949f44b",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:035dcbb0e138d75ba32871f9",
+        "lookup-atom:043e0d74eb8623a64cfb5fdd",
+        "lookup-atom:049a52ed95915f9a99754edc"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:7228ea1cfa4664200f1bdd7d",
+      "family": "evidence_gap_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "582fcb8e4f233035d339d89ef702f7685aca922f9a11ff6701303f216a11a030",
+      "context_rows_sha256": "626d689a1da701f9fa6ebc724cd32c9f9ac5fe235105cb7e16d8b9d575f61be2",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:026654562b741c3d6801133c",
+        "lookup-atom:0552300d77662252370c8db3",
+        "lookup-atom:08a29a1a7947de7ff28d6bfb"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:744ee8065425ab9d8dac92a1",
+      "family": "evidence_gap_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "4e62e587de97ee47a81d810a19da92df82bbab7dacb962b996006430600b115f",
+      "context_rows_sha256": "c10a85835d6dfbe3d68827cd2e7bcd8987766a37bc9a1fa9e038001c79c0f541",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:002862967fee420dd6297011",
+        "lookup-atom:007043d459fe411e61821542",
+        "lookup-atom:0155d156ecef67b3a89daa5b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:76bd4087212d3da1d16781e7",
+      "family": "consumer_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "a1a2b52be1b6dd434e323cb3f1c08b1b7a97b3d91b302fc49a5b819a26510364",
+      "context_rows_sha256": "1a867310652f15ccf8773b5775649336389098fc7502aa04f2fe8d165b90d0e5",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000b9cc9987072dc1486af40",
+        "lookup-atom:0010c8376c890c571a163055",
+        "lookup-atom:002a28b4bea83ea7a7efcb86"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:76d297d73a01adcd80bd4154",
+      "family": "requirement_binding_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "5c0ec0864743cd4a6095ea579fe1f8ced6332a5f110eafbbf1d05d95f8b03115",
+      "context_rows_sha256": "9c1abfd81acfd55cb342078907baec4f8d3a48e7005cfa787dbab9a892363589",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:66552c2d8e738c6df7fb79d9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:7995ec76f1dabdb3197106d1",
+      "family": "design_set",
+      "subject_kind": "source_module",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 803,
+      "set_ids_sha256": "57e7f7bde152dc86cc60390f76aee23f297a14f8c07823bdef2f676564c18acf",
+      "context_rows_sha256": "8388884a83ffdc5df16cc2d036900e897f5e1cbd01a4183481522f98ce5b0712",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000789ebc283cbcd73148c0c",
+        "lookup-atom:0085141c773a4b54c43fa923",
+        "lookup-atom:00892b7978b4f6ed2c7c7fcc"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:7eaa47683ffb0296c4590a68",
+      "family": "reader_interpretation_binding_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "78ba2c92e23af666157376e7c109b5bdb14b8bb2fa7e293d4595f49c1a483a02",
+      "context_rows_sha256": "8558b5171aa0430337b87901cb14ce9c1f1ca8608ab27bc3d553abb62b188813",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000cda5c7b1409b456fada24",
+        "lookup-atom:0036ddc2c7bf9a52a20a83a6",
+        "lookup-atom:011055922526c32d25dae70d"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:8033e7fdff47dff246fa42c1",
+      "family": "supersession_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "52f890093a3cdbba97235716635fe0c03056edbaa038e07f6c41364a4180ca9e",
+      "context_rows_sha256": "e175ab96d3ceaa265ec7482f5c4b529f62412de61709886aefb9f6fab000c836",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:531f109accd6a8f5a8309702"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:81122c65547853bf8bfb39e0",
+      "family": "executed_evidence_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "db491694a5b9d8c8e19994636e372bc2044f632cb3e364f92e06f6302c2810fe",
+      "context_rows_sha256": "6c1a7001a142d9dd013bea208edd2b61257aa951b12403072fa5a9cfa11a5199",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:562ee275b79ab28961d4ae1e",
+        "lookup-atom:5897581266536d034e3e7816",
+        "lookup-atom:9acde8ece7ff20b31c0385f0"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:821102bc02d857e53cbd212c",
+      "family": "forbidden_conclusion_set",
+      "subject_kind": "terminal_reason",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 26,
+      "set_ids_sha256": "bcea98b9f8a86814027253bd7fe57e01210837fbe6610679ce17d2e61c9618ef",
+      "context_rows_sha256": "d625292527e2d578389d042849681064eaeedfe031cfac5685822e1a2a285bd7",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:081a821761aed92a8ea6fd76",
+        "lookup-atom:087640a62a7e19e5ed732426",
+        "lookup-atom:0b02b519e19d7fe69cb072e2"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:829a9fd59751da4f23266bb7",
+      "family": "qualifier_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "7292ed00146a09f3f866696e2e09b1f4165fee681fa6cfb3f74697d7a5c7cc22",
+      "context_rows_sha256": "c0fa561a611d091c0a83e8d051d116df1d3662bf124e00fad9d5cad1a06a3264",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:01f837d1a1a59897b0b96fa7",
+        "lookup-atom:0ce5819450ae0cf5a18d2817",
+        "lookup-atom:13ecc3028778f1bce6a4b691"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:82c6ae4874d7025c0b7a27ef",
+      "family": "executed_evidence_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "29f3cc3230365c60a782a468fbabd9c712bc179fada9477a22218a43f9bce021",
+      "context_rows_sha256": "8322ba19cc7379fc9d578ea6a9174cf6da08c3567f752d75b265d5aa12480dd2",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:014812b3142eb9d0d7250bd5",
+        "lookup-atom:016927481a080cdac5757929",
+        "lookup-atom:04b8e5785bd147b3e0c0a9af"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:848c0d1f9b46649d44f41b37",
+      "family": "affected_decision_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "2100cc2c2f224879eac26997f682c9590846a73e7efa49b98ddcc974d3d8d9bb",
+      "context_rows_sha256": "9b5fe4f0c7e13eeaeffb7a00b85d4341e77d37ee98870a215bba88bddeb7f011",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0044d0e738f49316b9f303a9",
+        "lookup-atom:004526a13522d8eb36232128",
+        "lookup-atom:0094e0c0ad90792589ac0de9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:87ae9451828f17f047cf4fea",
+      "family": "term_provenance_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "077f7e67efc0f45fc230c5126839cdb63dbc4b1cc954b877c4e56dae5e4037f2",
+      "context_rows_sha256": "de84c7a3e3c0c287c7daa2d24339b64884a811758cda3ccb4096ab1a1eede865",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:01ef4aae14a5a46515b498aa",
+        "lookup-atom:01f2cd029efaa0284c887b27",
+        "lookup-atom:07d6d9d5944c891c411b542d"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:897b387b2b2ec3bc05ac238d",
+      "family": "executed_evidence_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "38e59f36811da30df3d50fd2fa9a41d48ec413bbc3ed6c929172f04792fa0040",
+      "context_rows_sha256": "9fa88a75fbe738bbab5264687028cd933aa670f04f67d6a2d4219b51d8db0def",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0469bba4240437b20c429a61",
+        "lookup-atom:09ef6e25e7f45a66b256e053",
+        "lookup-atom:0e5aacde33c8807e8148ded6"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:8ed286bc3e164d38f38a8015",
+      "family": "term_provenance_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "788e6d33c82cb3395cad1d9c8b5984a079181dec523bd6772a30a94e0684d5a1",
+      "context_rows_sha256": "f799b03520dc0faae1f1e6d315d4aa2a606e741ecbb08b023e08a4e2285a62e6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:023f1f48e3cdb20b19fd745d",
+        "lookup-atom:14cb6ed3d163e53df55abad2",
+        "lookup-atom:14d27556bacdc753b811010b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:8ee3888a0d200834e6f0861e",
+      "family": "open_debt_set",
+      "subject_kind": "recorded_divergence",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 98,
+      "set_ids_sha256": "fd8209bd3807dce2893d0740ea08a944e728936c08879513f6d70445af9ce1ef",
+      "context_rows_sha256": "84d4f1551f56006953b202039ac4e4b5a0872cc04977790c515cdf9329a4013c",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:019fb68d59b6bfb5cbd47a9b",
+        "lookup-atom:088365facee64c96602541c0",
+        "lookup-atom:09ab94a1e4aa84e51b64c66e"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:90a3553ef61f4f58322b94e0",
+      "family": "conflict_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "b4ce365133fbb28fc63d54590eae610762f6eae1e6764bf1e30d05a5d403110f",
+      "context_rows_sha256": "12a1ad8c368b80dfd79ba59906c81c279470c207fcb0a5f848ef3820ed96e00a",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:21598be4908109832b8866ac"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:928d2cda7c0a44ed31efa145",
+      "family": "threshold_rule_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "004d04cab75b242eabf78b704847578e6997e3f4c4e7550827f2824e59b61217",
+      "context_rows_sha256": "7e894928da1d676068e8364543bdfa25fb4052fde22b2b3df6ef785acec602d5",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:08c3c93d376e1467e4d763e9",
+        "lookup-atom:08f71a3e346c7acc389f0332",
+        "lookup-atom:0c5c9024a5931c38a13d525d"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:92e6081d68eef792fdf9d995",
+      "family": "affected_assertion_set",
+      "subject_kind": "recorded_divergence",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 98,
+      "set_ids_sha256": "6af39ff8c2db2a9d45d00e6a4ed64539379f348d63708e410c76eb5cb40159a4",
+      "context_rows_sha256": "8d0fc5cb2c2ad7bd47f9f1193e18cad838dc40d65d80c6b33fb8ffad8bc0d044",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00ac7edd63fbad97aab1c290",
+        "lookup-atom:01298613b19d18fac2df1b86",
+        "lookup-atom:089d3f918b94dc9912d21e2b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:935c829fe1f4d4645bafd040",
+      "family": "qualifier_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "e4b23c140b117758f0953af01c57d3e3939cdb16013a299d9988deb349f05305",
+      "context_rows_sha256": "64ba24e5e5444f93b168569e61e175c335baf45ac38b1783ee04de18cae23c74",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0087212c9c691ce93e945eed",
+        "lookup-atom:04498560da27806be0c4496c",
+        "lookup-atom:052a10aff2d201d65ff3a309"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:961262dbd7f71a05032a29ac",
+      "family": "conflict_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "94f982049b807620979b74b8731014b08cae710336493a4392971198e87ac2b4",
+      "context_rows_sha256": "5c0f44e0c5670a56e78867c740a31d5f5193e4caeac05328f47d40e6e3aee5c4",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:004a5b0be0a3f703621d208e",
+        "lookup-atom:0139047e149c9865b3f79832",
+        "lookup-atom:016ac0f2d1bb9e33351bbc4a"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:9a3e7605ac52f41a79f3b8e0",
+      "family": "configuration_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "ab3302cceb0e585cd091181a05d1855a561a7d5ce15b04beacc617e317359b20",
+      "context_rows_sha256": "0f5e851d7e76b78eff8bb270bf2c41d1a90380e61741fe3628c470f29b3bc7c6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:04693060caf8baa33bace3d3",
+        "lookup-atom:04ed6b7aefc3f75c3ab0fcbb",
+        "lookup-atom:08ac66a919941bc117d49d8f"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:9c53ccea9a6f7ca580a228a7",
+      "family": "registry_identity_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "219d9a735bfe9e6510dfefbfddad8b0bff14d0b065551a3b14bcc450eed096fe",
+      "context_rows_sha256": "bb96794f694d5f103b07709d8079fa0fe7654006b6d0863c48d397ebe4c149b4",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:002d8a30c334fd3514bd054a",
+        "lookup-atom:0193fe104f2371f055e441af",
+        "lookup-atom:01d2ad288af32a0e6549d27f"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:9d05cf3f2d3df54012e338cc",
+      "family": "prose_atom_inventory",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "35f24fc1ac5725a5d0a248cb620b45e2d20cfdcf1114484482e23686a2056f8d",
+      "context_rows_sha256": "2b8e2bb2044176e73a63f9545c2d1d876485a427e7087e76f06372266f27efee",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0045c62f1c99474be7876e8c",
+        "lookup-atom:004f64c22e4ba52a55abadab",
+        "lookup-atom:00968ec2f10c44d17bbc6930"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:9d7416a2648fc75bf7413189",
+      "family": "conflict_set",
+      "subject_kind": "authority_document",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 6,
+      "set_ids_sha256": "33a91af16e0b09733a70a448dfcfc651a35bcf5f11da0f40ed588b24cc8b1485",
+      "context_rows_sha256": "fff362b86443e8e36a41ffd36c118539f8186d30b65253771fdc6628cfb01571",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:2a230d72cdd8d3574a35782d",
+        "lookup-atom:3148ed810c5665c57b2d2ba0",
+        "lookup-atom:52694cb2dd7a6dba418ee02d"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:a4e0d70c94a45727969bf95e",
+      "family": "requirement_symbol_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "49685825cf33e5015eb88753b9e10704723b39f38f41068d464ce588197f9297",
+      "context_rows_sha256": "4d870cabdf9b3f9063d3ae29570ef0f4791f3e23caaea5f2e09d68a6a9525545",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:003e828a2da6cd23233699ed",
+        "lookup-atom:00615d695317c5140142f4ea",
+        "lookup-atom:00694d6a7febe9cad6b9fe02"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:a84eaa800a3b884cf35054f3",
+      "family": "requirement_reader_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "68df34e3a6a8770ffb8235fd3de4ba2b983ae9fa9bd87bd3cb792e723915eefe",
+      "context_rows_sha256": "b51785c2021292414a3ed7710df375af656b2584c0b3b8518fd0e9143415684d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0061c3eb6bd7724d55e2a3e6",
+        "lookup-atom:009f0a26379a98f4074644c5",
+        "lookup-atom:0116652180aad85f4beb2ac6"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:a9309652662a21b6edd808d2",
+      "family": "qualifier_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "68f22b542d00667855c52ad2278df9a9b5e5aa744a13944d993cb67cc56dcbc4",
+      "context_rows_sha256": "def6dcf74acce53e05f3530c3bcbfa0594bd108fbc9fb6e63fe213a56ffbcade",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00996ca5974e74181776e045",
+        "lookup-atom:069dafafe08da9cfab0c6e31",
+        "lookup-atom:06a1261c45fb6e38dffde61d"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:ab7980a69b37e1caeb6277e4",
+      "family": "transformation_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "38ac7de0acc310e61fb99572bbe6195a414b1be7e8bfccdacddd14019c890425",
+      "context_rows_sha256": "32df261f3084de92b75c8bb0b53a835c796052e4b1680330be58e70bd2c2bdfd",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000ba0f6f7c6010bda7b1832",
+        "lookup-atom:001563b99fcd0a13e24bc51e",
+        "lookup-atom:0029278f009d68e16ed8cd8b"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:ab7fc9c8aaa184077bd7946c",
+      "family": "registry_identity_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "872bb1853516911953c595352582280c19493f38e55dbdcc166cf6aedd7eca60",
+      "context_rows_sha256": "2e6f190055df127b3fdd6e6442decdb3de8c919785a74f7d1bc7bffc2df1e908",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:037ae5207e9a702e2049744c",
+        "lookup-atom:04f5514efc116d65a8e7fe2d",
+        "lookup-atom:07cc151c3158c1b5a6379ba3"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:b44754fe3d209de7a14aa1c9",
+      "family": "reader_interpretation_binding_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "e84a7b67b1a075b0b8835a9dc1506323bed4216ef99556d2991e9cf8db348f63",
+      "context_rows_sha256": "c37766bdf53e8ebe9cc81cda52b98d3c2f8486a26e5db8da7ce803cb05a5b995",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:1e2db796bf8dbb6a16d7c3ab",
+        "lookup-atom:8dd9c2f21ec46a596fa7ffaa",
+        "lookup-atom:8f63fc0b5521c10ca689ef61"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:b4987a63832f25fe28aac1ec",
+      "family": "parameter_set",
+      "subject_kind": "declared_consumer_edge",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 12,
+      "set_ids_sha256": "61e33e38b0d724b70ba063cefb5248bf4bbc039f8edd597f20bb71992b57de0f",
+      "context_rows_sha256": "8ce828c7eccf2406b4a795c8bb35d6782e199f200012df36fecb68e83c0b50b3",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:2ac50696f7112c28861b492d",
+        "lookup-atom:3344adf4cb58c9133161306e",
+        "lookup-atom:52d607ede2ed013a9260db22"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:b4e9b836e80c6658e0c9efc0",
+      "family": "selector_rule_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "ef07b6cc9be40537008401d9787b1146165e5ea4bd2cbc89f308476b9efaad43",
+      "context_rows_sha256": "56f6f034adfc6427ca147c46c82ba8e332192247776e0741d9f516d94c7eded7",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:03cf600550b1cb468ae1a441",
+        "lookup-atom:046bb4e9cae10fbf7471fe13",
+        "lookup-atom:26bd839bef28a903b5356724"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:b550752d716cc5c7578bf247",
+      "family": "term_provenance_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "6877928fa6ef83ca56b64cb04a800ef11f3db99e642a1e5ca00564520a57f609",
+      "context_rows_sha256": "4172e9338800d1a4da1407896a7a5f83f142144e8c5841c6a5c24cfd8de11dc2",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0d2520ad101cdd0faaeece86",
+        "lookup-atom:1e36e9de6f84cfeec7cdbf9b",
+        "lookup-atom:3d873329f5fc11aa9f6ea9c7"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:b96ae2bbae7c0528adaed1de",
+      "family": "parameter_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "4f1faee97a41791aafab1d3919a16ac71125a574c3cd3c06f9ffcbf43d5c2e87",
+      "context_rows_sha256": "bcff0851a10c164042ad0106166a9430a1f9ed98db77e624c2fc41b1485929b8",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00e15dd7273593651a1e02b5",
+        "lookup-atom:0450ab8f45ac2850f42552a1",
+        "lookup-atom:049a1dce3c0600a556c5f073"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:bca5969bb8f5ddc3b08673af",
+      "family": "design_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "a3b3760451fe6eea23491d86883f4fc0f3490ef8da884968eb822ca60de9bf7f",
+      "context_rows_sha256": "e0427ea9a24d0b1b91cadb612f0d7216537eec355267d8e5d7272c80a7cd06fe",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00182cb88da5786954b3b7b9",
+        "lookup-atom:0a62a80fc70cc6e28be14224",
+        "lookup-atom:0dd1af86c0f005cdd72ec987"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:bcdee32caeb14e02828f8a45",
+      "family": "entry_rule_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "11f7c1b5e0fce46fb6ece209442e1c7695384b654038901f13edb71b9be0e2da",
+      "context_rows_sha256": "2f23232700b6f50cc88306d2ad852a3020663d361f63e59bd32c9fcd0d83c2cb",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:019f736545efb430db793182",
+        "lookup-atom:0654d9b349c97c940fbb46e5",
+        "lookup-atom:355a5f3506f4836d279dabe7"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:bd192e542c794c551a6eac1b",
+      "family": "requirement_evidence_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "7a0ab585628c861efd05b4f859a7fe5228ab295a97629e603aad9271db9d5a07",
+      "context_rows_sha256": "4d07410ba222c220938c8f3fc05bc5a111ae15b6365785ada0a04639b49461b5",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:005dea43062ff987396af857",
+        "lookup-atom:0082aa4481a9cd870bff37af",
+        "lookup-atom:008d6124550766cce9281990"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:bf606796b2c6f6f28c4151e0",
+      "family": "parameter_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "b66cf811a929bd0b74a63ed92b09827e7ff20e2c49c411833dd3305a896522a6",
+      "context_rows_sha256": "1a11eb41dbce7fe85ba591645203b6b09d1cc3b103a0e1a10ec221b9078fb5f9",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:54b812af71387482fa63f835",
+        "lookup-atom:73d5750d752894ba971f4071",
+        "lookup-atom:798a69278dfe5d289339a2b4"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:bf80e67d5e3ff82019665ca2",
+      "family": "comparison_rule_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "9409e4a8614e47a8ab116cd837d7111fb2846b8cd6b6b58e33f5bf4061d50eb3",
+      "context_rows_sha256": "cf2e4b8ca74d801e46f17b30e7dafbae23aa5f4322f11cd2307c6680d7294fdc",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000a727b91970ce2e31570e0",
+        "lookup-atom:010fee8993575fac8ddf241f",
+        "lookup-atom:0194d7b0cbd7ad5f32a9ac3a"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:c17fc6522ec7c95474574c66",
+      "family": "term_provenance_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "fd24e163e70603cf353f752764382aaf4e2ca4342619cc19207b58d817906391",
+      "context_rows_sha256": "3d0966dd4ae5d56c5bf37c80c9e1c68aa16a96a5fe0f704b0cd9e714f3517b46",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:010a32ca4da8597d1d629977",
+        "lookup-atom:027e15ed4c256b1db6b8be4f",
+        "lookup-atom:06480daf25fb97e84ac48170"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:c1c60f973336761a2d725e94",
+      "family": "reader_interpretation_binding_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "507fbf7d60da988a5358da2b172ba7d15f450fb1f9175c40439d455a3d73b601",
+      "context_rows_sha256": "534d79b8303667eb4cb716edd3d65aa752287642ede38233862fbd062c856be5",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:08ba5c653151ae81f332f4c1",
+        "lookup-atom:091945abef09fdf124db4559",
+        "lookup-atom:0cc4214c52a6554b6f3b2fe0"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:c3653856866c8a239ca59025",
+      "family": "parameter_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "f04d5fd5247b8d1184e9d7bba407e0d65f37e8c2039c6d2eae2c9dbc47e9b733",
+      "context_rows_sha256": "c74f057fb6755753d77e65712e80439ec6c0106d1e084b08c74a1e6d3ec5ab91",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:03610b0b5357a201e11a08f9",
+        "lookup-atom:0d7e7cc4cfaef5fd639e58a2",
+        "lookup-atom:0e03b36e08cd14069a96e913"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:c58d02cd4174026a27e0f87c",
+      "family": "forbidden_conclusion_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "ab1e418f0da2c21449a634120d7a6d1aff6e78f29f01a66d677b27cc90dc649f",
+      "context_rows_sha256": "e6673d76199bc7eb791229d1d7f8df276c5eea01da416932328b31c333ea390d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:002587ee01e7c381d91aeb5c",
+        "lookup-atom:0031f1eae19f9ff6e18d5db1",
+        "lookup-atom:006309769755691c1131b913"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:c5d37a57ffc0ae0d7bcbc729",
+      "family": "registry_identity_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "0add8666e4a0716acce1873b7ac2f771d10920c84fc6eafc2a65b2331536aca5",
+      "context_rows_sha256": "5fc0558e3f920dcebc5602d47c05147eb1fb3b5898bc75a322c6a2ec596cbfd4",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:064710cbae85e6c7732ccf0e",
+        "lookup-atom:098111a57a6bd50cc8096bc5",
+        "lookup-atom:0b2464f1c660991dd223f9f7"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:cae2f4cca5bf810498537e22",
+      "family": "sentence_inventory",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "c01a076d5dbf8021fc57b16d0091ea0ba49ccdddb5d3c0aa9dd0e22fc411e5a0",
+      "context_rows_sha256": "cf6c7ce31d787a6feb2f372414d306b9e830804d36ac340e0de7bb1f76e76bca",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0014cb48d5b82719ed9c44cc",
+        "lookup-atom:005488fc97641bd11f72996f",
+        "lookup-atom:00d114c9de778ca8feca4a98"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:ce0f3ea55674ff36093b66e0",
+      "family": "qualifier_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "d478a7e3822396ff209001fd099361ba3985fe8f7e90d886e87d3f2247440bd3",
+      "context_rows_sha256": "1f37907cd0250653b07521c0750d1bb197d417927ed682a65102de65686b2eee",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:505e1cc329370bc611863c31",
+        "lookup-atom:c5944cc6156f52e467138d81",
+        "lookup-atom:ce03103255273445af884f46"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:d1b8dab545105c049bc8083c",
+      "family": "boundary_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "f91c64980406cbd9861cd1602ef1a67c985fa296c4dcee02a7cb955f771028af",
+      "context_rows_sha256": "34be8c080c3ced5a525fd74503f7209f36365e9155b0c4e45efcdb201638571e",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000f7190aa1212fa59ca6970",
+        "lookup-atom:010ad70fd44a88df077b788d",
+        "lookup-atom:0110bf9d3d6c5bed5ce58624"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:d239475619440e4e13c29702",
+      "family": "supersession_set",
+      "subject_kind": "authority_document",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 6,
+      "set_ids_sha256": "6b21ca7ccdeaa933a1ac365f69ba18a4113b4aa3e172846f2221db6b47cf93ea",
+      "context_rows_sha256": "1fb9fb50540a0303213ad8bb9587b7e7da6cc406687a3031ce4b701247dedc86",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:2958ea49bf516991175fc9ff",
+        "lookup-atom:36a76639273c98def8569920",
+        "lookup-atom:629a4526aee342e8b52eb791"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:d3880bd8d98d1af9392978a2",
+      "family": "configuration_set",
+      "subject_kind": "representation_unmapped",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 51,
+      "set_ids_sha256": "04cebae688a7a4782c5532fa5c811174818b9bfc6042ce5ab0075fad62c30706",
+      "context_rows_sha256": "b22bf6dbc2871e6ef3b46133256d34fa542ce68c12416aab97f5ae85ef93e2bb",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00052d28b0aecfea8dae10ab",
+        "lookup-atom:000b944647ce0ac913819841",
+        "lookup-atom:03cb8f7e2148330db069cda6"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:d5703a68cf504d1a4c7531e3",
+      "family": "evidence_gap_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "32d6e2ab1b1b42c8d50ff4b71ba3cc761b379e56c6604d55fb84f36504efaa30",
+      "context_rows_sha256": "0f5cfe8acf64afdab78feefd1b266e63c775172efe10a0332ba39945540057b6",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:06912b63fc027d68934f2c4b",
+        "lookup-atom:1348064d34b5e3441affb558",
+        "lookup-atom:154de0eacea4f5e033fc0035"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:d9db1481d301e77ed05bdafa",
+      "family": "transformation_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "21d0ccacd5542149247bf6574db829a84090bbb7c0a9255ba344235ef8b42659",
+      "context_rows_sha256": "2d3b7432fc388e143d2669c32d9ff8aaf6256445621a241527e40c533b75d25f",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:08af3f97e37e7e282f6707b2",
+        "lookup-atom:42f9bce8d75a40daf1945f4b",
+        "lookup-atom:65390c962b6ded8a1a00cd60"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:d9f7c2e80e3ccc8eb932c2f7",
+      "family": "requirement_evidence_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "8840cfa447c52b1c4c9031af9e09b9aeac1d690353b7b924765fbf8ee44fa103",
+      "context_rows_sha256": "ca503ebe28755fe41c4350c2091a5d54763ccd593716aeea7a2d20f3386a865e",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:a8ca97ac17bd87569a62c268"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:da1a0a18387e006c7b315b29",
+      "family": "configuration_set",
+      "subject_kind": "source_symbol",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 7293,
+      "set_ids_sha256": "1fec3e07ceb6136b6b55cb54db9e6d7eb9916ba7108b869a3883062ea4de28a2",
+      "context_rows_sha256": "62cd88dd1f18c4cf7e272742b99d75b60b3a0c33f9cabe63e0aa1c81d78e6a97",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0004bb41325f2596022e8de2",
+        "lookup-atom:000754e3d9681145067a9faa",
+        "lookup-atom:000a6e31d8d9a3f3c150d242"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:dbf489ab676966abc058d4a4",
+      "family": "input_set",
+      "subject_kind": "source_symbol",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 7293,
+      "set_ids_sha256": "b40369007217c244d68afbb7f4eac04d4b2cf81a8ec798d4b43d036a340fcc98",
+      "context_rows_sha256": "c697609c2ce037813935799f0093947b606c5046018328d9550c0da58619ad8f",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00067a82e6f643920cdc9ec6",
+        "lookup-atom:00158f0248a29f8f8555086d",
+        "lookup-atom:001af6eabd9eb974a46516e3"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:deb6b5afe2b097f44d7e8a21",
+      "family": "consumer_set",
+      "subject_kind": "recorded_divergence",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 98,
+      "set_ids_sha256": "20af76589ec0f731923e9b858cedeccc8bf5bd6ec79c076374c82c30805156d9",
+      "context_rows_sha256": "beb49abd13e63d11044a64cb48bdb286ba90d76c4fda5c6acbf52d0252e1a2d2",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:019e430029a01267b7010eed",
+        "lookup-atom:0c0ad4824f02f287008a75b2",
+        "lookup-atom:0d6825d2023134f3fb2b2d46"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e17cd845024e2dbc499506f1",
+      "family": "registry_identity_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "02b9104e52708dd09356bcd23dd380d137ba8b098073ce185661db87ccdb7bd4",
+      "context_rows_sha256": "b2bc62b76430adb911d4065d3f27cfb572dcb93badea030ca6a91e0a9e6b504b",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:7996c394b6533d241264b0dd",
+        "lookup-atom:8d769619b02c2dd990f6d9b0",
+        "lookup-atom:af3cf52934146321c34e17cf"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e196d9085194569729f2b2c8",
+      "family": "registry_identity_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "fb3145508b11ba423016cfc8e196b6faaad0878175ea9d5e516676233b26cf2c",
+      "context_rows_sha256": "61027841ebce84194cd3fdc62b637f3415a7a2e82d0ccf24d406274db675ce2a",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:026a5a75dfbadad90418d307",
+        "lookup-atom:091bf0c71f9a8a50f0a46ac0",
+        "lookup-atom:1101898f82f314264b2c7344"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e1c21a7b1a36073c32eb2012",
+      "family": "consumer_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "a7f752664ead2576d4a3b06232e8c4cc22327b03ddf1eadec53c688728d09afc",
+      "context_rows_sha256": "f1e5e71870e95b21cc9e04c7ba3788630addd474a1e80e6e455bbc642870ca39",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00ae5729c9ba7fdbce3329cf",
+        "lookup-atom:0f6dda281ca593ae96644acf",
+        "lookup-atom:104f785355be21d9ead28bee"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e3102ea63ddc5a063c291a01",
+      "family": "evidence_gap_set",
+      "subject_kind": "representation_deprecated",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 4,
+      "set_ids_sha256": "66035dc20cd477a9be6d0b5958552575dcb7d67c12429b1edfc5f1e45602b07d",
+      "context_rows_sha256": "940e8bbb9523257b8856153670d98c1cdfa25dc4ad9a59074ac3a94c4b31e582",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:6102a2e957f54a25b1b44172",
+        "lookup-atom:6550be5ee1174a6d3e8f1ab8",
+        "lookup-atom:b496059f6004447f4e8a3f6e"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e5c3abcec479fed2def89288",
+      "family": "consumer_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "787e12a3564a8b882e86bc79366089d58ed1484b674b7f46f2ccd417e52a493b",
+      "context_rows_sha256": "6f1ccac61adecf4c6eda0fc510aaeb9b700763377df30ef64a1314595abcc62b",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000606c77f0554f7e07ea4e4",
+        "lookup-atom:02b3aac25bbe6e235f9c472d",
+        "lookup-atom:06f4e6d6fe1271bed2fd63b9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e6c947156e18e1e6c279a4bf",
+      "family": "requirement_reader_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "1c04c034e4ef15cdd9fc839a1d7f9fd3daad0cd59c1bb51007adf704c5ea9352",
+      "context_rows_sha256": "2ab70dacf6046c7e3157bfbfebf821ad5b2cdac49a3fb66ba4e3170db05008d2",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:e5b0779d9d41701aef6b8402"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e82ad75d4838f9a99b64f805",
+      "family": "dynamic_surface_inventory",
+      "subject_kind": "source_module",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 803,
+      "set_ids_sha256": "d1b8cd6f46c32c785518c211f8f80a6633bd4acf3618fc6885a78e7b31f7348d",
+      "context_rows_sha256": "7f9e654e8d622078bce827848f6d2c01bd963d2c34ad8d61e0332f8f1ee4456e",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:003fdcae356f2c9716d9ec70",
+        "lookup-atom:01574f6edb6e804960d7e291",
+        "lookup-atom:018a893934ecd3b4b1a6902c"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:e8807ea39d35d7c6bdeaa9be",
+      "family": "boundary_set",
+      "subject_kind": "authority_document",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 6,
+      "set_ids_sha256": "09718a6f152cc66154f981189a61121d7e213a64c39074f73bd1aa56f4eedc99",
+      "context_rows_sha256": "7ea69897690ff14b9a75ddd410e101dc9d2cc702b9ce36ffd94fba1e3701719e",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0e504b417ce05559a777e88a",
+        "lookup-atom:267d8ba0976c21efa1e7bb91",
+        "lookup-atom:74ea3d9d90bb86c9d662dd31"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:ea1731497d625bd48292b337",
+      "family": "term_provenance_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_CHANGED",
+      "count": 1,
+      "set_ids_sha256": "0061d038be392b25193b19e4664e16c676fd6db64e4dfc4e0db26e209c42636a",
+      "context_rows_sha256": "b1030e826966213a24dd75dadbbcfd9c3347d3d192cd4cd08179f47e0172fc1c",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:943cfaf41e2ee383b697e814"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:ea77312f70b265d0f8ffd5c8",
+      "family": "parameter_set",
+      "subject_kind": "ontology_identity",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 362,
+      "set_ids_sha256": "5cb2fad8f4423fcfa0d96e5d11dc94450a913d3897a3e3d68ab404267b835164",
+      "context_rows_sha256": "fbc1b77378a3f1348f977cfa583ecf348848399fc20123f4410d747c9fefc41e",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:015dbe111173ade0faec57ea",
+        "lookup-atom:028ec82f393aac9a33bc9e33",
+        "lookup-atom:046d0c49eac9330e57fc6f6f"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:eb7145aee60b8ad7dcd78a0a",
+      "family": "composed_claim_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "1dbdaeafa41528a6bafe0975674283541d0955e5b4f748383eaaa01bb023b5fe",
+      "context_rows_sha256": "a6c4afa83270faf84ae3a31a44f2d6b8ec79c16910e5c02a13b64557d89dd642",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00ba10f6fa9e81322c502956",
+        "lookup-atom:019fcf789c99cd83e73603d0",
+        "lookup-atom:0375327a5f659075c578e08d"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:eb8a203b60285c288da29106",
+      "family": "loader_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "7046672eebe364cbc618e966041d63999892b733ddede15420048392028228a3",
+      "context_rows_sha256": "144fef2f7a957f59a040410dba8fd41d6e3ed218e843dc160a6f60ec0cf1b480",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0052b7230edec1d6045ab2ad",
+        "lookup-atom:0053dca424c0687ae3053aa2",
+        "lookup-atom:00686e0393ccf8718c168530"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:ebd4c7e2a91bc184962673a0",
+      "family": "schema_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "a4fb7010762f7235668186017ef5a999a84d4ee8f1938757af6392f05cf6cfa1",
+      "context_rows_sha256": "553964bf8225b6012d82fb1afbc2be6f5fec0f77680d8ff04017a2cc81a788da",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00117b0338942a826f5b9160",
+        "lookup-atom:0075ad43a687614f49df8b66",
+        "lookup-atom:00cf1baa8bd3745bafdbe7fc"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:f37a74d55cb164973aadd863",
+      "family": "transformation_set",
+      "subject_kind": "representation_representations",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 87,
+      "set_ids_sha256": "2e20064c2ebf4d36b635d3247bbe471b307bab101327f0f75b6239e3990c6865",
+      "context_rows_sha256": "e91b35d082b63e18727bf60e877056dc1f2e5701e368aa549bc6ea42e7a8969a",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0006bfccaa1e123fcb4e453f",
+        "lookup-atom:00276091423ad13b0776b6d4",
+        "lookup-atom:0135e50ec2ed1dda6cdddb1e"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:f436746d71f43a45669be835",
+      "family": "term_provenance_set",
+      "subject_kind": "design_policy_document_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 562,
+      "set_ids_sha256": "f0000fdfbdd74d8a790e5b6e27f8ddf4d320e9f66d042eea2c36be3d5d3744b5",
+      "context_rows_sha256": "36ba63cfae45b1585f9d0d2e41d86c79aab7abd19ad4bb00e3b92a6b18ed4360",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00100885704cce158c5b9366",
+        "lookup-atom:0135050c200217ac286e43b0",
+        "lookup-atom:01969eeeb26f58c6210e317c"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:f43d9f5805facebd0d8795e7",
+      "family": "divergence_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "b581f1aed53d3b715a1d2a59cd9e5dd94dbc0d74c09488ddc560581f58412731",
+      "context_rows_sha256": "a13870faecebad86fb123dc39dca51569001c7e2288322d6c23642a4867403c1",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:00d2fa53da92dd819f49261c",
+        "lookup-atom:01bf3252c5ff967e87448ebd",
+        "lookup-atom:04881d9a025843dc12bdc3a6"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:f5f52fd64e08ddc77e2a7dd4",
+      "family": "selector_rule_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "f154a004ea8636aae0d0c483ec51549d8f57e2379dc34bf510786e3efa92cd9f",
+      "context_rows_sha256": "fcfd5384de3064e4717f9f12a3736c568748af8dd65aae4a6b5cb864367b23b8",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0287d4f296fc1935f46e5dd4",
+        "lookup-atom:03916d6c833d4567c84fb819",
+        "lookup-atom:04db1fa07ff15183e7d561b9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:f700a68a150056736e6cba7e",
+      "family": "reader_interpretation_binding_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "80962e2b476c80363ffc3f955f828690136bf4a4a5338322beca6ec44dd471c4",
+      "context_rows_sha256": "77a7b557fb4ce1eefe812091435e4577485685e1ae41affeebcbc04897b5603c",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:000997a4980ee72ab8137284",
+        "lookup-atom:00194520d0b90c8ee4844d31",
+        "lookup-atom:008337a9259df30ac188e1a9"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:fae9ef46055c29b47f1958e2",
+      "family": "term_provenance_set",
+      "subject_kind": "declared_consumer_edge",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 12,
+      "set_ids_sha256": "da3794a5f81835850f81ceb9a38ac79eee7a163047fd0dab6722c096086e1f1c",
+      "context_rows_sha256": "6d7f71640be920be3b491e315fdd2f7a5f808d1fd48f0104e5659bfee2370e04",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0a91f1ff9063bb72750127e0",
+        "lookup-atom:3838279d259995f003c8272e",
+        "lookup-atom:53bc6efc8feb830f06772d12"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:fb4fdb2315a280d8a5e4a2ed",
+      "family": "transformation_set",
+      "subject_kind": "declared_consumer_edge",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 12,
+      "set_ids_sha256": "b4ba248533fadb16f997cb44663ff5d60e2c7c20e2203b657306d3d9c859f4b8",
+      "context_rows_sha256": "6e2bbbaa83ce68aeb51bf8d66c9d4761fcaf62ccaa8f36c9f7f1c3b3c70cdfab",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0ca6f626e8cee519d51f2739",
+        "lookup-atom:108bb53811ef6686e1d10838",
+        "lookup-atom:1d1cb548a54420c28f778bf3"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:fc5c1152eb22e270ce6767a9",
+      "family": "executed_evidence_set",
+      "subject_kind": "strategy_source_candidate",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 17,
+      "set_ids_sha256": "295960895932864581460234c2bac19de5f58c8e13bb2b09646512f82f358ef3",
+      "context_rows_sha256": "24f612c2f65697c59a462ccd63e87a78ce86fe53c7783fb13c0d8f11a94c5b54",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:004a8047ba69a08b1886d225",
+        "lookup-atom:01d8dd2a40afafc85abd0f78",
+        "lookup-atom:058a6adacc01fa27bd3ece7c"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:fc655eebcb3c28dedafac2fc",
+      "family": "transformation_set",
+      "subject_kind": "vector_slot",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 79,
+      "set_ids_sha256": "b88ca263d170587047a7a1d486618d38239aea4e49bd25f88063a94e292140ba",
+      "context_rows_sha256": "d7536e8fa7b119c70d32a0e727b406a265fc7e6b5df1ec2552796c0a9a670655",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:02f5a6d655a0d9c4fe8121e7",
+        "lookup-atom:042c425ac51c50a156410ba0",
+        "lookup-atom:05103d6eab8b8221ecc3109c"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:fede6bb416b769b834a2321a",
+      "family": "executed_evidence_set",
+      "subject_kind": "concept",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 69,
+      "set_ids_sha256": "f01554d19fcb1820e5672993ceb9f077102a7e27c687ec9420419bdfd061f42e",
+      "context_rows_sha256": "9e52ee2756b21354a229cdc483f31831d36e12e5df87292c3b5eeb380a20a072",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0d9e4d02ab7c5dd7fa3d0b8f",
+        "lookup-atom:12c64617cdd8a41199f16715",
+        "lookup-atom:139768db2825ddd648456190"
+      ]
+    },
+    {
+      "stratum_id": "lookup-stratum:feffe997a31239da6c3e12cd",
+      "family": "permitted_conclusion_set",
+      "subject_kind": "active_config_leaf",
+      "assertion_condition": "ALWAYS",
+      "source_cohort": "ORIGINAL_MATCH",
+      "count": 1659,
+      "set_ids_sha256": "ccc74d784b8cc63d8fa72ec83cc3cd202038ebbec4068721e803a226d69d5251",
+      "context_rows_sha256": "932b015e37d37275d3a55a6752c72755be951af9af452b55fe8021996ba6090d",
+      "applicability": "PENDING_INDEPENDENT_DECISION",
+      "representative_set_ids": [
+        "lookup-atom:0005ce0271bda7177dd9088d",
+        "lookup-atom:0042ee8d2b8fc75b208fadd3",
+        "lookup-atom:0042f760359dc522f6ba532b"
+      ]
+    }
+  ]
+}

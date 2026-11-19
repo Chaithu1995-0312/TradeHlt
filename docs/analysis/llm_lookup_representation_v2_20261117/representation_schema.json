@@ -1,0 +1,1347 @@
+{
+  "$defs": {
+    "AST": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "AST"
+        },
+        "node_type": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "path",
+        "file_sha256",
+        "kind",
+        "address",
+        "node_type"
+      ],
+      "type": "object"
+    },
+    "FIELD": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "pattern": "^(|/.*)$",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "FIELD"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "path",
+        "file_sha256",
+        "kind",
+        "address"
+      ],
+      "type": "object"
+    },
+    "LOGICAL": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^(LKS|LKA|LKR|LKP|LKREQ|LKD)-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "LOGICAL"
+        },
+        "record_kind": {
+          "enum": [
+            "sentence",
+            "atom",
+            "reader",
+            "policy",
+            "document_requirement",
+            "debt"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "record_kind",
+        "id"
+      ],
+      "type": "object"
+    },
+    "REF": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AST"
+        },
+        {
+          "$ref": "#/$defs/FIELD"
+        },
+        {
+          "$ref": "#/$defs/SPAN"
+        },
+        {
+          "$ref": "#/$defs/REGISTRY"
+        },
+        {
+          "$ref": "#/$defs/LOGICAL"
+        }
+      ]
+    },
+    "REGISTRY": {
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "$ref": "#/$defs/FIELD"
+        },
+        "kind": {
+          "const": "REGISTRY"
+        },
+        "registry_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "registry_kind": {
+          "enum": [
+            "CONCEPT",
+            "FORMULA",
+            "STRATEGY",
+            "EXTERNAL"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "registry_kind",
+        "registry_id",
+        "entry"
+      ],
+      "type": "object"
+    },
+    "SPAN": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "SPAN"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "path",
+        "file_sha256",
+        "kind",
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "atom": {
+      "additionalProperties": false,
+      "properties": {
+        "debt_ids": {
+          "items": {
+            "pattern": "^LKD-[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKA-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "implicit": {
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "atom"
+        },
+        "object": {
+          "$ref": "#/$defs/REF"
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "polarity": {
+          "enum": [
+            "POSITIVE",
+            "NEGATIVE"
+          ]
+        },
+        "predicate_id": {
+          "enum": [
+            "absence_rule",
+            "acceptance_decision",
+            "account_boundary",
+            "activation_status",
+            "affected_assertion_set",
+            "affected_decision_set",
+            "authority",
+            "availability",
+            "boundary_set",
+            "caller_set",
+            "closure_evidence",
+            "comparison_rule_set",
+            "composed_claim_set",
+            "composition_binding_set",
+            "composition_validation",
+            "configuration_set",
+            "conflict_set",
+            "consumer_set",
+            "declared_status",
+            "definition",
+            "dependency_binding_set",
+            "design_set",
+            "direction_rule",
+            "divergence_set",
+            "domain_absence",
+            "domain_direction",
+            "domain_inputs",
+            "domain_state",
+            "domain_time",
+            "domain_units",
+            "dynamic_surface_inventory",
+            "emitter_set",
+            "emitter_variant_binding_set",
+            "entry_rule_set",
+            "equality",
+            "evidence_gap_set",
+            "executed_evidence_set",
+            "execution_boundary",
+            "forbidden_conclusion_set",
+            "implementation_status",
+            "input_set",
+            "intended_rule",
+            "interpretation_contract_set",
+            "loader_set",
+            "mapping_admissibility",
+            "mapping_debt_or_refusal",
+            "match_precedence",
+            "observed_behavior",
+            "open_debt_set",
+            "outcome_claim_set",
+            "output_set",
+            "parameter_set",
+            "parameters",
+            "permitted_conclusion_set",
+            "policy_decision_binding_set",
+            "predicate",
+            "producer",
+            "proof_artifact",
+            "proof_domain",
+            "prose_atom_inventory",
+            "qualifier_set",
+            "reader_interpretation_binding_set",
+            "reason_variant_set",
+            "reconciled_status",
+            "registry_identity_set",
+            "relation_semantics",
+            "requirement_binding_set",
+            "requirement_evidence_set",
+            "requirement_identity_set",
+            "requirement_reader_set",
+            "requirement_set",
+            "requirement_symbol_set",
+            "resolution_status",
+            "responsibility_contract",
+            "schema_set",
+            "scope",
+            "scope_inventory",
+            "scope_verification",
+            "selector_rule_set",
+            "sentence_inventory",
+            "supersession_set",
+            "term_provenance_set",
+            "terminal_authority",
+            "terminal_class",
+            "threshold_rule_set",
+            "timing",
+            "transformation_set",
+            "unit_definition",
+            "verification_method",
+            "warmup"
+          ]
+        },
+        "qualifier_atom_ids": {
+          "items": {
+            "pattern": "^LKA-[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/SPAN"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "sentence_id": {
+          "pattern": "^LKS-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/REF"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "sentence_id",
+        "regions",
+        "subject",
+        "predicate_id",
+        "object",
+        "polarity",
+        "qualifier_atom_ids",
+        "implicit",
+        "debt_ids",
+        "origin_key",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "composition_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "expansion_debt_ids": {
+          "items": {
+            "pattern": "^LKD-[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKBC-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "composition_binding"
+        },
+        "operand_ids": {
+          "items": {
+            "$ref": "#/$defs/operand"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "operator_site": {
+          "$ref": "#/$defs/AST"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "operator_site",
+        "operand_ids",
+        "expansion_debt_ids",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "debt": {
+      "additionalProperties": false,
+      "properties": {
+        "atom_id": {
+          "pattern": "^LKA-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^LKD-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "debt"
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remedy_action": {
+          "enum": [
+            "EXTRACT_FUNCTION",
+            "REGISTER_CONCEPT",
+            "REGISTER_EXTERNAL_TERM",
+            "RESOLVE_READER",
+            "SPLIT_ATOM",
+            "REVIEW_BOUNDARY",
+            "RECONCILE_SOURCE",
+            "DEFINE_PREDICATE"
+          ]
+        },
+        "remedy_targets": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "sentence_id": {
+          "pattern": "^LKS-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "OPEN",
+            "PAYMENT_REQUESTED",
+            "PAID"
+          ]
+        },
+        "term": {
+          "$ref": "#/$defs/SPAN"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "sentence_id",
+        "atom_id",
+        "term",
+        "remedy_action",
+        "remedy_targets",
+        "state",
+        "receipt_id",
+        "origin_key",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "decoded": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/FIELD"
+        },
+        "value_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "value_type": {
+          "enum": [
+            "str",
+            "int",
+            "float",
+            "bool",
+            "NoneType",
+            "dict",
+            "list",
+            "date"
+          ]
+        }
+      },
+      "required": [
+        "ref",
+        "value_type",
+        "value_sha256"
+      ],
+      "type": "object"
+    },
+    "dependency_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "configuration": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKBD-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "dependency_binding"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "source": {
+          "$ref": "#/$defs/AST"
+        },
+        "target": {
+          "$ref": "#/$defs/AST"
+        },
+        "timing": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "transforms": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "enum": [
+                  "ONCE",
+                  "LOOP_SITE"
+                ]
+              },
+              "site": {
+                "$ref": "#/$defs/AST"
+              }
+            },
+            "required": [
+              "site",
+              "mode"
+            ],
+            "type": "object"
+          },
+          "minItems": 0,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "source",
+        "target",
+        "roles",
+        "transforms",
+        "timing",
+        "configuration",
+        "conditions",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "document_requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptance": {
+          "const": "NOT_ASSESSED"
+        },
+        "assessment_obligation_ids": {
+          "items": {
+            "pattern": "^lookup-atom:[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKREQ-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "document_requirement"
+        },
+        "modality": {
+          "enum": [
+            "MUST",
+            "MUST_NOT",
+            "SHOULD",
+            "SHOULD_NOT",
+            "MAY"
+          ]
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "primary_atom_id": {
+          "pattern": "^LKA-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "sentence_id": {
+          "pattern": "^LKS-[0-9a-f]{24}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "sentence_id",
+        "primary_atom_id",
+        "modality",
+        "assessment_obligation_ids",
+        "acceptance",
+        "origin_key",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "emitter_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "$ref": "#/$defs/AST"
+        },
+        "emitter_site": {
+          "$ref": "#/$defs/AST"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKBE-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "emitter_binding"
+        },
+        "match_mode": {
+          "$ref": "#/$defs/decoded"
+        },
+        "pattern_class_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pattern_entry": {
+          "$ref": "#/$defs/FIELD"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "terminal_authority": {
+          "$ref": "#/$defs/decoded"
+        },
+        "variant_representation": {
+          "const": "STATIC_EMITTER_TO_PATTERN_CLASS"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "variant_representation",
+        "emitter_site",
+        "branch",
+        "pattern_entry",
+        "match_mode",
+        "terminal_authority",
+        "pattern_class_id",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "operand": {
+      "additionalProperties": false,
+      "properties": {
+        "occurrence": {
+          "$ref": "#/$defs/AST"
+        },
+        "value": {
+          "$ref": "#/$defs/REF"
+        }
+      },
+      "required": [
+        "occurrence",
+        "value"
+      ],
+      "type": "object"
+    },
+    "policy": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_atom_id": {
+          "pattern": "^LKA-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "authority": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKP-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "policy"
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "anchor_atom_id",
+        "authority",
+        "origin_key",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "policy_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "conclusion_atom_id": {
+          "pattern": "^LKA-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "decision_site": {
+          "$ref": "#/$defs/AST"
+        },
+        "disposition": {
+          "enum": [
+            "PERMIT",
+            "FORBID"
+          ]
+        },
+        "id": {
+          "pattern": "^LKBP-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "policy_binding"
+        },
+        "policy_id": {
+          "pattern": "^LKP-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "scope": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "policy_id",
+        "decision_site",
+        "conclusion_atom_id",
+        "disposition",
+        "conditions",
+        "scope",
+        "authority"
+      ],
+      "type": "object"
+    },
+    "reader": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKR-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "reader"
+        },
+        "origin": {
+          "$ref": "#/$defs/AST"
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "selectors": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "version_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "origin",
+        "selectors",
+        "configuration",
+        "origin_key",
+        "version_sha256",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "reader_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "activation": {
+          "items": {
+            "$ref": "#/$defs/value"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "configuration": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKBR-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "reader_binding"
+        },
+        "position_or_key": {
+          "$ref": "#/$defs/value"
+        },
+        "quantity": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/REGISTRY"
+            },
+            {
+              "$ref": "#/$defs/unresolved"
+            }
+          ]
+        },
+        "reader_id": {
+          "pattern": "^LKR-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "reader_version_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "timing": {
+          "items": {
+            "$ref": "#/$defs/value"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/value"
+          },
+          "minItems": 0,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "reader_id",
+        "reader_version_sha256",
+        "quantity",
+        "position_or_key",
+        "units",
+        "timing",
+        "configuration",
+        "activation"
+      ],
+      "type": "object"
+    },
+    "requirement_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/REF"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKBQ-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identities": {
+          "items": {
+            "$ref": "#/$defs/REGISTRY"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "implementation_state": {
+          "const": "NOT_ASSESSED"
+        },
+        "kind": {
+          "const": "requirement_binding"
+        },
+        "reader_ids": {
+          "items": {
+            "pattern": "^LKR-[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "requirement_id": {
+          "pattern": "^LKREQ-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "symbols": {
+          "items": {
+            "$ref": "#/$defs/AST"
+          },
+          "minItems": 0,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "requirement_id",
+        "symbols",
+        "identities",
+        "reader_ids",
+        "implementation_state",
+        "conditions",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "sentence": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "boundary_state": {
+          "enum": [
+            "CANDIDATE",
+            "REVIEWED"
+          ]
+        },
+        "debt_ids": {
+          "items": {
+            "pattern": "^LKD-[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKS-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "sentence"
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/SPAN"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "sentence_mode": {
+          "enum": [
+            "EXPLICIT",
+            "IMPLICIT"
+          ]
+        },
+        "unit_kind": {
+          "enum": [
+            "PARAGRAPH",
+            "HEADING",
+            "LIST",
+            "TABLE",
+            "CODE",
+            "HTML",
+            "MIXED"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "regions",
+        "sentence_mode",
+        "unit_kind",
+        "boundary_state",
+        "boundary_receipt_id",
+        "origin_key",
+        "debt_ids",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "term_provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "atom_id": {
+          "pattern": "^LKA-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "debt_ids": {
+          "items": {
+            "pattern": "^LKD-[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "minItems": 0,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^LKPT-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "identity_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "implicit": {
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "term_provenance"
+        },
+        "origin_key": {
+          "type": "object"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/SPAN"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "semantic_status": {
+          "const": "UNASSESSED"
+        },
+        "sentence_id": {
+          "pattern": "^LKS-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "target": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/REF"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "term_role": {
+          "enum": [
+            "SLOT_NAME",
+            "CONCEPT_ID",
+            "STRATEGY_ID",
+            "FORMULA_ID",
+            "CONFIG_PATH",
+            "CODE_SYMBOL",
+            "OPERATOR",
+            "QUANTIFIER",
+            "TEMPORAL_SELECTOR",
+            "DIRECTION",
+            "UNIT",
+            "POLICY_LABEL",
+            "DOMAIN_TERM",
+            "OTHER"
+          ]
+        },
+        "tier": {
+          "enum": [
+            "CODE_AST",
+            "CONCEPT_REGISTRY",
+            "FORMULA_REGISTRY",
+            "STRATEGY_REGISTRY",
+            "EXTERNAL_REGISTRY",
+            "USER_DECLARATION",
+            "MODEL_PRIOR_DEBT",
+            "UNRESOLVED"
+          ]
+        },
+        "version": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "semantic_status",
+        "sentence_id",
+        "atom_id",
+        "regions",
+        "implicit",
+        "term_role",
+        "tier",
+        "target",
+        "debt_ids",
+        "version",
+        "origin_key",
+        "identity_receipt_id"
+      ],
+      "type": "object"
+    },
+    "unresolved": {
+      "additionalProperties": false,
+      "properties": {
+        "debt_id": {
+          "pattern": "^LKD-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "state": {
+          "const": "UNRESOLVED"
+        }
+      },
+      "required": [
+        "state",
+        "debt_id"
+      ],
+      "type": "object"
+    },
+    "value": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AST"
+        },
+        {
+          "$ref": "#/$defs/SPAN"
+        },
+        {
+          "$ref": "#/$defs/decoded"
+        },
+        {
+          "$ref": "#/$defs/REGISTRY"
+        },
+        {
+          "$ref": "#/$defs/unresolved"
+        }
+      ]
+    }
+  },
+  "$id": "urn:lookup-assessment:representation:v2.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/sentence"
+    },
+    {
+      "$ref": "#/$defs/atom"
+    },
+    {
+      "$ref": "#/$defs/debt"
+    },
+    {
+      "$ref": "#/$defs/reader"
+    },
+    {
+      "$ref": "#/$defs/policy"
+    },
+    {
+      "$ref": "#/$defs/document_requirement"
+    },
+    {
+      "$ref": "#/$defs/composition_binding"
+    },
+    {
+      "$ref": "#/$defs/dependency_binding"
+    },
+    {
+      "$ref": "#/$defs/emitter_binding"
+    },
+    {
+      "$ref": "#/$defs/policy_binding"
+    },
+    {
+      "$ref": "#/$defs/reader_binding"
+    },
+    {
+      "$ref": "#/$defs/requirement_binding"
+    },
+    {
+      "$ref": "#/$defs/term_provenance"
+    }
+  ]
+}

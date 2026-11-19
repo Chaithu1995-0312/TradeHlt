@@ -148,235 +148,28 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Schema 11.0: seven vector slots carry the common meaning of their names (user: semantic equivalence is a hard constraint, no parity needed, one update, go ahead with all rules) — F-133
-Decision/Output: Three earlier commits landed first (ef2fc889, d70fd892, 7ceb6a4c; floor 973 passed on the two governed ones; the first attempt was refused by the session-log cap and the log was rotated). Then the alignment. CODE: new `src/features/structure_events.py` (FM-306 structure_break_event = transition of the FM-057 state, FM-307 structure_bias, FM-308 break_of_structure, FM-309 change_of_character, FM-310 level_retest_flag, FM-311 retest_depth); `structure_sequence.swing_sequence_extreme_states` (FM-304 / FM-305 higher_high / lower_low as swing-sequence states); `derived_math.retest_depth_level`; `features/smc/mitigation.py` rewritten as the failure-swing order block (FM-312 / FM-313), the old body-zone code moved unchanged to `features/smc/ob_body_zone.py` (FM-078 / FM-100); `feature_pipeline` and the online twin `causal_structure_series` both call the shared functions; `SCHEMA_VERSION` 10.0 -> 11.0 (79 slots, same names and order); `bar_structure_snapshot._choch_block` no longer recomputes FM-083 from a slot that is now an event; meaning plane: MKT-C01 reads `_close_beyond_swing`, MKT-Z05 calls the body-zone finder, C7 comparators for slots 22 / 47 written for MKT-E02 / MKT-E13. REGISTRY: ontology FM-304..313 added with `semantics.common_meaning`, FM-055/056/057/083/095/078/100 retired from the vector (definitions kept); concept MKT-Z07 mitigation_block added, MKT-E02 / MKT-E13 gained producers, divergences given `decided_in` + `resolution`; REP shard re-pointed (22 -> MKT-E02, 47 -> MKT-E13, 51 -> MKT-Z07; higher_high / lower_low to `unmapped`, pin updated); fm_review_ledger name overlaps; schema_version_registry + storage-contract marker; identity tokens; feature_pipeline.py source pins re-pointed; definition pages regenerated. READER REVIEW (user instruction): S10 read higher_high / lower_low as the bar trading beyond the swing; it now reads the sweep direction (`liquidity_sweep` sign). CORRECTIONS to what I told the user before coding: no new slots (higher_low / lower_high already existed as FM-121 / FM-122); the breaker needed no change; the resolver's internal retest_flag keeps its rule. CHECKS: `tests/test_structure_events.py` (rules, one break definition vs the zone finder, batch = twin, slot binding) passes; validate_registry [] ; semantics validate_all [] ; review ledger [] ; GREEN_FLOOR run on the changed tree: 966 passed, 2 failed, 5 errors — the 5 errors were my derived-math fixture (fixed, 9/9), the 2 failures are in files I did not write (`docs/governance/change_contracts.json` count 25 vs 24; `src/retrieval/session_chunking.py` has a syntax error and trips the corpus-read lint) — ANOTHER SESSION IS WRITING IN THIS TREE (files stamped 2026-11-17 00:38-01:32: `src/retrieval/session_*.py`, `src/retrieval/config.py`, a `CH-session-rag-ingest-20261117` manifest). Slice measurement (last 3,000 rows of data/mt5/XAUUSD_M15.csv, 2,922 after warmup): 296 break events = 164 continuation + 132 reversal; level retest active on 48.7% of bars; mitigation block present on 54.0%.
-Belief Update / ROI / Goal: Goal: a feature vocabulary the user can combine into strategies without name traps. Belief: the seven names now state what the code computes, with one break definition under BOS, CHoCH, retest and the zone finders; the repo's own concept registry already held the common CHoCH (MKT-E13) without a producer, so the gap was a missing binding more than a missing idea. Knowledge ROI: medium (no edge claim; counts only). Action: commit once the tree's floor is green; do not touch the other session's files.
-Later the same turn: (a) user instruction — S10 must read a key whose meaning equals its rule; done (sweep direction), strategy tests 286 passed, 2 failed in `test_epic84_lf_strict.py` (pip value for an unknown pair, code not touched; not checked against HEAD, UNVERIFIED as older). (b) FM-055 / FM-056 stay computed as the non-vector columns `high_beyond_swing_high` / `low_beyond_swing_low`, and the independent swing oracle (`tests/helpers/fc1a_swing_oracle.py`) compares against those and `close_beyond_swing`. (c) Wider run of the 100+ test files that name a changed slot: 366 failed / 1810 passed; the frequent error messages do not name this change (lambda arity, dict compares in `test_gd004_gd005_identity_closure.py`, missing calendar, PermissionError, resolver `retest_flag_e01` supply); the ones that did name it were fixed (derived-math fixture, oracle parity, sweep-mode retest test, integration checks). The rest were NOT separated against HEAD (stashing was unsafe with another session writing) — UNVERIFIED as pre-existing. Known stale after this change and not repaired: `scripts/analysis/feature_dag_structural_certification.py` and its test certify FM-055/056/057 by slot name; `tests/test_resolver_metadata.py` / `tests/test_feature_surface_query.py` pin stateful-name sets. (d) FINAL GREEN_FLOOR on the finished tree: 971 passed, 2 failed, 4 skipped — both failures are the other session's files (`change_contracts.json` 25 vs 24; `src/retrieval/session_chunking.py` syntax error in the corpus-read lint). Nothing committed: the commit hook runs the same floor on the whole working tree.
-Open Questions: who is running the session-RAG change, and when will it be floor-green (the commit hook runs the floor on the whole working tree); whether to align the resolver's retest_flag, add once-per-level break consumption, and bind MKT-E14; effect on trades is UNMEASURED (no backtest run).
-Next Step: user decision on committing while the other session's files are red; then a short XAUUSD window backtest on schema 11.0.
+Date: 2026-11-19T22:36:24+05:30
+Topic: Review conditional Claude harness behavior
+Decision/Output: Review complete; four risks recorded in indexed HTML artifact: authority conflict, broad trigger lookups, missing role links and absent live read-trace evidence. 68 tests passed; bounded-session-log check failed (58 entries observed). Core links 59/59 resolve; detail links have four missing targets. Harness instructions left unchanged.
+Belief Update / ROI / Goal: Goal: reliable minimal-context behavior. Structural validity is established in checked areas; actual conditional-loading behavior remains unverified.
+Open Questions: Reconcile documented conflicts and perform live scenario/read-trace evaluation.
+Next Step: Apply focused harness/document repairs, then measure actual Claude behavior.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: User said "Continue"; recheck of the commit blocker
-Decision/Output: No code change. At 07:58 the two floor tests still fail (`tests/test_construction_protocol.py::test_contracts_registry_wellformed`, `tests/test_corpus_read_lint.py::test_floor_is_green`). Cause unchanged and not from this session: `docs/governance/change_contracts.json` (uncommitted edit, 25 classes vs the test's 24) and untracked `src/retrieval/session_chunking.py` (syntax error at line 160), last written 01:22-01:32, so that session appears to have stopped mid-change. The schema 11.0 change is complete in the working tree and uncommitted; the pre-commit hook runs the same floor on the whole tree, so a normal commit is refused until those files are finished, moved, or the hook is skipped by the user's explicit choice.
-Belief Update / ROI / Goal: Goal: land schema 11.0 without touching another session's work. Belief: the blocker is an abandoned or paused change, not this one. Knowledge ROI: low. Action: ask the user which way to commit.
-Open Questions: finish / park the session-RAG files, or commit with the hook skipped?
-Next Step: user decision.
+Date: 2026-11-19 IST
+Topic: Codex test baseline continued: all folders except flow_review measured; failures recorded
+Decision/Output: Reviewed 164 files in the 30 remaining test folders; 143 run with coverage in 4 parallel groups: 1,642 passed, 36 failed, 3 skipped (one is an expected failure), 1 collection error (tests/inout/test_inout-1.py imports missing inout.config). Slow list (own profile): test_representation_registry, test_metrics_oracle_parity, test_reference_interpreter_e2e, plus earlier test_replay_determinism and test_structural_profiles; 20 more held back by the static review. Every failure from the Claude-run batches is recorded, not repaired, in baseline-failures.jsonl (Codex folder; 364 rows total, 36 + 1 collection error from this batch). Merged coverage 55,225/178,836 statements (30.88%), 14,331/57,118 branches. Tracker updated (backup progress.json.before-claude-rest). Static review missed one heavy file because its data path is built in parts.
+Belief Update / ROI / Goal: Goal: know what existing tests cover before writing new ones. Belief: existing tests exercise about 31 percent of statements; failures cluster in a few stale fixtures and sealed-source bindings. Knowledge ROI: medium. Action: flow_review and the slow/held files are the remaining measurement; repairs need separate authorization.
+Open Questions: repair the stale S1-S9 lot-size stubs; plan flow_review (404 files, shared replay setup); commit Codex's uncommitted work.
+Next Step: user decides.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Schema 12.0 - audit of active FM entries against common trading meaning; two renames and one re-rule (F-134)
-Decision/Output: Audit of 164 active FM entries found about 9 not aligned. User approved plan: `trend_strength_z` -> `ma_slope_z` (FM-064) and `liquidity_pressure_score` -> `liquidity_proximity_score` (FM-026), values unchanged, old names decode through `SCHEMA_V11_ALIASES`; `sideways` = range-bound, FM-314 (FM-123 retired from the vector). By-position check on 2,922 XAUUSD bars against committed 11.0: only slot 74 differs; sideways 42.3% -> 22.3% (583 bars 1 -> 0, none 0 -> 1). `atr` rename (FM-041, ATR/close under an ATR name) deferred: about 230 files and the key means absolute ATR on the CRT-engine rail.
-Belief Update / ROI / Goal: Goal: slots that mean what their names say. Belief: renames are cheap where the token is unique and expensive where one word is used for two quantities. Knowledge ROI: high. Action: floor run, then commit explicit paths.
-Open Questions: do the `atr` rename as its own change, or leave it documented?
-Next Step: floor result, commit, user decision on `atr`.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Schema 13.0 - slot `atr` renamed `atr_relative` by rail; ZoneGate decodes value-preserving renames (F-135)
-Decision/Output: User approved the plan (name `atr_relative`, bare `atr` = price-unit ATR and not an alias of FM-041, work by rail with a guard test). FM-041 renamed in place; pipeline column and the canonical readers (planner, gate intelligence, live feature store/hook/feeder, strategies, engines, msip, regime cluster, training, research adapters, DAG/certification scripts) re-pointed; CRT-engine, trade-record and BitNet legacy6 inputs keep `atr`. `eqh_level`/`eql_level` registry dependency corrected to `atr_absolute`. `tests/test_atr_name_guard.py` pins the 22 files that may still use the literal key. By-position check on 2,922 XAUUSD bars: all 79 slots identical. Found: the live ZoneGate refuses a registry naming absent features, and the local git-ignored registry names the old names, so the 12.0 renames had already broken its load; `engines/live_engine.py` now decodes SCHEMA_V11/V12 renames and still refuses every other absent name. Test comparison against a copy of the committed tree: remaining differences are environment-dependent (permission-denied dir at repo root, CRLF source-hash binding, equation-doc card count, stale resolver fixture), not this change.
-Belief Update / ROI / Goal: Goal: slots that mean what their names say. Belief: a rename is only safe if each reader is classified by which rail feeds it, and a name pinned in a model artifact needs a decode path. Knowledge ROI: high. Action: governance floor, commit explicit paths.
-Open Questions: remap or retrain the zone registry itself? Wilder vs simple-average ATR stays a recorded variant.
-Next Step: floor result and commit.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Discussion - ZoneGate rename decode (F-135), verified against files and tests
-Decision/Output: Verified: active config points at `models/zone_registry_v4_2026_07.json` (git-ignored by `/models/*`), whose feature_order names `trend_strength_z`, `atr`, `liquidity_pressure_score`; the staged `live_engine.py` decodes them via SCHEMA_V11/V12 aliases and still refuses the v3 `models/zone_registry.json` (macd_hist, wick_size). Corrections: (1) a test DID catch the break - `test_registry_feature_order_matches_live_schema_today` fails now locally on those 3 names (raw-name check, not decoded); it skips in CI because the file is git-ignored. (2) `test_schema_is_v4` fails on a stale version pin (9.0 vs 13.0), unrelated. Zone tests: 2 failed / 27 passed. Hazard: decode lets a live name win over the alias, so if a future slot is named bare `atr` (FM-074, price units) a v12 registry would silently read price-unit ATR; decoding should key on the registry's own schema_version. No files changed except this log.
-Belief Update / ROI / Goal: Goal: the live gate starts and scores the trained quantities. Belief: tests that skip when a git-ignored artifact is absent never guard CI; a name-based decode is safe only while old names are never reused. Knowledge ROI: medium. Action: user decides on the three follow-ups.
-Open Questions: update the pinning test to the decoded order, or remap the artifact? Key decode on registry schema_version?
-Next Step: user decision.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: LLM lookup closure design
-Decision/Output: Created docs/implementation_plan/llm-lookup-closure-contract-2026-11-17.md and governance manifests. Documentation checks: 17 passed, 1 warning. Completion validation blocked by existing source/config changes. Instruction files were not replaced.
-Belief Update / ROI / Goal: Goal: 100% evidenced lookup closure. Open debt must remain in the denominator.
-Open Questions: Implementation decisions are listed in the document.
-Next Step: Review the contract, then inventory required assertions.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Lookup closure contract review and assertion inventory
-Decision/Output: Recorded 11 review findings and generated 11,264 candidate subjects with 26,254 unassessed obligations. Documentation checks: 17 passed; inventory integrity passed. Whole-workspace completion blocked by existing changes.
-Belief Update / ROI / Goal: Goal: 100% evidenced lookup closure. Enumeration does not certify meaning.
-Open Questions: Ten scope gaps and denominator review remain open.
-Next Step: Register assertion classes and atomize the candidate obligations before freezing the denominator.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Test organization — P0 baseline, P1 pilot, P4 navigation (CH-test-organization-pilot-20261117)
-Decision/Output: Static scan of the 562 root test modules (50 carry other sessions' uncommitted edits; every module has some literal-path reference, mostly historical). Moved 6 isolated research.zone_mapping tests to tests/research/ unchanged; 8 collected / 8 passed before and after, node IDs identical after prefix normalization. Updated 6 rows in docs/CODEBASE_SEMANTIC_NAMES.md. Added tests/README.md; corrected docs/reference/testing.md (file count, pythonpath ".", root conftest fixtures, CI exists). Record: docs/implementation_plan/test-organization-migration-record.md. Doc floors 17 passed; impact APPROVED; completion BLOCKED by other concurrent src/config work only.
-Belief Update / ROI / Goal: Goal: tests findable by subsystem. Belief: most root tests are tied to active path consumers (GREEN_FLOOR, ownership-matrix builders, geometry census), so batches must update those in the same change; tests/governance/ and tests/semantics/ are directory selectors in GREEN_FLOOR, so moving tests there changes the gate. Action: pick P2 batches by consumer set, not by name.
-Open Questions: No change class covers test relocation (DOCUMENTATION_ONLY used as the guard; change_contracts.json has another session's edits). Exhaustive ownership + full collection baseline still needed per P2 batch.
-Next Step: P2 batch selection once the concurrent uncommitted test edits are committed.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Assertion classes and requirement atomization
-Decision/Output: Registered 13 lookup assessment classes; decomposed 26,254 obligations into 104,085 unique atomic requirements. Structural checks and eight negative controls passed. Whole-workspace completion remains blocked by existing changes.
-Belief Update / ROI / Goal: Goal: 100% evidenced lookup closure. Structural atomization does not certify semantic completeness.
-Open Questions: Independent decomposition review, applicability, set expansion and scope gaps remain open.
-Next Step: Review template completeness and expand set-valued requirements before freezing the denominator.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Lookup template review and set expansion
-Decision/Output: Reviewed 55 template groups; amended 36 and expanded 64,255 source-linked candidate members. Artifact audit and eight negative controls passed. Whole-workspace completion remains blocked by existing changes.
-Belief Update / ROI / Goal: Goal: 100% evidenced lookup closure. Source observations do not certify semantic membership.
-Open Questions: 53,524 collection requirements unresolved; independent signoff, sentence atoms, applicability and scope gaps remain open. Denominator NOT_FROZEN.
-Next Step: Establish finite universes for unresolved collection families, then obtain independent completeness and applicability decisions.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Schema 13.0 committed (d8c486a4)
-Decision/Output: Committed the atr -> atr_relative rename with the hook floor at 973 passed / 0 failed after fixing decision-chain source pins, an FM-041 self-alias, three geometry-census occurrence ids (reviewed adjudications carried over), three review-ledger records and a definition page. Committed with an explicit path list because another session had staged six test-file moves and edited this log; those stay untouched and uncommitted.
-Belief Update / ROI / Goal: Goal: slots that mean what their names say. Belief: all four named slots are now aligned; trade effect unmeasured. Knowledge ROI: medium. Action: report.
-Open Questions: remap or retrain the local zone registry; run a backtest on schema 13.0.
-Next Step: user decision.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Pilot committed (65ed96ad); FRC-401 hybrid_alpha fix; session log rotated; remaining non-Codex batches committed
-Decision/Output: User: commit the pilot and every non-Codex change, then "fix the hybrid_alpha retrieval failure too". 7518e3ea removed hybrid_alpha/structural_boost from RetrievalConfig while VectorStore.hybrid_search still reads them (AttributeError; 2 red tests in test_retrieval_pipeline, pinned by strict xfail FRC-401). Restored both as required fields with the literals that ran before (0.7 / 1.5) in build_default_config; FRC-401 xfail removed (precedent c9a0c8c0). TestVectorStore + FRC-401/403 pass. Batch-1 commit was refused by the hook: 32 log entries > 30 cap; rotate_session_log.py archived 12 (2026-11-15..16). test_epic84_lf_strict pip-value reds (2) are pre-existing and unrelated. Five files that differ only in line endings were not committed; userinvestigation parquet results left out (generated data).
-Belief Update / ROI / Goal: Goal: retrieval works on its declared config. Belief: the optional dense path had been broken since 7518e3ea; lexical path unaffected. Knowledge ROI: low-medium. Action: done.
-Open Questions: session-RAG ingest is committed but unfinished (manifest promises truth_tier/retriever/claude_integration edits and two test files that do not exist).
-Next Step: finish or park session-RAG ingest.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: F-131 live FeatureStore level book carried across bars; training/live parity probe ported from origin/claude/happy-carson-hkmu2c
-Decision/Output: Merge review of the remaining unmerged branches for semantic alignment (user: hard constraint). happy-carson feature_contract.py, model contract gates and consumer_graph.py NOT ported: features/semantic_equivalence.py (ontology contract, evaluate_artifact_binding, require_artifact_compatible on Gaussian/BitNet/TradeNet loads) already covers them and a second contract hash would be split-brain; causal swings/vol regime already present (FC1-A). Ported only scripts/analysis/training_live_parity.py (SCR-535), adapted to corpus_store, schema v8 and feeder v3/v5 aliases, live store warmed with the batch warm-up bars, session compared through the FM-052 encoder. It found a real divergence: live FeatureStore rebuilt the nearest-active-level book (FM-025/026) from its 1,000-bar ring and forgot still-active older levels (9 of 2,922 XAUUSD bars). User authorized the fix. FeatureStore now carries LiveSweepState in both sweep modes, computes FM-025/026 via causal_structure.liquidity_from_levels (shared with the batch series), and gains warm(). XAUUSD M15 last 3,000 bars: 10 -> 0 of 79 features differ. Floor tests/test_training_live_parity.py 4 passed. 19 reds in the touched-area test files are all pre-existing (same set on HEAD 3e6866c8, replay-cert checked by swapping HEAD sources back). feature_math_lint NEW 0.
-Belief Update / ROI / Goal: Goal: live trades on the same feature meanings the models were trained on. Belief: live liquidity features silently diverged from batch once a level outlived the ring; now equal on the measured window. Knowledge ROI: high (latent live/paper defect, no backtest impact). Action: keep the probe as the alignment gate for the live boundary.
-Open Questions: before the first sweep batch publishes candles_since_sweep as NaN (F-128) while live LiveSweepState publishes 0.0 (pre-existing reds in tests/test_e01_sweep_semantics.py) - which side is intended; encode_session_ordinal maps numpy integer scalars to -1; feature-layer freeze pin has drifted on all 9 pinned files (pre-existing); live hook startup does not call FeatureStore.warm() yet.
-Next Step: user decision on the candles_since_sweep before-first-sweep meaning; wire warm() into live startup if wanted.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: F-131 follow-up: user decisions recorded; session encoder accepts numpy integers
-Decision/Output: User decisions recorded in docs/current-findings.md F-131 and memory: (1) candles_since_sweep before the first sweep is PENDING IMPLEMENTATION - batch NaN (F-128) vs live 0.0 left as is; to be calculated later with probabilities/permutations over numeric possibilities on the GPU route; (2) live is a continuation of the backtest and may consume values from available history (warm() startup wiring not done); (3) tests fixed at last. Defect fixed: features.session_classifier.encode_session_ordinal returned -1 for numpy integer scalars (batch int8 FM-052 column) while the same Python int encoded correctly; now accepts numbers.Real, booleans/None/out-of-domain still -1. Probe workaround removed. Session-area tests: same 5 pre-existing reds on HEAD and after (calendar attrs / broker_static config), 165 passed.
-Belief Update / ROI / Goal: none (mechanics + recorded decisions).
-Open Questions: live startup wiring of FeatureStore.warm(); candles_since_sweep GPU calculation; pre-existing reds deferred to the end.
-Next Step: as the user directs.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: F-132 merge of the three unmerged phase changes found in other worktrees (user: "All 3")
-Decision/Output: (1) wp85-lf CH-crt-canonical-ema-20261021 hand-ported onto the current engine (git apply --3way; engine conflicts resolved by hand; docs/registry conflicts: both-sides-kept for added sections, our text kept where both edited): CRT soft confirmation consumes canonical FM-043/FM-044 via BarFeatureFrame/EngineState.bind_canonical_emas, no local EMA recurrence, missing/non-finite EMAs reject; BEHAVIOUR CHANGE. Measured decision-input size (scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py, SCR-536, XAUUSD M15 last 3,000 bars): spread sign agrees with old EMA(2/5) on 66.6% of bars, mean f_mom 0.14 -> 0.23-0.26. No active-config backtest ledger comparison (full-corpus runs barred; a window-limited run was not possible: no slice option, the W2026-09-21 corpus record lacks a clock identity, the old tree lacks the data files). Decision-chain producer pins (77) and 3 source-surface hashes re-stamped. The wp85-lf completion manifest was NOT copied (stale repo_state_hash); the impact manifest was. (2) fundednext-flow stop-gap fills (SEM-016 adverse fill on the research route) applied; 44 tests pass. (3) crt-equation-candidate handover levels were already in semanticos_impl (20f9458d); regression test added. Rest of the worktrees reviewed: already merged, stale, or experiments (claude-s1/s2 ACTIVE_VERSION switch deliberately not taken).
-Belief Update / ROI / Goal: Goal: one flow, one meaning per measurement. Belief: CRT confirmation momentum and the feature layer now read the same EMA; the change is large at input level and its trade effect is unknown. Knowledge ROI: high. Action: measure the ledger effect before relying on the new confirmation scores.
-Open Questions: ledger/trade effect of canonical EMA on the active config; pre-existing reds (decision-chain registry/audit 7, geometry census, knob triage, e01 sweep, freeze pin); stashes not reviewed; nothing pushed.
-Next Step: user decision on how to measure the ledger effect (slice option or clock-identity record for a short corpus).
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: Active account switched C -> D (user: "Account D funded next is final"); tests isolated from the operator's kill-switch file
-Decision/Output: (1) Active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11: capital_management.active_account "C" -> "D"; accounts.D added (FundedNext Stellar 2-Step 6K Phase 1: target $480, daily loss $300, max loss $600, 5 min trading days, 365 days standing in for no time limit, EAs not allowed, reward share 0.80), same values as configs/research/accounts/account_d_stellar_2step_6k.json. User-side limits copied from C (stop $90 = 0.15 of the trade, min net 0.15, day 4.5%, open risk 1.5%, tax 0.0): ASSUMED until the user confirms them for D. Edited in place (capital_management is outside params; no new version, ACTIVE_VERSION unchanged). Account C stays declared. (2) docs/governance/config_unit_registry.json: 4 unit rows for accounts.D. (3) tests/test_firm_rules.py: the active-account test now expects D and still checks C resolves to the free trial. (4) tests/conftest.py: autouse fixture points core.ultron_risk_gate._KS_STATE_PATH and uat.safety_state.DEFAULT_PATH at a per-test tmp file. Cause: logs/kill_switch_state.json holds an operator halt (trip_ts 2026-11-12, operator local-dashboard-operator); gates built in tests read it and rejected with kill_switch_active, and tests wrote resets and consumer rows into the real file. Measured on 11 account test files: 62 failed / 102 passed before, 2 failed / 233 passed after (12 files, test_dashboard_operations added); real file byte-identical across the run. The halt itself was not cleared. Remaining 2: test_equation_chain walk_cards 10 vs 9 (failed before this session); test_dashboard_operations::test_paper_daily_limit_uses_isolated_risk_state expects a 1% gate limit to reject but the account's 4.5% replaces it (same for C and D; not run before the change, so pre-existing is inferred, not measured). Nothing committed. No backtest run.
-Belief Update / ROI / Goal: Goal: pass the FundedNext account the user will actually buy. Belief: the goal row now reads Phase 1 of Stellar 2-Step ($480 = about 5.3 full wins at $90, no 14-day clock), so trade count per window matters less than under the trial and the binding rules are the two loss limits plus 5 trading days. Knowledge ROI: medium. Action: confirm D's own limits, then pick the pending work that serves D.
-Open Questions: D's stop / daily cap / min-net values (copied from C); Phase 2 and funded stage are not read by any code; firm_rules has no way to say "no time limit" (365 stands in); the operator halt on disk is still set; build_queue has 533 pending stories and no order was given; another session's F-132 work is staged in this checkout.
-Next Step: user confirms D's limits and names which pending group to finish first.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: D's limits confirmed; repeated asks gathered from the typed-message archive for a design/implementation gap discussion
-Decision/Output: User confirmed account D's own limits are the same as C (config comment updated; no value changed). Read the 1,271 substantive hand-typed user messages (July to 16 Nov 2026, from the Claude Code transcripts; 1,941 total, 1,796 after removing repeated long texts) and counted recurring asks by keyword: other-LLM handoff 105 msgs / 39 sessions; update an HTML page or artifact 83 / 42; entry-SL-TP calculation 60 / 33; recap (walk me through, done vs pending) 44 / 33; "I remember we built X" 29 / 20; no defaults or hardcodes 35 / 27; short-window run 35 / 26; single source / duplicate producers 35 / 21; link setup to walk or oracle to find the profitable point 36 / 20; commit only mine / no-verify 28 / 18; run id or which code made the run 23 / 17. Counts are keyword matches, not hand-labelled. Discussion given in chat only; no design, doc or code written for it.
-Belief Update / ROI / Goal: Goal: pass account D. Belief: most repeated work is not missing trading logic; it is missing operating surfaces (short-window run, run record, status, handoff, working commit hook) plus one research loop repeated at least five times with a null each time. The 533-story queue is mostly file-coverage stories and does not target these. Knowledge ROI: high. Action: wait for the user's order of gaps before building.
-Open Questions: which gap first; whether coverage stories are parked; what the edge search should change under D's no-clock rules.
-Next Step: user picks the order.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: Order agreed; coverage stories parked; account D pass odds simulated; backtest CLI gains --start/--end
-Decision/Output: (1) multi_llm/build_queue.jsonl: 130 file-coverage stories set status "parked" (fields parked_from_status + parked_reason added; only those lines rewritten). Kept: "Run/Trace Coverage Spine" (run identity, item 2 of the order) and "Coverage: CI & Governance-Hook Drift Check" (hook, item 3). Queue now 405 pending / 130 parked / 84 done / 12 in_progress / 1 testing / 1 open; queue tests 18/18 pass. (2) core.firm_rules.simulate_pass on account D through the repo's own account_limits_usd (scratch script, nothing written): win +$150 / loss -$88 (2026-11-14 ledger sizes), break-even 37%, 20,000 runs, 3,000 trading days standing in for no time limit. Phase 1 pass / Phase 2 pass / both: p=0.333 30.4% / 39.9% / 12.1%; p=0.37 45.9% / 54.3% / 24.9%; p=0.40 58.9% / 65.1% / 38.4%; p=0.45 77.1% / 79.8% / 61.5%; p=0.50 88.4% / 89.6% / 79.2% (1 trade a day; 3 a day slightly lower). 0% breach in every cell: the own gates stop trading first, so every non-pass is "stuck at the $5,490 floor". (3) New src/data_ingestion/corpus_window.py (derive_window, WindowError): the dashboard Backtest Lab's window rule moved unchanged out of control_plane.backtest_lab_api.prepare_launch, which now calls it. backtest_v2 CLI: --start/--end (both or neither, YYYY-MM-DD, single file only) cut the window into data/slices/ with the parent sidecar, recorded in the run's overrides. One-month XAUUSD run (2026-04-21..05-21): 2,186 rows incl. 78 warmup, 63 s wall, 0 trades; summary firm_goal row reads Stellar 2-Step Phase 1 ($480, 5 days, 365-day period). tests/test_corpus_window.py 6 new; with test_backtest_lab_api 17 pass.
-Belief Update / ROI / Goal: Goal: pass account D. Belief: with no time limit, D is passed by win rate, not trade count. At the measured every-bar 2R rate (~33%) Phase 1 passes 30% of the time and both phases 12%; break-even 37% gives 25%; 45% gives 62%. A real edge of a few points of win rate is worth more than any throughput work. Knowledge ROI: high. Action: short-window runs now take about a minute, so the edge search can iterate.
-Open Questions: the run identity names the slice's sha, not the parent corpus (the parent is only in the slice sidecar and the config dump); governance floor result pending at time of writing; nothing committed.
-Next Step: item 2, one run record naming config, code, data and parent corpus.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: Committed 5bf64a68 (hook ran, floor 973 passed); run manifest gains a provenance block
-Decision/Output: (1) Commit 5bf64a68 on semanticos_impl, 12 files, made with the pre-commit hook running (no --no-verify): green floor 973 passed / 4 skipped in 12m42s. So item 3 (the hook) runs on this machine today; the earlier Python 3.14 failure did not reproduce. (2) backtest_v2 run_manifest.json gains `provenance` (BacktestRunner._run_provenance): code.git_head + code.tree_dirty (same probes as the layer trace header), cli_overrides, and window = parent corpus identity/sha/path + window range + selection rule read from the slice's .parent.json, with sidecar_matches = sidecar bound to the bytes the run read. Outside the CRT seal (seal covers identity + artifacts only). Real windowed run (2026-04-21..05-21): git_head 5bf64a68, tree_dirty true (other sessions' WIP in src/config_layer), parent XAUUSD_MT5_PHASE1_20260521 sha 4d73f5ce.., sidecar_matches true. CLI selection_rule now says "no grid alignment" under htf_clock_basis=calendar (it wrongly said "aligned to the 16-bar grid"; the dashboard's sentence still says that). 3 tests added to tests/test_corpus_window.py. backtest_v2.py hashes re-stamped again in market_ontology.yaml after checking the producers' AST and reference are unchanged; validator [].
-Belief Update / ROI / Goal: Goal: pass account D. Belief: a run can now be traced back to its code commit, its command, and the full corpus behind a window from one file. Knowledge ROI: medium. Action: item 4, one generated status page.
-Open Questions: run_ids still three per run (F-101, recorded not fixed); dashboard selection sentence has the same alignment wording error; tests for this change still running at time of writing.
-Next Step: commit this, then item 4.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: Item 4 — the generated status file (context/02_CURRENT_STATE.md) shows account, queue status and latest runs; regenerated after a month stale
-Decision/Output: Committed 747aa276 (provenance block; hook floor 973 passed). Extended scripts/context/build_context.py (the Compile generator) instead of a new page: 02_CURRENT_STATE now adds the active account and its firm rules (read from the active config), queue counts by status plus every in_progress/testing/open story, and the newest 5 backtest runs under results/ (run id, bars, trades, config, git head, dirty, window parent; from run_manifest.json). Fixed: "Recent SESSION LOG" took the last 5 blocks by file position, but assistant_project.md is not in date order (merged worktrees leave 11-14/11-15 blocks below 11-16 ones), so it showed 11-14 entries; now sorted by the Date field (stable). Labelled NEXT_10_STEPS as queue order, not checked against code. Regenerated all context/*.md (last built 2026-10-18: named v2_htfcrt_2026_08 and branch lane/wp85-la). Context/handoff/pack tests 18 pass.
-Belief Update / ROI / Goal: Goal: pass account D. Belief: one Compile now answers "where are we" (account, active work, latest runs) without re-deriving it each session. NEXT_10_STEPS still lists July stories (STORY-2.x/3.x) that are likely done; the queue's own statuses are stale, so the list is only as good as the queue. Knowledge ROI: medium. Action: item 5 (one candle-to-sized-trade path under D) after the user's go.
-Open Questions: whether to audit the July pending stories against code so NEXT_10 is real; the 5 newest runs carry no git head (made before provenance existed).
-Next Step: commit, then item 5.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: Audit of the 34 July-era pending stories (epics 2-9) against the code
-Decision/Output: Committed c7a9be53 (status file). Audited the 34 stories still pending in epics 2-9 of multi_llm/build_queue.jsonl. Their acceptance criteria only check the story record itself, so each was judged on whether the work it names exists in source. Verdicts written onto each story as audit_2026_11_16 {verdict, evidence}: DONE 8 (2.1 Ultron reads capital_management via AccountRules; 2.3 gate_intelligence wired on the live rail, defects = F-113; 2.4 StrategyOrchestrator runs in backtest since F-126 and EngineRunner reads consensus; 2.5 FusionEngine reads regime_fusion_weights; 3.1-3.4 framework registry, seed, query, report exist) -> status done. SUPERSEDED 1 (2.2: data_ingestion section is now read by historical_fetcher and dashboard_api; removing it would break them) -> status superseded. NOT_DONE 21 (3.5-3.6, 4.1-4.4 domain layer, 5.1-5.4 styles, 6.1-6.5 n8n, 7.1-7.3 Claude gate, 8.2 PortfolioAllocator, 9.3-9.4): files they create do not exist; left pending. UNCLEAR 4 (8.1 no Ultron enable flag exists, Ultron is live-rail only per F-103; 8.3 see below; 9.1/9.2 no checkable condition): left pending. Status file regenerated; NEXT_10_STEPS now starts at STORY-3.5.
-Belief Update / ROI / Goal: Goal: pass account D. Belief: none of the 21 not-done stories touches the account D trade path; they are architecture ideas from July (domain classes, style classes, n8n, Claude gate). Possible TruthConflict: F-008 says drift is detected but not acted on, citing the live hook only; backtest_v2 now pauses entries on HARD drift (feature_monitor.drift_regime_pause_enabled true on the active config) while the live hook still only logs. Not edited; scoping a VALIDATED finding needs the user. Knowledge ROI: medium. Action: user decides whether to park the 21 and whether F-008 gets a rail scope.
-Open Questions: park the 21 not-done July stories; scope F-008 to the live rail.
-Next Step: user decisions, then item 5.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-17 (IST)
-Topic: Design discussion -- one authority for walk/first-touch/time-to-target (forward_walk, multi_tp_walk, timing_reconstructor, ZONE-X)
-Decision/Output: Discussion only, nothing written but this entry. Census: forward_walk imported by 70 files, multi_tp_walk by 38; semantics/trading/outcome.py (TRS-08) already wraps both; reference_walker and gpu/barrier are deliberate twins. Re-implemented walks that import neither kernel: src/replay/timing_reconstructor.py (callers early_invalidation_ab, early_invalidation_exectrade_ab, build_pattern_library; its test is in GREEN_FLOOR), scripts/research/opportunity_scanner.py _simulate, scripts/research/zone_x_o4_gap_study.py stop/target loop; more candidates not read (tools/h4_long_holdout, xau_1009 scripts, excel trace walk_plan_outcome, state_entry/evaluate _walk_synthetic). horizon_excursion has reached_2r but only bars_to_first_1r. DOC_DRIFT found, not fixed: timing_reconstructor docstring says opportunity_scanner shares it; the scanner has its own _simulate (:60). Proposed: one level-touch function beside horizon_excursion, a bar-window time layer (F-098 open time, F-120 UTC), optional print refinement, timing exposed through TRS-08, copies migrated to wrappers with parity proof, old bodies archived.
-Belief Update / ROI / Goal: Goal: one walk authority so research and validation cannot drift. Belief: the kernels already exist and are certified; the drift is in three-plus private copies and in the missing first-touch-time output. Knowledge ROI: medium. Action: wait for user decisions.
-Open Questions: kernels touched or not; migration scope; timing_reconstructor trailing parity; print data source (none found).
-Next Step: user answers the design decisions.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-18 (IST)
-Topic: One walk authority implemented (forward_walk.py) + three walk copies migrated + CLAUDE.md §3.5 lookup
-Decision/Output: User approved the recommended design. forward_walk.py: bar loop moved unchanged into _walk; new walk_prices (explicit price levels, returns PriceWalk: outcome, stop_level, exit_price, gapped), level_touches (exit-agnostic first touch of any R level; bar, index, gap, order vs -1R stop), touch_window (bar -> elapsed window), refine_with_prints (exact time from prints, None = unresolved); horizon_excursion is now a view over level_touches. TRS-08 measure_outcome gains optional touch_levels_r -> Outcome.touches (not identity-bearing). Migrated to walk_prices/level_touches: src/replay/timing_reconstructor.py simulate_with_timing, scripts/research/opportunity_scanner.py _simulate, scripts/research/zone_x_o4_gap_study.py first_passage_stop_events; pre-edit copies (== HEAD) in archive/retired_walk_copies_2026-11-18 with MANIFEST.csv rows + ARCHIVE_INDEX entry. DOC_DRIFT fixed: timing_reconstructor docstring claimed the scanner shared it (CORRECTED); stop_policy.py "three unrelated ratchets" -> two. New tests/research/test_level_touches.py (17, incl. AST guard that the three callers use walk_prices). Validation: XAUUSD M15 3,000-bar golden (2024-05-22..2024-07-05) 0 diffs on 29,390 forward_walk outputs (5 modes), 5,878 horizon labels, 5,878 scanner, 5,878 timing, 2,499 ZONE-X events; full corpus 47,275 bars vs archived originals: 94,428 timing + 94,428 scanner + 39,445 ZONE-X stop events, 0 diffs. Floor: 971 passed / 2 failed (archive ledger -> fixed, now green; findings export = another session's uncommitted docs/current-findings.md edit, not touched). 5 tests/replay cluster failures import none of the changed files. Cross-check: level_touches 2R == horizon reached_2r 5,878/5,878; multi_tp_walk TP2 exit bar == first 2R touch 679/933 -- 253 are TP1 and 2R on the same bar (CORRECTED 2026-11-18: "production books TP2 only after the TP1 bar" -> that is the 50%-partial walk; production has been TP2-final since 2026-10-29, partial_tp_breakeven_enabled false on the active config, so the cross-check used the wrong walk), 1 is a float tie (high 2335.15 == entry+2*risk but high-entry < 2*risk). Nothing committed.
-Belief Update / ROI / Goal: Goal: research and validation that cannot drift. Belief: the walk logic now has one owner; "time to 2R" is a bar window from OHLC, and the first 2R touch is not the same event as the production TP2 fill. Knowledge ROI: medium. Action: report; user decides the float-tie form and the remaining copies.
-Open Questions: excursion vs price comparison at exact ties (changing it moves horizon_excursion labels); TRS-08 contract YAML does not mention `touches`; other private walks not migrated (tools/h4_long_holdout, xau_1009_* scripts, walk_plan_outcome, state_entry/evaluate._walk_synthetic); no print/tick corpus for refine_with_prints.
-Next Step: user decision on the open questions; commit when asked.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-18 (IST)
-Topic: Align level_touches with production TP2 fills (TP2-final, stop first, price comparison)
-Decision/Output: E-001 correction: the earlier "253 TP1+2R same-bar cases are intended production behaviour" was wrong. Active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 has partial_tp_breakeven_enabled false (user 2026-10-29, require_tp2_final in every config): no TP1 event, original stop, whole position exits at TP2 or the stop; engine stop-first on a shared bar (crt_engine_v2.py _intrabar_trigger_price, update_trade). The cross-check had used multi_tp_walk's default 50% partial. Changes: level_touches compares bar high/low to the level PRICE (the engine's hi >= tp2), compare="excursion" kept only for horizon_excursion and timing_reconstructor so their labels stay bit-identical; LevelTouch.production_fill (touched, no stop on that bar or earlier); forward_walk docstring + CLAUDE.md §3.5 now name production as multi_tp_walk(partial_fraction=0) == walk_prices(tp=TP2), the partial walk as pre-2026-10-29 / research. Earlier log entry marked CORRECTED. Validation, XAUUSD M15 47,275 bars, 94,428 entries (1-ATR-range stop, 2R target, 40 bars): level_touches production_fill bar == multi_tp_walk(partial 0) == walk_prices TP2 fill on 94,428/94,428 (30,567 fills). Slice golden still 0 diffs (forward_walk 29,390, horizon 5,878, scanner, timing, ZONE-X); full-file migrated-copy parity still 0 diffs. Tests 203 passed (20 in test_level_touches incl. the real 2335.15 tie). Archive ledger re-hashed, verify ok. Nothing committed.
-Belief Update / ROI / Goal: Goal: time-to-2R research that measures the trade production actually takes. Belief: production TP2 fill bar = first price touch of TP2 with no stop on that bar or before; the 50%-partial walk is history. Knowledge ROI: high (a wrong production model was caught before it entered any finding). Action: report; flag F-088 wording.
-Open Questions: F-088 (CLAUDE.md index + current-findings) still describes production as "closes 50% at TP1" -- superseded by the 2026-10-29 decision; changing a finding needs user approval (§6.2). TRS-08 contract YAML does not mention touches. Remaining private walks not migrated.
-Next Step: user decision on F-088 wording; commit when asked.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-18 (IST)
-Topic: F-088 updated: production object superseded by the 2026-10-29 TP2-final decision (user-approved)
-Decision/Output: docs/current-findings.md F-088: title tagged [PRODUCTION OBJECT SUPERSEDED 2026-10-29], Note gains "CORRECTED 2026-11-18: 50% at TP1 + trailed runner -> production only until 2026-10-29"; evidence = active config partial_tp_breakeven_enabled false, core.position_sizing.require_tp2_final + tests/test_tp2_final_all_configs.py, ExecutionEngine.update_trade / CRTEngine._intrabar_trigger_price, and the 2026-11-18 94,428/94,428 fill-bar agreement (multi_tp_walk partial 0 == walk_prices tp=2R == level_touches production_fill). History kept: pre-2026-10-29 results were on a narrower object than the production of their time; multi_tp_walk with a partial stays the model of that object. Status/Confidence unchanged (VALIDATED/Certain). CLAUDE.md F-088 index row carries the same CORRECTED note. data/findings.jsonl regenerated (134 findings; it now also carries another session's uncommitted current-findings.md edits). tests/research/test_level_touches.py marked intent-to-add (git add -N) so the citation resolves in the git index; no content staged, nothing committed. Floors: test_current_findings + test_findings_export 17 passed. Pre-existing, not mine: test_research_family_registry (F-096..F-135 unbound), test_measurement_contract (MC-CTXATTR-XAUUSD-M15-V1.json, modified by another session, fails schema).
-Belief Update / ROI / Goal: Goal: findings that describe the production the account actually trades. Belief: a TP2-target forward_walk / walk_prices result is now production's exit object; the 50%-partial model is history. Knowledge ROI: medium. Action: report.
-Open Questions: docs/reference/config-reference.md and docs/topics/execution-planning.md (F-088's naming-trap surfaces) do not mention TP2-final -- DOC_DRIFT, not edited; TRS-08 contract does not mention touches.
-Next Step: user decision; commit when asked.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-18 (IST)
-Topic: DOC_DRIFT fixed in F-088's two doc surfaces (user-approved)
-Decision/Output: docs/reference/config-reference.md "What this key implies about measurement" rewritten: production is TP2-final (key false since 2026-10-29) = multi_tp_walk(partial_fraction=0) == walk_prices(tp=TP2), fill bar = level_touches production_fill; the partial/half-way object kept as history (F-087 audit wording past tense). docs/topics/execution-planning.md intro rewritten the same way (current object first, history kept), Updated -> 2026-11-18, Discussion entry added. Docs only. tests/test_topic_docs, test_doc_citations, research/test_stop_policy, test_tp2_final_all_configs: 85 passed.
-Belief Update / ROI / Goal: none beyond the F-088 entry above (docs synchronised to it).
-Open Questions: TRS-08 contract does not mention touches; remaining private walks not migrated; nothing committed.
-Next Step: commit when asked.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-18 01:05 IST
-Topic: Test organization P2 — 232 root test modules moved into subsystem folders
-Decision/Output: Per docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md P2. Inventory of all 556 root modules (5 agent slices) -> plan: 245 MOVE, 311 RETAIN (221 path cited by a machine-read/governed file, 38 owner folder tests/governance/ = whole-folder GREEN_FLOOR, 30 repo-wide, 22 exact path in GREEN_FLOOR/GOVERNED_FILES). 7 MOVE modules held back because another session had uncommitted edits in them or in a file naming them (test_crt_constructor, test_crt_replay_admission, test_crt_shared_resolver, test_crt_shared_trace, test_crt_strict_founding, test_entry_chain, test_tp1_partial_ledger). Applied: 238 git mv into 31 folders, then 6 put back at the root because another session was committing them at their root paths (test_gen_call_flows, test_crt_canonical_ema, test_crt_transition_timing, test_firm_rules_reward_share, test_gross_r_equation, test_ledger_reward_split); 232 moves committed; 111 __file__ path anchors deepened one level in the moved files; imports of moved modules rewritten to tests.<folder>.<module>; tests/<file>.py path strings rewritten in tests and 28 living docs (CLAUDE.md one line, active_models.yaml, docs/current-findings.md, topics, reference). History not rewritten. Root modules left: 324. Validation: whole-suite collection 12,935 -> 12,935, 0 differences keyed by file name; the 262 touched modules (4,453 tests) before/after: no pass -> fail; 82 fail -> pass, all in CRT replay / entry-chain / fusion-veto / journal / TP1-ledger modules another session edited between the runs. Doc/context/invariant checks 30/30. Migration record has the full old -> new table and rollback.
-Belief Update / ROI / Goal: Goal: a test tree where a module's folder names its owner, so selection by subsystem is possible. Belief: a move only stays safe when hidden consumers (GREEN_FLOOR exact paths, governed citations, whole-folder gates) are checked per module; 311 of 556 have such a consumer today. Knowledge ROI: medium. Action: P3 next; the 13 held modules after the other session commits; the 38 governance-owned modules need an owner decision.
-Open Questions: should the 38 governance-owned tests join tests/governance/ (adds them to GREEN_FLOOR)? Repoint the 221 machine-read citations so those modules can move?
-Next Step: P3 dispositions for tests/Claude/, tests/Grok/, tests/manual/; then P5 closure.
----
-
+Date: 2026-11-19
+Topic: Repaired 108 stale `_get_lot_size` test stubs (S1-S7, S9 evidence tests)
+Decision/Output: 8 tests/strategies files: `lambda _:` -> `lambda *a:` (16 lines; source signature is now `(sl_pips, price)`). Rerun: 195 passed, 4 failed. Ledger: 108 rows REPAIRED. 4 S7 `volatility_ratio` non-finite tests stay open: strict `_x` raises MissingStrategyInput before the NONFINITE guard they expect (needs owner decision, 6.8). Not committed.
+Belief Update / ROI / Goal: Goal: trustworthy test baseline. Belief: biggest red group was stub drift, not source defects. Knowledge ROI: high. Action: decide S7 guard vs strict read.
+Open Questions: S7 guard-vs-strict-read ruling.
+Next Step: commit the 8 files on request; run flow_review baseline.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-11-19
@@ -386,7 +179,21 @@ Belief Update / ROI / Goal: Goal: research that is reproducible and testable. Be
 Open Questions: 8 CONTINUATION/e01/resolver behaviour rulings; bare-atr certification tests; commit with --no-verify needs user OK; completion manifest BLOCKED by other sessions' undeclared production-config changes.
 Next Step: migrate the next script family onto the envelope (W4 backtest probes) and start P1 route tests.
 ---
-
+📝 SESSION LOG ENTRY
+Date: 2026-11-19 (IST)
+Topic: Claude task lookup and HTML reporting harness
+Decision/Output: Added conditional task lookups, vocabulary/equation synchronization and indexed HTML task reporting to CLAUDE.md. Published HtmlArtifacts/claude_task_lookups_20261119.html. Bootloader checks: 46 passed. Documentation floor: 15 passed, 2 unrelated failures. Repository completion BLOCKED by existing shared-tree changes and documentation debt.
+Belief Update / ROI / Goal: Goal: reduce unnecessary context reads while preserving traceable implementation status. Blanket model/source reads replaced by task routing; token savings unmeasured.
+Open Questions: Remaining long inline doctrine extraction is a separate follow-up. Untracked finding evidence and stale entry-exit citation belong to existing work.
+Next Step: Resolve owning-task blockers before claiming repository completion.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19 (IST)
+Topic: Static context-load audit after harness routing update
+Decision/Output: CLAUDE.md is 96,275 Unicode characters / 1,172 lines, approximately 24,069 tokens at characters/4. With one full memory doc: governance 25,346; features 26,357; runtime 28,172. Model registry adds about 24,836; full session log about 27,391. Updated indexed task HTML artifact.
+Belief Update / ROI / Goal: Goal: minimize startup context. Conditional companion routing helps, but the large inline bootloader remains; actual model token counts and runtime loads are unmeasured.
+Open Questions: Detailed doctrine extraction and downstream reading-order audit remain unimplemented.
+Next Step: Extract long inline material into owning documents while retaining mandatory core and checked lookups.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-11-19
@@ -395,6 +202,140 @@ Decision/Output: Commits d5f5c505 (study envelope, registry, timing ledger), a96
 Belief Update / ROI / Goal: Goal: green, committed research framework. Belief: remaining reds are decisions (boundary, CONTINUATION intent, e01 configs, resolver slots, bare atr) not mechanical defects. Knowledge ROI: high. Action: user rulings, then migrate next script family.
 Open Questions: Kernel->research boundary (move costs/walk authority to a kernel-side package, or ratchet?); the 5 behaviour rulings in FAILING-TESTS.md.
 Next Step: user rulings; migrate W4 backtest probes onto the envelope.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19 (IST)
+Topic: Extract Claude procedures into conditional detail lookups
+Decision/Output: Reduced CLAUDE.md from 24,069 to 8854 estimated tokens (63.2%). Preserved extracted instructions in docs/reference/claude-operating-details.md; verified original section hashes after reversing link rebasing. Updated HTML artifact and index. Tests: 51 passed, one existing session-log size failure; current documentation check details in completion manifest.
+Belief Update / ROI / Goal: Goal: minimize startup context without losing task obligations. File-size reduction is measured; actual model context loading is not yet observed.
+Open Questions: Shared-tree completion and bounded session-log history remain open. Parent harness redesign IN_PROGRESS.
+Next Step: Use existing log rotation workflow and measure an actual session's conditional loads.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 01:05 IST
+Topic: Test organization P2 — 232 root test modules moved into subsystem folders
+Decision/Output: Per docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md P2. Inventory of all 556 root modules (5 agent slices) -> plan: 245 MOVE, 311 RETAIN (221 path cited by a machine-read/governed file, 38 owner folder tests/governance/ = whole-folder GREEN_FLOOR, 30 repo-wide, 22 exact path in GREEN_FLOOR/GOVERNED_FILES). 7 MOVE modules held back because another session had uncommitted edits in them or in a file naming them (test_crt_constructor, test_crt_replay_admission, test_crt_shared_resolver, test_crt_shared_trace, test_crt_strict_founding, test_entry_chain, test_tp1_partial_ledger). Applied: 238 git mv into 31 folders, then 6 put back at the root because another session was committing them at their root paths (test_gen_call_flows, test_crt_canonical_ema, test_crt_transition_timing, test_firm_rules_reward_share, test_gross_r_equation, test_ledger_reward_split); 232 moves committed; 111 __file__ path anchors deepened one level in the moved files; imports of moved modules rewritten to tests.<folder>.<module>; tests/<file>.py path strings rewritten in tests and 28 living docs (CLAUDE.md one line, active_models.yaml, docs/current-findings.md, topics, reference). History not rewritten. Root modules left: 324. Validation: whole-suite collection 12,935 -> 12,935, 0 differences keyed by file name; the 262 touched modules (4,453 tests) before/after: no pass -> fail; 82 fail -> pass, all in CRT replay / entry-chain / fusion-veto / journal / TP1-ledger modules another session edited between the runs. Doc/context/invariant checks 30/30. Migration record has the full old -> new table and rollback.
+Belief Update / ROI / Goal: Goal: a test tree where a module's folder names its owner, so selection by subsystem is possible. Belief: a move only stays safe when hidden consumers (GREEN_FLOOR exact paths, governed citations, whole-folder gates) are checked per module; 311 of 556 have such a consumer today. Knowledge ROI: medium. Action: P3 next; the 13 held modules after the other session commits; the 38 governance-owned modules need an owner decision.
+Open Questions: should the 38 governance-owned tests join tests/governance/ (adds them to GREEN_FLOOR)? Repoint the 221 machine-read citations so those modules can move?
+Next Step: P3 dispositions for tests/Claude/, tests/Grok/, tests/manual/; then P5 closure.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: One walk authority implemented (forward_walk.py) + three walk copies migrated + CLAUDE.md §3.5 lookup
+Decision/Output: User approved the recommended design. forward_walk.py: bar loop moved unchanged into _walk; new walk_prices (explicit price levels, returns PriceWalk: outcome, stop_level, exit_price, gapped), level_touches (exit-agnostic first touch of any R level; bar, index, gap, order vs -1R stop), touch_window (bar -> elapsed window), refine_with_prints (exact time from prints, None = unresolved); horizon_excursion is now a view over level_touches. TRS-08 measure_outcome gains optional touch_levels_r -> Outcome.touches (not identity-bearing). Migrated to walk_prices/level_touches: src/replay/timing_reconstructor.py simulate_with_timing, scripts/research/opportunity_scanner.py _simulate, scripts/research/zone_x_o4_gap_study.py first_passage_stop_events; pre-edit copies (== HEAD) in archive/retired_walk_copies_2026-11-18 with MANIFEST.csv rows + ARCHIVE_INDEX entry. DOC_DRIFT fixed: timing_reconstructor docstring claimed the scanner shared it (CORRECTED); stop_policy.py "three unrelated ratchets" -> two. New tests/research/test_level_touches.py (17, incl. AST guard that the three callers use walk_prices). Validation: XAUUSD M15 3,000-bar golden (2024-05-22..2024-07-05) 0 diffs on 29,390 forward_walk outputs (5 modes), 5,878 horizon labels, 5,878 scanner, 5,878 timing, 2,499 ZONE-X events; full corpus 47,275 bars vs archived originals: 94,428 timing + 94,428 scanner + 39,445 ZONE-X stop events, 0 diffs. Floor: 971 passed / 2 failed (archive ledger -> fixed, now green; findings export = another session's uncommitted docs/current-findings.md edit, not touched). 5 tests/replay cluster failures import none of the changed files. Cross-check: level_touches 2R == horizon reached_2r 5,878/5,878; multi_tp_walk TP2 exit bar == first 2R touch 679/933 -- 253 are TP1 and 2R on the same bar (CORRECTED 2026-11-18: "production books TP2 only after the TP1 bar" -> that is the 50%-partial walk; production has been TP2-final since 2026-10-29, partial_tp_breakeven_enabled false on the active config, so the cross-check used the wrong walk), 1 is a float tie (high 2335.15 == entry+2*risk but high-entry < 2*risk). Nothing committed.
+Belief Update / ROI / Goal: Goal: research and validation that cannot drift. Belief: the walk logic now has one owner; "time to 2R" is a bar window from OHLC, and the first 2R touch is not the same event as the production TP2 fill. Knowledge ROI: medium. Action: report; user decides the float-tie form and the remaining copies.
+Open Questions: excursion vs price comparison at exact ties (changing it moves horizon_excursion labels); TRS-08 contract YAML does not mention `touches`; other private walks not migrated (tools/h4_long_holdout, xau_1009_* scripts, walk_plan_outcome, state_entry/evaluate._walk_synthetic); no print/tick corpus for refine_with_prints.
+Next Step: user decision on the open questions; commit when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: Align level_touches with production TP2 fills (TP2-final, stop first, price comparison)
+Decision/Output: E-001 correction: the earlier "253 TP1+2R same-bar cases are intended production behaviour" was wrong. Active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 has partial_tp_breakeven_enabled false (user 2026-10-29, require_tp2_final in every config): no TP1 event, original stop, whole position exits at TP2 or the stop; engine stop-first on a shared bar (crt_engine_v2.py _intrabar_trigger_price, update_trade). The cross-check had used multi_tp_walk's default 50% partial. Changes: level_touches compares bar high/low to the level PRICE (the engine's hi >= tp2), compare="excursion" kept only for horizon_excursion and timing_reconstructor so their labels stay bit-identical; LevelTouch.production_fill (touched, no stop on that bar or earlier); forward_walk docstring + CLAUDE.md §3.5 now name production as multi_tp_walk(partial_fraction=0) == walk_prices(tp=TP2), the partial walk as pre-2026-10-29 / research. Earlier log entry marked CORRECTED. Validation, XAUUSD M15 47,275 bars, 94,428 entries (1-ATR-range stop, 2R target, 40 bars): level_touches production_fill bar == multi_tp_walk(partial 0) == walk_prices TP2 fill on 94,428/94,428 (30,567 fills). Slice golden still 0 diffs (forward_walk 29,390, horizon 5,878, scanner, timing, ZONE-X); full-file migrated-copy parity still 0 diffs. Tests 203 passed (20 in test_level_touches incl. the real 2335.15 tie). Archive ledger re-hashed, verify ok. Nothing committed.
+Belief Update / ROI / Goal: Goal: time-to-2R research that measures the trade production actually takes. Belief: production TP2 fill bar = first price touch of TP2 with no stop on that bar or before; the 50%-partial walk is history. Knowledge ROI: high (a wrong production model was caught before it entered any finding). Action: report; flag F-088 wording.
+Open Questions: F-088 (CLAUDE.md index + current-findings) still describes production as "closes 50% at TP1" -- superseded by the 2026-10-29 decision; changing a finding needs user approval (§6.2). TRS-08 contract YAML does not mention touches. Remaining private walks not migrated.
+Next Step: user decision on F-088 wording; commit when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: F-088 updated: production object superseded by the 2026-10-29 TP2-final decision (user-approved)
+Decision/Output: docs/current-findings.md F-088: title tagged [PRODUCTION OBJECT SUPERSEDED 2026-10-29], Note gains "CORRECTED 2026-11-18: 50% at TP1 + trailed runner -> production only until 2026-10-29"; evidence = active config partial_tp_breakeven_enabled false, core.position_sizing.require_tp2_final + tests/test_tp2_final_all_configs.py, ExecutionEngine.update_trade / CRTEngine._intrabar_trigger_price, and the 2026-11-18 94,428/94,428 fill-bar agreement (multi_tp_walk partial 0 == walk_prices tp=2R == level_touches production_fill). History kept: pre-2026-10-29 results were on a narrower object than the production of their time; multi_tp_walk with a partial stays the model of that object. Status/Confidence unchanged (VALIDATED/Certain). CLAUDE.md F-088 index row carries the same CORRECTED note. data/findings.jsonl regenerated (134 findings; it now also carries another session's uncommitted current-findings.md edits). tests/research/test_level_touches.py marked intent-to-add (git add -N) so the citation resolves in the git index; no content staged, nothing committed. Floors: test_current_findings + test_findings_export 17 passed. Pre-existing, not mine: test_research_family_registry (F-096..F-135 unbound), test_measurement_contract (MC-CTXATTR-XAUUSD-M15-V1.json, modified by another session, fails schema).
+Belief Update / ROI / Goal: Goal: findings that describe the production the account actually trades. Belief: a TP2-target forward_walk / walk_prices result is now production's exit object; the 50%-partial model is history. Knowledge ROI: medium. Action: report.
+Open Questions: docs/reference/config-reference.md and docs/topics/execution-planning.md (F-088's naming-trap surfaces) do not mention TP2-final -- DOC_DRIFT, not edited; TRS-08 contract does not mention touches.
+Next Step: user decision; commit when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: DOC_DRIFT fixed in F-088's two doc surfaces (user-approved)
+Decision/Output: docs/reference/config-reference.md "What this key implies about measurement" rewritten: production is TP2-final (key false since 2026-10-29) = multi_tp_walk(partial_fraction=0) == walk_prices(tp=TP2), fill bar = level_touches production_fill; the partial/half-way object kept as history (F-087 audit wording past tense). docs/topics/execution-planning.md intro rewritten the same way (current object first, history kept), Updated -> 2026-11-18, Discussion entry added. Docs only. tests/test_topic_docs, test_doc_citations, research/test_stop_policy, test_tp2_final_all_configs: 85 passed.
+Belief Update / ROI / Goal: none beyond the F-088 entry above (docs synchronised to it).
+Open Questions: TRS-08 contract does not mention touches; remaining private walks not migrated; nothing committed.
+Next Step: commit when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 IST
+Topic: DuckDB MCP server repaired — read-only, no new dependencies
+Decision/Output: Discussed whether the codebase needs Sonnet/ChatGPT API calls: no — the binding constraints are data, holdout budget and entry information, not reasoning; an LLM-in-the-loop hypothesis generator multiplies false positives. The useful fix was the broken DuckDB MCP server: the local config launched D:/Tradelatest/venv/Scripts/uvx.exe, which does not exist (no uv, no mcp-server-duckdb installed). Built tools/duckdb_mcp/server.py (stdlib + duckdb, stdio JSON-RPC; tools query / list_views / describe; file opened read_only=True AND every SQL passes utils.duckdb_query._ReadOnlyConnection). Probe: handshake OK, bar_structure 47,275 rows 2024-05-22..2026-05-21, COPY refused, no file written. Local config repointed via `claude mcp add-json` (backup ~/.claude/claude.json.bak-2026-11-18-duckdb); `claude mcp get duckdb` = Connected. corpus.duckdb: 8 of 11 views live; high_acceptance, high_acceptance_candidates, high_acceptance_structural point at missing results/research/high_acceptance/*.parquet.
+Belief Update / ROI / Goal: Goal: faster, safer research queries towards an edge. Belief: tools Claude can call beat model APIs embedded in the code. Knowledge ROI: medium. Action: use the duckdb tools from the next session.
+Open Questions: regenerate or drop the 3 dead high_acceptance views? tools/duckdb_mcp/ not committed.
+Next Step: restart the session to load the server; commit tools/duckdb_mcp/server.py when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18
+Topic: Built the ATR-bound candidate comparison (every-bar / structural / soft-confirmation plans) and ran it on the 6,072-bar XAUUSD corpus
+Decision/Output: New `src/research/candidate_comparison/` (barrier.py, run.py) + `scripts/research/run_candidate_comparison.py` (SITS-registered) + `tests/research/test_candidate_comparison.py` (13 pass). Run `results/candidate_comparison/XAUUSD_M15_20261117T215840Z`: 11,988 every-bar rows, 188 structural, 14 soft plans; `atr_14_raw` parity vs independent SMA14-of-TR = 0.0; engine rerun reproduced Codex's 2 trades (CRT-0003, CRT-0004, +2.0R each). Gross, diagnostic only. Engine candle.index is offset from corpus rows (matched by timestamp). `build_bar_matrix` is stale vs schema 13.0 (reads `atr`), so not used.
+Belief Update / ROI / Goal: Goal: price what the strategy leaves on the table. Belief: soft tier_2 (0.3) is not binding (all 14 plan scores 0.34-0.53), the gates that cut plans are session, decision score 0.55, ultron; plans priced from the retest close lose to the journal's approval-close geometry (CRT-0003 LOSS vs WIN). Knowledge ROI: high. Action: decide whether to reduce the decision threshold (0.55 -> 0.45) as a new config version.
+Open Questions: bar-matrix builder fix (other session's schema-13 lane); reduced-threshold rerun needs a new config version.
+Next Step: user choice on reduced thresholds.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18
+Topic: 0.45 decision-threshold rerun of the candidate comparison (new config version, not promoted)
+Decision/Output: New `configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json` = copy of the balance version with `decision_engine.threshold_min/max` 0.55 -> 0.45 (only diff besides version/config_id; config_hash unchanged, outside `params`). Run `results/candidate_comparison/XAUUSD_M15_20261118T054257Z`: identical populations and walks, same 2 trades (CRT-0003/0004, +2.0R gross); the single `low_score` rejection (CRT-0001, final_score 0.5405) now rejects as `weak_setup` (`weak_component > weak_component_threshold` 0.40) instead.
+Belief Update / ROI / Goal: Goal: see what a lower decision gate admits. Belief: 0.45 alone admits nothing new on this corpus; the next binding gate is the weak-component check. Knowledge ROI: high. Action: decide whether to also relax `weak_component_threshold` (0.40).
+Open Questions: CRT-0001's weak_component value is not logged in the gate values; n=1 so no economic claim.
+Next Step: user choice on the weak-component threshold.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18
+Topic: Relaxed weak_component_threshold 0.40 -> 0.55 on top of decision threshold 0.45 (new config version, not promoted)
+Decision/Output: `weak_component` = 1 - final_score (`engine_runner.py:1083`), so the old 0.40 limit meant final_score >= 0.60, stricter than the 0.55 score gate. New `configs/production/..._balance_thr45_weak55_2026_11.json` (only diff vs thr45: weak_component_threshold 0.4 -> 0.55). Run `results/candidate_comparison/XAUUSD_M15_20261118T055940Z`: 3 trades (was 2): CRT-0001 SHORT 08-28 now admitted and STOPPED -1.0R (net -1.0091); CRT-0003/0004 unchanged +2.0R each. Gross +3.0R / net +2.75R vs baseline +4.0R / +3.76R. Remaining rejections: 8 off-session, 2 regime_range_no_direction, 1 build. Candidate walks unchanged (decision gate does not touch them). Gross, n=3, no economic claim.
+Belief Update / ROI / Goal: Goal: see what relaxed gates admit. Belief: the gate chain was hiding an extra 0.60 effective score gate; relaxing it adds one loser here, no new winner; the barrier-from-retest plan price of CRT-0001 (WIN) disagreed with the booked entry (STOPPED). Knowledge ROI: high. Action: stop tuning these two knobs on this corpus; the binding gates are session filter and regime_range_no_direction.
+Open Questions: whether to relax regime_range_no_direction / session filter; n too small.
+Next Step: user choice.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18
+Topic: Closed the candidate-comparison coverage gaps; Asia-allowed and all-sessions diagnostic runs
+Decision/Output: `candidate_comparison/context.py` + run.py now attach lifecycle (failed stages), decision-bar-close pricing, founding-ATR provenance, EngineRunner decision capture, state path, canonical FM validity, plan_* fields on RETEST rows; 18 tests pass; audit: provenance 14/14, numeric decision score 5/5 of reached plans. Config versions (uncommitted, not promoted): `..._thr45_2026_11` (threshold_min/max 0.45), `..._thr45_weak55_2026_11` (+weak_component_threshold 0.55), `..._thr45_weak55_asia_2026_11` (+asia allowed; same 3 trades, 10-09 01:45 plan refused by inverted_sl_short), `..._thr45_weak55_allsess_2026_11` (all sessions allowed). All-sessions run `XAUUSD_M15_20261118T064716Z`: 6 trades gross +1.72R / net +1.21R (was 3 trades +3.0 / +2.75); original 3 trades keep outcomes; the 3 extra (09-01 -0.31, 10-12 -1.0, 10-28 +0.03) came from session-rejected plans; 4 other session plans refused by ultron regime gate; 12 of 14 plans now reach EngineRunner with real fusion scores 0.54-0.76.
+Belief Update / ROI / Goal: Goal: price what rejected plans would do. Belief: decision-score threshold never binds (all real scores >= 0.54); binding gates are session filter, ultron regime gate and the inverted-stop guard; session exclusion removed 3 trades worth -1.28R gross on this corpus. Knowledge ROI: high. Action: stop tuning decision/weak thresholds; any further lever is the regime gate, a protective one.
+Open Questions: all numbers gross, n=6, no economic claim; one position at a time means path effects.
+Next Step: user decision on regime gate / done.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 IST
+Topic: Walk ledger (population tier) built and validated — walk results cached once, stamped, refuse-if-stale
+Decision/Output: User chose the population tier first. New src/research/measurement/walk_ledger.py: one row per (priceable bar x long/short) for one geometry (entry = decision close, stop 1R = 1xATR, target 2R, levels 1/1.5/2/3R, horizon 40, gap-modelled stop fill), built ONLY by walk_prices + level_touches. Stamp = corpus sha256 + clock, sha256 of forward_walk.py and of the ledger module (CRLF-normalised), geometry, risk basis (+ pipeline hash and configured ATR period). Pointer manifest per slot; parquet named by full key and kept when superseded; reader raises LedgerStaleError/LedgerAbsentError. Real XAUUSD M15 build (corpus sha 4d73f5ce..., 47,275 bars, first priceable bar 78): 94,392 rows, 7.5 MB, gross R only. Validation: tests/research/test_walk_ledger.py 21 tests (+20 level_touches) pass; pipeline ATR == independent SMA-TR(14) max diff 0; independent naive walk twin 0 disagreements over all 94,392 rows; production TP2-final (multi_tp_walk partial_fraction=0) outcome+fill bar 0 disagreements; forced rebuild identical. Descriptive (gross, not evidence): TP 2R/-1R long 16,106 TP / 30,182 SL / 908 timeout, short 14,433 / 32,054 / 709; mean gross R long +0.0476, short -0.0687; 508 of 58,562 2R-touching rows (0.9%) are same-bar with the stop (OHLC cannot order them); 527 of 62,236 stop exits gapped. Runtime note: a cold build is ~6 min because FeaturePipeline dominates; a cached read is instant. feature_math_lint NEW 0. CLAUDE.md §3.5 gains the lookup row. Not built: thesis tier, holdout-spend gate, MCP views over the ledger, consumer migration.
+Belief Update / ROI / Goal: Goal: a thesis's controls and cross-thesis questions become row selections, not re-walks. Belief: the every-bar walk is cheap to store (7.5 MB) and exact (0 disagreements three ways); the cost is the feature pipeline, not the walk. Knowledge ROI: medium. Action: next migrate one consumer (ambiguity census) and mount the ledger in the MCP server; build the holdout gate before any exploration view.
+Open Questions: session log is over its 30-entry cap on disk (pre-existing, other sessions); consumers of the ledger not migrated; ledger not committed.
+Next Step: commit when asked; then holdout gate + MCP views + first consumer.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 IST
+Topic: Walk ledger extended to H4 (derived projection) — CORRECTED earlier ambiguity expectation
+Decision/Output: User asked for the 4-hour ledger. data/mt5/XAUUSD_H4.csv (and H1) are FORENSIC / NOT_ADMITTED: corpus_store.load refuses them (DatasetAdmissionError; H4 = ParentCandleBuilder projection of admitted M15). So walk_ledger gains HtfProjection(parent_m15, rule): H4 candles via the existing research.bar_pipeline.htf.build_htf_frame -> research.resample.resample on the instrument calendar (fx_metals, America/New_York, 17:00 day start) with the pipeline's per-candle atr_14_raw; identity sha256 = parent bytes + rule + calendar + sha of resample.py and htf.py; rows also carry entry_children and decision_at. Real build (parent sha 4d73f5ce...): 3,094 H4 candles (16 M15 rows dropped as the trailing partial bucket), 6,030 rows, 0.53 MB, first priceable bar 78, 36 s. Validation: 24 ledger tests pass (3 new); every M15 row falls in exactly one H4 bucket and 3,094 buckets match an independent aggregation on OHLC and child count, 0 mismatches; pipeline ATR == independent SMA-TR(14), max diff 0; naive walk twin 0 disagreements over 6,030 rows; production TP2-final (multi_tp_walk partial 0) outcome+fill bar 0 disagreements; forced rebuild identical. Descriptive, gross, not evidence: long 1,234 TP / 1,748 SL / 33 timeout (mean +0.246R), short 841 / 2,154 / 20 (mean -0.155R); same-bar stop/2R ambiguity 33 of 3,825 2R-touching rows = 0.9%; 32 of 3,902 stop exits gapped; median exit bar 4 (16 h); 1,040 of 6,030 rows enter on a candle with <16 children (516 candles have 12 — likely the daily break, UNVERIFIED). CORRECTED: I told the user H4 same-bar ambiguity "would likely be much more common"; measured 0.9%, identical to M15's 0.9%, because the 1xATR stop scales with the bar so the stop and the 2R target are equally likely to share a candle. Editing the module changed ledger_code_sha256, so the earlier M15 ledger went STALE (status named the field) and is being rebuilt. CLAUDE.md §3.5 row notes HtfProjection.
+Belief Update / ROI / Goal: Goal: time-to-2R and control populations at a swing timeframe. Belief: ATR-scaled geometry makes the ambiguity rate timeframe-invariant (0.9% at both), so H4 is no less observable than M15 under this geometry; the H4 sample is small (6,030 rows, effective n far lower) so its +0.246R long mean is not evidence. Knowledge ROI: medium. Action: any H4 claim needs the sample-size and holdout discipline, not this table alone.
+Open Questions: verify the 12-child buckets are the daily break; H4 horizon 40 bars = ~6.7 days vs M15's 10 h (same spec, different clock span); holdout gate, MCP views and consumer migration still not built; not committed.
+Next Step: commit when asked; then holdout gate + MCP views + first consumer (ambiguity census).
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19T22:48:48+05:30
+Topic: Repair Claude authority, task routing and conditional lookups
+Decision/Output: Qualified code authority, synchronized active-task/scoped trigger reads and no-write exceptions, repaired four missing role links, and added seven regression guards. 76 tests passed. Archived 39 of 59 log entries with conservation verified. Published HTML repair status. Live tool-free Claude test blocked by expired OAuth; no runtime behavior claimed verified.
+Belief Update / ROI / Goal: Goal: reliable minimal-context harness. Written-contract regressions are checked; actual Claude decision/read/write behavior remains an explicit boundary.
+Open Questions: Reauthenticate Claude before rerunning decision scenarios; actual file-read/write traces remain unverified. Shared-worktree construction gate remains blocked by unrelated changes.
+Next Step: Rerun the prepared evaluator after authentication, then validate real read/write task traces.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19T22:52:10+05:30
+Topic: Direct Codex validation of repaired Claude harness
+Decision/Output: Reran scoped suite: 76 passed, zero failed; existing stale-findings warning only. Checked 145 local links and directly reviewed six task scenarios. Updated indexed HTML evidence. Claude CLI retry blocked by expired OAuth; live execution remains unverified.
+Belief Update / ROI / Goal: Goal: independently validate repaired instructions. Written-contract checks pass; avoid extending that conclusion to unobserved Claude tool behavior.
+Open Questions: Actual Claude decision/read/write tracing needs valid authentication.
+Next Step: Rerun prepared Claude evaluation after authentication; preserve task-scoped loading and honest validation boundaries.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19T23:55:07+05:30
+Topic: Resolve named behavior rulings and reconcile failure ledger
+Decision/Output: Repaired nullable gate-rejection logging while keeping CONTINUATION unsupported; corrected active E01 expectations, transport/identity bindings, strict S7 nonfinite behavior and ATR-relative fixtures. 317-case behavior cohort passed; final binding and governing results recorded in JSON. Verified 63 exact ledger rows, open 389->326. Published behavior_rulings_20261119.html and refreshed the original failure report/tracker. No active config/account restriction changed.
+Belief Update / ROI / Goal: Goal: correct declared behavior and close evidenced failures, not hide mismatches. Metadata consumers must select current vector bindings; legacy oracle identities remain distinct.
+Open Questions: Historical FM-021 certification needs a current-object rebind; remaining ledger and shared-tree completion are open.
+Next Step: Review remaining failure groups; preserve named residuals and governing-check evidence.
 ---
 
 ---
@@ -406,24 +347,3 @@ Belief Update / ROI / Goal: Goal: every W4 study on a governed 3-month window. B
 Open Questions: approve the load_ontology copy fix?; Wave 2 (20 BacktestRunner scripts) not started.
 Next Step: migrate Wave 2 scripts with backtest_window/run_backtest.
 ---
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-20
-Topic: Kernel primitives migration merged (continued from Codex worktree); load_ontology copy cost
-Decision/Output: Codex's isolated-worktree migration (branch kernel-primitives-20261120, 3f013575) was validated (450 + 207 tests; completion manifest COMPLETE) and merged into semanticos_impl. Six shared modules (costs, contracts, forward_walk, multi_tp_walk, stop_policy, crt_exit_walk) now live in src/execution/primitives; old research paths alias them via sys.modules; kernel->research ratchet 19 -> 8. Separately, features/registry/_loader.load_ontology returns copies by unpickling cached bytes (4a8cdc1b; deepcopy was ~4x slower; same fresh-copy contract). A duplicate migration started in the main workspace was discarded (kept in scratchpad) once the Codex worktree was found.
-Belief Update / ROI / Goal: Goal: unify research workflow on historical 3-month windows. Belief: the deepcopy cost seen under cProfile (0.64 s/call) was inflated; unprofiled it is 0.047 s, so the real-run cost is dominated elsewhere (a real 3-month run is ~405 s). Knowledge ROI: medium. Action: Wave 2 (20 BacktestRunner probes) next.
-Open Questions: 8 pre-existing failures in test_decision_chain_registry / test_ontology_config_parity (unchanged by this work); Codex's uncommitted behavior-rulings WIP remains in the working tree.
-Next Step: Wave 2 of the W4 migration plan.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-20
-Topic: W4 Wave 2 - 19 BacktestRunner scripts on the study envelope
-Decision/Output: Added research.study.backtest.run_legacy_backtest_script: the envelope cuts the 3-month window (derive_window + warmup) from --source and runs the script's own logic on it through --csv; module-level p* scripts re-run themselves through runpy on the window. Migrated session_sweep, detection_sweep, consensus_sweep, execution_planner_replay, f048_decision_probe, three shadow/soft-conf probes, crt_occupancy_feeder_smoke, phase1_resolver_replay_evidence, equation_validation (run/check), crt_xauusd_runtime_trace, p1, p2, p3a, p3b, p3c, p3c1, p4. xauusd_crt_baseline_trace marked ONE_OFF (full-corpus hash pin). Registry: 27 of 369 on the envelope. Real 3-month run (occupancy smoke, 5,865 rows) COMPLETED in 219 s. Tests: 85 passed (envelope, registry, boundary, backtest adapter); 38 entry-point tests (slow, ~130 s).
-Belief Update / ROI / Goal: Goal: every research script on the envelope with historical windows. Belief: wrapping the existing script logic is enough for BacktestRunner probes; rewriting each is not needed. crt_occupancy_feeder_smoke --limit below the feed count fails in the CRT run binding (predates this change). Knowledge ROI: medium. Action: Wave 3.
-Open Questions: Only one of the 19 scripts was run end to end on real data (about 7 minutes per BacktestRunner pass).
-Next Step: Wave 3 (12 frame-based CRT replay scripts, 6 multi-instrument scripts).
----
-

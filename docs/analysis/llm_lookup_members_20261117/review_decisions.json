@@ -1,0 +1,2684 @@
+{
+  "schema": "lookup-independent-member-semantic-review/v1",
+  "reviewer_identity": {
+    "canonical_agent_task": "/root/independent_universe_review",
+    "role": "Independent semantic/source-scope and omission reviewer",
+    "independence": "Did not author inventory, extraction code or pilot annotations; reported defects and independently reconstructed/retested finalized evidence. Only this review file was written."
+  },
+  "independent_of_packet_author": true,
+  "reviewed_at_utc": "2026-11-17T16:07:09.359787+00:00",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "reviewed_artifact_hashes": {
+    "docs/analysis/llm_lookup_members_20261117/README.md": "da0e9deaf699eaae914c5b9902e52459d09db43d7f1a2aacae7110dea7096f06",
+    "docs/analysis/llm_lookup_members_20261117/collection_coverage.jsonl": "ce860f28202a4f8c6d56beda6f861679bf77d75898599ec315f77d5fd5d98a50",
+    "docs/analysis/llm_lookup_members_20261117/execution_evidence.json": "6b6cc079b7bddf897a0fc2b518bd026e6c3711fa5bb51e914c4dc2d7422c906c",
+    "docs/analysis/llm_lookup_members_20261117/family_summary.json": "5ac672eebb4ed5bcef73e0519d0902a6525ef97bcd89c94296bb9ce0290187d0",
+    "docs/analysis/llm_lookup_members_20261117/generation.md": "6d0cad58592c198cde1aef03a6a3550f36fb3fa6ead98de3d37033922e67be66",
+    "docs/analysis/llm_lookup_members_20261117/membership_methods.json": "6298884191cb55934c3bb3f0c3f2f9fb80790221372e8d518a2503ecc19197d6",
+    "docs/analysis/llm_lookup_members_20261117/omission_debts.jsonl": "d1a609a4dbaa8aa87f62b4a1479a5ae379ca0dc703d59008f66464c365825fe3",
+    "docs/analysis/llm_lookup_members_20261117/pilot_annotations.json": "b50fc06d4bdc62e746957ac625e7df41540e9b4be55246fd33a7099dda3352ef",
+    "docs/analysis/llm_lookup_members_20261117/pilot_source_coverage.json": "2b9edf523ee90a7768a5e25a706e07866daa9555d572d894d4569af1562f6858",
+    "docs/analysis/llm_lookup_members_20261117/review_packet.md": "9bfa9da7886167a8eecd245f74793303ea4e366aab7e7999b3d7b1d5e270e9ac",
+    "docs/analysis/llm_lookup_members_20261117/source_members.jsonl": "23f0406d638a70773d3ce3f9b48d459613dd1388858890deff210e217816d762",
+    "docs/analysis/llm_lookup_members_20261117/source_scope_proofs.jsonl": "1c22042130e5208c1118e89cd676c6f1d090ce0b16a089928beeb9f7bf1dc858",
+    "docs/analysis/llm_lookup_members_20261117/syntax_witnesses.jsonl": "03d084e1a1973cd6c45d8c5b437c0163830a4461d30efe9b8199d5f32c6b1f9b",
+    "docs/analysis/llm_lookup_members_20261117/validation.json": "3550797a6ee023c9a7d15d17aa778bdacd632ef62e97649afae7db83dc3b7d1c",
+    "docs/analysis/llm_lookup_members_20261117/manifest.json": "c84985e4f4c90f23379a6a45be0649c06414690b6bf9a229bc81bdf1eb553aff",
+    "docs/analysis/llm_lookup_representation_v2_20261117/active_snapshot.json": "64f2d8ead948d2b63c113ce7a91d6338193a721819eb49631aba1b39d9870c9b",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_manifest_v2_1.json": "d48507e259ac99b84e9c68c019ea7a00a364d254ecd3e4f1073ada4689b040a9",
+    "docs/analysis/llm_lookup_representation_v2_20261117/source_snapshot_v2_1.zip": "2d615b2b85413ee14b3f4962310083e14d60b1db77f31e79052b2f4392b45cd8",
+    "docs/analysis/llm_lookup_representation_v2_20261117/review_decisions.json": "15e2b7806e2703aa93c479a5dcf8f6ca08d34597d088c277acf526c42aba0430",
+    "docs/analysis/llm_lookup_representation_v2_20261117/conformance_records.json": "c5c3bd0e14fa69e02e2cccbad2ce101cceef2883cd5033e6ad7cf9dd8c0698ab"
+  },
+  "family_decisions": [
+    {
+      "family": "affected_assertion_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 98,
+        "collection_ids_sha256": "6af39ff8c2db2a9d45d00e6a4ed64539379f348d63708e410c76eb5cb40159a4",
+        "question_contexts_sha256": "d40dbfe3efc02302e7dc333e781b27510204bfae6e42136aa98dcb7eecfb992a",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:f3926c7b8966591035df",
+            "question": "Which readers and assertions depend on MKT-E05 divergence 0; what evidence permits closure?",
+            "sha256": "08fc24d61ff0239f8efb9e9d57b2ce9f61e51066957e55dd9ccdd0d38e254bd9"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:498f0c768bae31d3f72c4e28"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "81521c92d953aa75ca2ea772c3b77714e148ed9941efa5a12117c30813fbecb8"
+    },
+    {
+      "family": "affected_decision_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1659,
+        "collection_ids_sha256": "2100cc2c2f224879eac26997f682c9590846a73e7efa49b98ddcc974d3d8d9bb",
+        "question_contexts_sha256": "127dc5ebde94d7e4ffd3d1a4589647eb3581c716f82fa5a68e78c184c0a4bcf5",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:548b28efae73a599c768",
+            "question": "Which permitted and forbidden conclusions or decisions depend on /inout/risk/max_concurrent_trades?",
+            "sha256": "c9c702f3cfb5934766c6266f2dbd3f57303b96b546db8a1fa369975860cb1b14"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:ac26fac5beb41a06152520e9"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "4a7c9316f020a421ce7696c089aa40769e1b88459acd149e058d055fa9299558"
+    },
+    {
+      "family": "boundary_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 569,
+        "collection_ids_sha256": "42132d53a1c3e2a1e965b388fd559d1846ff73615589e331ae292de145116dbb",
+        "question_contexts_sha256": "fc2f80b7bfaf6d3087d01369accf2f4345724efc74e0f8e98684316a29e0da66",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:43bc1b65222df6058c6b",
+            "question": "What complete sentence/atom inventory and policy boundaries does docs/governance/canonical_feature_code_surface_closure-2026-07-11.md require?",
+            "sha256": "a6267bd1029c1ea2107774496e6885b2eb634ab3eecd355a3a24137ebf44ffe3"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:619e706106ddafc5e7ef1815",
+          "lookup-omission:c21f8943567e4d2de27b54fd"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "e7339445cbbb29da73fd43f607901aadd3613f9e3046a1e55a714aa10e04292c"
+    },
+    {
+      "family": "caller_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 7293,
+        "collection_ids_sha256": "a2bfb27f9e0f7adb5efe7eab98ad6e6f9b9fa298d402fce2690832ff01e74780",
+        "question_contexts_sha256": "d8ac20e21b88a1f235f24d85437c008341c6edc61e55c2ba3b105609a73cdada",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:567bf47828e984522eaf",
+            "question": "Which inputs, callers, outputs, timing and configuration can change the meaning of src/data_ingestion/clock_detector.py::_mask_by_date?",
+            "sha256": "3931642d27dc79062a89806acd06dca3c0cb04f541828c7fba6f0052ca04481d"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:6cf2ccebf7238d5a6fb12f1b"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "5c9e49e7bfac6457a4c2bfcfd03a6a66de9b47792d575a22fc978695dffbbecf"
+    },
+    {
+      "family": "comparison_rule_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 79,
+        "collection_ids_sha256": "9409e4a8614e47a8ab116cd837d7111fb2846b8cd6b6b58e33f5bf4061d50eb3",
+        "question_contexts_sha256": "26689b92ae987df21425948e7157f3eaae65751c49a6ee3eafe5fcb9b23244dc",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:0b87731919b00bcaa036",
+            "question": "Which comparisons, selectors, thresholds and claims compose breaker_present, and are their meanings verified?",
+            "sha256": "f5d98eaa667b5f7fadaff9e3c7024a48f9b7e996416b83f88c674f852052209e"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:5ac553d1ec74c9ad838462c9"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "b9a16699152ae86b0efd1e0f2c1547a526143cba301007c6d9e93ee72b3daa56"
+    },
+    {
+      "family": "composed_claim_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 79,
+        "collection_ids_sha256": "1dbdaeafa41528a6bafe0975674283541d0955e5b4f748383eaaa01bb023b5fe",
+        "question_contexts_sha256": "c37da629de36759255b61abe1b873a424e1c34d14b3cf9885394a13e47a16aca",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:33a1b23d6abbf592d8f5",
+            "question": "Which comparisons, selectors, thresholds and claims compose break_of_structure, and are their meanings verified?",
+            "sha256": "237208cb065479010de62e5cad0909054ed2d9dc97ad2d940604abc2b1e0ddfc"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:eaf3dcfd9d5dd7ba4a70fe8b"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "76b073f3971e86a1b40361726dbbb3a9842d36ff167be6280ffd04fc0a90cb44"
+    },
+    {
+      "family": "composition_binding_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 96,
+        "collection_ids_sha256": "6aafd712b811355ef74bbcd61a7c32cbc6a87cd9cc51b3b19f0299e5d5480ea0",
+        "question_contexts_sha256": "62b41225d929c0178c0c9d7de8166bc796399ec1ea26e2ab6d5416563222e081",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:a97d37b3ea5838c19661",
+            "question": "Are selectors, directions, entry conditions and outcome claims in src/strategies/s10_trap_strategy.py grounded term by term?",
+            "sha256": "34daf1968d1c273f5b0ca58079e783147758ff455dfdb2af98a90b7516871eeb"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:311c0d3db60e1ae091de891e",
+          "lookup-omission:7105c7c2f0c2d0e09f6d6fd5"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "0e090da010e4a7631c801182a108aa3fc4011ff5d5ae262ca1ecc54382379b86"
+    },
+    {
+      "family": "configuration_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 7435,
+        "collection_ids_sha256": "420c29f3537bb22171a1211d48553982949953ae9665048c0f2b85d8012150ce",
+        "question_contexts_sha256": "44001f53bad535611b979796dfe6e030552423a2b0009067846093bbac04623d",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:9ba87d619d47a29f9cc6",
+            "question": "Which inputs, callers, outputs, timing and configuration can change the meaning of src/agent/state.py::_new_session_id?",
+            "sha256": "507383eba9572e7e4f94b3662bc5c0c91f86cd125d9b668682bec92de3c8170e"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:3989268b334b3170b7e0f797",
+          "lookup-omission:4d0662bd6411ace1a0269b6c",
+          "lookup-omission:b74881cb51c6ded625909380",
+          "lookup-omission:fa8665b0c01eb5711d3fc84b"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "9772cdc65248d3ddc0f00791197d8ea28ac4698425b03a76b74b79a7f3e97132"
+    },
+    {
+      "family": "conflict_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 569,
+        "collection_ids_sha256": "6f6c41d8024bb249b2d16bc81f1b8047699c52d4b59faead3d5d2b644039ce82",
+        "question_contexts_sha256": "d27996a4c1fd6d1b213a0fdbd9d79aa2535847e0388f6161ebd74f4ffb5d975e",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:d505f78266da2a35bfe1",
+            "question": "Is docs/implementation_plan/the-biggest-assumption-in-tender-lollipop.md accepted, draft, historical, superseded or conflicting; which decision establishes that?",
+            "sha256": "336664e15016a17fb7249a75504cd1362a5b11821701320c117acaf8161bb194"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:1637aa0b83ca3490482aafe3",
+          "lookup-omission:4f8dc5f4f7b79b47f80c4029"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "58b8886ae61039beba961f9622eb8ac04f610e60bd76d1cb0c1fb2bc150a8ef8"
+    },
+    {
+      "family": "consumer_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only direct consumed_by container entries at the selected record and lineage/consumed_by paths. These are declared consumer labels/records, not demonstrated actual readers.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 271,
+        "covered_set_ids_sha256": "151cde6828ced51b14062083492a161fd530dd14b81e711ec7040831717831b9",
+        "source_scope_proof_ids_sha256": "673962f111d7f87a4fb568f45805754bd11b8c076a5e86ed148d20c038680d02",
+        "source_records": 299,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 269,
+          "PRESENT_EXPLICIT_EMPTY": 2
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 2340,
+        "collection_ids_sha256": "34b91ee4da28d98e8a02d0bb9f11a91f507d37ba73cf22bd97df2de0a08a3d53",
+        "question_contexts_sha256": "1edbb58f721d7503f7f9541e470146cfa45f756894fcb3a099d7c8cd224cc5f2",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:4ea7d60570ed6ef6e034",
+            "question": "Which designs, slots and actual consumers depend on FM-254 (breaker_distance_direct_atr), including inactive branches?",
+            "sha256": "48d8da819656a6e4df4e67f694d3ba0c2f16ecc5ed7c82ab22c62a854d8dcc82"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:8b867eb7dcabeb52e25456e0",
+        "set_id": "lookup-atom:003f744a19a4b27ea1793ca8",
+        "method": "FIELD_ITEMS",
+        "member_key": "0",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/market_ontology.yaml",
+          "pointer": "/derived_metrics/breaker_distance_direct_atr/lineage/consumed_by/0",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "e74256617ad240ee2febf14ad3a9e8c5bff353f433666397082b3b4f29ef7d0e"
+        },
+        "value_sha256": "5b35dcec392f04d27bba7a4780fda615a3e557e730f08989385fccae41985f34"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:29fdb4a0cff2f1917d34c62c",
+          "lookup-omission:5c74b1819addebce2998fcba",
+          "lookup-omission:b9caaa08cc1e5c3f6c4643e6",
+          "lookup-omission:ba967f86628a5cc67cbd355d",
+          "lookup-omission:be2d8ac4f8d8261813c59963",
+          "lookup-omission:e23e06564978af4825cc0cb2",
+          "lookup-omission:f3a902d7bb114c650d525708"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "2b651c528fa1962163fe83d22cb25669bdf3461891579316253fc2b6762d9108"
+    },
+    {
+      "family": "dependency_binding_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only the named surface/contract/current/disposition/evidence/decision-resolution fields of the 98 declared divergence records. Field declarations are not typed causal dependency edges or closure evidence.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 98,
+        "covered_set_ids_sha256": "74ef847c86dc953f67184b11b8fccb06286e161726a8ecf412e2d11fba5f425c",
+        "source_scope_proof_ids_sha256": "ff683d91f4ba3dcd58bd8987e006f04dc5e4c0c06ba50db5d16f743c6855eec4",
+        "source_records": 447,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 447
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 7391,
+        "collection_ids_sha256": "1f584df457d00f67d823f7461d23947250efa0045529dcc1ae8a5c2cd97f6830",
+        "question_contexts_sha256": "3e727ae3c9985320661503d19b83394bd6285bdeb328b23cf0379a58b2fae4e7",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:d6b11cb8f8f19886a83e",
+            "question": "Which readers and assertions depend on MKT-P01.EXTENDED divergence 0; what evidence permits closure?",
+            "sha256": "3d252ac6456cd2592e14e3c775255435b45bb7b98cbe88f60eb9b6b412c8d845"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:71cd552ed51c5e3d7a59f3dd",
+        "set_id": "lookup-atom:05b916a797ee60b79bd5429d",
+        "method": "FIELD_VALUE",
+        "member_key": "$value",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/concept_contracts.yaml",
+          "pointer": "/concepts/MKT-P01.EXTENDED/divergences/0/surface",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7"
+        },
+        "value_sha256": "f46894e207ccb960ef9e65df68cd6ef7d57550c0ad035ccc15687d9a56265c51"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:22d67e8e4af8692d01983b17",
+          "lookup-omission:980682607a05af741f19028e"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "0301a627d68551c10a04e61ba6e267ba937e6016f7b96ea5c338887f7be92d93"
+    },
+    {
+      "family": "design_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 8527,
+        "collection_ids_sha256": "c71ca823aee1506930ad4073ebc46e98b2994aaf8bad1d8f5fb815dab54a67bf",
+        "question_contexts_sha256": "07eba725929a9525debc6e0aabe3af6f5ef6b88933122a3524f0e8fe9c8504d9",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:398d74c01ff346db3f3c",
+            "question": "What accepted meaning/design and behavior contract governs src/runtime/crt_bar_driver.py::CRTBarDriver._reviewed_execution?",
+            "sha256": "40ca11e7defa7d12f92bbbecd8c10de3c9c52d929e6b660bd3b06b8ae8815214"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:02e028c917d21452840cf85d",
+          "lookup-omission:12475ea9498dda32711858de",
+          "lookup-omission:5887d1cf21d4b8e4027e421b",
+          "lookup-omission:c3569aac275f743cc595c7bd"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "ccb68a2bae760b560d9cdb10fa8dcaa7796968cbb520f1e91b2c86565420bb31"
+    },
+    {
+      "family": "divergence_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only the complete direct entries of the selected concept divergences lists, with list occurrence identities and source order preserved. Unrecorded divergences remain outside this projection.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 69,
+        "covered_set_ids_sha256": "b581f1aed53d3b715a1d2a59cd9e5dd94dbc0d74c09488ddc560581f58412731",
+        "source_scope_proof_ids_sha256": "0f3238cf64755c69fe6d1d1c047ec5f8c6f3dae4e7c5d24f1e114192f52b7444",
+        "source_records": 98,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 46,
+          "PRESENT_EXPLICIT_EMPTY": 23
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 69,
+        "collection_ids_sha256": "b581f1aed53d3b715a1d2a59cd9e5dd94dbc0d74c09488ddc560581f58412731",
+        "question_contexts_sha256": "da6609c9d467d20b96d6c32a0755fe53f60d7b9b2fd3f30d45f0740c74b4cb6e",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:da21f2dd754c1a81a0d8",
+            "question": "Which accepted design, decision and divergences govern MKT-C06?",
+            "sha256": "c47aecaee9a5d800e8c8c7bc1823a47d5c64d189efed3670249f87f53eca495c"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:0dac2c0452842aabd536f84f",
+        "set_id": "lookup-atom:00d2fa53da92dd819f49261c",
+        "method": "FIELD_ITEMS",
+        "member_key": "0",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/concept_contracts.yaml",
+          "pointer": "/concepts/MKT-C06/divergences/0",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7"
+        },
+        "value_sha256": "0049fe62e9854873d308bd0b444d20207ec8c41917a1261024d619c2fde2cd0c"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:7b72bf52201f015ee543a080"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "4f6466f91f47aacaa22a85de649b179db458a2880b3ef6836d6776b71e5ce8b8"
+    },
+    {
+      "family": "dynamic_surface_inventory",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 803,
+        "collection_ids_sha256": "d1b8cd6f46c32c785518c211f8f80a6633bd4acf3618fc6885a78e7b31f7348d",
+        "question_contexts_sha256": "8f71a4fdcf869cdb73e0a96c318ea1060e2eff379130036aeb64c11bd155b0a7",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:c564ac957b81ffc07e83",
+            "question": "Which public responsibilities, accepted designs and generated/dynamic surfaces belong to src/config_layer/state_topology.py?",
+            "sha256": "17e837aade4354493e3a355cb34f10e9f6a39ff6d42fa7828e1fa7e3ab1f8c16"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:521155f0abda1d75bbe50492"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "81c0c3990d8c23b5f74702c6e88e1f0cc08002500ab3cf9ad2c5697aade2e31c"
+    },
+    {
+      "family": "emitter_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 26,
+        "collection_ids_sha256": "ec46c23812fe06566c5fc9e139b18eb24061e6b6c1ef1eaede474715bec66938",
+        "question_contexts_sha256": "a5ecbf1ae0b8502923e8b26cd6027879a63efb04b8887b477ce2dd0f0ee52b60",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:70dba875c3e126a865bc",
+            "question": "Which actual emitters and matching precedence apply to reason '1.618 extension hit', and are all variants covered?",
+            "sha256": "c8310255dc770553008b4008994ff147bc96756e9faa64e5333b344a873179dc"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:33b0ba624a80b9de7a36ee63"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "a10e3eb4609932da1c847591255d74f19c935c87abd90152747b952a3cbd95df"
+    },
+    {
+      "family": "emitter_variant_binding_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 26,
+        "collection_ids_sha256": "81556f096db2ce827040dd35ede86f16eb30c075ebb4f995d93e601fe4514867",
+        "question_contexts_sha256": "1510ac2be5709ead79740663c4bf6c1ee1d75f808738503c8bb9d1229c1ffe70",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:b9e810fc1ee378b6a2da",
+            "question": "Which actual emitters and matching precedence apply to reason 'shadow_advisory_only', and are all variants covered?",
+            "sha256": "b41d080f6cacf906ded87963b38ecc8cb8395d54e9f5de2162f1cfce426d8a9d"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:af667afc0661f92e2c19a8ed"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "b414738f7f8fca1c7c17acc6d6d01b21d3b087d6215c64ae8cce3804cef92cf1"
+    },
+    {
+      "family": "entry_rule_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 17,
+        "collection_ids_sha256": "11f7c1b5e0fce46fb6ece209442e1c7695384b654038901f13edb71b9be0e2da",
+        "question_contexts_sha256": "3335cd3bcd002fd2a5e75aa1de7914da1cb4a86b945e688f2b7c092738a5fab6",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:5907f863f9cb98b29673",
+            "question": "Are selectors, directions, entry conditions and outcome claims in src/strategies/s05_grid.py grounded term by term?",
+            "sha256": "a4cdabba231dcc34c8f9e49dabd031ce786a2cc588573d292baaa166d133fcd9"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:47b65d83e705b8079fe548fe"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "80910b30c0f7a6425fc1e6f1c3f0e31bd15cd1cf94b935366f0503ba62a93b31"
+    },
+    {
+      "family": "evidence_gap_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 675,
+        "collection_ids_sha256": "ef9b2b138b17ae34a84d4880768d22c63b5822944a08d9e2e925d9323314e654",
+        "question_contexts_sha256": "117355cc0f920912fdb28bd0a56de3c532c6c8f4a04418c6e00503db15316677",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:2bafb11c7dbad2f3382e",
+            "question": "What source-bound method and evidence support FM-113 engulfing_bear, and what remains unproved?",
+            "sha256": "83a462efd732f94020728154b7d2dbc3dede20fa2bab9c7b3c431726121af71c"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:031b83e3dabcbc3477a1a8a3",
+          "lookup-omission:57a15ddded61c097ac5edb17",
+          "lookup-omission:8eca354455bc884af69dec38",
+          "lookup-omission:a43addb219c8634c5275a85d",
+          "lookup-omission:b33708bc04356032a9964d99",
+          "lookup-omission:ebdae13590bbd517813c4093",
+          "lookup-omission:fc629eb64ada1879bec76128",
+          "lookup-omission:fdca39f8a373480dfa84e0ed"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "81f6a88094ad6d52d23f7c452861488af5a74411ba09bf2971e51d0caac63f23"
+    },
+    {
+      "family": "executed_evidence_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 669,
+        "collection_ids_sha256": "e1ab681b8df56b3c0e2a16408a97340dc141f28d19b29aa2eeecc8ee7ec12db4",
+        "question_contexts_sha256": "ca917ca8e6532c760d47334dc51027099c98dc8256be3b400900773c05f8a4bd",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:c0af2120019ccb472291",
+            "question": "What source-bound method and evidence support strategy implementation src/strategies/s13_rejection_block.py, and what remains unproved?",
+            "sha256": "6a138acad803bc4246abe22d6b3b8d383010ea784dcd94dd0db66a2badf92d61"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:059fd59c0fa1321aaf1ec33b",
+          "lookup-omission:36729abc3faeab80a4ae70fc",
+          "lookup-omission:5575d01f7ef24c43fcc280b3",
+          "lookup-omission:615b5e537b975ea36d77d6b7",
+          "lookup-omission:8730e5ded12340e7c68395ae",
+          "lookup-omission:974d4dee5d163dc6ae438848",
+          "lookup-omission:f705b3dc6c32ca98838a5870"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "945ad6902dc563cf94e6b269f8688b9984f231678d3041718ca0d08ddf8aaed4"
+    },
+    {
+      "family": "forbidden_conclusion_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1685,
+        "collection_ids_sha256": "e8da5739b7c51f6d85389802571d970022cefd9af2d6518ad2fc6b5954c35a44",
+        "question_contexts_sha256": "5326bafb8bd3adecc9910e1c294c4cff28a8f59d6890a2ae995c5bb66908357c",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:12d679a0facf0be9f23c",
+            "question": "Which permitted and forbidden conclusions or decisions depend on /strategy_engine/s09_pattern_recog/min_confidence?",
+            "sha256": "9a1d4ae06147de0512520c6e176ef819cd26a63ebb4aa191c6ff89ecba085df3"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:913fb9e7301591ce6ddfc167",
+          "lookup-omission:cf9d1637ceadec5c2b805e49"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "8eea76cc8ca85abc3bcc565d95c4cf0a530e2e604d454401e144ad0e83eafb7b"
+    },
+    {
+      "family": "input_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "LEXICAL_SIGNATURE_WITNESSES_ONLY",
+      "source_projection_reason": "Exact formal-signature component witnesses for the 6,354 retained function declarations, including 282 zero-parameter signatures; 939 classes are explicitly unsupported. Position/default/annotation categories are source syntax, not the full runtime input set.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 6354,
+        "covered_set_ids_sha256": "23a1a41f6a402e4ad8eacf5a458c59c5f7771721f85b48f6cac0723af7379e90",
+        "source_scope_proof_ids_sha256": "44bf63190f4c9864adc45fca076b23fa7eebda552c92789194ab0129e6273cd7",
+        "source_records": 0,
+        "syntax_witnesses": 14946,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 6072,
+          "PRESENT_EXPLICIT_EMPTY": 282,
+          "UNSUPPORTED_SCOPE": 939
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 7310,
+        "collection_ids_sha256": "72150a7f39ced32fca00d0b8a3b234ffbe3d49f2a41d433526088e49897d6887",
+        "question_contexts_sha256": "2c469aa227272f46e104ad7e2f787286a32eaee04269b9517c3aea9f7dd8701b",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:4e2f36ed74400eb6d4c9",
+            "question": "Which inputs, callers, outputs, timing and configuration can change the meaning of src/research/short_break_retest.py::ShortBreakRetest.settle?",
+            "sha256": "dac5839097d1fb27578085a8f9b4e35392644903f01d4052fd0b44354517be24"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-witness:dc9d26bd796968f389829264",
+        "set_id": "lookup-atom:00067a82e6f643920cdc9ec6",
+        "method": "SIGNATURE",
+        "member_key": "532",
+        "source_ref": {
+          "kind": "AST",
+          "node_type": "arg",
+          "ordinal": 532,
+          "path": "src/research/short_break_retest.py",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "5b6776f7fa069e4bd6c3098f507e148fb7855accf310fb82f31c34fbce203294"
+        },
+        "value_sha256": "520f5fcf344622d5955acbae662edb9f2652add00349add744e690db92d1f073"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:27a5ecbe2181ed13aa3f14b0",
+          "lookup-omission:5e6148133dda37e2114ad8f9"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "b2c58e6cec0cd93df09cec84dcb7c28049fe1d84b4146dc61b168df1b0c727b0"
+    },
+    {
+      "family": "interpretation_contract_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 79,
+        "collection_ids_sha256": "f6caea91e5627fbc855fc74501d2f5a28f7f433ac25451148e78efda3d5b0030",
+        "question_contexts_sha256": "352405b8a523f584bf25a642064c2a75305d8eb2e6abd56d1dca7aaae768dd82",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:c6dfc6171de7490a8bbb",
+            "question": "Do every train, inference, strategy and legacy reader of swing_low interpret the same quantity?",
+            "sha256": "483dc7b48797fdec0539d9229b8472afbbfdc10694a17d7a9c660ec803f85fad"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:9d5042e421b2182fa3543f18"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "207bf0347c6213c746c2cb876956560e186a3fec55873b9ce13964c8c26cc961"
+    },
+    {
+      "family": "loader_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1659,
+        "collection_ids_sha256": "7046672eebe364cbc618e966041d63999892b733ddede15420048392028228a3",
+        "question_contexts_sha256": "2506ccf1c678c8f4dad088fcbf93d4c5df0bd2496ad7ca29d1f08d905c2c7be0",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:571ea6ca0e3e6cf2b5d6",
+            "question": "Which schema/loaders and actual consumers govern /instrument_specs/BTCUSDT/round_trip_cost/entry_slippage; is the key active, ignored or transformed?",
+            "sha256": "7cdf9ee986fc19b5139e3a2a3087e63640677b35d0d504275f1a4900f2a0e204"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:f827b403da3dc65098f369b1"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "f58a1d47516fbda3b146cda46474e80fb988b1883457e1bebc0a40146849fac5"
+    },
+    {
+      "family": "open_debt_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 98,
+        "collection_ids_sha256": "fd8209bd3807dce2893d0740ea08a944e728936c08879513f6d70445af9ce1ef",
+        "question_contexts_sha256": "98df297b9428755af86437768d11c6aa91836a2eb44ecfa873282aab692466a7",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:e91ee9ada3ad4a5916b7",
+            "question": "For DEX-02 divergence 1, what is observed now, intended, settled and still unresolved?",
+            "sha256": "aff3bb7a7d2fe2134b1bbf8ffc7ad583acee021b4c50761b13b5f7687c1e0eb3"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:8dc20fc4ed0ed74eadd27a51"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "6138180358de550f008947fdc87856aa5c8cca6398a774272c2c4a3744243f3e"
+    },
+    {
+      "family": "outcome_claim_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 17,
+        "collection_ids_sha256": "84e46982e12060ee4ff02a2fc7ea87e89e22fb3e4e015b26cecc91690c751d26",
+        "question_contexts_sha256": "2c2653b356cba5c1661f23deed7295f2ea8f47f2861125f195e82a75d99cd993",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:4b702dda0364cdb42f37",
+            "question": "Are selectors, directions, entry conditions and outcome claims in src/strategies/s03_breakout.py grounded term by term?",
+            "sha256": "ca76e7126a540216e122b8a04700d0ab9d9b25c21bc4e4745f64af0be583533d"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:7b614d043f584b472f6a5e69"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "ddadafed6fa519f502ea23927bd31878eb2fcd5f6be126206998cf07b68efb59"
+    },
+    {
+      "family": "output_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "LEXICAL_RETURN_YIELD_WITNESSES_ONLY",
+      "source_projection_reason": "Exact lexical Return/Yield/YieldFrom sites for the 6,354 retained functions, including 891 with no explicit sites; nested bodies are excluded while outer-evaluated nested declaration/lambda headers are accounted for. 939 classes are unsupported. Implicit None, effects, exceptions and actual output ranges remain open.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 6354,
+        "covered_set_ids_sha256": "2769985c48d3c8fff5a52f203e6f7cd4747b58c92fc850a4bf8810a335e29cca",
+        "source_scope_proof_ids_sha256": "b07a57931f6d52cd541f8f25571c6dbe9c0ab0fa0c73eb91fb0af48e4283bea4",
+        "source_records": 0,
+        "syntax_witnesses": 9414,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 5463,
+          "UNSUPPORTED_SCOPE": 939,
+          "PRESENT_EXPLICIT_EMPTY": 891
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 7293,
+        "collection_ids_sha256": "268ac7495dda8d77db0fa781d7f22c2aac909b3c76045e522e61e21b966ce32b",
+        "question_contexts_sha256": "ca3e30cb655dbd36b1b379e562189440854e7f578c704fc5245093094e5cf2bf",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:fd131ec1327c1bb00943",
+            "question": "Which inputs, callers, outputs, timing and configuration can change the meaning of src/research/weekly_sweep/weekly_range.py::_wall?",
+            "sha256": "467c5e214d425b0d9a260dfd3c527bfeadf3c8e8081d86cf3ddcd81e1ad573fe"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-witness:79aa4b0ccf498fd549612825",
+        "set_id": "lookup-atom:0003fedf39b844239621df21",
+        "method": "RETURN_SITES",
+        "member_key": "48",
+        "source_ref": {
+          "kind": "AST",
+          "node_type": "Return",
+          "ordinal": 48,
+          "path": "src/research/weekly_sweep/weekly_range.py",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "df3e5f2d4008b73195b1a42d3f33b965b82e94d9785db9392b66d05708edc985"
+        },
+        "value_sha256": "683649ac882295f097d101a60464d49c835e585f74e7058f5c37d582520236d7"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:a2fb1dd2365d5b81780fb7fa"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "0afb3b66ed1c6f7ddfda49a708900deb84fa2628d73a6eaa8cfa62ed1e182dcc"
+    },
+    {
+      "family": "parameter_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only direct entries of parameterization and parameters independently at the selected registry records. Missing keys and explicitly empty containers are distinct; no full runtime parameter domain is inferred.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 734,
+        "covered_set_ids_sha256": "d99360e17f2555602e92ca699babfc60128f5a5cc0cab7bc098d5541b17d9ac3",
+        "source_scope_proof_ids_sha256": "0de77b23ccf927657113283baa6ba1dc6d4ca27bbc3ca3c54511e13ceae9299d",
+        "source_records": 520,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 224,
+          "MISSING_FIELD": 1187,
+          "PRESENT_EXPLICIT_EMPTY": 57
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 789,
+        "collection_ids_sha256": "b189a1e486b46503a615432e957dff3c10ea96bff97c9fe3d10d3ee1bf4f0c76",
+        "question_contexts_sha256": "3cab4a5512fa5cf748bb21f72000fd9c580adda08d98ea68fc67a8e4fd0e18ad",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:3934985ac0314382ebe0",
+            "question": "Is asserting parent_crt:ObjectiveStatus.INVALIDATED as its target concept valid on the full declared domain; if not, what debt or refusal applies?",
+            "sha256": "34ca05bff6593d8245257a110d7a89e29338e85478cd35298e96674967145ff1"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:8bb7371046e00aca321f64b1",
+        "set_id": "lookup-atom:0015ea03263166a10ace832d",
+        "method": "FIELD_ITEMS",
+        "member_key": "scope",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/representation_registry/parent_crt.yaml",
+          "pointer": "/representations/ObjectiveStatus.INVALIDATED/parameterization/scope",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "d39ec258d22eef50e6e5bd1e78c25065c9fe20eecd60607ae62ffab23d3e19b1"
+        },
+        "value_sha256": "ce779f462d3ae611c0c2453473b55205520c7cdbad4c84728ccf86103c891bea"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:0dd742039168bc336721b268",
+          "lookup-omission:30f14799459c688bee083dd1",
+          "lookup-omission:459892b903a6697d47ebaf7a",
+          "lookup-omission:5c1e00e1808048f0110b8eac",
+          "lookup-omission:82ef0a6e9e3013881f806c91",
+          "lookup-omission:a4da39c602ad75f14760f053",
+          "lookup-omission:aeafe1316a5944f2705d96d6",
+          "lookup-omission:e49ac23fec760e63129e3989"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "85428d83840ddee96542b13fabaa321951e61a4853baee96b5740cd5ff64a48f"
+    },
+    {
+      "family": "permitted_conclusion_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1659,
+        "collection_ids_sha256": "ccc74d784b8cc63d8fa72ec83cc3cd202038ebbec4068721e803a226d69d5251",
+        "question_contexts_sha256": "303adc88101655b1f2b57110c38b407fad95e677ea1a70175643b9cbdc05c014",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:133533492e5717c93d63",
+            "question": "Which permitted and forbidden conclusions or decisions depend on /agent_tooling/router_llm_temperature?",
+            "sha256": "2efc2d0587a0126f19989c6626096c956496e9e2420b6353e7818524170fdd40"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:763e0c1c5cb08ebc602d412d"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "7edd2db52b862e97c30f1584fb9d6c4f73d9be128986f486e23c44059423c8c5"
+    },
+    {
+      "family": "policy_decision_binding_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1659,
+        "collection_ids_sha256": "672a28c2357d6dfcd95195ef35fac5e27cc13acd85b5c899d739b3ede8463ba4",
+        "question_contexts_sha256": "c04a145f2989dfac3b9db38f4239f38dc58807017a5df9e9451fbc993fa74088",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:d0bc8b5fa011a2b93e76",
+            "question": "Which permitted and forbidden conclusions or decisions depend on /phase5_calibration/cv_corr_std_max?",
+            "sha256": "2741ccb9d52628cdfa3cb580ad153389a00755e003a5f175854caf9342f8b8de"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:c8ca2194c3bf0be48ac5e992"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "5e492ce32cc90f6dec9789f90dc898ef5c17cf19cc94cc7f1dbf4c012c951e44"
+    },
+    {
+      "family": "prose_atom_inventory",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "PILOT_PROPOSALS_NOT_COMPLETE_SEMANTIC_MEMBERS",
+      "source_projection_reason": "The packet preserves proposed source-unit/fragment/requirement annotations for one document, but these are not respectively accepted linguistic sentences, independent controlled semantic atoms, typed implementation bindings or resolved semantic-identity sets. Character coverage or copying the requirement list into these families does not establish their member predicates. Source attribution is assessed separately below.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 108,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "2981a71c8940927c352fb48d3d7b63a4bf09938870fbd81d49cc097f0b893a9c",
+        "question_contexts_sha256": "d85ebef83ec99261d7beae75b4b86f9a0d89f59af2dc67a246746171b36b5ca4",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:6e072f7c17d853deb9da",
+            "question": "What complete sentence/atom inventory and policy boundaries does docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md require?",
+            "sha256": "3fb3c0ef8be1b1a13fe269106cc0fdaa839232f742355924f8b341d5822c91cb"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:5e334b45bda10a2afba4bb62",
+        "set_id": "lookup-atom:018fb624915abaf29f9528ad",
+        "method": "PILOT_ANNOTATION",
+        "member_key": "0",
+        "source_ref": {
+          "end": 59,
+          "kind": "SPAN",
+          "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+          "start": 0
+        },
+        "value_sha256": "6d9342a1f87928f48b319b7e3377fa0cd5c431199c99ebc2c9804e998b10e353"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:21a06a6682ca687daec3d94f"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "ec41253ce372b0f03b30017432995ae8779662e2ccfb6c55860b530fdd2e6200"
+    },
+    {
+      "family": "qualifier_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only the explicitly named qualifier/status/identity/absence/timing/etc. field whitelist at selected records and their semantics submaps. This is not every natural-language or executable qualifier.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 596,
+        "covered_set_ids_sha256": "8ac023d4755f3ecf309e713edc3062f96e142ea621b11b8f1c4a59b5f4c24aa2",
+        "source_scope_proof_ids_sha256": "d0c660aed38b3884da66de5775a8341c04e083f93bf7fc9d8a0009ee78381a8f",
+        "source_records": 3888,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 3888
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 669,
+        "collection_ids_sha256": "313e06865ee284395af121809f92348a758052b321b460574c3489aa38d88cbc",
+        "question_contexts_sha256": "b6a6c0536a828c634e67c07671abfa32b7548790d9b5422411269cb6d2fd9838",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:2788bbfba2c58a93c1da",
+            "question": "What assertion about FM-111 gravestone_doji is entailed by that authority, including qualifiers and absence?",
+            "sha256": "ba09a66448bd75b8f221522d2685bef6fcb92b2018e30b8163546e57157e517a"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:acaa92d17969de8ee08bd761",
+        "set_id": "lookup-atom:0057915cacf47a1e6df366e7",
+        "method": "FIELD_VALUE",
+        "member_key": "$value",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/market_ontology.yaml",
+          "pointer": "/derived_metrics/gravestone_doji/timing",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "e74256617ad240ee2febf14ad3a9e8c5bff353f433666397082b3b4f29ef7d0e"
+        },
+        "value_sha256": "2146e26c20e984ca37b6c35cdd432332467f5180b3cf53e474ddf0836ad6e318"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:562cfe351247b096009a9b77",
+          "lookup-omission:58621513af918a8457206c58",
+          "lookup-omission:637ed15ddaeb27dc4ef95e75",
+          "lookup-omission:8e3ede22573e108109573e47",
+          "lookup-omission:9e2a79513e1b22a4aa0119d0",
+          "lookup-omission:f155b65075dc0a8fb8bad418",
+          "lookup-omission:f39093b0ca0bd3e71b34a87a"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "c4fbcad52030a7c1ac154f470436fba76dc2a2345439f0fbca0852db8d8f3e54"
+    },
+    {
+      "family": "reader_interpretation_binding_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 2242,
+        "collection_ids_sha256": "cb04b2d4bd102a5bb586b1429bf7a23a7466f9e9838979e7df7fedf1fc7fa12c",
+        "question_contexts_sha256": "11d0a64f1d4fc24ade95faca014cafef1e257422937218b8598425bad1327fae",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:b914bacc5c6e9d7aaeb7",
+            "question": "Which schema/loaders and actual consumers govern /market_router/classes/FOREX/atr_multiplier_min; is the key active, ignored or transformed?",
+            "sha256": "8a8581bd5322dd9b58523996544d1eef9ca6e6c9a03b2643a46ff8a90b292bb7"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:43eb1b1c0e63ba807ab0da08",
+          "lookup-omission:79821e6eeab6c57fd1ddc97e",
+          "lookup-omission:85d0733dd9e967839439954b",
+          "lookup-omission:be66f170836e7ab15c8ccb78",
+          "lookup-omission:c40108eda0fe5df5721382fb",
+          "lookup-omission:da4c723e3e930f52fc80c6e9"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "c46dbf9b131d33a95c8f6ffa7926a42577fd8fbcb8649fc20004babe3b719124"
+    },
+    {
+      "family": "reason_variant_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only exact declared reason/match/code/class/authority/market_event/source fields for the 26 retained terminal-pattern entries. These are pattern attributes, not an enumeration of runtime reason strings or emitter bindings.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 26,
+        "covered_set_ids_sha256": "b9a60971d43ea23fe89656b0fa798067778e720fab753aa7c4ba36897788065b",
+        "source_scope_proof_ids_sha256": "9ef5be1dfabbfd7db0ab19aef32603aa90d196dd9e2f34ba2fae5d54210e2a0a",
+        "source_records": 159,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 159
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 26,
+        "collection_ids_sha256": "b9a60971d43ea23fe89656b0fa798067778e720fab753aa7c4ba36897788065b",
+        "question_contexts_sha256": "768811d75d8b57ea45a23dfa3ba45b09e21df026095190254c5c7251dfcbd2ad",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:bb5f6491f95e9a19edaf",
+            "question": "Which actual emitters and matching precedence apply to reason '50% retrace hit', and are all variants covered?",
+            "sha256": "771f8916a0b1bc229c3c6f3aa2440f16e24fd440d18005eae253e4ca61ceb5c1"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:bdd0c802ee14c16c622a2a75",
+        "set_id": "lookup-atom:03fe5b0fc86ea897ebc909db",
+        "method": "FIELD_VALUE",
+        "member_key": "$value",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/terminal_reason_map.yaml",
+          "pointer": "/entries/1/reason",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b"
+        },
+        "value_sha256": "3212d1185f63d44e435a1fbc09ebab7b410eb08c597b80f2c3f671679bd71849"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:cbdf8a493d6db9c96a547ae4"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "8caf066f724dcc2c76d57ce2b12bc0f88e8bb7016216e1c446ee6b3201f718ae"
+    },
+    {
+      "family": "registry_identity_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "EXACT_NAMED_FIELD_PROJECTION",
+      "source_projection_reason": "Only selected id, concept_id and lineage field declarations. Literal/null/unmapped/proposed values remain source declarations and do not establish accepted semantic identity, equivalence or runtime binding.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 528,
+        "covered_set_ids_sha256": "ccce282aa3f8af92c9120ea52df82912e8a8a09337f9050604b683694aa1d820",
+        "source_scope_proof_ids_sha256": "a5860109610b841e6cc33343569669587ba6bbf3b67924b70a9707c57c303e0f",
+        "source_records": 607,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {
+          "PRESENT_ENUMERATED": 607,
+          "MISSING_FIELD": 362
+        },
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 600,
+        "collection_ids_sha256": "ffa55144ce58f92c46716956176a8d94217f6702d6a0d984fa50810c228d0ba0",
+        "question_contexts_sha256": "ca5c368a1a7c33612e62fb273f98af14bbcddd866cf512a61aeebc6d40c1ee22",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:3ea900161d1bc57f8369",
+            "question": "Which designs, slots and actual consumers depend on FM-229 (threshold__telemetry__unbounded__p95_multiplier), including inactive branches?",
+            "sha256": "79bd51b04ea2c9413ba6ba79a27629d67a12bb146fbc60bf700c58a8dee895db"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:fda13dcbabffa794225c8d84",
+        "set_id": "lookup-atom:002d8a30c334fd3514bd054a",
+        "method": "FIELD_VALUE",
+        "member_key": "$value",
+        "source_ref": {
+          "kind": "FIELD",
+          "path": "configs/formulas/market_ontology.yaml",
+          "pointer": "/decision_chain_thresholds/threshold__telemetry__unbounded__p95_multiplier/id",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "e74256617ad240ee2febf14ad3a9e8c5bff353f433666397082b3b4f29ef7d0e"
+        },
+        "value_sha256": "8b6e0b8269e1bcb7cb15a6ea5ed7c515adf155457e218349912e1f5b4553f23e"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:0e7d577449ef04250427ff13",
+          "lookup-omission:4a75806fd989838d77811d38",
+          "lookup-omission:5f6449ae95fbd71a0a438ada",
+          "lookup-omission:60f0bd0ccf0db24cf09ca2a7",
+          "lookup-omission:df6a9480eabdadb7f54bc028",
+          "lookup-omission:e2db1894bf3f7783c5cd3d08"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "1246d83d0d4722351c7124144c39855c2b264a3dd062cac34b8652b528607ea2"
+    },
+    {
+      "family": "requirement_binding_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "PILOT_PROPOSALS_NOT_COMPLETE_SEMANTIC_MEMBERS",
+      "source_projection_reason": "The packet preserves proposed source-unit/fragment/requirement annotations for one document, but these are not respectively accepted linguistic sentences, independent controlled semantic atoms, typed implementation bindings or resolved semantic-identity sets. Character coverage or copying the requirement list into these families does not establish their member predicates. Source attribution is assessed separately below.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 47,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "0a29dd734a79084c77031515e96136062123fd92b22085aa7864572e954e9b04",
+        "question_contexts_sha256": "3e94f0619f1e03f3ba57c2140eef7ff093fa812c037fc864cf266c941ddc8e06",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:12c7ec54d18d4e53f586",
+            "question": "Which requirements in docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+            "sha256": "085ac91c1cbe2405f3db7d4d52690eb04c450c4c66e7f238781e717d9b477cc4"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:a6b1d582e103a21d53341b7b",
+        "set_id": "lookup-atom:5f1bb0fdac95bfc60569df91",
+        "method": "PILOT_ANNOTATION",
+        "member_key": "0",
+        "source_ref": {
+          "end": 59,
+          "kind": "SPAN",
+          "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+          "start": 0
+        },
+        "value_sha256": "0ff5d099857d0d0460ecf72bd4967d170800a915e0df4f954d6eb36f5ddce735"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:ce396ea5722ca4d5b97a4a22"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "1cf94f4dd0b479a3a7b5a06fa885e55c61973db9545caa87d93b935590a1d0e3"
+    },
+    {
+      "family": "requirement_evidence_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "NINE_BOUNDED_EXECUTION_OBSERVATIONS",
+      "source_projection_reason": "Only nine specific observations of the retained validate_impact function with injected in-memory path/contracts are reproduced. Boolean results and structured unknown payload agree. Sorted-JSON persistence changes dict-repr diagnostic key order; byte-identical diagnostic ordering is not approved. No universal Phi, full validator, pytest, CI or actual worktree enforcement is proved.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 1,
+        "covered_set_ids_sha256": "c444c2b5749406954eff7e3c9fc40666bb39f948a95de207b895ce13891ec989",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 9,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "35fed357e3cebc1df73b0e54b241a3d725ebce904bccc90fb18ca426b8d18e94",
+        "question_contexts_sha256": "f32f6c0932532ba476b9b49f200869327b9861883c6242e6f7e236c2c48fcb62",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:12c7ec54d18d4e53f586",
+            "question": "Which requirements in docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+            "sha256": "085ac91c1cbe2405f3db7d4d52690eb04c450c4c66e7f238781e717d9b477cc4"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:45e7f094529361425847df6d",
+        "set_id": "lookup-atom:151db6208e2dc1ddb2986b1a",
+        "method": "BOUNDED_EXECUTION",
+        "member_key": "valid",
+        "source_ref": {
+          "kind": "AST",
+          "node_type": "FunctionDef",
+          "ordinal": 21,
+          "path": "scripts/governance/construction_protocol.py",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "1d86eb01fa8c908bb24e39338a5d464899f31c5167300e941ffb9698cbfd7950"
+        },
+        "value_sha256": "137970f92dc87e6304abe35e02606e57dede5563d565c719b79311a4bfe079b7"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:332a279713b0bb6edadea042"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "90a15d23d979d660ff929930f2693d77cf85b8a9e9b34dd2f8df42e02eb8e44a"
+    },
+    {
+      "family": "requirement_identity_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "PILOT_PROPOSALS_NOT_COMPLETE_SEMANTIC_MEMBERS",
+      "source_projection_reason": "The packet preserves proposed source-unit/fragment/requirement annotations for one document, but these are not respectively accepted linguistic sentences, independent controlled semantic atoms, typed implementation bindings or resolved semantic-identity sets. Character coverage or copying the requirement list into these families does not establish their member predicates. Source attribution is assessed separately below.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 47,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "7fa19aadc3c5da996f4fd846f69d148fe1ac88a107c8c7652981ed054b623552",
+        "question_contexts_sha256": "da29a811215c33d2f9668853252cf280a01e8fdd2400b7f4df985dd98c10c33c",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:12c7ec54d18d4e53f586",
+            "question": "Which requirements in docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+            "sha256": "085ac91c1cbe2405f3db7d4d52690eb04c450c4c66e7f238781e717d9b477cc4"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:f8319434c7599386ad75ae18",
+        "set_id": "lookup-atom:99efde1294eeeb2ac51c320a",
+        "method": "PILOT_ANNOTATION",
+        "member_key": "0",
+        "source_ref": {
+          "end": 59,
+          "kind": "SPAN",
+          "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+          "start": 0
+        },
+        "value_sha256": "0ff5d099857d0d0460ecf72bd4967d170800a915e0df4f954d6eb36f5ddce735"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:c424a02cb81da35f26e5eec0"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "fa033f151b3affaa4891e459d9813f70302bdfa09c8c50aa65201bbf04c96e0f"
+    },
+    {
+      "family": "requirement_reader_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "9fb5bcfa93350b7348a6fe18cb33b3201c988c82e345e34df208556852f3890b",
+        "question_contexts_sha256": "a19848c8132704951c1cba20bd7e33b374044786cbf0e5cd3cc0a79e98fa767a",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:88375d277101c3226a8c",
+            "question": "Which requirements in docs/plans/in-ui-to-follow-purring-honey.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+            "sha256": "d9b8cb06832822b5e17996890f62ef9809509c54112226b444effbddbc8c24b3"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:4712c9e3220cc6997abb8366"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "680c2edb1e2282a6e7f454774b83e544db8238345d4701644f4a8425e0dbcb0d"
+    },
+    {
+      "family": "requirement_set",
+      "source_projection_decision": "APPROVE",
+      "source_projection_kind": "ONE_DOCUMENT_EXPLICIT_NORMATIVE_DECLARATIONS",
+      "source_projection_reason": "The 47 typed explicit normative declarations in the construction-protocol pilot are accepted as a source-scoped annotation inventory under the archived AGENTS/CLAUDE governing pointers. Global scope, ordering, cardinality, rejection, prohibition, SITS pin/purpose and conditional-extension constraints are retained. This does not establish all implicit requirements, their implementation bindings or evidence.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 1,
+        "covered_set_ids_sha256": "1a23ecc8159a7c1938bccd01ff9a896df1145df2e84c66997dd8796ccd9e5c57",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 47,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "0899e1549f39248f2c2f7c53578bb628a9791df4771402a194c321bb78295cc0",
+        "question_contexts_sha256": "929a70a3110e6a401044a6d11dfc17cc739a921245d02dc02dc78b9494f6e905",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:12c7ec54d18d4e53f586",
+            "question": "Which requirements in docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+            "sha256": "085ac91c1cbe2405f3db7d4d52690eb04c450c4c66e7f238781e717d9b477cc4"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:bcef105d82047847a825f3a5",
+        "set_id": "lookup-atom:c642b614a6b52d2af64b99dc",
+        "method": "PILOT_ANNOTATION",
+        "member_key": "0",
+        "source_ref": {
+          "end": 59,
+          "kind": "SPAN",
+          "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+          "start": 0
+        },
+        "value_sha256": "0ff5d099857d0d0460ecf72bd4967d170800a915e0df4f954d6eb36f5ddce735"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:229dd941796400259a73f4f8"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "2ac8bc3ee3327c786f466300e3abf8986944e22e5b693e1a5df58acdb6e8c7fd"
+    },
+    {
+      "family": "requirement_symbol_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "5600b5b87f39b12770add92933a9250ac282360a1b73ec5702b7bb6d2345768a",
+        "question_contexts_sha256": "746e92672fe186a351a9e8e6b1f787488decc8ded7f644fcbcc02fe836b95d08",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:b9ba48868472b5c215bf",
+            "question": "Which requirements in docs/governance/ANALYTICS_JOINT_STATE_SPACE_L003L.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+            "sha256": "ffe431318685f4147d0b004d6cd99bd98c39a8ada62be746a367fdb0301a48a6"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:dd0e8384ae4abb9b91e93035"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "259863022a1e8e734111b6182fc86d9b363a2cdbff683f8ae10be7c30f80fd2e"
+    },
+    {
+      "family": "schema_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1659,
+        "collection_ids_sha256": "a4fb7010762f7235668186017ef5a999a84d4ee8f1938757af6392f05cf6cfa1",
+        "question_contexts_sha256": "f2cee95e628ed116836b9ca68ea7687cc1b0fdaae92d128fd0f16927ad70c791",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:a95393fcd628de30f4f0",
+            "question": "Which schema/loaders and actual consumers govern /bitnet_tooling/imbalance_extreme/1; is the key active, ignored or transformed?",
+            "sha256": "25189f0da9e0a54c520435f24ff7f26e3b14ccc94d1b88798d59c2bff617fe7a"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:5251e1bd4eca0ee4db168f9f"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "6e7adad306851714061401c3ac59d1fd7e15678ae425be009b6c06809462f6e9"
+    },
+    {
+      "family": "scope_inventory",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 10,
+        "collection_ids_sha256": "8db1a840f91240fb4e83946e438cbb1ffe3d8beb99cf9acabe0bf14785c24b8e",
+        "question_contexts_sha256": "a4127e04be6e9bac6e4919ba1c0cd86241455b15855d34ae7f11ecbd529382c3",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:082f97000834159e02ab",
+            "question": "What source-bound inventory and verification resolves CRT_DEBT_DOCUMENT: The exact CRT document behind the earlier eleven/twelve debt counts has not been uniquely identified.",
+            "sha256": "a89d870969567d0792c89fe434b128e8cf9306c473fbfa846610b0d5eb14f9f7"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:994720a21bd789ae2b87408a"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "99779a3ff1b47f4cd0412ae2b6ff71d495a0fa40bea5db4e2adc3c434ba4fc07"
+    },
+    {
+      "family": "selector_rule_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 96,
+        "collection_ids_sha256": "6d6d221eb24ffe64f30fd74167578207e5e722eb683e9a1747970fd409df4437",
+        "question_contexts_sha256": "735cda88412de2a8ee9cb1e1f652c700f5824c981c9661f4365715b5bc27fae6",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:81f50a35729218b2367b",
+            "question": "Which comparisons, selectors, thresholds and claims compose pdl_distance, and are their meanings verified?",
+            "sha256": "45523500e78f87d234768bebb0ed5821fcbefa92c2c56b70c4467d17e844614c"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:40df0da8a355d22e4933113c",
+          "lookup-omission:4f121178cb60df2e7aa1b58b"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "1d8a8cee740057c33146a605ae79e6e916d290aeaa92f355bcb4550f31b4e014"
+    },
+    {
+      "family": "sentence_inventory",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "PILOT_PROPOSALS_NOT_COMPLETE_SEMANTIC_MEMBERS",
+      "source_projection_reason": "The packet preserves proposed source-unit/fragment/requirement annotations for one document, but these are not respectively accepted linguistic sentences, independent controlled semantic atoms, typed implementation bindings or resolved semantic-identity sets. Character coverage or copying the requirement list into these families does not establish their member predicates. Source attribution is assessed separately below.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 31,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 563,
+        "collection_ids_sha256": "868e12f31037cdf2efe3f3407e5cba90c07849041455b7b8e2eb3737d9f92b1f",
+        "question_contexts_sha256": "7b6f42468b22c158373fef25ef498a5c2b22226d100f2a34ebb72d3e0663fbfe",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:6e072f7c17d853deb9da",
+            "question": "What complete sentence/atom inventory and policy boundaries does docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md require?",
+            "sha256": "3fb3c0ef8be1b1a13fe269106cc0fdaa839232f742355924f8b341d5822c91cb"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": {
+        "record_id": "lookup-member:e2cde74105e7066c8fe95c18",
+        "set_id": "lookup-atom:a8ece0d3aad1b55aed0ea37f",
+        "method": "PILOT_ANNOTATION",
+        "member_key": "0",
+        "source_ref": {
+          "end": 59,
+          "kind": "SPAN",
+          "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+          "start": 0
+        },
+        "value_sha256": "3f73a09b0e9b64bf38f1068dc0fdce2881906b2797f96d347c57fba4ec5d93a7"
+      },
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:cedee42dd01341f7de378fa7"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "0e040bfd82fbf36f8b9544d52b3d5795c55e33f4cfd6d52fb956c0639e001594"
+    },
+    {
+      "family": "supersession_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 569,
+        "collection_ids_sha256": "7ea08208a68b52ec822b1835b4b6c0c31ffb93a7c3b63195d578832a1c0eb427",
+        "question_contexts_sha256": "2d5505aa90d2b71d8b557d131956ee361e991d411af69e910f11750af4be7ab9",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:2dc566d506019cfcc025",
+            "question": "Is docs/governance/tp2_label_repair_report.md accepted, draft, historical, superseded or conflicting; which decision establishes that?",
+            "sha256": "fc35669cb71e33d6f91bee84e6f090538fab66cb78df0ebc12168ad41847b5ac"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:161a039f656660c6da6e75fb",
+          "lookup-omission:6ec8bc5c76a2ca4ba41045a7"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "2ee781b5a950ee972f8da5db8757e83204732c85234c09a3fd514b6665a609a2"
+    },
+    {
+      "family": "term_provenance_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1244,
+        "collection_ids_sha256": "01a4519840ae6ed7a41209d5d4233787b15fffb919f978445f810b540381ed3f",
+        "question_contexts_sha256": "b53c21e73ea47cafb41be49b442cc9328fa448a142222a0d10802efe25fea2aa",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:97576306d01c81452711",
+            "question": "What complete sentence/atom inventory and policy boundaries does docs/implementation_plan/chatgpt-i-m-here-what-cozy-trinket.md require?",
+            "sha256": "a56a6fe1b5716bcea1dd50bd59dfc17cb3527b88056a9a0dd40f84c030bab568"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:11ccccf136039d31fd6c7900",
+          "lookup-omission:61a7c595de5b1a3eb2aee4ec",
+          "lookup-omission:626607e97921df85f9ad7f33",
+          "lookup-omission:6b63eaf7fe2f1d585c58fbb1",
+          "lookup-omission:8c2c432ea918cb41cccd4a65",
+          "lookup-omission:cf4b167d4c5338ea502d47a2",
+          "lookup-omission:e48733d23c88392a32c5a5f7",
+          "lookup-omission:fca391946819fe5adde7a108",
+          "lookup-omission:fd79babcd540a70c58c3aa83"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "0da58b2289c0ab74a3396251f02cd542726c3d7902a67ed3fa7912b7d0ef0b18"
+    },
+    {
+      "family": "threshold_rule_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 79,
+        "collection_ids_sha256": "004d04cab75b242eabf78b704847578e6997e3f4c4e7550827f2824e59b61217",
+        "question_contexts_sha256": "ed3f9fa3992a180cdc82fb1883b81c6931bd999c4adcdfc6da3e363968c4143d",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:a9f32a72ae205a08e8ca",
+            "question": "Which comparisons, selectors, thresholds and claims compose open, and are their meanings verified?",
+            "sha256": "f04d5778c6895b46024d6b1411afee998ef5a597f59aeaf0e219b40f45b75dc9"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:43506f6e5c292dba711d6a5f"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "a05039e0b613bad5626da639318ded97f9a5db6f0b25c9a62177d4f5a42dc191"
+    },
+    {
+      "family": "transformation_set",
+      "source_projection_decision": "DEFER",
+      "source_projection_kind": "NO_SOURCE_MEMBERS_ESTABLISHED",
+      "source_projection_reason": "No qualifying actual member/projection evidence is supplied for this family. The zero member count is an unproved set, not an empty-set conclusion. The named omission remains REQUIRED.",
+      "source_projection_scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "covered_collections": 0,
+        "covered_set_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_scope_proof_ids_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "source_records": 0,
+        "syntax_witnesses": 0,
+        "proof_state_counts": {},
+        "limit": "Approval covers the stated projection only, including correctly identified missing fields or explicit lexical emptiness. It never approves an unchanged original semantic set."
+      },
+      "original_question_applicability": "REQUIRED",
+      "original_question_completeness_decision": "DEFER",
+      "original_question_reason": "The unchanged parent questions require accepted meaning, actual governing/binding/reader behavior, complete qualifiers or broader source/evidence scope beyond the approved projection, or have no member evidence. No complete original semantic set or unrestricted equivalence/omission proof has been established. Failed, missing and open cases remain in scope.",
+      "original_question_scope": {
+        "collections": 1892,
+        "collection_ids_sha256": "db2f66a718e18fd3704b1c97c162289ee8d557adc5af073872ab3d2d158d042d",
+        "question_contexts_sha256": "07ae998b60421bf567a54df32523476f484fd5cb4d6624a82f880d4f0b1a7d48",
+        "representative_unchanged_parent_questions": [
+          {
+            "assertion_id": "lookup-q:e99fcd1ead6079aa000f",
+            "question": "Which readers actually consume crt_engine:Trade.status, with which transformations, timing and configuration?",
+            "sha256": "c936e73561a7a7d8ff693138067c11d367cbdebd76afa5419d672e95c6030646"
+          }
+        ]
+      },
+      "specific_member_or_witness_example": null,
+      "omission_evidence": {
+        "debt_ids": [
+          "lookup-omission:13a2c9dce72651dc16dd9c27",
+          "lookup-omission:64cf13f7094533dcc2ec01ab",
+          "lookup-omission:6c93b4c7c914256ab5eb7348",
+          "lookup-omission:741ca16d9322f3a749c27f37",
+          "lookup-omission:766f4346c6a962465c559c34",
+          "lookup-omission:d7dc93a14bc06ff7ffc2779a"
+        ],
+        "declaration_or_lexical_limits_retained": true,
+        "all_collections_required": true
+      },
+      "evidence": [
+        "Independent archive/member/component reconstruction described in independent_checks",
+        "source_scope_proofs.jsonl and collection_coverage.jsonl pinned by reviewed hashes",
+        "Original parent assertions and set records retained inside the active archive"
+      ],
+      "decision_sha256": "4108b4c15c485404c1911b1799c991987e8b538220e9df0d1483d2b95b4b92c7"
+    }
+  ],
+  "pilot_decisions": [
+    {
+      "topic": "source_character_and_unit_coverage",
+      "decision": "APPROVE",
+      "reason": "All 4,913 source codepoints form an exact nonoverlapping partition, with every one of 31 manually chosen content units and all remaining whitespace/Markdown structure accounted for. Unit text and context hashes match retained bytes; all nine table rows, residual paragraphs, SITS and footer contexts are retained.",
+      "scope": "One archived construction-protocol document. Units are clauses/rows/paragraphs, not proved linguistic sentence boundaries.",
+      "decision_sha256": "9e4cce73b35232c44476b4f58dd1de75f5ce37071fd5567f4afdb20f21d20016"
+    },
+    {
+      "topic": "proposed_fragment_source_attribution",
+      "decision": "APPROVE",
+      "reason": "The 108 proposed fragments can be traced to their complete retained source contexts. Commands, detector-list entries, metadata and historical claims are accepted as source-attributable annotations only. Detector-list fragments must inherit the entire table row/list context and cannot establish independent universal enforcement claims.",
+      "scope": "Source attribution and context preservation; no standalone truth-atom or runtime-fact admission.",
+      "decision_sha256": "0d58c938b1685adcfad29c7576d940b9fd275ee6134b64d5ba127d63e7965420"
+    },
+    {
+      "topic": "explicit_normative_declaration_inventory",
+      "decision": "APPROVE",
+      "reason": "Manual reading of the complete document reconciles the 47 typed explicit mandates/constraints, including non-optional/ALL/every/one-or-more/ANY, required ordering, no-memory/no-local-math/no-log-trust, hash binding, COMPLETE-only-green, conditional census extension and SITS scope/pin/purpose restrictions. Descriptive validator-command and test-coverage statements are excluded from this normative list.",
+      "scope": "Explicit normative source declarations under the archived governing-authority pointers. Implicit derived obligations, term meanings, implementation and execution remain unproved.",
+      "decision_sha256": "1e885e48bc946283525cb146048d21de1e3e6020786ccf0cdc4e27268103c4e9"
+    },
+    {
+      "topic": "atomic_semantic_and_sentence_completeness",
+      "decision": "DEFER",
+      "reason": "Full source-unit context preserves text but does not prove one controlled predicate per atom, qualifier DAG completeness, independent citation boundaries, linguistic sentence segmentation or per-term provenance. Several fragments are labels or source detector-list attributions. No other candidate documents are atomized.",
+      "scope": "Original prose_atom_inventory, sentence_inventory and term_provenance obligations; no denominator or truth scoring.",
+      "decision_sha256": "763c277facfe1f6d5a45d63f170f05c1899a1089b99f15fdc6e89295edf13c7e"
+    },
+    {
+      "topic": "requirement_binding_identity_reader_evidence_completeness",
+      "decision": "DEFER",
+      "reason": "The source requirement annotations do not enumerate all typed symbol/semantic-identity/reader/evidence bindings. Nine guard observations address only selected impact-validation cases; CI workflow, clone hook, strategy domains, full completion validation and accepted historical evidence remain outside proven scope.",
+      "scope": "Unchanged original pilot questions about what is bound, implemented versus open and completely evidenced.",
+      "decision_sha256": "398f67c29199ee790c7e68b3210747c1b07108714eefddb9170bc28371f5ad70"
+    },
+    {
+      "topic": "omission_accounting",
+      "decision": "APPROVE",
+      "reason": "All original collection contexts link to open omission items with zero closure credit; the packet names missing dynamic/implicit/historical/external/acceptance/Phi/prose and unretained-domain evidence. The audit distinguishes missing fields, explicit empty containers, unsupported class scope and lexical zero sites.",
+      "scope": "Honest retention/accounting of the 120 supplied omission items, not proof that all possible omissions have themselves been discovered.",
+      "decision_sha256": "bd2a092c25514d171c2ba1bf5ff41cd70803c10a919880b2a5b145806f4bff88"
+    },
+    {
+      "topic": "omission_universe_and_full_pilot_semantic_completeness",
+      "decision": "DEFER",
+      "reason": "The archive and selected source predicates do not bound all real runtime, implicit, historical, external or acceptance-related meanings. Source absence outside retained domains is not absence proof. The original whole-document semantic questions remain unapproved.",
+      "scope": "All broader original semantic membership/completeness claims.",
+      "decision_sha256": "2e0f551165351c2d582b1f4f1d0cbce33d8e923573a93cdbd2b39291b9a473db"
+    }
+  ],
+  "bounded_execution_decision": {
+    "decision": "APPROVE",
+    "cases": 9,
+    "scope": "Exact recorded in-memory inputs and retained validate_impact function with injected _load_contracts and read_text; observed booleans/structured unknown payload only.",
+    "reason": "All nine cases were independently executed and matched their recorded expected boolean result. No module import, whole generation recipe, git/pytest/CI/trading runtime execution or unrestricted Phi proof occurred.",
+    "diagnostic_limit": "blocking_unknown dict repr order changes under sorted-JSON persistence; boolean and structured unknown payload reproduce, byte-identical diagnostic order is not approved.",
+    "decision_sha256": "a0fac73572b6862d5c1e74da034c8015d17c9560ae934fcaff16fce7eec8d3e8"
+  },
+  "obligation_retention_decision": {
+    "decision": "APPROVE",
+    "scope": "Original obligation and question retention only.",
+    "reason": "All 74,258 collection IDs, original set hashes, subject/family assignments and original parent-question text/hash contexts were independently reconciled. All remain REQUIRED and unclosed; all supplied omissions remain open with zero credit.",
+    "collections": 74258,
+    "original_assertions": 26254,
+    "denominator_status": "NOT_FROZEN",
+    "verified_truth_rows": 0,
+    "decision_sha256": "9f5dd5120bb1ee35dcae1137fafae3a56d5c8792e60d63b4fb091b6b589713e3"
+  },
+  "snapshot_basis_decision": {
+    "decision": "APPROVE",
+    "scope": "The declared frozen archive basis only; no current-production/worktree parity.",
+    "reason": "The active selector/seal/archive checksums, canonical tree ID, all 4,317 entry hashes/lengths and actual parser executable/module/grammar/library profile matched. Source resolution used archive bytes only. Previously unretained CI/hook/strategy or historical domains cannot be inferred absent.",
+    "decision_sha256": "d26b7534e3ba254b72519cc5a40b91d0630cb4514bae37416f021f6b087e1972"
+  },
+  "independent_checks": {
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "actual_parser_profile": {
+      "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+      "implementation": "cpython",
+      "executable_sha256": "9f91cee2e1b13d9779ab252507aeee120c379e2543ffe85f63cad129b58ba230",
+      "ast_module_sha256": "b515c23dbbc459329d3b802a3aac742cc456d7472e66f7ed6e9dc97e40596d7d",
+      "ast_grammar_sha256": "e42e0478c82e7d8135a61321fdf8ccb8c575f04f6ea0b7cfb5d7e2b32377d179",
+      "pyyaml": "6.0.3",
+      "jsonschema": "4.26.0"
+    },
+    "archive_entries_verified": 4317,
+    "source_records": 6307,
+    "syntax_witnesses": 24360,
+    "proofs": 21857,
+    "collections": 74258,
+    "unchanged_original_questions": 26254,
+    "omission_items": 120,
+    "pilot_units": 31,
+    "pilot_proposed_fragments": 108,
+    "pilot_normative_requirements": 47,
+    "bounded_execution_cases_reproduced": 9,
+    "execution_diagnostic_limit": "blocking_unknown dict repr order changes under sorted-JSON persistence; boolean and structured unknown payload reproduce, byte-identical diagnostic order is not approved.",
+    "field_states": {
+      "PRESENT_ENUMERATED": 5640,
+      "MISSING_FIELD": 1549,
+      "PRESENT_EXPLICIT_EMPTY": 82
+    },
+    "lexical_states": {
+      "RETURN_SITES:PRESENT_ENUMERATED": 5463,
+      "SIGNATURE:PRESENT_ENUMERATED": 6072,
+      "RETURN_SITES:UNSUPPORTED_SCOPE": 939,
+      "SIGNATURE:PRESENT_EXPLICIT_EMPTY": 282,
+      "RETURN_SITES:PRESENT_EXPLICIT_EMPTY": 891,
+      "SIGNATURE:UNSUPPORTED_SCOPE": 939
+    },
+    "independent_controls": {
+      "dropped_member": true,
+      "duplicate_member": true,
+      "reordered_occurrences": true,
+      "missing_not_empty": true,
+      "duplicate_yaml": true,
+      "duplicate_json": true,
+      "unknown_pointer": true,
+      "parameters_and_parameterization": true,
+      "all_signature_categories": true,
+      "nested_header_yields_owned_outer": true,
+      "implicit_return_is_not_explicit_site": true,
+      "original_question_change_rejected": true,
+      "archive_corruption": true,
+      "empty_receipt_catalog": true
+    },
+    "audit_script_sha256": "104e7943e48b2fdb40b43d7c63812b35c433c6df1ec98f156aaac9c7522f1243",
+    "pilot_controls": {
+      "critical_prescriptive_qualifiers_explicit": true,
+      "removed_source_unit_detected": true,
+      "duplicate_unit_detected": true,
+      "non_normative_command_description_excluded": true,
+      "non_normative_test_description_excluded": true,
+      "unsupported_adjudication_action_excluded": true,
+      "all_nine_enforcement_rows_retained": true,
+      "all_pilot_fragments_unadmitted": true,
+      "fixed_receipts_empty": true
+    }
+  },
+  "findings_and_repairs": [
+    {
+      "finding": "Literal placeholder wording",
+      "outcome": "Corrected method to exact field-declaration values; no placeholder is promoted to a semantic binding."
+    },
+    {
+      "finding": "Nested header yield ownership and ambiguous zero witness count",
+      "outcome": "Header evaluation is included, nested bodies excluded; independent controls and all lexical proofs passed. Empty function components and unsupported classes are distinct."
+    },
+    {
+      "finding": "Pilot normative omissions and descriptive misclassifications",
+      "outcome": "Typed normative map now retains global/nonoptional/no-memory/conditional constraints, excludes descriptive command/test claims and removes unsupported adjudication-artifact production paraphrase."
+    }
+  ],
+  "remaining_blockers": [
+    "Every unchanged original semantic family remains incomplete or unproved; selected declaration/lexical projections cannot replace it.",
+    "Actual producers, readers, aliases, defaults, globals/closures/state/effects, runtime activation and dynamic/generated instances require evidence.",
+    "Per-term grounding, controlled atomic predicates, qualifier graphs, accepted sentence boundaries and the rest of the prose corpus remain unenumerated.",
+    "Typed requirement-to-symbol/identity/reader/evidence bindings, accepted history and full execution/Phi evidence remain open.",
+    "CI/workflow/hook/strategy and unavailable historical source scopes require retention before absence/currentness claims.",
+    "Any nonempty receipt issuer/admission profile requires separate review; no PAID, REVIEWED, VERIFIED or accepted-external capability is created."
+  ],
+  "scope_limits": [
+    "Eleven positive family decisions are deliberately narrow: seven exact selected-field projections, two lexical witness projections, one explicit normative-source inventory and nine bounded execution observations. They are not eleven completed original semantic sets.",
+    "Thirty-seven family source-projection decisions remain DEFER, including unproved families and pilot sentence/atom/identity/binding substitutions. Zero supplied records is never an empty-set assertion.",
+    "All 48 unchanged-original-question completeness decisions are DEFER and applicability remains REQUIRED.",
+    "Source quotations support declaration attribution; they do not certify the declared runtime enforcement. Historical/status assertions remain scoped declarations unless separately evidenced.",
+    "A successful independent annotation/evidence review event issues no v2 receipt and admits zero semantic truth-store rows.",
+    "The reviewed source basis is frozen snapshot 1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6. No live-worktree fallback or source-currentness claim is made."
+  ],
+  "summary": {
+    "families": 48,
+    "source_projection_approve": 11,
+    "source_projection_defer": 37,
+    "unchanged_original_question_completeness_defer": 48,
+    "required_collections": 74258,
+    "source_records_checked": 6307,
+    "syntax_witnesses_checked": 24360,
+    "source_component_proofs_checked": 21857,
+    "omission_items": 120,
+    "pilot_units": 31,
+    "pilot_proposed_fragments": 108,
+    "pilot_typed_explicit_normative_requirements": 47,
+    "bounded_execution_cases": 9,
+    "verified_truth_rows": 0,
+    "denominator_status": "NOT_FROZEN",
+    "lookup_closure": "UNMEASURED"
+  },
+  "decision_hash_specification": "SHA256 UTF-8 json.dumps(record excluding decision_sha256,sort_keys=True,ensure_ascii=False). review_sha256 uses the same canonical serialization excluding itself.",
+  "review_sha256": "eee60129e0ef8f11762a1cd72b13269864987bdf9d7d911e1c167554263134e1"
+}

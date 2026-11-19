@@ -12,7 +12,7 @@ python scripts/analysis/generate_script_matrix.py
 Authority: **inventory only** (no promote power). Thin-wrapper purity is **not**
 CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` only.
 
-**Records:** 539
+**Records:** 540
 
 | ID | Category | Lifecycle | Impl status | Path | Purpose |
 |---|---|---|---|---|---|
@@ -553,6 +553,7 @@ CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` onl
 | `SCR-535` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/training_live_parity.py` | OBSERVATION_ONLY training/live parity probe (F-131): feeds batch FeaturePipel... |
 | `SCR-536` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py` | OBSERVATION_ONLY (F-132): on the same XAUUSD M15 bars, compares the CRT soft-... |
 | `SCR-537` | DIAGNOSTIC | ACTIVE | EXTRACTED_TO_SRC | `scripts/live/hand_execution_sheet.py` | Prints the hand-execution sheet for one finished backtest_v2 run: the trade t... |
+| `SCR-538` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/run_candidate_comparison.py` | Thin CLI over research.candidate_comparison.run: prices every-bar, structural... |
 | `SCR-539` | GOVERNANCE | ACTIVE | EXTRACTED_TO_SRC | `scripts/analysis/research_workflow_census.py` | Regenerate/check the study registry: every research, training and analysis sc... |
 | `SCR-540` | MAINTENANCE | ACTIVE | EXTRACTED_TO_SRC | `scripts/maintenance/record_test_timings.py` | Measure per-test-class run time from pytest JUnit output and record it in doc... |
 

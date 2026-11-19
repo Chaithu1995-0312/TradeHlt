@@ -1,0 +1,9 @@
+# Representation v2 and retained-snapshot review
+
+Review representation_contract.md, representation_decisions.json, representation_schema.json, the archive seal and reconciliation, and conformance_records.json/validation.json. All resolution must follow active_snapshot.json and verify the selected archive and manifest. The source snapshot is a declared composite tree, stable across double collection; no OS-atomic or current-production-state claim is made.
+
+First decide whether each of the nine prior representation deferrals is resolved, with exact schema/source evidence and independent probes. Then decide snapshot retention/reconciliation readiness. Only after those gates pass, decide readiness to seek semantic completeness approval; do not certify full semantic membership from schema conformance. Preserve all 74,258 original collections and 130,285 assessment identities. All original scope gaps remain open and no semantic evidence transfers on structural rebinding.
+
+The schema is accompanied by normative source/FK/cardinality/identity/receipt validators in generation.md. Boundary REVIEWED and debt PAID require verified receipt entries; the conformance registry intentionally contains none. External namespace/profile exists with no accepted entries; missing external definitions remain named debt. Fixtures are synthetic structural records, never actual trading bindings or proof.
+
+Write independent review_decisions.json only. Include your identity, input hashes, one decision per nine families, snapshot decision, reconciliation/obligation retention decision and completeness-review readiness. Use APPROVE/REJECT/DEFER with precise reasons. Re-run negative controls against retained bytes and challenge unsupported type/identity transitions. If routine representation defects remain, report them so the author can correct them before final review.

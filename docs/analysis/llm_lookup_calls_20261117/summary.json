@@ -1,0 +1,25 @@
+{
+  "affected_collections": 8096,
+  "call_forms": {
+    "ATTRIBUTE_TERMINAL": 26741,
+    "Call": 3,
+    "IfExp": 1,
+    "NAME": 34897,
+    "Subscript": 27
+  },
+  "call_occurrences": 61669,
+  "caller_collections_with_spelling_candidates": 5916,
+  "calls_without_spelling_bucket": 31,
+  "denominator": "NOT_FROZEN",
+  "import_statements": 6602,
+  "lookup_closure": "UNMEASURED",
+  "modules": 803,
+  "modules_with_zero_call_import_occurrences": 37,
+  "omission_items": 7,
+  "original_collections_retained": 74258,
+  "proven_runtime_caller_edges": 0,
+  "schema": "lookup-call-syntax-summary/v1",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "spelling_buckets": 5136,
+  "verified_truth_rows": 0
+}

@@ -1,0 +1,39 @@
+{
+  "artifacts": {
+    "active_snapshot.json": "64f2d8ead948d2b63c113ce7a91d6338193a721819eb49631aba1b39d9870c9b",
+    "collection_bindings_v2.jsonl": "94901424ecc0c1f8c83b245d15231a529850c6b0d6ee011fa7f1f3a8a2668389",
+    "conformance_records.json": "c5c3bd0e14fa69e02e2cccbad2ce101cceef2883cd5033e6ad7cf9dd8c0698ab",
+    "conformance_source.md": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+    "domains_v2.json": "4aa9b47fe680297f3842bd8566b6ae21adc743428d9b44625c064a989a65f731",
+    "external_vocab_registry.json": "f5196154ef7f9d16ccec959e7256bb247f259ec595e6be57824f1efb312ff22e",
+    "generation.md": "8c57cf0dc88f06b7050821b639074e6b3b1faa03447a9512c60e0b2dc73b1981",
+    "representation_contract.md": "f4a249754e113c1cb18ba1825a2088af1289a5f28e3c612226c0075ef30e0307",
+    "representation_decisions.json": "cd469e83365b0855a0aff1420debe9a30b23a47c18ae8ae32989d921e148364d",
+    "representation_schema.json": "0af3175bcf44e84549d63aa2963cc266ea147c4147cf83b0f2a662c4de09bc81",
+    "review_packet.md": "4c4ae3cc7736c3682b5453d1a39b29e159fa23abb3ab5b56ffdadb36327d6e05",
+    "snapshot_indexes.json": "c3af6e94a6c1de3d114404b4d2c5b7d1ffbea9a8de47db03fc13e93d3bd32e7c",
+    "snapshot_manifest.json": "063293a275ebf8d5eb391c46670aec77f51c7e2ca86d59e5409997bc4b479917",
+    "snapshot_manifest_v2_1.json": "d48507e259ac99b84e9c68c019ea7a00a364d254ecd3e4f1073ada4689b040a9",
+    "snapshot_reconciliation.json": "c5f48dd9f39954729f8976b71abc32c8b4b8fce17d0fd927e0172a698c6111e1",
+    "source_snapshot.zip": "420d6f376c6a1c8d452be6cdd8b391e476084e69e210e210fd232c9160ac9948",
+    "source_snapshot_v2_1.zip": "2d615b2b85413ee14b3f4962310083e14d60b1db77f31e79052b2f4392b45cd8",
+    "subject_reconciliation.jsonl": "e52313dbb107a88d26677c8401174331cfe00dbbc0d72cebc6d5ed6778aff4dd",
+    "universe_contracts_v2.json": "837b274f8bb8f9e32622158d9257453fe8b8364e1e994c6c8df89ddbeaf0c34c",
+    "validation.json": "fa1de35ed748686f23ee643f0d56b30ad4a4a5bffcb036c59b5c3c15df66e3f8"
+  },
+  "counts": {
+    "assessment_ids": 130285,
+    "collections": 74258,
+    "conformance_records": 17,
+    "negative_controls": 37,
+    "representation_families": 9,
+    "snapshot_files": 4317,
+    "subjects": 11264
+  },
+  "denominator_status": "NOT_FROZEN",
+  "lookup_closure": "UNMEASURED",
+  "review_status": "PENDING_SEPARATE_REVIEW",
+  "schema": "lookup-representation-v2-packet",
+  "semantic_membership": "NOT_ASSESSED",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+}

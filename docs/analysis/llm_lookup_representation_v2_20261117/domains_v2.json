@@ -1,0 +1,23 @@
+{
+  "ast_occurrences": 3092271,
+  "cardinalities_are_not_truth_denominators": true,
+  "claim_key_factors": [
+    "source regions",
+    "registered predicate",
+    "source subject/object mentions",
+    "closed polarity",
+    "source scope"
+  ],
+  "collections": 74258,
+  "compound_set_bound": "No more than the finite admitted reference-domain cardinality; canonical duplicates rejected",
+  "logical_id_bound": "Only source-key-minted records admitted to checked finite registries; arbitrary IDs rejected",
+  "markdown_codepoints": 7750255,
+  "multi_region_upper_bound": "For each file of L codepoints: (1+L*(L+1)/2)^L",
+  "operand_arity_bound": "Exact retained operator syntactic child count; expansion sites remain debt",
+  "reason_pattern_classes": 27,
+  "registered_predicates": 90,
+  "registered_source_subjects": 11264,
+  "runtime_strings": "Not enumerated; retained matcher output quotient has at most terminal_entries+1 classes",
+  "schema": "lookup-finite-representations/v2",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+}

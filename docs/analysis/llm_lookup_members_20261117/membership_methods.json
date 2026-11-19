@@ -1,0 +1,37 @@
+{
+  "methods": {
+    "BOUNDED_EXECUTION": {
+      "excludes": "Universal Phi, whole-module/repository execution, CI/pytest integration, and all unsampled input states.",
+      "predicate": "One observed execution case of the retained pure impact-validation function, with injected inputs and retained contracts.",
+      "proof": "Actual boolean/problem output compared to the stated case expectation."
+    },
+    "FIELD_ITEMS": {
+      "excludes": "Implicit, historical, runtime, inferred or external members; implementation equivalence.",
+      "predicate": "One member per direct entry of the exact named source container; array occurrence and mapping key identities preserved.",
+      "proof": "Expected (key,value-hash) list equals observed list in source order; missing field is not empty."
+    },
+    "FIELD_VALUE": {
+      "excludes": "Acceptance, execution, entailment beyond the field declaration, and Phi.",
+      "predicate": "One member for the exact source field value, including literal null/UNKNOWN placeholders without promoting them to resolved bindings.",
+      "proof": "Exact field decoding and content hash equality."
+    },
+    "PILOT_ANNOTATION": {
+      "excludes": "Automated sentence/term acceptance, runtime enforcement proof and the rest of the document corpus.",
+      "predicate": "Author-selected explicit document statements, atomic fragments and normative obligations, each bound to complete source-unit context.",
+      "proof": "Manual annotation plus complete source-unit coverage; independent semantic decision required."
+    },
+    "RETURN_SITES": {
+      "excludes": "Implicit None, actual returned value ranges, effects, exceptions, annotation execution policy and runtime reachability.",
+      "predicate": "Each explicit Return/Yield/YieldFrom site lexically owned by the function, including nested declaration headers but excluding nested declaration bodies.",
+      "proof": "Lexical AST traversal with nested-body ownership barriers; evaluated header syntax remains in the enclosing scope."
+    },
+    "SIGNATURE": {
+      "excludes": "Globals, receiver state, closure state, dynamic inputs, inherited constructors, side effects, runtime defaults.",
+      "predicate": "Each explicit parameter of the source function declaration, including position-only, keyword-only, varargs and kwargs, with default/annotation expressions.",
+      "proof": "AST signature occurrence enumeration."
+    }
+  },
+  "original_question_scope": "UNCHANGED",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "verified_receipts": []
+}

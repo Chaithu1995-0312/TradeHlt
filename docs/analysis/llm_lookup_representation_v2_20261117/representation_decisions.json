@@ -1,0 +1,107 @@
+{
+  "families": {
+    "composition_binding_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "0507341d4f1c27eb4137ddee7ca5d21d372d836179455e1d111d7ae3816abc6e",
+      "prior_gap": "Define operand_ids as an ordered tuple/list of typed identity/expression addresses, with finite arity bound, order/duplicate semantics and an explicit single-expression-to-operands rule if that alternative is intended. Recompute role/product capacity under that representation.",
+      "record_kind": "composition_binding",
+      "schema_ref": "representation_schema.json#/$defs/composition_binding"
+    },
+    "dependency_binding_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "f5225d4003e70663c6bd14e558eb533e4dda213e77f87e2e74f3d0928629a5eb",
+      "prior_gap": "Define directed source/target endpoint identity and admit supplemental AST declaration addresses for target_symbol, then specify one versus multiple role/transform/timing/configuration/condition values and their finite encodings. This needs representation rules, followed by separate semantic binding evidence.",
+      "record_kind": "dependency_binding",
+      "schema_ref": "representation_schema.json#/$defs/dependency_binding"
+    },
+    "emitter_variant_binding_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "60590162f9616a3e090c126de7f6fb2272ebb2d162c99d6aff445356aca41048",
+      "prior_gap": "Specify whether each member denotes a static branch-to-declared-pattern relation or an actual emitted string variant. For the former, supply typed source-address-to-match_mode/terminal_authority decoding and emitter/branch identity; for the latter also supply a justified finite runtime-string quotient.",
+      "record_kind": "emitter_binding",
+      "schema_ref": "representation_schema.json#/$defs/emitter_binding"
+    },
+    "policy_decision_binding_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "67c8d8a1decb8e314e3a6dd4b1671803f3f4226eb05486c9fdd93d07d7a900c1",
+      "prior_gap": "Specify typed policy/decision/authority endpoint decoding and whether conclusion/condition/scope slots hold one source address, a bounded multi-address expression or a controlled value. Accepted conclusion meaning still needs separate authority evidence.",
+      "record_kind": "policy_binding",
+      "schema_ref": "representation_schema.json#/$defs/policy_binding"
+    },
+    "prose_atom_inventory": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "878a4e3702e766b6019cc4708c0837db6b2cac6ef66ec1cb5ae1d56673a05985",
+      "prior_gap": "Specify sentence identity and an atom schema with subject/predicate/object/qualifiers and finite source anchors, including a declared treatment of implicit or non-contiguous assertions. Proving segmentation preserves full meaning is separate semantic work.",
+      "record_kind": "atom",
+      "schema_ref": "representation_schema.json#/$defs/atom"
+    },
+    "reader_interpretation_binding_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "47b8afc068f04c22f5b53d93dbaa58c195c7454a9aaaa5db388349b1087a07ed",
+      "prior_gap": "Specify reader/version identity and typed decoding for position/key, units, timing, configuration and activation; define bounded compound values and handling of missing/unregistered quantities. Dynamic-reader quotient coverage remains a separate semantic obligation.",
+      "record_kind": "reader_binding",
+      "schema_ref": "representation_schema.json#/$defs/reader_binding"
+    },
+    "requirement_binding_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "2daa0f17e161d917c976f792e0ea0e29d2cd614531e3a3c0650b8e4567116bfe",
+      "prior_gap": "Define a document-requirement identity distinct from an assessment-obligation ID, or prove an explicit identity mapping; define typed symbol/semantic-identity/reader/status/condition roles and missing or compound values. Acceptance and implementation membership remain separate.",
+      "record_kind": "requirement_binding",
+      "schema_ref": "representation_schema.json#/$defs/requirement_binding"
+    },
+    "sentence_inventory": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "a09caaed055f44cdb7c61430fc6873035f0e64ca47b24bd8792afb4e928f725f",
+      "prior_gap": "Define accepted sentence/markup boundary rules and sentence identity over Markdown intervals, including treatment of lists, tables, code blocks and implicit statements. A resulting finite segmentation must be independently reconciled for omissions.",
+      "record_kind": "sentence",
+      "schema_ref": "representation_schema.json#/$defs/sentence"
+    },
+    "term_provenance_set": {
+      "design_status": "RESOLVED_SPECIFICATION_PENDING_INDEPENDENT_REVIEW",
+      "prior_decision_sha256": "eebff8275f0bdf37783583ddbcee0405c910afd0a3d4749101d4f71af9d54781",
+      "prior_gap": "Define typed sentence/atom identities, provenance-tier and term-role vocabularies, an external-ID namespace/profile, and a bounded multi-anchor/implicit-term representation. External definitions and mapping correctness are separate admission evidence.",
+      "record_kind": "term_provenance",
+      "schema_ref": "representation_schema.json#/$defs/term_provenance"
+    }
+  },
+  "limits": "Records are finite source-bound candidates, not semantic truth. No existing corpus atom is certified by conformance.",
+  "profile_revision": "2.1",
+  "remedies": [
+    "EXTRACT_FUNCTION",
+    "REGISTER_CONCEPT",
+    "REGISTER_EXTERNAL_TERM",
+    "RESOLVE_READER",
+    "SPLIT_ATOM",
+    "REVIEW_BOUNDARY",
+    "RECONCILE_SOURCE",
+    "DEFINE_PREDICATE"
+  ],
+  "schema": "lookup-representation-decisions/v2",
+  "scope": "Schema resolution only; independent review pending",
+  "term_roles": [
+    "SLOT_NAME",
+    "CONCEPT_ID",
+    "STRATEGY_ID",
+    "FORMULA_ID",
+    "CONFIG_PATH",
+    "CODE_SYMBOL",
+    "OPERATOR",
+    "QUANTIFIER",
+    "TEMPORAL_SELECTOR",
+    "DIRECTION",
+    "UNIT",
+    "POLICY_LABEL",
+    "DOMAIN_TERM",
+    "OTHER"
+  ],
+  "tiers": [
+    "CODE_AST",
+    "CONCEPT_REGISTRY",
+    "FORMULA_REGISTRY",
+    "STRATEGY_REGISTRY",
+    "EXTERNAL_REGISTRY",
+    "USER_DECLARATION",
+    "MODEL_PRIOR_DEBT",
+    "UNRESOLVED"
+  ]
+}

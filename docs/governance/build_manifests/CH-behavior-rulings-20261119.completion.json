@@ -1,0 +1,2521 @@
+{
+  "change_id": "CH-behavior-rulings-20261119",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "src/config_layer/execution_planner.py",
+    "src/features/crt_state_resolver.py",
+    "tests/test_execution_planner.py",
+    "tests/test_resolver_metadata.py",
+    "tests/test_crt_state_resolver_sweep_geometry.py",
+    "tests/strategies/test_s7_observation_evidence.py",
+    "tests/test_feature_readiness.py",
+    "tests/test_feature_structural_states.py",
+    "tests/test_feature_structural_states_complex.py",
+    "tests/research/test_shape_statistics.py",
+    "docs/topics/execution-planning.md",
+    "docs/analysis/behavior-rulings-2026-11-19.md",
+    "docs/analysis/behavior-rulings-2026-11-19.json",
+    "docs/current-findings.md",
+    "assistant_project.md",
+    "HtmlArtifacts/behavior_rulings_20261119.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-behavior-rulings-20261119.impact.json",
+    "docs/governance/build_manifests/CH-behavior-rulings-20261119.completion.json",
+    "src/features/market_context.py",
+    "src/features/market_shape.py",
+    "tests/features/test_market_shape.py",
+    "tests/test_market_context.py",
+    "tests/test_atr_name_guard.py"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "6fa9fa3d450b+231ead77610b",
+  "completion_status": "BLOCKED",
+  "scope": "Named behavior rulings; CONTINUATION admission, active configuration and account restrictions preserved. Global failure-ledger closure is not implied.",
+  "additional_validation": [
+    "tests/test_execution_planner.py",
+    "tests/test_gate_intelligence.py",
+    "tests/test_resolver_metadata.py",
+    "tests/test_crt_state_resolver_sweep_geometry.py",
+    "tests/strategies/test_s7_observation_evidence.py",
+    "tests/test_feature_readiness.py",
+    "tests/test_feature_structural_states.py",
+    "tests/test_feature_structural_states_complex.py",
+    "tests/features/test_market_shape.py",
+    "tests/research/test_shape_statistics.py",
+    "tests/test_market_context.py",
+    "tests/test_feature_states.py",
+    "tests/test_structure_events.py",
+    "tests/test_atr_name_guard.py"
+  ],
+  "behavior_results": {
+    "recorded_at": "2026-11-19T23:55:07+05:30",
+    "scope": "Six named behavior rulings and dependent context/shape transport consumers",
+    "status": "SCOPED_BEHAVIOR_REPAIRS_VERIFIED",
+    "whole_suite_complete": false,
+    "coverage_measured": false,
+    "active_version": "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11",
+    "active_config_sha256": "8d83499ed8a2b51aa87d185b9d21e10c53ad2b7ab5ee89248578c951b5ada30b",
+    "active_configuration_modified_by_task": false,
+    "decision_boundary": "CONTINUATION remains rejected; no gate eligibility, account limits or trading formulas altered",
+    "ledger": {
+      "recorded_at": "2026-11-19T23:49:52+05:30",
+      "tests_passed": 317,
+      "tests_failed": 0,
+      "newly_verified_ledger_rows": 63,
+      "ledger_rows": 745,
+      "open_before": 389,
+      "open_after": 326,
+      "coverage_measured": false,
+      "whole_suite_complete": false,
+      "status": "SCOPED_BEHAVIOR_COHORT_VERIFIED",
+      "evidence": "D:/Tradelatest/docs/analysis/behavior-rulings-2026-11-19.json",
+      "artifact": "D:/Tradelatest/HtmlArtifacts/behavior_rulings_20261119.html",
+      "newly_repaired_nodeids": [
+        "tests/research/test_shape_statistics.py::test_horizons_and_min_samples_are_required_keywords",
+        "tests/research/test_shape_statistics.py::test_bad_horizons_raise[horizons0]",
+        "tests/research/test_shape_statistics.py::test_bad_horizons_raise[horizons1]",
+        "tests/research/test_shape_statistics.py::test_bad_horizons_raise[horizons2]",
+        "tests/research/test_shape_statistics.py::test_bad_horizons_raise[horizons3]",
+        "tests/research/test_shape_statistics.py::test_bad_horizons_raise[horizons4]",
+        "tests/research/test_shape_statistics.py::test_bad_min_samples_raises",
+        "tests/research/test_shape_statistics.py::test_exclusions_are_counted_and_reconcile",
+        "tests/research/test_shape_statistics.py::test_family_and_name_groupings_cover_the_same_bars",
+        "tests/research/test_shape_statistics.py::test_statistics_are_computed_at_raw_positions_not_pipeline_rows",
+        "tests/research/test_shape_statistics.py::test_first_pipeline_row_maps_to_the_warmup_offset",
+        "tests/research/test_shape_statistics.py::test_excursions_bound_the_forward_return",
+        "tests/research/test_shape_statistics.py::test_insufficient_flag_reflects_min_samples",
+        "tests/research/test_shape_statistics.py::test_profile_is_deterministic",
+        "tests/research/test_shape_statistics.py::test_unnamed_bucket_and_authority_marker",
+        "tests/research/test_shape_statistics.py::test_ci_omitted_by_default_is_explicit_optout",
+        "tests/research/test_shape_statistics.py::test_ci_populated_when_requested",
+        "tests/research/test_shape_statistics.py::test_ci_cells_are_independently_seeded",
+        "tests/research/test_shape_statistics.py::test_profile_with_ci_is_deterministic",
+        "tests/strategies/test_s7_observation_evidence.py::test_veto_evidence_survives_json_and_audit[vol_nan-NONFINITE_VOLATILITY_RATIO]",
+        "tests/strategies/test_s7_observation_evidence.py::test_veto_evidence_survives_json_and_audit[sizing-SIZING_REJECTED]",
+        "tests/strategies/test_s7_observation_evidence.py::test_nonfinite_guard_observations_reject[nan-volatility_ratio-NONFINITE_VOLATILITY_RATIO]",
+        "tests/strategies/test_s7_observation_evidence.py::test_nonfinite_guard_observations_reject[inf-volatility_ratio-NONFINITE_VOLATILITY_RATIO]",
+        "tests/strategies/test_s7_observation_evidence.py::test_nonfinite_guard_observations_reject[-inf-volatility_ratio-NONFINITE_VOLATILITY_RATIO]",
+        "tests/features/test_market_shape.py::test_real_spec_loads_with_expected_shapes",
+        "tests/features/test_market_shape.py::test_unsatisfiable_trend_continuation_stays_blocked",
+        "tests/features/test_market_shape.py::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      liquidity_sweep: [BuySweep]\\n-no declared state]",
+        "tests/features/test_market_shape.py::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when: {liquidity_sweep: [NoSweep]}\\n  - name: A\\n    when: {liquidity_sweep: [NoSweep]}\\n-duplicate]",
+        "tests/features/test_market_shape.py::test_shape_id_deterministic_and_prefixed",
+        "tests/features/test_market_shape.py::test_out_of_projection_changes_do_not_move_shape_id",
+        "tests/features/test_market_shape.py::test_projected_changes_move_shape_id",
+        "tests/features/test_market_shape.py::test_named_shapes_match_their_definitions",
+        "tests/features/test_market_shape.py::test_precedence_first_match_wins",
+        "tests/features/test_market_shape.py::test_unmatched_context_is_explicit_unnamed",
+        "tests/features/test_market_shape.py::test_families_group_directional_variants",
+        "tests/features/test_market_shape.py::test_drifted_state_yields_unnamed_with_markers",
+        "tests/features/test_market_shape.py::test_survey_on_a_real_pipeline_run",
+        "tests/test_crt_state_resolver_sweep_geometry.py::test_displacement_has_no_sticky_age_kill",
+        "tests/test_crt_state_resolver_sweep_geometry.py::test_funnel_sweep_to_displacement_bypasses_pipeline_flag",
+        "tests/test_execution_planner.py::test_pullback_long_approve",
+        "tests/test_execution_planner.py::test_pullback_short_approve",
+        "tests/test_execution_planner.py::test_allow_unknown_intent_when_configured",
+        "tests/test_execution_planner.py::test_intent_classification_continuation_long",
+        "tests/test_execution_planner.py::test_intent_classification_continuation_short",
+        "tests/test_execution_planner.py::test_with_trend_entry_is_no_longer_rejected_as_unknown",
+        "tests/test_execution_planner.py::test_intent_classification_pullback",
+        "tests/test_execution_planner.py::test_live_configs_declare_legacy_unsigned",
+        "tests/test_feature_readiness.py::test_missing_sweep_dependency_cannot_substitute_a_retest_event",
+        "tests/test_feature_readiness.py::test_event_age_zero_requires_a_founding_event_on_that_bar",
+        "tests/test_feature_readiness.py::test_unavailable_sweep_flag_cannot_found_an_event[nan]",
+        "tests/test_feature_readiness.py::test_unavailable_sweep_flag_cannot_found_an_event[inf]",
+        "tests/test_feature_readiness.py::test_unavailable_sweep_flag_cannot_found_an_event[2.0]",
+        "tests/test_feature_structural_states.py::test_higher_high_lower_low_match_ontology_formula",
+        "tests/test_feature_structural_states.py::test_higher_high_triggers_on_breakout_after_range",
+        "tests/test_feature_structural_states.py::test_sweep_detected_forced_from_liquidity_sweep",
+        "tests/test_feature_structural_states.py::test_displacement_flag_matches_body_fraction",
+        "tests/test_feature_structural_states.py::test_displacement_flag_forced_body_dominated",
+        "tests/test_feature_structural_states_complex.py::test_retest_flag_matches_lookback_and_band",
+        "tests/test_feature_structural_states_complex.py::test_bos_and_sweep_match_ref_formulas_given_pipeline_swings",
+        "tests/test_market_context.py::test_completeness_deterministic_vector_only_complete",
+        "tests/test_resolver_metadata.py::test_l2_map_contains_all_supplied_stateful_identities",
+        "tests/test_resolver_metadata.py::test_l2_map_is_wider_than_classify_alone",
+        "tests/test_resolver_metadata.py::test_supply_contract_can_report_instead_of_raising"
+      ],
+      "ledger_before_sha256": "72b2244e3c4f1e3a67efcd1b6ae005f5ae9ee3de1eb870e9b73edffef43127c3",
+      "ledger_after_sha256": "ed11b83e00cf67433d9fbae2a9756a49c1cfb13c88d6a5a6af134db670e0d37c",
+      "junit_sha256": "e97c4dd317f6b98518ee440af036c6fbae24dc37b5ea0912fb46ecd1c3750ec1",
+      "preserved_row_count": 745
+    },
+    "test_reports": {
+      "behavior-rulings-final.xml": {
+        "tests": 317,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 74.479,
+        "sha256": "e97c4dd317f6b98518ee440af036c6fbae24dc37b5ea0912fb46ecd1c3750ec1",
+        "cases": [
+          {
+            "case": "tests.test_execution_planner::test_breakout_long_approve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_breakout_short_approve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_pullback_long_approve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_pullback_short_approve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_liq_sweep_long_approve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_liq_sweep_short_approve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_double_sweep_triggers_liq_sweep",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_liq_sweep_entry_offset_uses_absolute_atr_not_ratio",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_long_when_ema_fast_lt_ema_slow",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_short_when_ema_fast_gt_ema_slow",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_engine_decision_not_execute",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_engine_decision_hold",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_missing_required_feature",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_multiple_missing_features",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_invalid_close_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_invalid_close_negative",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_invalid_atr_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_high_not_above_low",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_invalid_direction_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_invalid_direction_value",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_missing_selected_direction_fails_loud",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_unknown_intent_by_default",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_allow_unknown_intent_when_configured",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_continuation_long",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_continuation_short",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_with_trend_entry_is_no_longer_rejected_as_unknown",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_and_continuation_partition_ema_relationship[100.0-99.0-1-CONTINUATION]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_and_continuation_partition_ema_relationship[100.0-99.0--1-REVERSAL]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_and_continuation_partition_ema_relationship[99.0-100.0-1-REVERSAL]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_and_continuation_partition_ema_relationship[99.0-100.0--1-CONTINUATION]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_and_continuation_partition_ema_relationship[100.0-100.0-1-UNKNOWN]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reversal_and_continuation_partition_ema_relationship[100.0-100.0--1-UNKNOWN]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_ttl_continuation_is_required_and_mapped",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_continuation_gate_score_is_deliberately_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_continuation_remains_rejected_without_a_numeric_score[1-100.0-99.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_continuation_remains_rejected_without_a_numeric_score[-1-99.0-100.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_gate_reject_weak_signal",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_breakout",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_pullback",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_liq_sweep_single",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_liq_sweep_double",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_intent_classification_reversal",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_ttl_breakout_matches_config",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_ttl_liq_sweep_matches_config",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_expires_at_is_in_future",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_precision_default_is_8_decimal_places",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_precision_override_xauusd_is_2",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_precision_override_btcusdt_is_2",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_execution_id_is_deterministic",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_execution_id_changes_with_entry_price",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_execution_id_starts_with_EX",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_no_config_fails_closed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_partial_config_fails_closed_listing_every_missing_key",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[absent_input_values]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[breakout_body_ratio_min]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[breakout_disp_threshold]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[default_account_balance]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[gate_approval_threshold]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[gate_vol_atr_basis]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[gate_weight_intent]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[gate_weight_liquidity]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[gate_weight_structure]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[gate_weight_vol]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_breakout_body_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_breakout_disp_scale]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_breakout_disp_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_double_sweep_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_pullback_depth_center]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_pullback_depth_slope]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_pullback_depth_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_pullback_recency_bars]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_pullback_recency_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[intent_sweep_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[liq_sweep_limit_offset_atr]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[liq_sweep_semantics]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[liquidity_sweep_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[liquidity_volume_saturation_ratio]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[liquidity_volume_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[precision_default]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[precision_overrides]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[pullback_max_candles_since_sweep]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[pullback_retest_depth_max]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[pullback_retest_depth_min]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[reject_unknown_intent]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[risk_percent]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[structure_alignment_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[structure_disp_scale]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[structure_disp_weight]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[ttl_breakout_sec]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[ttl_continuation_sec]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[ttl_liq_sweep_sec]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[ttl_pullback_sec]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[ttl_reversal_sec]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[ttl_unknown_sec]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[vol_decay_span]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_each_required_key_missing_fails_closed[vol_peak_ratio]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_planner_config_from_production_is_complete_and_uses_crt_threshold",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_gate_threshold_override",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_execute_result_has_required_keys",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_execute_result_has_no_sl_tp_keys",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_gate_result_embedded_in_execute",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_gate_result_embedded_in_reject_gate",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_reject_result_has_trace",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_aligned_sweep_is_liq_sweep[-1-1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_aligned_sweep_is_liq_sweep[1--1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_opposed_sweep_is_not_liq_sweep[1-1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_opposed_sweep_is_not_liq_sweep[-1--1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_double_sweep_without_event_is_not_liq_sweep[1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_double_sweep_without_event_is_not_liq_sweep[-1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_e01_mode_requires_signed_sweep_slot",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_liq_sweep_semantics_rejects_unknown_value",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_legacy_unsigned_matches_pre_change_classifier_exhaustively",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_execution_planner::test_live_configs_declare_legacy_unsigned",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_behavior_neutral[evidence_off]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_behavior_neutral[evidence_on]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_metadata_does_not_advance_memory_on_its_own",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_l2_map_contains_all_supplied_stateful_identities",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_l2_map_is_wider_than_classify_alone",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_feature_vector_contains_current_canonical_schema_and_supplied_extras",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_affinity_and_gate_keys_are_declared_states",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_returns_no_state_label",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_projected_site_is_a_known_funnel_site_or_none",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_missing_vector_bound_feature_fails_closed_in_classify",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_supply_contract_enforces_by_default",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_supply_contract_can_report_instead_of_raising",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_supply_ok_when_fully_supplied",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_htf_range_sweep_high_founding",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_htf_range_no_sweep_when_close_outside",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_pipeline_swing_still_uses_liquidity_sweep",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_detect_htf_range_sweep_unit",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_seed_uses_completed_htf_window_not_tail",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_shadow_path_collapses_to_expansion",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_displacement_has_no_sticky_age_kill",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_sweep_plus_pending_does_not_auto_expand",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_engine_state_to_exp_requires_legal_from",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_expansion_mid_dwell_ignores_pipeline_retest_flag",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_engine_state_to_exits_expansion",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_engine_state_to_promotes_disp_to_expansion",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_htf_engine_reset_suppressed_in_expansion",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_funnel_sweep_to_displacement_bypasses_pipeline_flag",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_engine_reset_rebuilds_range_from_buffer",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_crt_state_resolver_sweep_geometry::test_protected_htf_keeps_stale_range_id_then_resets",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_candle_key_or_explicit_absence[2026-07-30T10:00:00Z-2026-07-30T10:00:00+00:00]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_candle_key_or_explicit_absence[2026-07-30T15:30:00+05:30-2026-07-30T10:00:00+00:00]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_candle_key_or_explicit_absence[stamp2-2026-07-30T10:00:00+00:00]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_candle_key_or_explicit_absence[stamp3-2026-07-30T10:00:00+00:00]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_candle_key_or_explicit_absence[None-]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_candle_key_or_explicit_absence[invalid-]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_missing_time_keeps_eligibility",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[spread_missing-MISSING_SPREAD]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[spread_nan-NONFINITE_SPREAD]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[vol_nan-NONFINITE_VOLATILITY_RATIO]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[vol-VOLATILITY_AT_OR_ABOVE_MAXIMUM]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[spread-SPREAD_ABOVE_MAXIMUM]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[trend-NO_DIRECTIONAL_TREND]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[context-ZONE_PROXIMITY_UNAVAILABLE]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[proximity-ZONE_PROXIMITY_BELOW_MINIMUM]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[confidence-CONFIDENCE_BELOW_MINIMUM]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[price-INVALID_PRICE_OR_ATR]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_veto_evidence_survives_json_and_audit[sizing-SIZING_REJECTED]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_nonfinite_guard_observations_reject[nan-spread_pct-NONFINITE_SPREAD]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_nonfinite_guard_observations_reject[nan-volatility_ratio-NONFINITE_VOLATILITY_RATIO]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_nonfinite_guard_observations_reject[inf-spread_pct-NONFINITE_SPREAD]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_nonfinite_guard_observations_reject[inf-volatility_ratio-NONFINITE_VOLATILITY_RATIO]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_nonfinite_guard_observations_reject[-inf-spread_pct-NONFINITE_SPREAD]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_nonfinite_guard_observations_reject[-inf-volatility_ratio-NONFINITE_VOLATILITY_RATIO]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_finite_guard_and_proximity_boundaries",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_directional_zone_and_unchanged_geometry[1.0-1.0-2592.5-2611.25]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_directional_zone_and_unchanged_geometry[-1.0--1.0-2607.5-2588.75]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unsigned_bos_bonus_preserved[-1.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unsigned_bos_bonus_preserved[1.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unresolved_score_policy_preserved[-1.0-1.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unresolved_score_policy_preserved[0.0-1.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unresolved_score_policy_preserved[1e-06-1e-06]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unresolved_score_policy_preserved[0.8-0.8]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_unresolved_score_policy_preserved[2.0-1.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_strict_numeric_absence_still_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.strategies.test_s7_observation_evidence::test_guard_stays_local_to_s7_and_signal_is_repeatable",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_only_derived_prefix_is_excluded_and_history_is_unchanged",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_later_invalid_row_is_refused_without_compressing_time[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_later_invalid_row_is_refused_without_compressing_time[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_later_invalid_row_is_refused_without_compressing_time[-inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unavailable_optional_reference_does_not_remove_an_observation",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_warmup_covers_longer_dependency_windows",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_float32_overflow_is_not_a_finite_model_input",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_strategy_strict_read_rejects_nonfinite_values[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_strategy_strict_read_rejects_nonfinite_values[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_strategy_strict_read_rejects_nonfinite_values[-inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_missing_context_side_is_not_fabricated_as_no_zone[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_missing_context_side_is_not_fabricated_as_no_zone[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_missing_context_side_is_not_fabricated_as_no_zone[-inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_resolver_supply_refuses_invalid_canonical_and_extra_values[nan-body_ratio]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_resolver_supply_refuses_invalid_canonical_and_extra_values[nan-needed_flag]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_resolver_supply_refuses_invalid_canonical_and_extra_values[inf-body_ratio]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_resolver_supply_refuses_invalid_canonical_and_extra_values[inf-needed_flag]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_resolver_supply_refuses_invalid_canonical_and_extra_values[not_numeric-body_ratio]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_resolver_supply_refuses_invalid_canonical_and_extra_values[not_numeric-needed_flag]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_missing_sweep_dependency_cannot_substitute_a_retest_event",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_volume_warmup_does_not_seed_the_adaptive_rule_with_neutral_ratios",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_zero_volume_is_not_neutral_participation",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[-0.5]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[0.5]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[2.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_eligible_zone_with_missing_bounds_is_not_zero_proximity[None]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_eligible_zone_with_missing_bounds_is_not_zero_proximity[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_eligible_zone_with_missing_bounds_is_not_zero_proximity[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_liquidity_without_a_reference_has_no_synthetic_distance_or_pressure",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_range_proxy_ratio_is_not_one_before_its_reference_is_known",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[0.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[-1.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_zero_displacement_has_no_numeric_retrace",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_missing_gaussian_implementation_does_not_invent_a_model_score",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_event_age_zero_requires_a_founding_event_on_that_bar",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_scorer_refuses_unknown_event_age_instead_of_clamping_it_to_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unavailable_sweep_flag_cannot_found_an_event[nan]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unavailable_sweep_flag_cannot_found_an_event[inf]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_unavailable_sweep_flag_cannot_found_an_event[2.0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_readiness::test_scorer_does_not_treat_nan_as_a_true_event_flag",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_trend_bias_ontology_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_trend_bias_matches_sign_of_ema_spread",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_trend_bias_forced_bullish_and_bearish",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_higher_high_lower_low_ontology_ids",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_higher_high_lower_low_match_ontology_formula",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_higher_high_triggers_on_breakout_after_range",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_sweep_detected_ontology_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_sweep_detected_is_nonzero_liquidity_sweep",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_sweep_detected_forced_from_liquidity_sweep",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_rsi_state_ontology_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_rsi_state_matches_config_thresholds",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_rsi_state_known_values",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_displacement_flag_ontology_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_displacement_flag_matches_body_fraction",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states::test_displacement_flag_forced_body_dominated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_complex_structural_ontology_ids[break_of_structure-FM-057]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_complex_structural_ontology_ids[liquidity_sweep-FM-058]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_complex_structural_ontology_ids[double_sweep-FM-060]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_complex_structural_ontology_ids[retest_flag-FM-061]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_break_of_structure_domain",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_liquidity_sweep_domain",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_double_sweep_domain",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_retest_flag_domain",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_double_sweep_matches_rolling_both_directions",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_retest_flag_matches_lookback_and_band",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_bos_and_sweep_match_ref_formulas_given_pipeline_swings",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_bos_and_sweep_mutually_exclusive_on_same_reference_side",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_structural_states_complex::test_needs_verification_markers_present",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_real_spec_loads_with_expected_shapes",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_unsatisfiable_trend_continuation_stays_blocked",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      not_a_feature: [NoSweep]\\n-not a vector-bound stateful feature]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      liquidity_sweep: [BuySweep]\\n-no declared state]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      trend_bias: [Bullish]\\n-inside the projection]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Sentiment]\\nshapes:\\n  - name: A\\n    when:\\n      liquidity_sweep: [NoSweep]\\n-unknown/unpopulated]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when: {liquidity_sweep: [NoSweep]}\\n  - name: A\\n    when: {liquidity_sweep: [NoSweep]}\\n-duplicate]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when: {}\\n-empty `when`]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes: []\\n-no shapes]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_shape_id_deterministic_and_prefixed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_out_of_projection_changes_do_not_move_shape_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_projected_changes_move_shape_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_named_shapes_match_their_definitions",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_precedence_first_match_wins",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_unmatched_context_is_explicit_unnamed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_families_group_directional_variants",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_drifted_state_yields_unnamed_with_markers",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_survey_on_a_real_pipeline_run",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_horizons_and_min_samples_are_required_keywords",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bad_horizons_raise[horizons0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bad_horizons_raise[horizons1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bad_horizons_raise[horizons2]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bad_horizons_raise[horizons3]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bad_horizons_raise[horizons4]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bad_min_samples_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_exclusions_are_counted_and_reconcile",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_family_and_name_groupings_cover_the_same_bars",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_statistics_are_computed_at_raw_positions_not_pipeline_rows",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_first_pipeline_row_maps_to_the_warmup_offset",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_excursions_bound_the_forward_return",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_insufficient_flag_reflects_min_samples",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_profile_is_deterministic",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_unnamed_bucket_and_authority_marker",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_is_deterministic_and_ordered",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_brackets_mean_for_large_n",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_single_point_is_degenerate",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_bad_params_raise[kwargs0]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_bad_params_raise[kwargs1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_bad_params_raise[kwargs2]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_bootstrap_ci_empty_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_ci_omitted_by_default_is_explicit_optout",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_ci_populated_when_requested",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_ci_cells_are_independently_seeded",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_shape_statistics::test_profile_with_ci_is_deterministic",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_dimensions_follow_vocabulary_order_and_membership",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_context_metadata_follows_current_transport_identity_not_legacy_name",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_expected_dimensions_exist",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_unknown_key_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_missing_required_state_raises_listing_them",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_undeclared_state_string_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_nonvector_states_are_allowed_and_placed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_x_markers_propagate_and_surface",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_clean_context_has_no_x_markers",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_signature_deterministic_and_state_sensitive",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_describe_renders_every_dimension",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_contexts_from_a_real_pipeline_run",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_dimension_records_map_from_authoritative_states",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_unknown_x_state_remains_unknown_not_fabricated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_absent_optional_magnitude_is_not_fabricated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_magnitude_states_merge_when_supplied",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_context_deterministic_with_structure",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_context_does_not_alter_canonical_feature_values",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_session_uses_single_session_owner",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_temporal_causality_is_unknown_unless_defined",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_completeness_deterministic_vector_only_complete",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_unresolved_continuous_listed_not_banded",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_to_dict_contract_shape",
+            "outcome": "passed"
+          }
+        ]
+      },
+      "behavior-rulings-binding-final.xml": {
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 18.802,
+        "sha256": "048a5af54f485bcdc7891bf383cae4afe54dc04383d94a0b5e4dcb92b3d647df",
+        "cases": [
+          {
+            "case": "tests.test_market_context::test_dimensions_follow_vocabulary_order_and_membership",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_context_metadata_follows_current_transport_identity_not_legacy_name",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_legacy_name_collision_does_not_hide_an_invalid_declared_category",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_expected_dimensions_exist",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_unknown_key_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_missing_required_state_raises_listing_them",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_undeclared_state_string_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_nonvector_states_are_allowed_and_placed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_x_markers_propagate_and_surface",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_clean_context_has_no_x_markers",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_signature_deterministic_and_state_sensitive",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_describe_renders_every_dimension",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_contexts_from_a_real_pipeline_run",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_dimension_records_map_from_authoritative_states",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_unknown_x_state_remains_unknown_not_fabricated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_absent_optional_magnitude_is_not_fabricated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_magnitude_states_merge_when_supplied",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_context_deterministic_with_structure",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_context_does_not_alter_canonical_feature_values",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_session_uses_single_session_owner",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_temporal_causality_is_unknown_unless_defined",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_completeness_deterministic_vector_only_complete",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_unresolved_continuous_listed_not_banded",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_market_context::test_to_dict_contract_shape",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_behavior_neutral[evidence_off]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_behavior_neutral[evidence_on]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_metadata_does_not_advance_memory_on_its_own",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_l2_map_contains_all_supplied_stateful_identities",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_l2_map_is_wider_than_classify_alone",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_feature_vector_contains_current_canonical_schema_and_supplied_extras",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_affinity_and_gate_keys_are_declared_states",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_returns_no_state_label",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_projected_site_is_a_known_funnel_site_or_none",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_missing_vector_bound_feature_fails_closed_in_classify",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_supply_contract_enforces_by_default",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_supply_contract_can_report_instead_of_raising",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_resolver_metadata::test_supply_ok_when_fully_supplied",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_real_spec_loads_with_expected_shapes",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_unsatisfiable_trend_continuation_stays_blocked",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      not_a_feature: [NoSweep]\\n-not a vector-bound stateful feature]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      liquidity_sweep: [BuySweep]\\n-no declared state]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when:\\n      trend_bias: [Bullish]\\n-inside the projection]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Sentiment]\\nshapes:\\n  - name: A\\n    when:\\n      liquidity_sweep: [NoSweep]\\n-unknown/unpopulated]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when: {liquidity_sweep: [NoSweep]}\\n  - name: A\\n    when: {liquidity_sweep: [NoSweep]}\\n-duplicate]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes:\\n  - name: A\\n    when: {}\\n-empty `when`]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_malformed_specs_raise_at_load[projection: [Liquidity]\\nshapes: []\\n-no shapes]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_shape_id_deterministic_and_prefixed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_out_of_projection_changes_do_not_move_shape_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_projected_changes_move_shape_id",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_named_shapes_match_their_definitions",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_precedence_first_match_wins",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_unmatched_context_is_explicit_unnamed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_families_group_directional_variants",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_drifted_state_yields_unnamed_with_markers",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.features.test_market_shape::test_survey_on_a_real_pipeline_run",
+            "outcome": "passed"
+          }
+        ]
+      },
+      "behavior-rulings-governance.xml": {
+        "tests": 155,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 225.342,
+        "sha256": "99984c0b7c4e78ed4d492a6f6651f82da9a064027483920c20d6313dbb1b3425",
+        "cases": [
+          {
+            "case": "tests.test_gate_intelligence.TestDeterminism::test_decide_same_output_multiple_calls",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestDeterminism::test_decide_independent_instances_same_result",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestDeterminism::test_compute_crt_levels_deterministic",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestDeterminism::test_compute_crt_levels_long_formula",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestDeterminism::test_compute_crt_levels_short_formula",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestDeterminism::test_compute_crt_levels_custom_buffer",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_strong_liq_sweep_approves_at_default_threshold",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_weak_features_rejected_at_high_threshold",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_threshold_099_rejects_average_breakout",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_threshold_zero_always_approves",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_rejection_reason_contains_keyword_and_threshold",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_approval_reason_contains_approved_keyword",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_compute_crt_levels_raises_on_zero_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_compute_crt_levels_raises_on_bad_direction",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestThreshold::test_compute_crt_levels_raises_on_negative_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_intent_breakout_increases_with_body_and_disp",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_intent_unknown_is_always_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_intent_liq_sweep_double_beats_single",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_intent_liq_sweep_no_sweeps_is_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_intent_pullback_perfect_depth_scores_highest",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_intent_reversal_low_momentum_scores_high",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_vol_score_is_1_when_range_equals_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_vol_score_zero_on_zero_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_vol_score_decreases_as_range_exceeds_3x_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_structure_ema_aligned_long_beats_misaligned",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_structure_ema_aligned_short",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_weight_intent_zero_removes_intent_contribution",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_all_weights_zero_produces_score_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_final_score_bounded_0_to_1_all_intents_and_directions",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_components_all_bounded_0_to_1",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_final_score_missing_optional_features",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_decide_result_has_required_keys",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_approved_is_bool",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestComponents::test_final_score_is_float",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestVolAtrBasisF109::test_default_basis_is_legacy_relative",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestVolAtrBasisF109::test_legacy_relative_scores_zero_on_relative_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestVolAtrBasisF109::test_absolute_scores_the_real_range_to_atr_ratio",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestVolAtrBasisF109::test_absolute_without_close_scores_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestVolAtrBasisF109::test_unknown_basis_fails_closed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_gate_intelligence.TestVolAtrBasisF109::test_legacy_output_unchanged_on_existing_fixture",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_vector_bound_set_is_exactly_the_declared_one",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_nonvector_stateful_identities_are_known_but_not_vector_bound",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_bindings_derive_from_ontology_not_a_local_list",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_continuous_features_partition_the_vector",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_vector_bound_emission_order_is_canonical_index_order",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_known_values_map_to_declared_names",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_out_of_domain_values_become_greppable_x_markers",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_float_representation_of_a_declared_value_still_maps",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_unknown_feature_name_raises",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_classify_raises_on_missing_inputs_listing_them_all",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_classify_vector_rejects_wrong_dimension",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_malformed_ontology_states_fail_at_construction",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_states_round_trip_a_real_pipeline_run",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_states::test_encoder_is_deterministic",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_break_events_match_the_zone_finder[1]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_break_events_match_the_zone_finder[7]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_break_events_match_the_zone_finder[23]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_break_event_is_a_transition_not_a_state",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_break_event_rejects_a_bad_position",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_classification_first_event_sets_structure_only",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_every_later_event_is_exactly_one_of_bos_or_choch[3]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_every_later_event_is_exactly_one_of_bos_or_choch[11]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_higher_high_and_lower_low_are_sequence_states",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_sequence_states_are_not_the_one_bar_pierce",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_level_retest_gate_and_depth",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_level_retest_needs_a_usable_atr_and_mirrors_for_down_breaks",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_retest_depth_level_scalar_contract",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_mitigation_block_is_the_failure_swing_order_block",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_a_stop_run_is_not_a_mitigation_block",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_mitigation_block_is_consumed_by_one_touch",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_mitigation_block_has_no_lookahead",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_the_retired_body_zone_is_a_different_object",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_aligned_slots_are_bound_to_the_aligned_identities",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_each_vector_slot_has_exactly_one_bound_identity",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_sideways_flat_and_narrowing_ranges_are_sideways",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_sideways_is_not_a_trend_and_not_an_expanding_range",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_structure_events::test_sideways_unknown_structure_is_zero",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_vector_carries_atr_relative_and_not_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_bare_atr_is_not_an_alias_of_the_relative_slot",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_only_reviewed_files_use_the_literal_key_atr",
+            "outcome": "failed",
+            "message": "tests\\test_atr_name_guard.py:107: in test_only_reviewed_files_use_the_literal_key_atr\n    assert not extra, (\nE   AssertionError: new literal 'atr' key in ['src/research/candidate_comparison/run.py']: a canonical-vector reader must use 'atr_relative'; if the value really is price-unit ATR, add the file to _BARE_ATR_ALLOWED with the reason.\nE   assert not {'src/research/candidate_comparison/run.py'}"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_canonical_readers_fail_instead_of_defaulting_when_atr_relative_is_absent",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_report_shape",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_floor_is_green",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_pins_have_no_stale_durable_keys",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_grandfather_set_monotonic",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_retirements_are_evidenced",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_every_pin_well_formed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_durable_key_is_content_and_scope_sensitive",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_registered_names_come_from_ontology",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_ownership_bite_derivation_forms_flagged",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_ownership_bite_transport_exempt",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_ownership_registry_authority_is_provenance_verified",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_ownership_bite_new_binding_forms_flagged",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_universe_reconciliation_with_census",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_ownership_dispatch_map_provenance",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_research_names_are_policed_and_cannot_be_locally_derived",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_feature_math_lint::test_research_dispatch_has_proven_registry_authority",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[alias_renamed_ohlc]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[attribute_assignment]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[clip_denominator]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[dataframe_assign]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[dataframe_column_assignment]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[dict_update]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[formula_without_names]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[gd001_body_over_totalwick]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[gd001_ifexp_guard]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[helper_return_assignment]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[ifexp_ternary_guard]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[np_divide]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[np_maximum_eps_floor]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[np_where]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[plain_name_assignment]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[range_minus_body_totalwick]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[series_divide]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[subexpression_in_call]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[subscript_assignment]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_positive_fixture_detected[tuple_unpacking]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_eps_floor_flagged",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_guarded_np_where_flagged",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_md1_alias_is_transport_not_derivation",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_md2_coercion_helper_is_transport",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_md3_executors_admitted_in_artifact",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_cross_candle_not_body",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_single_visit_no_duplicate_derivations_per_site",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[coercion_transport]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[comment_mention]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[guarded_dict_read]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[literal_fixture_data]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[pure_read]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[string_mention]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[transport_dict_get]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[unrelated_arithmetic]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_negative_control_not_derivation[unrelated_minmax]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_precision_recall_summary",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_census_artifact_exists_and_ids_stable",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_geometry_census_is_fresh",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_adjudication_closed_against_fresh_census",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_geometry_census::test_id_stability_under_line_movement",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_findings_doc_exists_and_is_dated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_findings_have_required_fields",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_revalidation_window_respects_status_ceiling",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_nonterminal_findings_are_fresh",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_index_and_doc_agree_on_nonterminal_ids",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_findings_evidence_paths_resolve",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_untracked_evidence_debt_ratchet_only_shrinks",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_terminal_findings_record_their_supersession",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_nonterminal_findings_declare_family_and_contract",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_contract_bound_findings_name_a_real_measurement_identity",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_current_findings::test_funding_ledger_is_well_formed",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_doc_citations::test_mapped_docs_exist",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_doc_citations::test_active_models_citations_are_covered",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_doc_citations::test_every_code_citation_resolves",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_topic_docs::test_topics_dir_exists_with_index_and_template",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_topic_docs::test_every_topic_doc_is_dated",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_topic_docs::test_every_topic_doc_has_required_sections",
+            "outcome": "passed"
+          }
+        ]
+      },
+      "behavior-rulings-atr-guard-final.xml": {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 9.58,
+        "sha256": "c9b978b107b1698db0655e04d3f75f87dbb2622b2813c4b167bf8091e0f27324",
+        "cases": [
+          {
+            "case": "tests.test_atr_name_guard::test_vector_carries_atr_relative_and_not_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_bare_atr_is_not_an_alias_of_the_relative_slot",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_only_reviewed_files_use_the_literal_key_atr",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_canonical_readers_fail_instead_of_defaulting_when_atr_relative_is_absent",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.test_atr_name_guard::test_candidate_comparison_output_atr_is_price_units_not_a_canonical_ratio",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_target_before_stop_is_win",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_stop_before_target_is_loss",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_same_bar_touch_is_ambiguous_not_a_win",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_short_mirror",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_unresolved_full_horizon_is_censored",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_short_future_without_touch_is_insufficient",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_horizon_is_forty_bars",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_invalid_atr_is_ineligible[None-ATR_MISSING]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_invalid_atr_is_ineligible[nan-ATR_NOT_FINITE]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_invalid_atr_is_ineligible[0.0-ATR_NONPOSITIVE]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_invalid_atr_is_ineligible[-1.0-ATR_NONPOSITIVE]",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_valid_atr_is_eligible",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_bounds_bracket_the_definite_expectancy",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_lifecycle_span_maps_bars_to_candidate",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_state_path_starts_after_last_range",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_unreached_engine_runner_is_not_recorded_not_blank",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_decision_capture_joins_by_bar_timestamp",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_early_refusal_score_is_used_when_final_score_absent",
+            "outcome": "passed"
+          },
+          {
+            "case": "tests.research.test_candidate_comparison::test_trades_rebuilt_from_event_stream_gross_r",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    "distinct_test_outcomes": {
+      "passed": 493,
+      "failed": 0,
+      "skipped": 0
+    },
+    "source_sha256": {
+      "src/config_layer/execution_planner.py": "50cc5be23eed1e342e4c5c9d6842d342c3b673a7085789a5ffa0fb9ad01bf9b3",
+      "src/features/crt_state_resolver.py": "a5c4a27f253959e34baec96241991a247e3173e2ecc278768c950ca282e73b9f",
+      "tests/test_execution_planner.py": "35c1e0b7e682b20e4d64d03e56d8ae076e4912a71bb7566cf82d8281b0f67c44",
+      "tests/test_resolver_metadata.py": "c0ed0fbb9f3fc69c224c1fee300beb91ec592573739509d4ed1f7b9a6a5e431e",
+      "tests/test_crt_state_resolver_sweep_geometry.py": "2b30674413255111560bfda7475bc48e61f9d3c4016c71558703cf004f8dce46",
+      "tests/strategies/test_s7_observation_evidence.py": "00112981f2bedca7413833303517ba5df84c5ea86ff3235f799504980e9d3c6a",
+      "tests/test_feature_readiness.py": "0d116d7262d7f8cc79d4e389216d69e2bbd27e68f862d86e6a8ff5a6ca653e5e",
+      "tests/test_feature_structural_states.py": "60f1e4b7fa823e1a647a2bc0a04373d4ca38bb4dae648e08fc547e6b7ea44c2c",
+      "tests/test_feature_structural_states_complex.py": "4168886616faa610df3a2d922cbf983ac5339b3c06f541bd5593c93a32b7ad85",
+      "tests/research/test_shape_statistics.py": "843aa79681aa7347f5ccd529596f076c134d78a0e8cd60b565cde5681a194b7f",
+      "src/features/market_context.py": "d943263f9395e5ec4aae671c36f91294deaee1da2277c1f48190dfca711a9e08",
+      "src/features/market_shape.py": "2b9f058911f433004998fbd88723537c0e313d175030b7613d69bc10c4afcf1d",
+      "tests/features/test_market_shape.py": "4f87997f7a6760c440d66ff7bfbc8314a3976837e78d09fe45eb096531478601",
+      "tests/test_market_context.py": "63a7be869cdde603228fa95af63f7923a58c12372d68c9e84de1f56a0002f842",
+      "tests/test_atr_name_guard.py": "5f3a2817c8399b6c610f591b0d92415d2749a56e5243d3613515590136a7ee86"
+    },
+    "rulings": [
+      {
+        "group": "CONTINUATION",
+        "result": "Unsupported intent remains rejected before scoring; nullable rejection-score logging repaired; LONG/SHORT regression pins threshold zero."
+      },
+      {
+        "group": "Active sweep semantics",
+        "result": "Config declaration test accepts supported modes and pins the actual active E01 binding; no config edit."
+      },
+      {
+        "group": "Resolver/context bindings",
+        "result": "Transport keys select declared current identities; legacy same-spelled identities do not override them. FM provenance and completeness corrected."
+      },
+      {
+        "group": "Resolver state fixtures",
+        "result": "ATR-relative inputs supplied; unchanged directional and distance assertions pass."
+      },
+      {
+        "group": "S7 nonfinite volatility",
+        "result": "Strict required-measurement exception precedes observations; optional spread guards retained."
+      },
+      {
+        "group": "Bare ATR readers",
+        "result": "Correct relative pipeline reads by units; retain private historical ratio keys and separately named legacy geometry columns."
+      }
+    ],
+    "remaining_work": [
+      "Historical FM-021 certificate measures the retired EMA-retest composition; current retest_depth is FM-311. Full-battery row remains open; no re-stamping.",
+      "326 other ledger rows remain open; no claim that the full failure population or coverage target is closed.",
+      "Global construction completion is assessed separately against concurrent shared-tree changes."
+    ]
+  },
+  "construction_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_allsess_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json', 'configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json', 'scripts/governance/seed_script_registry.py', 'scripts/research/run_candidate_comparison.py', 'src/config_layer/crt_entry_margin.py']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_allsess_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json",
+        "configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/run_candidate_comparison.py",
+        "src/config_layer/crt_entry_margin.py",
+        "src/config_layer/crt_transition_timing.py",
+        "src/config_layer/expansion_geometry.py",
+        "src/core/engine_runner.py",
+        "src/research/candidate_comparison/",
+        "src/research/measurement/walk_ledger.py",
+        "tests/flow_review/drift_probe.py",
+        "tests/flow_review/test_fr_002b.py",
+        "tests/flow_review/test_fr_003.py",
+        "tests/flow_review/test_fr_006b.py",
+        "tests/flow_review/test_fr_009.py",
+        "tests/flow_review/test_fr_036.py",
+        "tests/flow_review/test_fr_055.py",
+        "tests/flow_review/test_fr_103.py",
+        "tests/flow_review/test_fr_104.py",
+        "tests/flow_review/test_fr_112.py",
+        "tests/flow_review/test_fr_113.py",
+        "tests/flow_review/test_fr_240.py",
+        "tests/flow_review/test_fr_243.py",
+        "tests/flow_review/test_frc_088.py",
+        "tests/flow_review/test_frc_090.py",
+        "tests/flow_review/test_frc_190.py",
+        "tests/governance/test_claude_context_routing.py",
+        "tests/helpers/crt_config.py",
+        "tests/research/test_candidate_comparison.py",
+        "tests/research/test_walk_ledger.py",
+        "tests/test_crt_replay_admission.py",
+        "tests/test_crt_replay_commit.py",
+        "tests/test_crt_replay_runner.py",
+        "tests/test_crt_replay_schedule.py",
+        "tests/test_crt_shared_resolver.py",
+        "tests/test_crt_shared_trace.py",
+        "tests/test_engine_runner_dual_gate.py",
+        "tests/test_entry_chain.py",
+        "tests/test_parent_crt_wiring.py",
+        "tests/test_tp1_partial_ledger.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "6fa9fa3d450b+77e12145304c",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_geometry_census.py",
+        "tests/test_topic_docs.py"
+      ]
+    },
+    "required_checks_executed_once": "behavior-rulings-governance.xml",
+    "followup_regressions": "behavior-rulings-atr-guard-final.xml",
+    "required_checks_reexecution": false
+  },
+  "work_product_status": "SCOPED_REPAIRS_VERIFIED",
+  "parent_program_status": "IN_PROGRESS",
+  "html_validation": "PASS: desktop/mobile readability and interactive HTML index entry"
+}

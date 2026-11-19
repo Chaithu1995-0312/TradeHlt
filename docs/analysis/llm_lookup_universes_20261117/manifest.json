@@ -1,0 +1,113 @@
+{
+  "schema": "lookup-finite-universe-packet/v1",
+  "generated_at_utc": "2026-11-17T10:21:55.143663+00:00",
+  "input_hashes": {
+    "docs/analysis/llm_lookup_expansion_20261117/manifest.json": "de5d3ded9add7810540c906885bde479f0b2ffc035966ad640d7c8699368875d",
+    "docs/analysis/llm_lookup_expansion_20261117/amended_rules.json": "9e82e8ef16470d044a51b7a4f445579612a010e696a741d66201d7a6e460c503",
+    "docs/analysis/llm_lookup_expansion_20261117/set_requirements.jsonl": "d116f106b392c58a1a1443caec7c13891d7092acc8e24fed5a3fb835cd632556",
+    "docs/analysis/llm_lookup_inventory_20261117/snapshot.json": "0dc6d277a507e1948b9a2f9d9dfa03a08a0bf7e0684b130279b9beef26ff4ca3",
+    "docs/analysis/llm_lookup_inventory_20261117/universe.jsonl": "e27ab81347ffc3aab873477e35efd9c605f99ee4b7a62d96c117535919dc7c80",
+    "docs/governance/llm_lookup_assertion_classes.json": "9d30fbf652ba3d7ab3ad2f1a49ab4074a05e6a46641d60df226d2e669d412790"
+  },
+  "artifacts": {
+    "universe_contracts.json": "1927af52b04b30198d0fb1121f7df71427ef0c2ce37dd38c2b1fbd7acac76396",
+    "source_manifest.json": "9fe13bee86cf5485752a3934109d7858d600275fec2a69ad5aaae3a03df85280",
+    "domains.json": "7f7f6e4f6b8ce8e3dbebbca8550b895ae38b5caac88ec59677e17d45dfe800a9",
+    "anchors.jsonl": "c471bf234af157a97c66090832191656387ae709e6b3e8155eb7abba4557d182",
+    "family_coverage.json": "d7bbdcea55d2eee60039921731f07584f04533273eb4dbf384ff1326933fb41b",
+    "collection_bindings.jsonl": "f75ef0f7ee3ddc966e69d31d5ab8ae745dabeee74373d29bf47b68d53de5e87c",
+    "review_packet.md": "08eb0bab3629aed69f085553fdabf517293f4b2322be418d4398a884bed875e0",
+    "validation.json": "01f459dfde9a97380f5e001d7de93d0e7170be8c0893acdcfdfddd8be2eb57df",
+    "generation.md": "99b435e700f5c3ad8b90f9b9da8a1f5f29eede9f9be1a05795586314101baf28"
+  },
+  "counts": {
+    "families": 48,
+    "families_with_unresolved": 45,
+    "collections": 74258,
+    "original_unresolved": 53524,
+    "applicability_strata": 129,
+    "source_files": 4283,
+    "anchors": 412749,
+    "domains": 25,
+    "ast_nodes": 3092271,
+    "effective_requirements": 130285
+  },
+  "changed_during_capture": [],
+  "parse_errors": [],
+  "missing_sources": [],
+  "original_context_drift": [
+    {
+      "source": "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md",
+      "old_sha256": "b5ad9245747adf6a2df4655a9274d07cd4b421bbb9a05aab5f3caad5b34fd2dd",
+      "current_sha256": "6253b93949f3022b85c8d88661ca97e8ec0e0a1b90affc7a10d3561e41263b4c"
+    }
+  ],
+  "review_status": "PENDING_SEPARATE_AUTHOR",
+  "semantic_membership": "NOT_ASSESSED",
+  "semantic_completeness": "UNESTABLISHED",
+  "denominator_status": "NOT_FROZEN",
+  "lookup_closure": "UNMEASURED",
+  "prior_scope_gaps": [
+    {
+      "gap_id": "inventory-gap:ALL_PROSE_ATOMS",
+      "status": "OPEN",
+      "reason": "Documents are enumerated but their sentences/atoms and accepted-design requirements are not yet enumerated.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:DYNAMIC_REACHABILITY",
+      "status": "OPEN",
+      "reason": "Static symbol inventory does not resolve dynamic calls, runtime/generated objects or actual reader edges.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:STRATEGY_IDENTITY",
+      "status": "OPEN",
+      "reason": "Strategy module candidates are not a complete named/versioned strategy registry reconciliation. configs/strategies existence is recorded separately.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:EXTERNAL_VOCABULARY",
+      "status": "OPEN",
+      "reason": "External-term universe, definitions and internal mappings have not been enumerated.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:CONFIG_VARIANTS",
+      "status": "OPEN",
+      "reason": "Only active JSON leaves are enumerated. Alternative versions, environment variable NAMES, default paths and conditional branches need their own inventories. No .env is read.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:NON_SRC_SURFACES",
+      "status": "OPEN",
+      "reason": "scripts, UI, hooks, tests, model artifacts and generated runtime evidence need additional subject-level inventories.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:RELATIONSHIP_COMPLETENESS",
+      "status": "OPEN",
+      "reason": "Input and declared representation edges are candidates; complete cross-object question catalogue and independent denominator review remain open.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:PROFILE_BOOTSTRAP",
+      "status": "OPEN",
+      "reason": "Assertion-class applicability and proof/grounding profiles require registration; all checks remain NOT_ASSESSED.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:CRT_DEBT_DOCUMENT",
+      "status": "OPEN",
+      "reason": "The exact CRT document behind the earlier eleven/twelve debt counts has not been uniquely identified.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:POLICY_LABEL_EXTRACTION",
+      "status": "OPEN",
+      "reason": "Reason map is inventoried; policy/label scopes embedded in source and prose are not fully extracted.",
+      "counts_as_closed": false
+    }
+  ],
+  "residual_policy": "No candidate carrier or review default alone establishes full semantic completeness. No hidden exclusions or closed gaps."
+}

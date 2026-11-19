@@ -1,0 +1,60 @@
+{
+  "changed_prior_files": [
+    {
+      "disposition": "NEW_SOURCE_EPOCH_OLD_PROOFS_NOT_TRANSFERRED",
+      "path": "src/retrieval/config.py",
+      "previous_sha256": "a55504160fd1e15ff1d936467b3967dabf9dd576d44fca6a51d47ad070acce57",
+      "prior_bytes_retained": false,
+      "snapshot_sha256": "86e11528e8315505ca853a2285015ff41c577947ed788fd9801b68d8080bc671"
+    },
+    {
+      "disposition": "NEW_SOURCE_EPOCH_OLD_PROOFS_NOT_TRANSFERRED",
+      "path": "tests/flow_review/test_frc_401.py",
+      "previous_sha256": "83b8783c4d9681c2b7a714ab890a74a51dbf626e3e89ea632c3c898964c8cc38",
+      "prior_bytes_retained": false,
+      "snapshot_sha256": "8e08f6c9b4b6d2a7a6cf9a1d4d45e6091d2f41433b91b22290541016067b0b95"
+    }
+  ],
+  "denominator_status": "NOT_FROZEN",
+  "missing_paths": [],
+  "new_paths": [
+    "__toolchain__/profile.json",
+    "docs/analysis/llm_lookup_atoms_20261117/atoms.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/README.md",
+    "docs/analysis/llm_lookup_expansion_20261117/amended_rules.json",
+    "docs/analysis/llm_lookup_expansion_20261117/amendments.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/generation.md",
+    "docs/analysis/llm_lookup_expansion_20261117/manifest.json",
+    "docs/analysis/llm_lookup_expansion_20261117/member_obligations.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/members.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/parent_amendments.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/review.md",
+    "docs/analysis/llm_lookup_expansion_20261117/set_requirements.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/template_review.json",
+    "docs/analysis/llm_lookup_inventory_20261117/assertions.jsonl",
+    "docs/analysis/llm_lookup_inventory_20261117/snapshot.json",
+    "docs/analysis/llm_lookup_inventory_20261117/universe.jsonl",
+    "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/external_vocab_registry.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_contract.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_decisions.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_schema.json",
+    "docs/analysis/llm_lookup_universes_20261117/anchors.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/collection_bindings.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/domains.json",
+    "docs/analysis/llm_lookup_universes_20261117/family_coverage.json",
+    "docs/analysis/llm_lookup_universes_20261117/generation.md",
+    "docs/analysis/llm_lookup_universes_20261117/manifest.json",
+    "docs/analysis/llm_lookup_universes_20261117/review_decisions.json",
+    "docs/analysis/llm_lookup_universes_20261117/review_packet.md",
+    "docs/analysis/llm_lookup_universes_20261117/source_manifest.json",
+    "docs/analysis/llm_lookup_universes_20261117/universe_contracts.json",
+    "docs/analysis/llm_lookup_universes_20261117/validation.json",
+    "docs/governance/build_manifests/CH-lookup-finite-universes-20261117.completion.json",
+    "docs/governance/build_manifests/CH-lookup-finite-universes-20261117.impact.json"
+  ],
+  "old_verified_evidence_transferred": false,
+  "prior_packet_snapshot": "Historical content hashes without a retained archive",
+  "schema": "lookup-snapshot-reconciliation/v2",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+}

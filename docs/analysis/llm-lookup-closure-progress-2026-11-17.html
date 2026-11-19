@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>LLM lookup closure — task lifecycle</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#17212c;--muted:#526171;--line:#dbe1e7;--done:#176348;--done-bg:#e6f4ed;--active:#185a93;--active-bg:#eaf2fb;--pending:#70531c;--pending-bg:#fff4d9;--accent:#254f77}
+    @media(prefers-color-scheme:dark){:root{--bg:#131920;--panel:#1c242e;--ink:#e5edf5;--muted:#b1bfcd;--line:#364350;--done:#a2e5c6;--done-bg:#173a30;--active:#b3d9ff;--active-bg:#1b354d;--pending:#f4d58e;--pending-bg:#44371d;--accent:#bddfff}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55}main{max-width:1200px;margin:auto;padding:40px 24px 64px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.2;letter-spacing:-.035em}h2{font-size:1.25rem;margin-bottom:14px}h3{font-size:1rem}a{color:var(--accent);text-underline-offset:3px}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--active);outline-offset:3px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:650;color:var(--muted);margin-bottom:8px}.lead{max-width:850px;color:var(--muted);margin-top:12px}.meta{display:flex;gap:12px 20px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:18px}.truth-status{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.truth-status span{background:var(--pending-bg);color:var(--pending);padding:8px 12px;border-radius:6px;font-weight:600}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}.fact strong{display:block;font-size:1.55rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.fact span{font-size:.85rem;color:var(--muted)}section{margin-top:30px}.note{padding:16px 18px;border-left:3px solid var(--active);background:var(--active-bg);border-radius:0 6px 6px 0}.note p+p{margin-top:7px}.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.column{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}.column h2{display:flex;justify-content:space-between;align-items:center}.count{font-size:.85rem;font-weight:500;color:var(--muted)}.task{padding:15px 0;border-top:1px solid var(--line)}.task p{margin:7px 0;font-size:.9rem;color:var(--muted)}.task small{font-size:.8rem;color:var(--muted)}.task .links{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem}.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:.78rem;font-weight:600;white-space:nowrap}.done{color:var(--done);background:var(--done-bg)}.in_progress{color:var(--active);background:var(--active-bg)}.pending,.deferred{color:var(--pending);background:var(--pending-bg)}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.controls label{display:flex;align-items:center;gap:8px;font-size:.9rem}.controls input,.controls select,button{padding:8px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--panel)}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}table{width:100%;border-collapse:collapse;text-align:left;font-size:.88rem}th,td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.8rem;color:var(--muted);font-weight:600}tr:last-child td{border-bottom:0}td:first-child{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.small{font-size:.85rem;color:var(--muted)}details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}summary{cursor:pointer;font-weight:600}.history{padding-left:22px;margin-bottom:0}.history li{padding:6px 0}.history time{color:var(--muted);font-size:.8rem}.mono{font: .8rem ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.evidence{display:grid;gap:9px}.rule{color:var(--muted);font-size:.85rem;margin-top:12px}footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.85rem}[hidden]{display:none!important}@media(max-width:850px){.facts{grid-template-columns:repeat(2,1fr)}.board{grid-template-columns:1fr}main{padding:26px 16px 40px}}@media print{body{background:white;color:black}.controls,button{display:none}.board{display:block}.column{margin-bottom:15px;break-inside:avoid}.table-wrap{overflow:visible}a{color:inherit}.facts{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<main id="closure-tracker">
+  <header>
+    <p class="eyebrow">Evidence before completion</p>
+    <h1>LLM lookup closure</h1>
+    <p class="lead">Task progress toward complete, evidenced lookup. Completed assessment work and proven semantic closure are tracked separately.</p>
+    <div class="meta"><span id="updated"></span><span id="milestone-count"></span><span>Documentation work only</span></div>
+  </header>
+  <div class="truth-status" aria-label="Closure status"><span id="closure-state">Lookup closure: UNMEASURED</span><span id="denominator-state">Denominator: NOT FROZEN</span><span id="instruction-state">No instruction files replaced</span></div>
+  <div class="facts" id="facts" aria-label="Sealed inventory counts"></div>
+  <div class="note"><p><strong>Evidence coverage is partial.</strong> <span id="family-coverage"></span></p><p>Enumeration proofs establish their declared source or syntax scope. They do not establish executable equivalence. Zero verified truth rows have been admitted by this assessment.</p></div>
+  <section aria-label="Task status board"><div class="board" id="board"></div></section>
+  <section aria-labelledby="lifecycle-title">
+    <h2 id="lifecycle-title">Task lifecycle</h2>
+    <p class="small">Pending → In progress → Done. A failed or deferred approval leaves the associated closure gate open. A completed review can return DEFER.</p>
+    <div class="controls" style="margin-top:14px">
+      <label>View <select id="status-filter"><option value="all">All tasks</option><option value="done">Done</option><option value="in_progress">In progress</option><option value="pending">Pending</option></select></label>
+      <label>Search <input id="search" type="search" placeholder="Task or acceptance condition"></label>
+      <button type="button" id="export">Export lifecycle audit</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Task</th><th scope="col">Status</th><th scope="col">Completion condition</th><th scope="col">Recorded outcome</th></tr></thead><tbody id="lifecycle"></tbody></table></div>
+    <p class="rule">Statuses are updated from evidence by the working agent. Browser filters cannot mark work complete. Milestone counts are not a semantic-closure percentage.</p>
+  </section>
+  <section aria-labelledby="review-title"><h2 id="review-title">Review and source basis</h2><div id="review-state" class="note"></div><div class="evidence" style="margin-top:16px"><a href="llm_lookup_members_20261117/manifest.json">Sealed member packet</a><a href="llm_lookup_members_20261117/omission_debts.jsonl">Named omissions and remedies</a><a href="llm_lookup_members_20261117/family_summary.json">All 48 family counts</a><a href="llm_lookup_members_20261117/collection_coverage.jsonl">Every collection and original question</a><a href="llm_lookup_representation_v2_20261117/active_snapshot.json">Immutable source snapshot selector</a></div><p class="small" style="margin-top:14px">Snapshot</p><p class="mono" id="snapshot"></p><p class="small" style="margin-top:10px">Member packet manifest SHA-256</p><p class="mono" id="manifest-hash"></p></section>
+  <section aria-labelledby="validation-title"><h2 id="validation-title">Validation</h2><div id="validation-state" class="note"></div><p class="small" style="margin-top:10px"><a href="../governance/build_manifests/CH-lookup-members-20261117.completion.json">Construction validation and artifact audit</a></p></section>
+  <section><details open><summary>Lifecycle history</summary><ol id="history" class="history"></ol></details></section>
+  <footer>This tracker is a saved progress document, updated as the authorized work proceeds. Reload it after an update. Historical completion timestamps are not invented; earlier completed tasks are recorded as a baseline. Runtime source, production configuration, CLAUDE.md and AGENTS.md are outside this change.</footer>
+  <noscript><p>JavaScript is needed to display the embedded task list. The complete auditable state is retained in the progress-data JSON block in this document.</p></noscript>
+</main>
+<script type="application/json" id="progress-data">
+{
+  "schema": "lookup-closure-progress/v1",
+  "updated_at": "2026-11-17T21:39:12+05:30",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "member_manifest_sha256": "c84985e4f4c90f23379a6a45be0649c06414690b6bf9a229bc81bdf1eb553aff",
+  "closure": "UNMEASURED",
+  "denominator": "NOT_FROZEN",
+  "instruction_files_replaced": false,
+  "validation": {
+    "documentation_tests": "17 passed, 1 warning in 9.21s",
+    "html_checks": "PASS: desktop/mobile, filters, search, audit export and evidence links; no page errors.",
+    "shared_worktree": "BLOCKED by four existing governed source/config changes outside this documentation task. Those files were not modified by this task."
+  },
+  "counts": {
+    "collections": 74258,
+    "families": 48,
+    "source_members": 6307,
+    "syntax_witnesses": 24360,
+    "source_scope_proofs": 21857,
+    "omission_debts": 120,
+    "pilot_units": 31,
+    "pilot_fragments": 108,
+    "pilot_requirements": 47,
+    "source_member_families": 13,
+    "witness_only_families": 2,
+    "no_proven_member_families": 33
+  },
+  "review": {
+    "status": "done",
+    "summary": "Independent review completed: 11 narrowly scoped projection approvals; 37 projection deferrals. ALL 48 unchanged original semantic-completeness decisions remain DEFER. The pilot source accounting, fragment attribution and 47 explicit normative declarations are approved within their stated source scope. Atomic/sentence/term/binding/full-omission completeness remains open.",
+    "evidence": "llm_lookup_members_20261117/review_decisions.json",
+    "review_sha256": "eee60129e0ef8f11762a1cd72b13269864987bdf9d7d911e1c167554263134e1",
+    "review_file_sha256": "4b677536f3495e19ba3a37511e5e780371c010575ab0cdd8619ef365df5ef15f",
+    "decision_hashes_verified": 58,
+    "input_hashes_verified": 20,
+    "source_projection_approvals": 11,
+    "source_projection_deferrals": 37,
+    "original_semantic_deferrals": 48,
+    "general_controls": 14,
+    "pilot_controls": 9
+  },
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Review the closure contract and register assertion classes",
+      "status": "done",
+      "detail": "Contract reviewed and assessment assertion classes registered. Registration does not certify assertions.",
+      "acceptance": "Review contract requirements and register the candidate assertion classes.",
+      "outcome": "Assessment contract and class registry prepared.",
+      "evidence": [
+        [
+          "Contract",
+          "../implementation_plan/llm-lookup-closure-contract-2026-11-17.md"
+        ],
+        [
+          "Classes",
+          "../governance/llm_lookup_assertion_classes.json"
+        ]
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "Inventory candidate subjects and atomize obligations",
+      "status": "done",
+      "detail": "Candidate subject/question inventories and obligation atomization prepared.",
+      "acceptance": "Retain candidate subjects, parent questions and unique assessment obligations.",
+      "outcome": "Candidate inventories retained; no semantic truth credit.",
+      "evidence": [
+        [
+          "Inventory",
+          "llm_lookup_inventory_20261117/universe.jsonl"
+        ]
+      ]
+    },
+    {
+      "id": "T03",
+      "title": "Expand set-valued requirements",
+      "status": "done",
+      "detail": "74,258 collection obligations across 48 families remain REQUIRED.",
+      "acceptance": "Expand collection families without excluding failed or unresolved obligations.",
+      "outcome": "All collection obligations retained.",
+      "evidence": [
+        [
+          "Collections",
+          "llm_lookup_expansion_20261117/set_requirements.jsonl"
+        ]
+      ]
+    },
+    {
+      "id": "T04",
+      "title": "Define finite candidate universes",
+      "status": "done",
+      "detail": "Finite source carriers and independent applicability decisions established.",
+      "acceptance": "Define bounded carriers and obtain independent completeness/applicability decisions.",
+      "outcome": "Candidate carriers defined; semantic completeness remained deferred.",
+      "evidence": [
+        [
+          "Universe review",
+          "llm_lookup_universes_20261117/review_decisions.json"
+        ]
+      ]
+    },
+    {
+      "id": "T05",
+      "title": "Resolve the nine representation decisions",
+      "status": "done",
+      "detail": "All nine structural representations independently approved.",
+      "acceptance": "Resolve representation blockers and pass structural source/ownership controls.",
+      "outcome": "Structural approval; no Phi or truth-row admission.",
+      "evidence": [
+        [
+          "Independent approval",
+          "llm_lookup_representation_v2_20261117/review_decisions.json"
+        ]
+      ]
+    },
+    {
+      "id": "T06",
+      "title": "Retain and pin the source snapshot",
+      "status": "done",
+      "detail": "Content-addressed retained v2.1 archive and structural reconciliation approved.",
+      "acceptance": "Retain bytes, verify hashes and reconcile all original subjects/obligations.",
+      "outcome": "Composite source snapshot pinned; current-runtime equivalence not claimed.",
+      "evidence": [
+        [
+          "Source selector",
+          "llm_lookup_representation_v2_20261117/active_snapshot.json"
+        ]
+      ]
+    },
+    {
+      "id": "T07",
+      "title": "Prepare extraction recipe and protocol pilot",
+      "status": "done",
+      "detail": "Replayable recipe; pilot has 31 source units, 108 proposed fragments and 47 typed requirements.",
+      "acceptance": "Prepare source-bound candidate annotations with full document coverage and explicit limits.",
+      "outcome": "Pilot source accounting, fragment attribution and 47 explicit normative declarations independently approved; full atomic/term completeness deferred.",
+      "evidence": [
+        [
+          "Recipe",
+          "llm_lookup_members_20261117/generation.md"
+        ],
+        [
+          "Pilot",
+          "llm_lookup_members_20261117/pilot_annotations.json"
+        ]
+      ]
+    },
+    {
+      "id": "T08",
+      "title": "Enumerate actual family members and code witnesses",
+      "status": "in_progress",
+      "detail": "Initial batch sealed: 6,307 source records and 24,360 code witnesses. Thirteen families have source records, two have witnesses only, and 33 have no proven members.",
+      "acceptance": "Enumerate actual required members across all 48 families and obtain source-scoped membership/omission decisions without narrowing original questions.",
+      "outcome": "Bounded initial batch complete; full family enumeration remains open.",
+      "evidence": [
+        [
+          "Family counts",
+          "llm_lookup_members_20261117/family_summary.json"
+        ]
+      ]
+    },
+    {
+      "id": "T09",
+      "title": "Link obligations to evidence and named omissions",
+      "status": "done",
+      "detail": "Every original collection links to available records/proofs or named omissions; 120 omission items carry remedies.",
+      "acceptance": "Account for each of the 74,258 obligations with original question hashes and evidence/omission links.",
+      "outcome": "21,857 source/component proofs; no unresolved obligation removed.",
+      "evidence": [
+        [
+          "Coverage",
+          "llm_lookup_members_20261117/collection_coverage.jsonl"
+        ],
+        [
+          "Omissions",
+          "llm_lookup_members_20261117/omission_debts.jsonl"
+        ]
+      ]
+    },
+    {
+      "id": "T10",
+      "title": "Obtain independent snapshot-scoped semantic review",
+      "status": "done",
+      "detail": "Independent decisions saved for all 48 families: 11 bounded projection approvals,37 deferrals; all 48 full semantic-completeness decisions DEFER.",
+      "acceptance": "Receive independently hashed decisions for all 48 families and the pilot, with specific proofs and omissions.",
+      "outcome": "Review complete. 58 decision hashes and 20 input hashes checked. Completeness approval remains open.",
+      "evidence": [
+        [
+          "Review request",
+          "llm_lookup_members_20261117/review_packet.md"
+        ],
+        [
+          "Independent decisions",
+          "llm_lookup_members_20261117/review_decisions.json"
+        ]
+      ],
+      "completed_at": "2026-11-17T21:39:12+05:30"
+    },
+    {
+      "id": "T11",
+      "title": "Resolve review findings",
+      "status": "pending",
+      "detail": "Three initial packet defects repaired and independently checked. Six broader semantic blockers remain open, including actual bindings, corpus terms/atoms, missing source domains and Phi evidence.",
+      "acceptance": "Resolve review findings with evidence and independent recheck; unresolved findings remain open without closure credit.",
+      "outcome": "Packet repairs passed. Full semantic remediation is still pending.",
+      "evidence": [
+        [
+          "Controls",
+          "llm_lookup_members_20261117/validation.json"
+        ]
+      ]
+    },
+    {
+      "id": "T12",
+      "title": "Complete corpus atomization, provenance and equivalence proofs",
+      "status": "pending",
+      "detail": "Remaining documents, independent atomic contexts, term tags, external definitions, policy scopes and executable-equivalence evidence remain open.",
+      "acceptance": "Resolve every required term/atom and prove relevant executable predicates, controls, tests and drift checks.",
+      "outcome": "No verified truth rows admitted by this assessment.",
+      "evidence": [
+        [
+          "Named debts",
+          "llm_lookup_members_20261117/omission_debts.jsonl"
+        ]
+      ]
+    },
+    {
+      "id": "T13",
+      "title": "Obtain completeness approval and freeze the denominator",
+      "status": "pending",
+      "detail": "A finite carrier or completed audit task does not approve semantic completeness.",
+      "acceptance": "Independent completeness/applicability approval with all failed/open obligations retained before denominator freeze.",
+      "outcome": "Denominator NOT_FROZEN; closure UNMEASURED.",
+      "evidence": []
+    },
+    {
+      "id": "T14",
+      "title": "Prepare the replacement instruction draft",
+      "status": "pending",
+      "detail": "Prepare the reviewable Markdown operating contract for later CLAUDE.md and AGENTS.md replacement.",
+      "acceptance": "Produce an evidence-grounded draft with lookup rules, authority order, debt handling and tested gate behavior.",
+      "outcome": "Existing instruction files have not been replaced.",
+      "evidence": [
+        [
+          "Current design contract",
+          "../implementation_plan/llm-lookup-closure-contract-2026-11-17.md"
+        ]
+      ]
+    }
+  ],
+  "history": [
+    {
+      "event_id": "E001",
+      "recorded_at": "2026-11-17T21:27:07+05:30",
+      "task_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "to": "done",
+      "note": "Imported previously completed assessment milestones from their retained artifacts. Their original completion timestamps are not asserted."
+    },
+    {
+      "event_id": "E002",
+      "recorded_at": "2026-11-17T21:27:07+05:30",
+      "task_ids": [
+        "T07",
+        "T09"
+      ],
+      "to": "done",
+      "note": "Sealed initial member/pilot packet and checked all 14 author artifact hashes. Original semantic questions remain unchanged."
+    },
+    {
+      "event_id": "E003",
+      "recorded_at": "2026-11-17T21:27:07+05:30",
+      "task_ids": [
+        "T08",
+        "T10"
+      ],
+      "to": "in_progress",
+      "note": "Initial enumeration batch available; independent review underway. Full member enumeration remains incomplete."
+    },
+    {
+      "event_id": "E004",
+      "recorded_at": "2026-11-17T21:27:07+05:30",
+      "task_ids": [
+        "T11"
+      ],
+      "to": "pending",
+      "note": "Preliminary review repairs included: normative/global-scope classification, nested declaration header ownership and explicit zero-component proofs. Await final findings."
+    },
+    {
+      "event_id": "E005",
+      "recorded_at": "2026-11-17T21:35:08+05:30",
+      "task_ids": [],
+      "to": "VALIDATED_DOCUMENTATION",
+      "note": "Required documentation floor:17 passed,1 warning. HTML desktop/mobile interaction and export checks passed. Whole-workspace completion remains blocked by existing changes outside this task."
+    },
+    {
+      "event_id": "E006",
+      "recorded_at": "2026-11-17T21:39:12+05:30",
+      "task_ids": [
+        "T10"
+      ],
+      "from": "in_progress",
+      "to": "done",
+      "note": "Independent decision record saved and verified: 11 scoped approvals,37 projection deferrals; all 48 original semantic families DEFER. Review completion grants no semantic closure credit.",
+      "evidence_sha256": "4b677536f3495e19ba3a37511e5e780371c010575ab0cdd8619ef365df5ef15f"
+    },
+    {
+      "event_id": "E007",
+      "recorded_at": "2026-11-17T21:39:12+05:30",
+      "task_ids": [
+        "T08",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "to": "OPEN_REMAINING_SCOPE",
+      "note": "Actual complete family membership, six semantic blockers, full corpus/term/Phi evidence and completeness approval remain open. Denominator NOT_FROZEN."
+    }
+  ]
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const data=JSON.parse(document.getElementById('progress-data').textContent);
+  const root=document.getElementById('closure-tracker');
+  const el=id=>root.querySelector('#'+id);
+  const labels={done:'Done',in_progress:'In progress',pending:'Pending',deferred:'Deferred'};
+  const fmt=n=>new Intl.NumberFormat('en-IN').format(n);
+  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+  const badge=s=>node('span',labels[s]||s,'badge '+s);
+  const link=(label,path)=>{const a=node('a',label);a.setAttribute('href',path);return a;};
+  el('closure-state').textContent='Lookup closure: '+data.closure;
+  el('denominator-state').textContent='Denominator: '+data.denominator.replaceAll('_',' ');
+  el('instruction-state').textContent=data.instruction_files_replaced?'Instruction files replaced':'No instruction files replaced';
+  el('updated').textContent='Updated '+new Date(data.updated_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})+' IST';
+  el('milestone-count').textContent=data.tasks.filter(t=>t.status==='done').length+' of '+data.tasks.length+' assessment tasks done · not closure %';
+  for(const [label,value] of [['Collection obligations',data.counts.collections],['Collection families',data.counts.families],['Source-member records',data.counts.source_members],['Code witnesses',data.counts.syntax_witnesses]]){const box=node('div',undefined,'fact');box.append(node('strong',fmt(value)),node('span',label));el('facts').append(box);}
+  el('family-coverage').textContent=data.counts.source_member_families+' families have source records; '+data.counts.witness_only_families+' have code witnesses only; '+data.counts.no_proven_member_families+' have no proven members. All remain required.';
+  for(const status of ['done','in_progress','pending']){
+    const tasks=data.tasks.filter(t=>t.status===status);const col=node('div',undefined,'column');const heading=node('h2',labels[status]);heading.append(node('span',String(tasks.length),'count'));col.append(heading);
+    for(const task of tasks){const item=node('article',undefined,'task');item.append(node('small',task.id),node('h3',task.title),node('p',task.detail));const links=node('div',undefined,'links');for(const [label,path] of task.evidence)links.append(link(label,path));item.append(links);col.append(item);}el('board').append(col);
+  }
+  const renderLifecycle=()=>{
+    const status=el('status-filter').value;const query=el('search').value.toLowerCase();const body=el('lifecycle');body.replaceChildren();
+    for(const task of data.tasks){if(status!=='all'&&status!==task.status)continue;if(![task.id,task.title,task.acceptance,task.outcome].join(' ').toLowerCase().includes(query))continue;const tr=node('tr');tr.append(node('td',task.id+' · '+task.title));const state=node('td');state.append(badge(task.status));tr.append(state,node('td',task.acceptance),node('td',task.outcome));body.append(tr);}
+    if(!body.children.length){const tr=node('tr');const td=node('td','No tasks match this filter.');td.colSpan=4;tr.append(td);body.append(tr);}
+  };
+  el('status-filter').addEventListener('change',renderLifecycle);el('search').addEventListener('input',renderLifecycle);renderLifecycle();
+  el('review-state').append(badge(data.review.status),node('p',data.review.summary));if(data.review.evidence)el('review-state').append(link('Independent decision record',data.review.evidence));
+  el('validation-state').append(node('p','Documentation: '+data.validation.documentation_tests),node('p','HTML: '+data.validation.html_checks),node('p','Shared worktree: '+data.validation.shared_worktree));
+  el('snapshot').textContent=data.snapshot_id;el('manifest-hash').textContent=data.member_manifest_sha256;
+  for(const event of data.history){const li=node('li');const time=node('time',new Date(event.recorded_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})+' IST');time.dateTime=event.recorded_at;li.append(time,node('p',event.event_id+' · '+event.task_ids.join(', ')+' → '+(labels[event.to]||event.to)),node('p',event.note,'small'));el('history').append(li);}
+  el('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=link('Download',url);a.download='lookup-closure-lifecycle-2026-11-17.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+})();
+</script>
+</body>
+</html>

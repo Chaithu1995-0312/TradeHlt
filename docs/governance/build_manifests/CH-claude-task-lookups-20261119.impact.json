@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-claude-task-lookups-20261119",
+  "objective": "Replace blanket context reads with task lookups and add documentation synchronization and indexed HTML task reporting obligations to CLAUDE.md.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "CLAUDE.md",
+    "assistant_project.md",
+    "HtmlArtifacts/claude_task_lookups_20261119.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-claude-task-lookups-20261119.impact.json",
+    "docs/governance/build_manifests/CH-claude-task-lookups-20261119.completion.json",
+    "docs/reference/claude-operating-details.md"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "AGENTS.md",
+    "docs/knowledge-map.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/change_contracts.json",
+    "HtmlArtifacts/system_flow_atlas.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's CLAUDE.md edits, HTML report/index entry, log entry and manifests; preserve pre-existing shared-tree changes.",
+  "scope_note": "Documentation-only extraction of long inline instructions into one section-addressable companion; preserve original content, current authority, tested section order and shared-tree edits."
+}

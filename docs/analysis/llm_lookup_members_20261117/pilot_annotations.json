@@ -1,0 +1,3760 @@
+{
+  "atoms": [
+    {
+      "assertion": "Repository Construction Protocol",
+      "atom_id": "lookup-pilot-atom:1d7c069faeeaa9ebedf4b736",
+      "complete_context_ref": {
+        "end": 59,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 0
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:59e2a041d80c290a9e83a61c",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:59e2a041d80c290a9e83a61c"
+    },
+    {
+      "assertion": "Gate 6",
+      "atom_id": "lookup-pilot-atom:514efb7e3382c48620f721e9",
+      "complete_context_ref": {
+        "end": 59,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 0
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:59e2a041d80c290a9e83a61c",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:59e2a041d80c290a9e83a61c"
+    },
+    {
+      "assertion": "non-optional",
+      "atom_id": "lookup-pilot-atom:f4381087f0d58fa6e3a8c1f8",
+      "complete_context_ref": {
+        "end": 59,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 0
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:59e2a041d80c290a9e83a61c",
+      "statement_role": "GLOBAL_MANDATE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:59e2a041d80c290a9e83a61c"
+    },
+    {
+      "assertion": "governed architecture mandatory for ALL repository changes",
+      "atom_id": "lookup-pilot-atom:f3c710a619e38fc50ffd4220",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "GLOBAL_MANDATE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "document is thin",
+      "atom_id": "lookup-pilot-atom:ce6f20a8af3c2c50168a7472",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "machine-readable authorities rule",
+      "atom_id": "lookup-pilot-atom:1a4830bff5baea636a06e251",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "AUTHORITY_PRECEDENCE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "change_contracts.json owns per-class obligations",
+      "atom_id": "lookup-pilot-atom:2c1f5b9c4c422da45ab6fe89",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "construction_protocol.py is validator",
+      "atom_id": "lookup-pilot-atom:6d44a3a355cd58474cc7b027",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "enforcement is mechanical",
+      "atom_id": "lookup-pilot-atom:d7c4d4aeb86b9581a6bf6016",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 5,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "census FRESHNESS floor participates in enforcement",
+      "atom_id": "lookup-pilot-atom:16a07d91db65db4b057936e3",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 6,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "extended GREEN_FLOOR participates in enforcement",
+      "atom_id": "lookup-pilot-atom:c853750c4b09b21f56479de2",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 7,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "GREEN_FLOOR run by CI governance.yml",
+      "atom_id": "lookup-pilot-atom:b522c90b624732a74dc48a4a",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 8,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "floors fail on ungoverned feature math",
+      "atom_id": "lookup-pilot-atom:c6a46b2505f7de0204f6ddc1",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 9,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "failure independent of document being read",
+      "atom_id": "lookup-pilot-atom:3f17d8f27fc63a3743cd6c0f",
+      "complete_context_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 10,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "assertion": "lifecycle applies to every change",
+      "atom_id": "lookup-pilot-atom:f53a3bf7e791b27a7934da5e",
+      "complete_context_ref": {
+        "end": 712,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 680
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:93f4b6abd5783d7c839f7a97",
+      "statement_role": "GLOBAL_SCOPE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:93f4b6abd5783d7c839f7a97"
+    },
+    {
+      "assertion": "classify change against change_contracts.json classes",
+      "atom_id": "lookup-pilot-atom:e2b9d4a360d2973a1ada8220",
+      "complete_context_ref": {
+        "end": 791,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 717
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:f073369cec34ce7feaa71665",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:f073369cec34ce7feaa71665"
+    },
+    {
+      "assertion": "select one or more classes",
+      "atom_id": "lookup-pilot-atom:b780d0c0265cf9f7c9e8480f",
+      "complete_context_ref": {
+        "end": 791,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 717
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:f073369cec34ce7feaa71665",
+      "statement_role": "CARDINALITY_CONSTRAINT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:f073369cec34ce7feaa71665"
+    },
+    {
+      "assertion": "perform PRE-BUILD SEARCH",
+      "atom_id": "lookup-pilot-atom:5ca248a91e47a63e5104805c",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search market ontology",
+      "atom_id": "lookup-pilot-atom:3231edd6c83b7a232485e031",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search formula registry",
+      "atom_id": "lookup-pilot-atom:3cf839fa6dee3193a0091375",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search canonical implementations",
+      "atom_id": "lookup-pilot-atom:52da1d8c47aec97269367c9b",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search geometry census",
+      "atom_id": "lookup-pilot-atom:af7e516312122f26ec01d918",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search active_models.yaml",
+      "atom_id": "lookup-pilot-atom:b5fee786b94058bde8a7b05c",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 5,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search production config",
+      "atom_id": "lookup-pilot-atom:f2ed1334e812b0c546896bfc",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 6,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "search lineage/consumers (adjudication artifact)",
+      "atom_id": "lookup-pilot-atom:8887ac0061d053bca25452bb",
+      "complete_context_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 7,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "assertion": "build impact manifest at docs/governance/build_manifests/<change_id>.impact.json",
+      "atom_id": "lookup-pilot-atom:4299d9b3c30781afff78d817",
+      "complete_context_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5084c4ceb99fe52c74b946ad",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "assertion": "validate-impact <file> is validator command",
+      "atom_id": "lookup-pilot-atom:3e9456172c85b481398ed782",
+      "complete_context_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5084c4ceb99fe52c74b946ad",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "assertion": "ANY blocking UNKNOWN requires STOP",
+      "atom_id": "lookup-pilot-atom:cdc94d379705ba343c81abb9",
+      "complete_context_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5084c4ceb99fe52c74b946ad",
+      "statement_role": "BLOCKING_CONDITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "assertion": "resolve blocking UNKNOWN before implementing",
+      "atom_id": "lookup-pilot-atom:002a9f8bca18086fbb375efc",
+      "complete_context_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5084c4ceb99fe52c74b946ad",
+      "statement_role": "ORDERING_CONSTRAINT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "assertion": "implement through canonical authorities only",
+      "atom_id": "lookup-pilot-atom:ffc0e6718dd9ac0f2252ea3e",
+      "complete_context_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "assertion": "no local formula math",
+      "atom_id": "lookup-pilot-atom:263c11341350a09b88a5da1e",
+      "complete_context_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "statement_role": "PROHIBITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "assertion": "register new quantities before implementation",
+      "atom_id": "lookup-pilot-atom:8aec7c4af47c7f26ba88bb32",
+      "complete_context_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "statement_role": "ORDERING_CONSTRAINT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "assertion": "registration includes ontology",
+      "atom_id": "lookup-pilot-atom:ca8edd8f5e29655d4f3bcd13",
+      "complete_context_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "statement_role": "REGISTRATION_COMPONENT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "assertion": "registration includes registry",
+      "atom_id": "lookup-pilot-atom:ea2e9157a4b5974239c10b74",
+      "complete_context_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "statement_role": "REGISTRATION_COMPONENT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "assertion": "registration includes FM-id",
+      "atom_id": "lookup-pilot-atom:43a6ac77ac02d9e0f087982b",
+      "complete_context_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 5,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "statement_role": "REGISTRATION_COMPONENT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "assertion": "post-build validate-completion <file>",
+      "atom_id": "lookup-pilot-atom:124d0d93d167d5889e4c8b88",
+      "complete_context_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "assertion": "compare declared versus actual git diff",
+      "atom_id": "lookup-pilot-atom:c0fa8851aa8d752251640373",
+      "complete_context_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "assertion": "undeclared governed surfaces FAIL",
+      "atom_id": "lookup-pilot-atom:b6f1049e76270fac7d8e1c4e",
+      "complete_context_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "statement_role": "REJECTION_CONDITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "assertion": "execute REQUIRED checks",
+      "atom_id": "lookup-pilot-atom:d2a795b5fe65a10da12a30b9",
+      "complete_context_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "assertion": "never trust check logs",
+      "atom_id": "lookup-pilot-atom:ebcfe094d4530709da959405",
+      "complete_context_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "statement_role": "PROHIBITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "assertion": "bind repo-state hash",
+      "atom_id": "lookup-pilot-atom:338e74e3a64902af49c695f6",
+      "complete_context_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 5,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "assertion": "build <change_id>.completion.json",
+      "atom_id": "lookup-pilot-atom:bd9509075c744cf7298bc1c1",
+      "complete_context_ref": {
+        "end": 1871,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1776
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:709233976ec0891e6736b63c",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:709233976ec0891e6736b63c"
+    },
+    {
+      "assertion": "claim COMPLETE only if mechanically green",
+      "atom_id": "lookup-pilot-atom:c0719db3276834fa336efbff",
+      "complete_context_ref": {
+        "end": 1871,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1776
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:709233976ec0891e6736b63c",
+      "statement_role": "ACCEPTANCE_CONDITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:709233976ec0891e6736b63c"
+    },
+    {
+      "assertion": "sync findings",
+      "atom_id": "lookup-pilot-atom:4520d621b35dfeb42b74b15b",
+      "complete_context_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:be895059d894c30a335b10dc",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "assertion": "sync topics",
+      "atom_id": "lookup-pilot-atom:50dec140d30026e067f0e849",
+      "complete_context_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:be895059d894c30a335b10dc",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "assertion": "sync citations",
+      "atom_id": "lookup-pilot-atom:9289cd9efebd07fd56be45b1",
+      "complete_context_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:be895059d894c30a335b10dc",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "assertion": "sync session log",
+      "atom_id": "lookup-pilot-atom:a44ffd020be5876e9ccaa859",
+      "complete_context_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:be895059d894c30a335b10dc",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "assertion": "sync per CLAUDE.md §6.x",
+      "atom_id": "lookup-pilot-atom:d64b12481b8c4feadcb28240",
+      "complete_context_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:be895059d894c30a335b10dc",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "assertion": "one-command floor for agents is python scripts/governance/construction_protocol.py check",
+      "atom_id": "lookup-pilot-atom:eacfe402b37b629f6ded7885",
+      "complete_context_ref": {
+        "end": 2053,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1963
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:cb7574d6ca7aa174e0df1a3b",
+      "statement_role": "DIRECT_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:cb7574d6ca7aa174e0df1a3b"
+    },
+    {
+      "assertion": "machine-prevention declarations",
+      "atom_id": "lookup-pilot-atom:9dc3e69cfd56b5ed2e60304e",
+      "complete_context_ref": {
+        "end": 2115,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2054
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:06f62cf1bbeb85caef62d40b",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:06f62cf1bbeb85caef62d40b"
+    },
+    {
+      "assertion": "do not rely on memory",
+      "atom_id": "lookup-pilot-atom:42135b1ea5c832fc4121175d",
+      "complete_context_ref": {
+        "end": 2115,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2054
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:06f62cf1bbeb85caef62d40b",
+      "statement_role": "PROHIBITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:06f62cf1bbeb85caef62d40b"
+    },
+    {
+      "assertion": "local geometry formula anywhere in universe caught by census FRESHNESS floor",
+      "atom_id": "lookup-pilot-atom:85474fb9284ab38b386b534d",
+      "complete_context_ref": {
+        "end": 2258,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2150
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:eff44c0c02f9a5b04a0b45fc",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:eff44c0c02f9a5b04a0b45fc"
+    },
+    {
+      "assertion": "census floor uses repo-wide re-derivation diff",
+      "atom_id": "lookup-pilot-atom:44e622c5845fc8941bdf7992",
+      "complete_context_ref": {
+        "end": 2258,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2150
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:eff44c0c02f9a5b04a0b45fc",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:eff44c0c02f9a5b04a0b45fc"
+    },
+    {
+      "assertion": "new feature without ontology/registry registration caught by census-fresh",
+      "atom_id": "lookup-pilot-atom:95253d4e8e20c33c70aca6d8",
+      "complete_context_ref": {
+        "end": 2368,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2258
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:6a7f87d5cdf6ea6168b80516",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:6a7f87d5cdf6ea6168b80516"
+    },
+    {
+      "assertion": "new feature without ontology/registry registration caught by test_feature_lineage exhaustiveness",
+      "atom_id": "lookup-pilot-atom:b4c133dfee5ed6310e7b4715",
+      "complete_context_ref": {
+        "end": 2368,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2258
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:6a7f87d5cdf6ea6168b80516",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:6a7f87d5cdf6ea6168b80516"
+    },
+    {
+      "assertion": "re-derivation of governed name in live spine caught by ownership lint",
+      "atom_id": "lookup-pilot-atom:26ccc702bdb6a86a4dd3c4ee",
+      "complete_context_ref": {
+        "end": 2467,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2368
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:a04dec86afe86f6908328e63",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:a04dec86afe86f6908328e63"
+    },
+    {
+      "assertion": "ownership lint identified by test_feature_math_lint",
+      "atom_id": "lookup-pilot-atom:e10237cb769612a59c46c6e1",
+      "complete_context_ref": {
+        "end": 2467,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2368
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:a04dec86afe86f6908328e63",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:a04dec86afe86f6908328e63"
+    },
+    {
+      "assertion": "formula change without parity caught by test_candle_math",
+      "atom_id": "lookup-pilot-atom:180a2467ced03081f9a8c8e8",
+      "complete_context_ref": {
+        "end": 2570,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2467
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:aa4564d1478323175abfdfc8",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:aa4564d1478323175abfdfc8"
+    },
+    {
+      "assertion": "formula change without parity caught by test_derived_math",
+      "atom_id": "lookup-pilot-atom:5021685763ca511fce56b0d8",
+      "complete_context_ref": {
+        "end": 2570,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2467
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:aa4564d1478323175abfdfc8",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:aa4564d1478323175abfdfc8"
+    },
+    {
+      "assertion": "formula change without parity caught by test_formula_registry",
+      "atom_id": "lookup-pilot-atom:f0bd0f8043fb4f686389b2a1",
+      "complete_context_ref": {
+        "end": 2570,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2467
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:aa4564d1478323175abfdfc8",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:aa4564d1478323175abfdfc8"
+    },
+    {
+      "assertion": "model outside registry caught by test_active_models_registry and zone manifest parity",
+      "atom_id": "lookup-pilot-atom:612b93bcb6cdbc2b242f5f21",
+      "complete_context_ref": {
+        "end": 2672,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2570
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:017ba5fdcd236ffab43c60ac",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:017ba5fdcd236ffab43c60ac"
+    },
+    {
+      "assertion": "stale model pointers caught by test_active_models_registry and zone manifest parity",
+      "atom_id": "lookup-pilot-atom:ee2014a17b790a4ea13181c9",
+      "complete_context_ref": {
+        "end": 2672,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2570
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:017ba5fdcd236ffab43c60ac",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:017ba5fdcd236ffab43c60ac"
+    },
+    {
+      "assertion": "config outside authority caught by test_config_reachability and golden",
+      "atom_id": "lookup-pilot-atom:c0b63c9b27f86c4b6e4fba77",
+      "complete_context_ref": {
+        "end": 2739,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2672
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1e4b5193fec502e2388a601c",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1e4b5193fec502e2388a601c"
+    },
+    {
+      "assertion": "changed governed file undeclared in manifest caught by validate-completion git-diff check",
+      "atom_id": "lookup-pilot-atom:3d68571e98459ee3ca96a518",
+      "complete_context_ref": {
+        "end": 2833,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2739
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:281a764c15fc54a9025eb5ec",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:281a764c15fc54a9025eb5ec"
+    },
+    {
+      "assertion": "COMPLETE with failing checks caught by validate-completion",
+      "atom_id": "lookup-pilot-atom:6e034edea09ba32772fe6b5e",
+      "complete_context_ref": {
+        "end": 2948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2833
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1aef0a97a5572486ce10518d",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1aef0a97a5572486ce10518d"
+    },
+    {
+      "assertion": "COMPLETE with stale checks caught by validate-completion",
+      "atom_id": "lookup-pilot-atom:2a103f42070fa55f8e0ca9f4",
+      "complete_context_ref": {
+        "end": 2948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2833
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1aef0a97a5572486ce10518d",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1aef0a97a5572486ce10518d"
+    },
+    {
+      "assertion": "COMPLETE with skipped checks caught by validate-completion",
+      "atom_id": "lookup-pilot-atom:f85b9c1ef7962119ae56a5ae",
+      "complete_context_ref": {
+        "end": 2948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2833
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1aef0a97a5572486ce10518d",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1aef0a97a5572486ce10518d"
+    },
+    {
+      "assertion": "validate-completion executes checks and binds repo hash",
+      "atom_id": "lookup-pilot-atom:dd9c7a87302ed9f094622971",
+      "complete_context_ref": {
+        "end": 2948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2833
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1aef0a97a5572486ce10518d",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1aef0a97a5572486ce10518d"
+    },
+    {
+      "assertion": "grandfathered-debt resurrection caught by GD set-monotonic ratchet and retirement manifest",
+      "atom_id": "lookup-pilot-atom:806528cecdea12ba76bfda5b",
+      "complete_context_ref": {
+        "end": 3033,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2948
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:5977c3e36d5aec8ec6a12e3f",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:5977c3e36d5aec8ec6a12e3f"
+    },
+    {
+      "assertion": "residuals are disclosed",
+      "atom_id": "lookup-pilot-atom:7c2f6ddcadeba389ce8a40b3",
+      "complete_context_ref": {
+        "end": 3078,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3034
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:96f1250b9905521c67c2b47a",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:96f1250b9905521c67c2b47a"
+    },
+    {
+      "assertion": "no local git hook installed in this clone",
+      "atom_id": "lookup-pilot-atom:12ae68a07631041c6dbea91d",
+      "complete_context_ref": {
+        "end": 3241,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3078
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:54631aa857e2619744fe4da7",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "assertion": "CI-on-push governance.yml is backstop",
+      "atom_id": "lookup-pilot-atom:99563eb5780debcce8934b21",
+      "complete_context_ref": {
+        "end": 3241,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3078
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:54631aa857e2619744fe4da7",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "assertion": "in-session edits caught at next floor run",
+      "atom_id": "lookup-pilot-atom:ede513fe6e263a2bbefb40e3",
+      "complete_context_ref": {
+        "end": 3241,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3078
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:54631aa857e2619744fe4da7",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "assertion": "in-session edits not caught mid-edit",
+      "atom_id": "lookup-pilot-atom:949f8056f5d54a31aa9df339",
+      "complete_context_ref": {
+        "end": 3241,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3078
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:54631aa857e2619744fe4da7",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "assertion": "census is static analysis",
+      "atom_id": "lookup-pilot-atom:b9731d018cda057e6a6ce80d",
+      "complete_context_ref": {
+        "end": 3415,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3241
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1e0d71594a9b52010734f75f",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1e0d71594a9b52010734f75f"
+    },
+    {
+      "assertion": "census limits declared in its universe manifest",
+      "atom_id": "lookup-pilot-atom:328c18a4283a80c5899ff4b6",
+      "complete_context_ref": {
+        "end": 3415,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3241
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1e0d71594a9b52010734f75f",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1e0d71594a9b52010734f75f"
+    },
+    {
+      "assertion": "dynamically-dispatched math beyond admitted registry executors needs census extension",
+      "atom_id": "lookup-pilot-atom:46db16f31fb188b6acc0d68c",
+      "complete_context_ref": {
+        "end": 3415,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3241
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:1e0d71594a9b52010734f75f",
+      "statement_role": "CONDITIONAL_EXTENSION_REQUIREMENT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:1e0d71594a9b52010734f75f"
+    },
+    {
+      "assertion": "census price-token recall alias-table bound",
+      "atom_id": "lookup-pilot-atom:8346f975858509bd704c20b3",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "_PRICE_LOOKUP resolves close",
+      "atom_id": "lookup-pilot-atom:9b13edc1407797a5ea1cd8bc",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "_PRICE_LOOKUP resolves c",
+      "atom_id": "lookup-pilot-atom:2e24847442ec52cea9f66d7e",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "_PRICE_LOOKUP resolves cls",
+      "atom_id": "lookup-pilot-atom:940642afd27a4f1bf23cb243",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "_PRICE_LOOKUP does not resolve prefixed parameter names disp_close and retest_close",
+      "atom_id": "lookup-pilot-atom:440c2c0ea7c90acc43579c5c",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "abs(disp_close - disp_open) in derived_math.displacement_retrace FM-027 invisible to census",
+      "atom_id": "lookup-pilot-atom:04abe7a1eff003ff945b6a57",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 5,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "limitation is recall-only",
+      "atom_id": "lookup-pilot-atom:d56396256a5ba5429f6f1e46",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 6,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "limitation confined to REGISTERED canonical implementation",
+      "atom_id": "lookup-pilot-atom:bf3a4937b93263a9f3473ae2",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 7,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "limitation cannot conceal ungoverned re-derivation",
+      "atom_id": "lookup-pilot-atom:f26703cfce15eb1ad7a0053e",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 8,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "disclosed 2026-07-22",
+      "atom_id": "lookup-pilot-atom:8d75f75d941e2abd5b1684e6",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 9,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "tracked as FU-CENSUS-PARAM-ALIAS",
+      "atom_id": "lookup-pilot-atom:9bf1a971ba69a7649bd27c4a",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 10,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "adjudication rows preserved commented in scripts/analysis/gate2b_adjudication.py",
+      "atom_id": "lookup-pilot-atom:aeea6c65ee9f6abc462a3578",
+      "complete_context_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 11,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "assertion": "full pytest suite retains known F-018 reds",
+      "atom_id": "lookup-pilot-atom:4bd4074ab3973ba64f2cd4a8",
+      "complete_context_ref": {
+        "end": 4072,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3948
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:694f621f73c6a2dcc671d3bb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:694f621f73c6a2dcc671d3bb"
+    },
+    {
+      "assertion": "GREEN_FLOOR curated enforcement set",
+      "atom_id": "lookup-pilot-atom:15ac528cde0c6ae32b37c229",
+      "complete_context_ref": {
+        "end": 4072,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3948
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:694f621f73c6a2dcc671d3bb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:694f621f73c6a2dcc671d3bb"
+    },
+    {
+      "assertion": "GREEN_FLOOR grows monotonically",
+      "atom_id": "lookup-pilot-atom:a41fee77a9af36c566330d45",
+      "complete_context_ref": {
+        "end": 4072,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3948
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:694f621f73c6a2dcc671d3bb",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:694f621f73c6a2dcc671d3bb"
+    },
+    {
+      "assertion": "Script inventory SITS thin pointer",
+      "atom_id": "lookup-pilot-atom:7220bb193ff38794d768c87e",
+      "complete_context_ref": {
+        "end": 4116,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4073
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:86885a1d307a018435b1a747",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:86885a1d307a018435b1a747"
+    },
+    {
+      "assertion": "adding scripts is SCRIPT_LIFECYCLE_CHANGE",
+      "atom_id": "lookup-pilot-atom:4d41412177377dc6fdbc7107",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "CLASSIFICATION_RULE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "moving scripts is SCRIPT_LIFECYCLE_CHANGE",
+      "atom_id": "lookup-pilot-atom:90e0b488e14efdc234d00998",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "CLASSIFICATION_RULE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "classifying scripts is SCRIPT_LIFECYCLE_CHANGE",
+      "atom_id": "lookup-pilot-atom:215133954614117d85f7b9ef",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "CLASSIFICATION_RULE",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "class defined by change_contracts.json",
+      "atom_id": "lookup-pilot-atom:b85ea91103690ed73ff3bee1",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 3,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "required checks include tests/test_script_registry.py",
+      "atom_id": "lookup-pilot-atom:3ace66cf1647a1be0e9de31b",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 4,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "REQUIRED_CHECK",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "test_script_registry.py covers disk and grandfather ratchet",
+      "atom_id": "lookup-pilot-atom:d7b85bf7e3b0fc4b009e863c",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 5,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "required checks include tests/test_script_matrix_sync.py",
+      "atom_id": "lookup-pilot-atom:449ac272ebaec18a71b205ce",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 6,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "REQUIRED_CHECK",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "new paths outside grandfather pin require seed overlay",
+      "atom_id": "lookup-pilot-atom:e55ac73441578081a044e3f9",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 7,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "CONDITIONAL_OBLIGATION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "seed overlay requires real purpose",
+      "atom_id": "lookup-pilot-atom:eef70a9ee8ad7fdec958167e",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 8,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "PURPOSE_CONSTRAINT",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "auto-stub GRANDFATHER_UNCLASSIFIED fails floor",
+      "atom_id": "lookup-pilot-atom:1a1e9b16990b90fbcbc28615",
+      "complete_context_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 9,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "statement_role": "REJECTION_CONDITION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "assertion": "day-to-day steps in docs/reference/conventions.md §2.1",
+      "atom_id": "lookup-pilot-atom:6e7740c577e74233bd347531",
+      "complete_context_ref": {
+        "end": 4612,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4525
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:a588a1e6c5f0b4c95e62338c",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:a588a1e6c5f0b4c95e62338c"
+    },
+    {
+      "assertion": "design in docs/implementation_plan/script-implementation-traceability-sits-design.md",
+      "atom_id": "lookup-pilot-atom:09970cd982afce93ef40bf80",
+      "complete_context_ref": {
+        "end": 4774,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4612
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:920dfb731eecc9e91d8873a9",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:920dfb731eecc9e91d8873a9"
+    },
+    {
+      "assertion": "created 2026-07-08",
+      "atom_id": "lookup-pilot-atom:e14862ac5a67751f66ad5f39",
+      "complete_context_ref": {
+        "end": 4913,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4775
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 0,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4bd6057cb591c5064c3d5008",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4bd6057cb591c5064c3d5008"
+    },
+    {
+      "assertion": "created Gate 6",
+      "atom_id": "lookup-pilot-atom:63beb35e80363b75e7dfd0d9",
+      "complete_context_ref": {
+        "end": 4913,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4775
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 1,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4bd6057cb591c5064c3d5008",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4bd6057cb591c5064c3d5008"
+    },
+    {
+      "assertion": "Phase-1 audit construction_protocol_reachability_audit.md",
+      "atom_id": "lookup-pilot-atom:1edc8025e06bf05cdc9684b3",
+      "complete_context_ref": {
+        "end": 4913,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4775
+      },
+      "executable_equivalence": "NOT_PROVEN",
+      "ordinal": 2,
+      "scope_and_qualifiers": "All conditions, quantifiers and limits in the complete source unit are mandatory context; fragments cannot be cited independently.",
+      "sentence_id": "lookup-sentence:4bd6057cb591c5064c3d5008",
+      "statement_role": "DESCRIPTIVE_SOURCE_ASSERTION",
+      "status": "PROPOSED_SOURCE_ASSERTION",
+      "term_resolution": "NOT_ENUMERATED",
+      "truth_admitted": false,
+      "unit_id": "lookup-source-unit:4bd6057cb591c5064c3d5008"
+    }
+  ],
+  "authority_chain": [
+    {
+      "kind": "FILE",
+      "path": "AGENTS.md",
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "source_sha256": "348e3003b3573f97f365fd01dfb7e8c8a4f121066ea0f52c363cd0b42c08c117"
+    },
+    {
+      "kind": "FILE",
+      "path": "CLAUDE.md",
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "source_sha256": "d215493dcbf5455c6d76263602191460322ca69a428bfaf368c7ec2394555986"
+    }
+  ],
+  "denominator_status": "NOT_FROZEN",
+  "ordering_constraints": [
+    {
+      "ordered_source_lines": [
+        14,
+        15,
+        18,
+        21,
+        23,
+        26,
+        27
+      ],
+      "sequence": "lifecycle"
+    },
+    {
+      "ordered_terms": [
+        "market ontology",
+        "formula registry",
+        "canonical impls",
+        "geometry census",
+        "active_models.yaml",
+        "production config",
+        "lineage/consumers"
+      ],
+      "sequence": "pre-build authority search"
+    }
+  ],
+  "requirements": [
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:f4381087f0d58fa6e3a8c1f8",
+      "requirement_id": "LKREQ:f4381087f0d58fa6e3a8c1f8",
+      "requirement_role": "GLOBAL_MANDATE",
+      "source_ref": {
+        "end": 59,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 0
+      },
+      "text": "non-optional"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:f3c710a619e38fc50ffd4220",
+      "requirement_id": "LKREQ:f3c710a619e38fc50ffd4220",
+      "requirement_role": "GLOBAL_MANDATE",
+      "source_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "text": "governed architecture mandatory for ALL repository changes"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:1a4830bff5baea636a06e251",
+      "requirement_id": "LKREQ:1a4830bff5baea636a06e251",
+      "requirement_role": "AUTHORITY_PRECEDENCE",
+      "source_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "text": "machine-readable authorities rule"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:f53a3bf7e791b27a7934da5e",
+      "requirement_id": "LKREQ:f53a3bf7e791b27a7934da5e",
+      "requirement_role": "GLOBAL_SCOPE",
+      "source_ref": {
+        "end": 712,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 680
+      },
+      "text": "lifecycle applies to every change"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:e2b9d4a360d2973a1ada8220",
+      "requirement_id": "LKREQ:e2b9d4a360d2973a1ada8220",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 791,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 717
+      },
+      "text": "classify change against change_contracts.json classes"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:b780d0c0265cf9f7c9e8480f",
+      "requirement_id": "LKREQ:b780d0c0265cf9f7c9e8480f",
+      "requirement_role": "CARDINALITY_CONSTRAINT",
+      "source_ref": {
+        "end": 791,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 717
+      },
+      "text": "select one or more classes"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:5ca248a91e47a63e5104805c",
+      "requirement_id": "LKREQ:5ca248a91e47a63e5104805c",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "perform PRE-BUILD SEARCH"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:3231edd6c83b7a232485e031",
+      "requirement_id": "LKREQ:3231edd6c83b7a232485e031",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search market ontology"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:3cf839fa6dee3193a0091375",
+      "requirement_id": "LKREQ:3cf839fa6dee3193a0091375",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search formula registry"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:52da1d8c47aec97269367c9b",
+      "requirement_id": "LKREQ:52da1d8c47aec97269367c9b",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search canonical implementations"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:af7e516312122f26ec01d918",
+      "requirement_id": "LKREQ:af7e516312122f26ec01d918",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search geometry census"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:b5fee786b94058bde8a7b05c",
+      "requirement_id": "LKREQ:b5fee786b94058bde8a7b05c",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search active_models.yaml"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:f2ed1334e812b0c546896bfc",
+      "requirement_id": "LKREQ:f2ed1334e812b0c546896bfc",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search production config"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:8887ac0061d053bca25452bb",
+      "requirement_id": "LKREQ:8887ac0061d053bca25452bb",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "text": "search lineage/consumers (adjudication artifact)"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:4299d9b3c30781afff78d817",
+      "requirement_id": "LKREQ:4299d9b3c30781afff78d817",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "text": "build impact manifest at docs/governance/build_manifests/<change_id>.impact.json"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:cdc94d379705ba343c81abb9",
+      "requirement_id": "LKREQ:cdc94d379705ba343c81abb9",
+      "requirement_role": "BLOCKING_CONDITION",
+      "source_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "text": "ANY blocking UNKNOWN requires STOP"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:002a9f8bca18086fbb375efc",
+      "requirement_id": "LKREQ:002a9f8bca18086fbb375efc",
+      "requirement_role": "ORDERING_CONSTRAINT",
+      "source_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "text": "resolve blocking UNKNOWN before implementing"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:ffc0e6718dd9ac0f2252ea3e",
+      "requirement_id": "LKREQ:ffc0e6718dd9ac0f2252ea3e",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "text": "implement through canonical authorities only"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:263c11341350a09b88a5da1e",
+      "requirement_id": "LKREQ:263c11341350a09b88a5da1e",
+      "requirement_role": "PROHIBITION",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "text": "no local formula math"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:8aec7c4af47c7f26ba88bb32",
+      "requirement_id": "LKREQ:8aec7c4af47c7f26ba88bb32",
+      "requirement_role": "ORDERING_CONSTRAINT",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "text": "register new quantities before implementation"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:ca8edd8f5e29655d4f3bcd13",
+      "requirement_id": "LKREQ:ca8edd8f5e29655d4f3bcd13",
+      "requirement_role": "REGISTRATION_COMPONENT",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "text": "registration includes ontology"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:ea2e9157a4b5974239c10b74",
+      "requirement_id": "LKREQ:ea2e9157a4b5974239c10b74",
+      "requirement_role": "REGISTRATION_COMPONENT",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "text": "registration includes registry"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:43a6ac77ac02d9e0f087982b",
+      "requirement_id": "LKREQ:43a6ac77ac02d9e0f087982b",
+      "requirement_role": "REGISTRATION_COMPONENT",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "text": "registration includes FM-id"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:124d0d93d167d5889e4c8b88",
+      "requirement_id": "LKREQ:124d0d93d167d5889e4c8b88",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "text": "post-build validate-completion <file>"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:c0fa8851aa8d752251640373",
+      "requirement_id": "LKREQ:c0fa8851aa8d752251640373",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "text": "compare declared versus actual git diff"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:b6f1049e76270fac7d8e1c4e",
+      "requirement_id": "LKREQ:b6f1049e76270fac7d8e1c4e",
+      "requirement_role": "REJECTION_CONDITION",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "text": "undeclared governed surfaces FAIL"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:d2a795b5fe65a10da12a30b9",
+      "requirement_id": "LKREQ:d2a795b5fe65a10da12a30b9",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "text": "execute REQUIRED checks"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:ebcfe094d4530709da959405",
+      "requirement_id": "LKREQ:ebcfe094d4530709da959405",
+      "requirement_role": "PROHIBITION",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "text": "never trust check logs"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:338e74e3a64902af49c695f6",
+      "requirement_id": "LKREQ:338e74e3a64902af49c695f6",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "text": "bind repo-state hash"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:bd9509075c744cf7298bc1c1",
+      "requirement_id": "LKREQ:bd9509075c744cf7298bc1c1",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1871,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1776
+      },
+      "text": "build <change_id>.completion.json"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:c0719db3276834fa336efbff",
+      "requirement_id": "LKREQ:c0719db3276834fa336efbff",
+      "requirement_role": "ACCEPTANCE_CONDITION",
+      "source_ref": {
+        "end": 1871,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1776
+      },
+      "text": "claim COMPLETE only if mechanically green"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:4520d621b35dfeb42b74b15b",
+      "requirement_id": "LKREQ:4520d621b35dfeb42b74b15b",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "text": "sync findings"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:50dec140d30026e067f0e849",
+      "requirement_id": "LKREQ:50dec140d30026e067f0e849",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "text": "sync topics"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:9289cd9efebd07fd56be45b1",
+      "requirement_id": "LKREQ:9289cd9efebd07fd56be45b1",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "text": "sync citations"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:a44ffd020be5876e9ccaa859",
+      "requirement_id": "LKREQ:a44ffd020be5876e9ccaa859",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "text": "sync session log"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:d64b12481b8c4feadcb28240",
+      "requirement_id": "LKREQ:d64b12481b8c4feadcb28240",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "text": "sync per CLAUDE.md §6.x"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:eacfe402b37b629f6ded7885",
+      "requirement_id": "LKREQ:eacfe402b37b629f6ded7885",
+      "requirement_role": "DIRECT_OBLIGATION",
+      "source_ref": {
+        "end": 2053,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1963
+      },
+      "text": "one-command floor for agents is python scripts/governance/construction_protocol.py check"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:42135b1ea5c832fc4121175d",
+      "requirement_id": "LKREQ:42135b1ea5c832fc4121175d",
+      "requirement_role": "PROHIBITION",
+      "source_ref": {
+        "end": 2115,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2054
+      },
+      "text": "do not rely on memory"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:46db16f31fb188b6acc0d68c",
+      "requirement_id": "LKREQ:46db16f31fb188b6acc0d68c",
+      "requirement_role": "CONDITIONAL_EXTENSION_REQUIREMENT",
+      "source_ref": {
+        "end": 3415,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3241
+      },
+      "text": "dynamically-dispatched math beyond admitted registry executors needs census extension"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:4d41412177377dc6fdbc7107",
+      "requirement_id": "LKREQ:4d41412177377dc6fdbc7107",
+      "requirement_role": "CLASSIFICATION_RULE",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "adding scripts is SCRIPT_LIFECYCLE_CHANGE"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:90e0b488e14efdc234d00998",
+      "requirement_id": "LKREQ:90e0b488e14efdc234d00998",
+      "requirement_role": "CLASSIFICATION_RULE",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "moving scripts is SCRIPT_LIFECYCLE_CHANGE"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:215133954614117d85f7b9ef",
+      "requirement_id": "LKREQ:215133954614117d85f7b9ef",
+      "requirement_role": "CLASSIFICATION_RULE",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "classifying scripts is SCRIPT_LIFECYCLE_CHANGE"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:3ace66cf1647a1be0e9de31b",
+      "requirement_id": "LKREQ:3ace66cf1647a1be0e9de31b",
+      "requirement_role": "REQUIRED_CHECK",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "required checks include tests/test_script_registry.py"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:449ac272ebaec18a71b205ce",
+      "requirement_id": "LKREQ:449ac272ebaec18a71b205ce",
+      "requirement_role": "REQUIRED_CHECK",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "required checks include tests/test_script_matrix_sync.py"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:e55ac73441578081a044e3f9",
+      "requirement_id": "LKREQ:e55ac73441578081a044e3f9",
+      "requirement_role": "CONDITIONAL_OBLIGATION",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "new paths outside grandfather pin require seed overlay"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:eef70a9ee8ad7fdec958167e",
+      "requirement_id": "LKREQ:eef70a9ee8ad7fdec958167e",
+      "requirement_role": "PURPOSE_CONSTRAINT",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "seed overlay requires real purpose"
+    },
+    {
+      "acceptance": "SOURCE_NORMATIVE_DECLARATION_ONLY",
+      "atom_id": "lookup-pilot-atom:1a1e9b16990b90fbcbc28615",
+      "requirement_id": "LKREQ:1a1e9b16990b90fbcbc28615",
+      "requirement_role": "REJECTION_CONDITION",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "text": "auto-stub GRANDFATHER_UNCLASSIFIED fails floor"
+    }
+  ],
+  "review_scope": "Source assertion/obligation inventory and omission accounting; enforcement declarations are not runtime facts.",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "source_ref": {
+    "kind": "FILE",
+    "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d"
+  },
+  "source_unit_model": "One clause, table row, list item or connected paragraph; lifecycle clauses are separate units. This does not assert linguistic sentence boundaries.",
+  "units": [
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:1d7c069faeeaa9ebedf4b736",
+        "lookup-pilot-atom:514efb7e3382c48620f721e9",
+        "lookup-pilot-atom:f4381087f0d58fa6e3a8c1f8"
+      ],
+      "line_end": 1,
+      "line_start": 1,
+      "role": "METADATA",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:59e2a041d80c290a9e83a61c",
+      "source_ref": {
+        "end": 59,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 0
+      },
+      "source_text": "# Repository Construction Protocol (Gate 6 — non-optional)\n",
+      "source_text_sha256": "62601b75a685505ba08e34f99da81767bfb79c3556960f083b60681aa0ea9e36",
+      "unit_id": "lookup-source-unit:59e2a041d80c290a9e83a61c"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:f3c710a619e38fc50ffd4220",
+        "lookup-pilot-atom:ce6f20a8af3c2c50168a7472",
+        "lookup-pilot-atom:1a4830bff5baea636a06e251",
+        "lookup-pilot-atom:2c1f5b9c4c422da45ab6fe89",
+        "lookup-pilot-atom:6d44a3a355cd58474cc7b027",
+        "lookup-pilot-atom:d7c4d4aeb86b9581a6bf6016",
+        "lookup-pilot-atom:16a07d91db65db4b057936e3",
+        "lookup-pilot-atom:c853750c4b09b21f56479de2",
+        "lookup-pilot-atom:b522c90b624732a74dc48a4a",
+        "lookup-pilot-atom:c6a46b2505f7de0204f6ddc1",
+        "lookup-pilot-atom:3f17d8f27fc63a3743cd6c0f"
+      ],
+      "line_end": 9,
+      "line_start": 3,
+      "role": "AUTHORITY_AND_ENFORCEMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:5c37afac8ba0fa6c71fbc832",
+      "source_ref": {
+        "end": 679,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 60
+      },
+      "source_text": "> **The governed architecture is the mandatory path for ALL repository changes.** This doc is thin;\n> the machine-readable authorities rule: [`change_contracts.json`](change_contracts.json) (per-class\n> obligations) and `scripts/governance/construction_protocol.py` (the validator). Enforcement is\n> mechanical: the census FRESHNESS floor (`tests/test_geometry_census.py::test_geometry_census_is_fresh`)\n> + the extended GREEN_FLOOR (`scripts/maintenance/check_governance_invariants.py`, run by CI\n> `.github/workflows/governance.yml`) fail on ungoverned feature math regardless of whether anyone\n> read this document.\n",
+      "source_text_sha256": "52b1f62cbbc7f9e5de8c5294667fccbeffd21584ba9734c14c66267c8c88f83c",
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:f53a3bf7e791b27a7934da5e"
+      ],
+      "line_end": 11,
+      "line_start": 11,
+      "role": "SCOPE",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:93f4b6abd5783d7c839f7a97",
+      "source_ref": {
+        "end": 712,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 680
+      },
+      "source_text": "## The lifecycle (every change)\n",
+      "source_text_sha256": "47c18921796680e9fc1f55b0e92bf7fbecef703c96ad542eec5440606882c39f",
+      "unit_id": "lookup-source-unit:93f4b6abd5783d7c839f7a97"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:e2b9d4a360d2973a1ada8220",
+        "lookup-pilot-atom:b780d0c0265cf9f7c9e8480f"
+      ],
+      "line_end": 14,
+      "line_start": 14,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:f073369cec34ce7feaa71665",
+      "source_ref": {
+        "end": 791,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 717
+      },
+      "source_text": "1  CLASSIFY the change      → change_contracts.json classes (one or more)\n",
+      "source_text_sha256": "99dbe31a35ae30f08e7f5375d6d1fa58dfc505303b7ffe6e9e5151faba98c59a",
+      "unit_id": "lookup-source-unit:f073369cec34ce7feaa71665"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:5ca248a91e47a63e5104805c",
+        "lookup-pilot-atom:3231edd6c83b7a232485e031",
+        "lookup-pilot-atom:3cf839fa6dee3193a0091375",
+        "lookup-pilot-atom:52da1d8c47aec97269367c9b",
+        "lookup-pilot-atom:af7e516312122f26ec01d918",
+        "lookup-pilot-atom:b5fee786b94058bde8a7b05c",
+        "lookup-pilot-atom:f2ed1334e812b0c546896bfc",
+        "lookup-pilot-atom:8887ac0061d053bca25452bb"
+      ],
+      "line_end": 17,
+      "line_start": 15,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:920ead939ec0f0f9d84f88a3",
+      "source_ref": {
+        "end": 1037,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 791
+      },
+      "source_text": "2  PRE-BUILD SEARCH         → market ontology → formula registry → canonical impls →\n                              geometry census → active_models.yaml → production config →\n                              lineage/consumers (adjudication artifact)\n",
+      "source_text_sha256": "315ad0fb5d97ef8bdee7a803b88b351fddfabcc6c6a8e6d491362af8a10a4f3c",
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:4299d9b3c30781afff78d817",
+        "lookup-pilot-atom:3e9456172c85b481398ed782",
+        "lookup-pilot-atom:cdc94d379705ba343c81abb9",
+        "lookup-pilot-atom:002a9f8bca18086fbb375efc"
+      ],
+      "line_end": 20,
+      "line_start": 18,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:5084c4ceb99fe52c74b946ad",
+      "source_ref": {
+        "end": 1305,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1037
+      },
+      "source_text": "3  BUILD_IMPACT_MANIFEST    → docs/governance/build_manifests/<change_id>.impact.json\n                              (validator: `construction_protocol.py validate-impact <file>`)\n                              ANY blocking UNKNOWN ⇒ STOP — resolve before implementing.\n",
+      "source_text_sha256": "b9b63b62be8f6a03f35f341abaaf950959cea2a0ab119d2518337762b58d4e5c",
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:ffc0e6718dd9ac0f2252ea3e",
+        "lookup-pilot-atom:263c11341350a09b88a5da1e",
+        "lookup-pilot-atom:8aec7c4af47c7f26ba88bb32",
+        "lookup-pilot-atom:ca8edd8f5e29655d4f3bcd13",
+        "lookup-pilot-atom:ea2e9157a4b5974239c10b74",
+        "lookup-pilot-atom:43a6ac77ac02d9e0f087982b"
+      ],
+      "line_end": 22,
+      "line_start": 21,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:51194b66bc972d3e5c874005",
+      "source_ref": {
+        "end": 1494,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1305
+      },
+      "source_text": "4  IMPLEMENT                → through the canonical authorities only (no local formula math;\n                              new quantities are REGISTERED first: ontology + registry + FM-id)\n",
+      "source_text_sha256": "6a5a1bc382defa0b15f19d880c6fe3d99acb210ac51ff3d896e18f89d652a242",
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:124d0d93d167d5889e4c8b88",
+        "lookup-pilot-atom:c0fa8851aa8d752251640373",
+        "lookup-pilot-atom:b6f1049e76270fac7d8e1c4e",
+        "lookup-pilot-atom:d2a795b5fe65a10da12a30b9",
+        "lookup-pilot-atom:ebcfe094d4530709da959405",
+        "lookup-pilot-atom:338e74e3a64902af49c695f6"
+      ],
+      "line_end": 25,
+      "line_start": 23,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:5d631ce80bc0b9c541b2de4e",
+      "source_ref": {
+        "end": 1776,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1494
+      },
+      "source_text": "5  POST-BUILD VALIDATE      → `construction_protocol.py validate-completion <file>`:\n                              declared-vs-actual git diff (undeclared governed surfaces FAIL),\n                              REQUIRED checks are EXECUTED (never log-trusted), repo-state hash bound\n",
+      "source_text_sha256": "4f6e83cbec682e2b50e58573a3b075a4ea0d64a9b30b1ce09a401f7723377ef7",
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:bd9509075c744cf7298bc1c1",
+        "lookup-pilot-atom:c0719db3276834fa336efbff"
+      ],
+      "line_end": 26,
+      "line_start": 26,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:709233976ec0891e6736b63c",
+      "source_ref": {
+        "end": 1871,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1776
+      },
+      "source_text": "6  BUILD_COMPLETION_MANIFEST→ <change_id>.completion.json; COMPLETE only if mechanically green\n",
+      "source_text_sha256": "2f6f102bfc5bb6ac08893a8f6b17252491d42dfd9caceb51f62b6990264a7255",
+      "unit_id": "lookup-source-unit:709233976ec0891e6736b63c"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:4520d621b35dfeb42b74b15b",
+        "lookup-pilot-atom:50dec140d30026e067f0e849",
+        "lookup-pilot-atom:9289cd9efebd07fd56be45b1",
+        "lookup-pilot-atom:a44ffd020be5876e9ccaa859",
+        "lookup-pilot-atom:d64b12481b8c4feadcb28240"
+      ],
+      "line_end": 27,
+      "line_start": 27,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:be895059d894c30a335b10dc",
+      "source_ref": {
+        "end": 1958,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1871
+      },
+      "source_text": "7  SYNC                     → findings/topics/citations/session log per CLAUDE.md §6.x\n",
+      "source_text_sha256": "2c0e7e9fdaf1e6030fe0372e6120fd69e8760b05c06cebdc3a7de790ff293951",
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:eacfe402b37b629f6ded7885"
+      ],
+      "line_end": 30,
+      "line_start": 30,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:cb7574d6ca7aa174e0df1a3b",
+      "source_ref": {
+        "end": 2053,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 1963
+      },
+      "source_text": "One-command floor for agents: `python scripts/governance/construction_protocol.py check`.\n",
+      "source_text_sha256": "9024375393c7e5912a6f5da2e063dd9a013d67694e47e94e5992837c615e477a",
+      "unit_id": "lookup-source-unit:cb7574d6ca7aa174e0df1a3b"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:9dc3e69cfd56b5ed2e60304e",
+        "lookup-pilot-atom:42135b1ea5c832fc4121175d"
+      ],
+      "line_end": 32,
+      "line_start": 32,
+      "role": "SCOPE",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:06f62cf1bbeb85caef62d40b",
+      "source_ref": {
+        "end": 2115,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2054
+      },
+      "source_text": "## What the machine already prevents (do not rely on memory)\n",
+      "source_text_sha256": "7ff827d783fc054903fbe1a47f30bf5821f82e3c56c4ae527a7a62a4b15ba847",
+      "unit_id": "lookup-source-unit:06f62cf1bbeb85caef62d40b"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:85474fb9284ab38b386b534d",
+        "lookup-pilot-atom:44e622c5845fc8941bdf7992"
+      ],
+      "line_end": 36,
+      "line_start": 36,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:eff44c0c02f9a5b04a0b45fc",
+      "source_ref": {
+        "end": 2258,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2150
+      },
+      "source_text": "| local geometry formula anywhere in the universe | census FRESHNESS floor (repo-wide re-derivation diff) |\n",
+      "source_text_sha256": "2aba9224b153fde80428b22c9b8c49548058584d10a7ab56420975f99e636a66",
+      "unit_id": "lookup-source-unit:eff44c0c02f9a5b04a0b45fc"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:95253d4e8e20c33c70aca6d8",
+        "lookup-pilot-atom:b4c133dfee5ed6310e7b4715"
+      ],
+      "line_end": 37,
+      "line_start": 37,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:6a7f87d5cdf6ea6168b80516",
+      "source_ref": {
+        "end": 2368,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2258
+      },
+      "source_text": "| new feature without ontology/registry registration | census-fresh + `test_feature_lineage` exhaustiveness |\n",
+      "source_text_sha256": "8ee73669e0d68257df88f6f83bb32460ad4614aff89d7e8750d8f7d99fb1c54b",
+      "unit_id": "lookup-source-unit:6a7f87d5cdf6ea6168b80516"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:26ccc702bdb6a86a4dd3c4ee",
+        "lookup-pilot-atom:e10237cb769612a59c46c6e1"
+      ],
+      "line_end": 38,
+      "line_start": 38,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:a04dec86afe86f6908328e63",
+      "source_ref": {
+        "end": 2467,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2368
+      },
+      "source_text": "| re-derivation of a governed name in the live spine | ownership lint (`test_feature_math_lint`) |\n",
+      "source_text_sha256": "48b939c060e5a79bfa793114b91d5957f0c95ef5747373313233603863d1b997",
+      "unit_id": "lookup-source-unit:a04dec86afe86f6908328e63"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:180a2467ced03081f9a8c8e8",
+        "lookup-pilot-atom:5021685763ca511fce56b0d8",
+        "lookup-pilot-atom:f0bd0f8043fb4f686389b2a1"
+      ],
+      "line_end": 39,
+      "line_start": 39,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:aa4564d1478323175abfdfc8",
+      "source_ref": {
+        "end": 2570,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2467
+      },
+      "source_text": "| formula change without parity | `test_candle_math` / `test_derived_math` / `test_formula_registry` |\n",
+      "source_text_sha256": "f345a61539c2913b310527599ac95fec4a678ac62e34da0b246236eb9f64c336",
+      "unit_id": "lookup-source-unit:aa4564d1478323175abfdfc8"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:612b93bcb6cdbc2b242f5f21",
+        "lookup-pilot-atom:ee2014a17b790a4ea13181c9"
+      ],
+      "line_end": 40,
+      "line_start": 40,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:017ba5fdcd236ffab43c60ac",
+      "source_ref": {
+        "end": 2672,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2570
+      },
+      "source_text": "| model outside the registry / stale pointers | `test_active_models_registry`, zone manifest parity |\n",
+      "source_text_sha256": "54c0942b656e50bbf4f3dd15cf998f50c69102b42e5142016dc828b9b8083f46",
+      "unit_id": "lookup-source-unit:017ba5fdcd236ffab43c60ac"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:c0b63c9b27f86c4b6e4fba77"
+      ],
+      "line_end": 41,
+      "line_start": 41,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:1e4b5193fec502e2388a601c",
+      "source_ref": {
+        "end": 2739,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2672
+      },
+      "source_text": "| config outside authority | `test_config_reachability` + golden |\n",
+      "source_text_sha256": "8ebedba93f4fe61048f883c6643dfc56f81342fdc5f0c4397f99ff5d8f45052c",
+      "unit_id": "lookup-source-unit:1e4b5193fec502e2388a601c"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:3d68571e98459ee3ca96a518"
+      ],
+      "line_end": 42,
+      "line_start": 42,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:281a764c15fc54a9025eb5ec",
+      "source_ref": {
+        "end": 2833,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2739
+      },
+      "source_text": "| changed governed file not declared in the manifest | `validate-completion` git-diff check |\n",
+      "source_text_sha256": "244380bd235a9c139959612d8f8e00e4ff380bb2189c3376021d7d43e05503c0",
+      "unit_id": "lookup-source-unit:281a764c15fc54a9025eb5ec"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:6e034edea09ba32772fe6b5e",
+        "lookup-pilot-atom:2a103f42070fa55f8e0ca9f4",
+        "lookup-pilot-atom:f85b9c1ef7962119ae56a5ae",
+        "lookup-pilot-atom:dd9c7a87302ed9f094622971"
+      ],
+      "line_end": 43,
+      "line_start": 43,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:1aef0a97a5572486ce10518d",
+      "source_ref": {
+        "end": 2948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2833
+      },
+      "source_text": "| COMPLETE claimed with failing/stale/skipped checks | `validate-completion` executes checks + repo-hash binding |\n",
+      "source_text_sha256": "32c1cb63ca96d0de3c56ce0b9e45c61583f4b0ba18ea780ab187cc268da36a4d",
+      "unit_id": "lookup-source-unit:1aef0a97a5572486ce10518d"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:806528cecdea12ba76bfda5b"
+      ],
+      "line_end": 44,
+      "line_start": 44,
+      "role": "ENFORCEMENT_DECLARATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:5977c3e36d5aec8ec6a12e3f",
+      "source_ref": {
+        "end": 3033,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 2948
+      },
+      "source_text": "| grandfathered-debt resurrection | GD set-monotonic ratchet + retirement manifest |\n",
+      "source_text_sha256": "e37eec92efb5e70cca77503fdb97a77823306aeefa22c0aa80ca3aac34c94d33",
+      "unit_id": "lookup-source-unit:5977c3e36d5aec8ec6a12e3f"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:7c2f6ddcadeba389ce8a40b3"
+      ],
+      "line_end": 46,
+      "line_start": 46,
+      "role": "SCOPE",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:96f1250b9905521c67c2b47a",
+      "source_ref": {
+        "end": 3078,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3034
+      },
+      "source_text": "## Honest residuals (disclosed, not hidden)\n",
+      "source_text_sha256": "ff0427b6da0e5d1de5b2875232331b1002a59a26a71d1a0f7a742cabd5b047b6",
+      "unit_id": "lookup-source-unit:96f1250b9905521c67c2b47a"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:12ae68a07631041c6dbea91d",
+        "lookup-pilot-atom:99563eb5780debcce8934b21",
+        "lookup-pilot-atom:ede513fe6e263a2bbefb40e3",
+        "lookup-pilot-atom:949f8056f5d54a31aa9df339"
+      ],
+      "line_end": 48,
+      "line_start": 47,
+      "role": "LIMITATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:54631aa857e2619744fe4da7",
+      "source_ref": {
+        "end": 3241,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3078
+      },
+      "source_text": "- No local git hook is installed in this clone — CI-on-push (`governance.yml`) is the backstop;\n  in-session edits are caught at the next floor run, not mid-edit.\n",
+      "source_text_sha256": "547ac01a05bcef4d8e2ac56f43490f682a83db6ca7b55b759c6ae03d31de470e",
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:b9731d018cda057e6a6ce80d",
+        "lookup-pilot-atom:328c18a4283a80c5899ff4b6",
+        "lookup-pilot-atom:46db16f31fb188b6acc0d68c"
+      ],
+      "line_end": 50,
+      "line_start": 49,
+      "role": "LIMITATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:1e0d71594a9b52010734f75f",
+      "source_ref": {
+        "end": 3415,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3241
+      },
+      "source_text": "- The census is static analysis (declared limits in its universe manifest); dynamically-dispatched\n  math beyond the admitted registry executors would need census extension.\n",
+      "source_text_sha256": "cfa886cacc6de2d39c785dd3c8818e006340ea3ebd85c3d029c09a06ae0bf4e6",
+      "unit_id": "lookup-source-unit:1e0d71594a9b52010734f75f"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:8346f975858509bd704c20b3",
+        "lookup-pilot-atom:9b13edc1407797a5ea1cd8bc",
+        "lookup-pilot-atom:2e24847442ec52cea9f66d7e",
+        "lookup-pilot-atom:940642afd27a4f1bf23cb243",
+        "lookup-pilot-atom:440c2c0ea7c90acc43579c5c",
+        "lookup-pilot-atom:04abe7a1eff003ff945b6a57",
+        "lookup-pilot-atom:d56396256a5ba5429f6f1e46",
+        "lookup-pilot-atom:bf3a4937b93263a9f3473ae2",
+        "lookup-pilot-atom:f26703cfce15eb1ad7a0053e",
+        "lookup-pilot-atom:8d75f75d941e2abd5b1684e6",
+        "lookup-pilot-atom:9bf1a971ba69a7649bd27c4a",
+        "lookup-pilot-atom:aeea6c65ee9f6abc462a3578"
+      ],
+      "line_end": 56,
+      "line_start": 51,
+      "role": "LIMITATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:ede773a55543dd182e0e76cb",
+      "source_ref": {
+        "end": 3948,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3415
+      },
+      "source_text": "- Census price-token recall is alias-table bound: `_PRICE_LOOKUP` resolves `close`/`c`/`cls` but not\n  prefixed parameter names (`disp_close`, `retest_close`), so `abs(disp_close - disp_open)` in\n  `derived_math.displacement_retrace` (FM-027) is invisible to the census. Recall-only, and confined\n  to a REGISTERED canonical impl — it cannot conceal an ungoverned re-derivation. Disclosed\n  2026-07-22; tracked as FU-CENSUS-PARAM-ALIAS with the adjudication rows preserved (commented) in\n  `scripts/analysis/gate2b_adjudication.py`.\n",
+      "source_text_sha256": "c4083a5d71d445344a0af5b154aeda773f0a7474d443a2f8324420c35913698a",
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:4bd4074ab3973ba64f2cd4a8",
+        "lookup-pilot-atom:15ac528cde0c6ae32b37c229",
+        "lookup-pilot-atom:a41fee77a9af36c566330d45"
+      ],
+      "line_end": 58,
+      "line_start": 57,
+      "role": "LIMITATION",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:694f621f73c6a2dcc671d3bb",
+      "source_ref": {
+        "end": 4072,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 3948
+      },
+      "source_text": "- The full pytest suite retains known F-018 reds; the GREEN_FLOOR is the curated enforcement set and\n  grows monotonically.\n",
+      "source_text_sha256": "68547225bcd1aae8ac322d04736f6f425c379a9846bc07b7743fc48f38d0a77b",
+      "unit_id": "lookup-source-unit:694f621f73c6a2dcc671d3bb"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:7220bb193ff38794d768c87e"
+      ],
+      "line_end": 60,
+      "line_start": 60,
+      "role": "METADATA",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:86885a1d307a018435b1a747",
+      "source_ref": {
+        "end": 4116,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4073
+      },
+      "source_text": "### Script inventory (SITS) — thin pointer\n",
+      "source_text_sha256": "51f2e1a52eb645581df0170d12502d71e331687c1badde9855e904cfc24c4070",
+      "unit_id": "lookup-source-unit:86885a1d307a018435b1a747"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:4d41412177377dc6fdbc7107",
+        "lookup-pilot-atom:90e0b488e14efdc234d00998",
+        "lookup-pilot-atom:215133954614117d85f7b9ef",
+        "lookup-pilot-atom:b85ea91103690ed73ff3bee1",
+        "lookup-pilot-atom:3ace66cf1647a1be0e9de31b",
+        "lookup-pilot-atom:d7b85bf7e3b0fc4b009e863c",
+        "lookup-pilot-atom:449ac272ebaec18a71b205ce",
+        "lookup-pilot-atom:e55ac73441578081a044e3f9",
+        "lookup-pilot-atom:eef70a9ee8ad7fdec958167e",
+        "lookup-pilot-atom:1a1e9b16990b90fbcbc28615"
+      ],
+      "line_end": 66,
+      "line_start": 62,
+      "role": "REQUIREMENT",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:4a0794b26ded14b1d7f3eb0d",
+      "source_ref": {
+        "end": 4525,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4117
+      },
+      "source_text": "Adding/moving/classifying scripts is change class **`SCRIPT_LIFECYCLE_CHANGE`**\n([`change_contracts.json`](change_contracts.json)). Required checks include\n`tests/test_script_registry.py` (disk coverage + grandfather ratchet) and\n`tests/test_script_matrix_sync.py`. New paths outside the grandfather pin must get a\n**seed overlay** with a real purpose — auto-stub `GRANDFATHER_UNCLASSIFIED` fails the floor.\n",
+      "source_text_sha256": "97c3cc7b197f69c16acd5439366e277ab9cf0ac2647ed88fa6800ecd3379d444",
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:6e7740c577e74233bd347531"
+      ],
+      "line_end": 67,
+      "line_start": 67,
+      "role": "REFERENCE",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:a588a1e6c5f0b4c95e62338c",
+      "source_ref": {
+        "end": 4612,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4525
+      },
+      "source_text": "Day-to-day steps: [`docs/reference/conventions.md`](../reference/conventions.md) §2.1.\n",
+      "source_text_sha256": "ae1a32b0cd0c4ce9763bd663a0b9bd1d6c3f93663df56c5973f7e57ca21017fe",
+      "unit_id": "lookup-source-unit:a588a1e6c5f0b4c95e62338c"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:09970cd982afce93ef40bf80"
+      ],
+      "line_end": 68,
+      "line_start": 68,
+      "role": "REFERENCE",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:920dfb731eecc9e91d8873a9",
+      "source_ref": {
+        "end": 4774,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4612
+      },
+      "source_text": "Design: [`docs/implementation_plan/script-implementation-traceability-sits-design.md`](../implementation_plan/script-implementation-traceability-sits-design.md).\n",
+      "source_text_sha256": "af7279cd6f208022ae64157760c7bdc5ea77183bbc54dfd9c269f6b327883dee",
+      "unit_id": "lookup-source-unit:920dfb731eecc9e91d8873a9"
+    },
+    {
+      "atom_ids": [
+        "lookup-pilot-atom:e14862ac5a67751f66ad5f39",
+        "lookup-pilot-atom:63beb35e80363b75e7dfd0d9",
+        "lookup-pilot-atom:1edc8025e06bf05cdc9684b3"
+      ],
+      "line_end": 70,
+      "line_start": 70,
+      "role": "HISTORICAL_METADATA",
+      "segmentation_status": "AUTHOR_PROPOSAL",
+      "sentence_id": "lookup-sentence:4bd6057cb591c5064c3d5008",
+      "source_ref": {
+        "end": 4913,
+        "kind": "SPAN",
+        "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d",
+        "start": 4775
+      },
+      "source_text": "Created 2026-07-08 (Gate 6). Phase-1 audit: [`construction_protocol_reachability_audit.md`](construction_protocol_reachability_audit.md).\n",
+      "source_text_sha256": "e83b83c1d247604dfd72f2858fe1fd96e72ea09c0851cfdbe3549512bf8120e0",
+      "unit_id": "lookup-source-unit:4bd6057cb591c5064c3d5008"
+    }
+  ],
+  "verified_receipts": []
+}

@@ -1,0 +1,200 @@
+{
+  "schema": "lookup-atomization-assessment/v1",
+  "generated_at_utc": "2026-11-17T08:57:08.959019+00:00",
+  "counts": {
+    "parents": 26254,
+    "subjects": 11264,
+    "classes": 13,
+    "facets": 80,
+    "template_groups": 55,
+    "unique_atoms": 104085,
+    "parent_atom_links": 104447
+  },
+  "class_counts": {
+    "LA-AUTHORITY": 1307,
+    "LA-COVERAGE": 1965,
+    "LA-DEBT": 984,
+    "LA-DEFINITION": 13666,
+    "LA-DESIGN": 11342,
+    "LA-DOMAIN": 12865,
+    "LA-EQUIVALENCE": 664,
+    "LA-EVIDENCE": 2110,
+    "LA-IMPLEMENTATION": 9793,
+    "LA-POLICY": 5737,
+    "LA-RELATION": 36644,
+    "LA-SCOPE": 2328,
+    "LA-STATUS": 4680
+  },
+  "inputs": {
+    "universe.jsonl": "e27ab81347ffc3aab873477e35efd9c605f99ee4b7a62d96c117535919dc7c80",
+    "assertions.jsonl": "287fa516010faf520ad76dc32216895f3a4c6e5d3186bb9c33292518043a85ad",
+    "snapshot.json": "0dc6d277a507e1948b9a2f9d9dfa03a08a0bf7e0684b130279b9beef26ff4ca3"
+  },
+  "registry_sha256": "9d30fbf652ba3d7ab3ad2f1a49ab4074a05e6a46641d60df226d2e669d412790",
+  "rules_sha256": "ba5209d74123f2f09c9bf9505bb693d3e68708e01686c58d91a73932d0d1091e",
+  "artifacts": {
+    "atoms.jsonl": "2a952ac3148fe1856cc165655df5919bbeb1ee563665005374b03d8c222da18d",
+    "parent_coverage.jsonl": "fbf94a15207011ece948ab42c4bab2da53c96e7794d64f502adf0716e80b274a"
+  },
+  "controls": [
+    {
+      "control": "dropped_parent",
+      "result": "REJECTED"
+    },
+    {
+      "control": "dropped_required_facet",
+      "result": "REJECTED"
+    },
+    {
+      "control": "unknown_class",
+      "result": "REJECTED"
+    },
+    {
+      "control": "changed_predicate",
+      "result": "REJECTED"
+    },
+    {
+      "control": "fabricated_verified_status",
+      "result": "REJECTED"
+    },
+    {
+      "control": "unjustified_not_applicable",
+      "result": "REJECTED"
+    },
+    {
+      "control": "weakened_equality_condition",
+      "result": "REJECTED"
+    },
+    {
+      "control": "stale_parent_text",
+      "result": "REJECTED"
+    }
+  ],
+  "baseline_integrity": "PASS",
+  "template_group_to_rule": {
+    "concept:authority": "authority",
+    "concept:meaning": "meaning",
+    "concept:evidence": "evidence",
+    "concept:predicate": "concept:predicate",
+    "concept:design": "concept:design",
+    "recorded_divergence:disposition": "recorded_divergence:disposition",
+    "recorded_divergence:scope": "recorded_divergence:scope",
+    "concept_input_edge:relationship": "concept_input_edge:relationship",
+    "representation_representations:authority": "authority",
+    "representation_representations:meaning": "meaning",
+    "representation_representations:evidence": "evidence",
+    "representation_representations:equivalence": "representation_representations:equivalence",
+    "representation_representations:consumers": "representation_representations:consumers",
+    "representation_unmapped:authority": "authority",
+    "representation_unmapped:meaning": "meaning",
+    "representation_unmapped:evidence": "evidence",
+    "representation_unmapped:equivalence": "representation_unmapped:equivalence",
+    "representation_unmapped:consumers": "representation_unmapped:consumers",
+    "representation_deprecated:authority": "authority",
+    "representation_deprecated:meaning": "meaning",
+    "representation_deprecated:evidence": "evidence",
+    "representation_deprecated:equivalence": "representation_deprecated:equivalence",
+    "representation_deprecated:consumers": "representation_deprecated:consumers",
+    "ontology_identity:authority": "authority",
+    "ontology_identity:meaning": "meaning",
+    "ontology_identity:evidence": "evidence",
+    "ontology_identity:producer": "ontology_identity:producer",
+    "ontology_identity:equivalence": "ontology_identity:equivalence",
+    "ontology_identity:consumers": "ontology_identity:consumers",
+    "vector_slot:authority": "authority",
+    "vector_slot:meaning": "meaning",
+    "vector_slot:evidence": "evidence",
+    "vector_slot:equivalence": "vector_slot:equivalence",
+    "vector_slot:readers": "vector_slot:readers",
+    "vector_slot:composition": "vector_slot:composition",
+    "terminal_reason:classification": "terminal_reason:classification",
+    "terminal_reason:producer_coverage": "terminal_reason:producer_coverage",
+    "declared_consumer_edge:reachability": "declared_consumer_edge:reachability",
+    "declared_consumer_edge:equivalence": "declared_consumer_edge:equivalence",
+    "active_config_leaf:meaning": "active_config_leaf:meaning",
+    "active_config_leaf:consumers": "active_config_leaf:consumers",
+    "active_config_leaf:boundary": "active_config_leaf:boundary",
+    "source_module:discovery": "source_module:discovery",
+    "source_symbol:contract": "source_symbol:contract",
+    "source_symbol:dependencies": "source_symbol:dependencies",
+    "strategy_source_candidate:authority": "authority",
+    "strategy_source_candidate:meaning": "meaning",
+    "strategy_source_candidate:evidence": "evidence",
+    "strategy_source_candidate:activation": "strategy_source_candidate:activation",
+    "strategy_source_candidate:composition": "strategy_source_candidate:composition",
+    "design_policy_document_candidate:authority": "design_policy_document_candidate:authority",
+    "design_policy_document_candidate:implementation": "design_policy_document_candidate:implementation",
+    "design_policy_document_candidate:prose": "design_policy_document_candidate:prose",
+    "authority_document:reconcile": "authority_document:reconcile",
+    "scope_gap:complete": "scope_gap:complete"
+  },
+  "semantic_completeness": "PENDING_INDEPENDENT_REVIEW",
+  "denominator_status": "NOT_FROZEN",
+  "lookup_closure": "UNMEASURED",
+  "source_drift_vs_original_snapshot": [
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md"
+  ],
+  "scope_gaps": [
+    {
+      "gap_id": "inventory-gap:ALL_PROSE_ATOMS",
+      "status": "OPEN",
+      "reason": "Documents are enumerated but their sentences/atoms and accepted-design requirements are not yet enumerated.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:DYNAMIC_REACHABILITY",
+      "status": "OPEN",
+      "reason": "Static symbol inventory does not resolve dynamic calls, runtime/generated objects or actual reader edges.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:STRATEGY_IDENTITY",
+      "status": "OPEN",
+      "reason": "Strategy module candidates are not a complete named/versioned strategy registry reconciliation. configs/strategies existence is recorded separately.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:EXTERNAL_VOCABULARY",
+      "status": "OPEN",
+      "reason": "External-term universe, definitions and internal mappings have not been enumerated.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:CONFIG_VARIANTS",
+      "status": "OPEN",
+      "reason": "Only active JSON leaves are enumerated. Alternative versions, environment variable NAMES, default paths and conditional branches need their own inventories. No .env is read.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:NON_SRC_SURFACES",
+      "status": "OPEN",
+      "reason": "scripts, UI, hooks, tests, model artifacts and generated runtime evidence need additional subject-level inventories.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:RELATIONSHIP_COMPLETENESS",
+      "status": "OPEN",
+      "reason": "Input and declared representation edges are candidates; complete cross-object question catalogue and independent denominator review remain open.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:PROFILE_BOOTSTRAP",
+      "status": "OPEN",
+      "reason": "Assertion-class applicability and proof/grounding profiles require registration; all checks remain NOT_ASSESSED.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:CRT_DEBT_DOCUMENT",
+      "status": "OPEN",
+      "reason": "The exact CRT document behind the earlier eleven/twelve debt counts has not been uniquely identified.",
+      "counts_as_closed": false
+    },
+    {
+      "gap_id": "inventory-gap:POLICY_LABEL_EXTRACTION",
+      "status": "OPEN",
+      "reason": "Reason map is inventoried; policy/label scopes embedded in source and prose are not fully extracted.",
+      "counts_as_closed": false
+    }
+  ],
+  "bootstrap_update": "Declarative assertion classes registered. SGR, proof evidence, domain-specific methods and independent applicability remain open."
+}

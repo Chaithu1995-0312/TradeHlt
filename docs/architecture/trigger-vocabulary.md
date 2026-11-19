@@ -20,15 +20,18 @@ any trigger:
 
 1. You are already in `CLAUDE.md` — the first file every session loads. It pointed you
    here via §12.
-2. Run **Orient** (§2): read, *in this order* —
-   a. the **Repository Truths Index** table at the top of the living [`docs/current-findings.md`](../current-findings.md#repository-truths-index) (moved out of `CLAUDE.md` 2026-11-18) — the current validated conclusions / reversals / open questions, so you don't re-run settled work or trust a stale claim (`CLAUDE.md §6.2`);
-   b. the newest file in `docs/plans/*.md` — the active plan + the Trd-M0–M5
-      status header at its top;
-   c. the last 1–2 `📝 SESSION LOG ENTRY` blocks at the **tail** of `assistant_project.md`;
-   d. the `MEMORY.md` index.
+2. Identify the **active task** from the user's/current-chat scope, task ID and linked artifact
+   or plan. **Do not select a task by file recency.** If several candidates remain genuinely
+   ambiguous, ask which task; never silently choose another project's newest plan.
+   Run **Orient** (§2), loading only missing context:
+   a. the identified task artifact/plan and its current status/acceptance criteria;
+   b. relevant findings from [`docs/current-findings.md`](../current-findings.md#repository-truths-index), only when relying on a prior conclusion;
+   c. the most recent 1–2 log entries **matching that task** (entries may be newest-first;
+      search by task ID/topic and Date rather than assuming the tail is newest);
+   d. relevant `MEMORY.md` entries only when needed to locate unresolved task context.
    Then state, in one screen: **active milestone · what's ✅ done · what's next · open
    questions.**
-3. If the user gave a task, run **Map** (§2) to locate the service/seam it touches;
+3. If locating the affected service/seam is still necessary, run the relevant **Map** lookup;
    otherwise stop after Orient and await a trigger.
 4. Obey the §0 doctrine on every subsequent trigger (no new authority · end with the
    SESSION LOG · score the Five Questions · triggers compose).
@@ -44,9 +47,9 @@ You are now warm. Proceed with the issued trigger.
    the path-guard, the `y/N` confirm gate, or the `APPROVE`-`ValidationReport` promotion
    gate (`governance/promotion_manager.py`). A trigger never *grants* permission it does
    not already have.
-2. **Every trigger ends with SELF-DOCUMENT** (`CLAUDE.md §6` / `§7.4`): append the
-   `📝 SESSION LOG ENTRY` block to `assistant_project.md`. A response is incomplete until
-   the block is both shown and persisted.
+2. **SELF-DOCUMENT when writes are allowed** (`CLAUDE.md §6` / `§7.4`): route the log to
+   its owning codebase/workflow file, update the task HTML and index, and show the persisted
+   entry. Explicit discussion-only / no-write instructions defer logging and publication.
 3. **Every state-changing trigger is scored against the Five Governance Questions**
    before it is considered done:
    1. Does replay remain deterministic?
@@ -58,13 +61,17 @@ You are now warm. Proceed with the issued trigger.
    `Continue` typically runs `Orient → Map → Next step → Validate → Log`. Canonical
    compositions are listed in §3.
 
+**Context selection:** every Loads cell is a conditional section/symbol lookup, never a mandate
+to read every listed file. Reuse fresh context. Global audits require explicit scope; otherwise
+audit only affected documents and cited symbols. Keep user scope and authority unchanged.
+
 ---
 
 ## 1. Tier 1 — Execution triggers (the primary five)
 
 | Trigger | Action | Loads (docs/prompts) | Exit condition |
 |---|---|---|---|
-| **Continue** | Resume the active work from where it left off. Find the in-progress milestone/step from the latest plan + recent SESSION LOG and advance the next incomplete action **without re-asking**. | latest `docs/plans/*.md`; recent `assistant_project.md` SESSION LOG entries; `MEMORY.md` | next pending step advanced + SESSION LOG appended |
+| **Continue** | Resume the identified active task and advance its next incomplete action without re-asking when scope is clear. | identified task artifact/plan; matching recent log entries; relevant memory only if missing | scoped next action advanced + permitted documentation updated |
 | **Next step** | Mark the current step done; execute the **next discrete step *within* the current milestone**. Stay inside the milestone's scope. | active plan file; the relevant `services/<svc>.md` or architecture doc for that step | one step done + Five Questions scored + SESSION LOG |
 | **Next plan** | Confirm the current milestone passed `Validate`, then **enter the next milestone** in Trd-M0–M5 (or draft a new plan if none remains). | Migration Sequencing index in the plan file; `codebase-state-map.md`; `service-boundary-map.md` | next milestone scoped + entered (or new plan drafted via `Plan`) |
 | **Validate** | Run the milestone's verification gate: `pytest` per `docs/reference/testing.md`, the determinism / byte-identical replay check, and doc-citation resolution (`tests/test_doc_citations.py` — every `path:line · Symbol` resolves, §6.3); then score the Five Questions. **Read-only — never edits code.** | `docs/reference/testing.md`; `replay-governance.md`; the plan's Verification section | pass/fail report per gate + SESSION LOG |
@@ -76,9 +83,9 @@ You are now warm. Proceed with the issued trigger.
 
 | Trigger | Action | Loads (docs/prompts) | Exit condition |
 |---|---|---|---|
-| **Orient** / **Status** | Report current state: active milestone, what's done (✅), what's next, open questions. **Read-only.** | `CLAUDE.md` Repository Truths Index + `docs/current-findings.md`; active plan; `assistant_project.md`; `MEMORY.md` | one-screen status report |
+| **Orient** / **Status** | Report the identified task's milestone, completed work, next action and open questions. Read-only for product code. | active task artifact/plan; matching log and findings/memory sections only as needed | one-screen status report |
 | **Map** | Load architecture context to locate **where a change lands** (which service / seam). **Read-only.** | `codebase-state-map.md`; `service-boundary-map.md`; `event-taxonomy.md`; `docs/architecture/signal-flow.md`; relevant `services/<svc>.md` | the target service/seam identified |
-| **Audit** | Re-verify each architecture doc's `file:line` citations + contracts against the actual code; list gaps; apply **additive doc-only** fixes (the doc-alignment ritual). | all `docs/architecture/*.md` + the cited source files | accuracy verdict per doc + additive fixes + SESSION LOG |
+| **Audit** | Re-verify affected documents' citations/contracts against owning source; report gaps. Apply doc-only fixes only within authorized scope. A global audit requires explicit scope. | affected document sections and cited source symbols only | scoped verdict + authorized fixes + permitted documentation updates |
 | **Sync** | Reconcile the affected `docs/topics/<topic>.md` against the current code: read → surgical edit (**only that topic file** — token-aware), bump `Updated:`, append dated entries to its Discussion block. **Also update any `path:line · Symbol` citations that point at code you moved** (`CLAUDE.md §6.3` Citation Sync Mandate) — use `docs/architecture/citation-map.generated.md` to find them. The `CLAUDE.md §6.4`/§6.3 mandates, named explicitly. Additive doc-only. | the touched `docs/topics/<topic>.md`; the cited source files; `docs/architecture/citation-map.generated.md`; `docs/topics/_template.md` (if promoting a stub) | topic doc + citations match code + dated Discussion + SESSION LOG |
 | **Plan** | Enter plan mode; Phase-1 Explore → Phase-2 design → write the plan to `docs/plans/` (persisted by the Workstream-A hook); end with `ExitPlanMode`. Every plan opens with a `> Created: YYYY-MM-DD · Updated: YYYY-MM-DD · Milestone: M<n>` header — dated like the SESSION LOG (`CLAUDE.md §6`). **No code change in plan mode.** | relevant architecture docs; `CLAUDE.md §3` patterns | an approved, dated plan file |
 | **Log** | Append the `📝 SESSION LOG ENTRY` block — names the `CLAUDE.md §6` mandate explicitly so it is never skipped. | `assistant_project.md` | block shown + persisted |
@@ -97,17 +104,17 @@ Next plan  = Validate(current milestone) → Map → enter next M-milestone → 
 Validate   = pytest (docs/reference/testing.md) → determinism/replay check → Five Questions → Log   [read-only]
 Implement  = (exit plan mode) → additive edits (CLAUDE.md §3) → Validate → Log
 Plan       = Explore → design → write docs/plans/*.md → ExitPlanMode
-Audit      = read all docs/architecture/*.md → diff vs code → additive doc fixes → Log
+Audit      = read affected doc sections/cited symbols → compare contracts → scoped verdict/fixes → permitted Log
 Sync       = read touched code → update only that docs/topics/<topic>.md → bump Updated: → Log
-Orient     = read findings + plan + SESSION LOG + MEMORY → one-screen report               [read-only]
-Map        = read CODEBASE_STATE_MAP + SERVICE_BOUNDARY_MAP + EVENT_TAXONOMY + SIGNAL_FLOW [read-only]
+Orient     = identify active task → load missing task context only → one-screen report [product-read-only]
+Map        = select affected service/seam → read needed map/contract sections only [product-read-only]
 Log        = append 📝 SESSION LOG ENTRY to assistant_project.md
 Register scripts = write-stubs → seed overlay → seed → matrix → Validate(SITS floors) → Log
 ```
 
-**Read-only triggers** (`Orient`, `Status`, `Map`, `Validate`) never modify code or
-config — they only read and report. Everything else is additive and reversible per the
-plan's Rollback Strategy.
+**Product-read-only triggers** (`Orient`, `Status`, `Map`, `Validate`) never modify product
+code/config. Their logs/artifacts follow CLAUDE.md §6/§7.5 unless the user explicitly forbids
+writes. Any other edit remains bounded by user authorization and the plan's rollback strategy.
 
 ---
 

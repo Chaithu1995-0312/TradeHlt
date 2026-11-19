@@ -1,0 +1,1214 @@
+{
+  "schema": "lookup-template-review/v1",
+  "groups": [
+    {
+      "group": "active_config_leaf:boundary",
+      "parent_count": 1659,
+      "rule": "active_config_leaf:boundary",
+      "representative_parent_id": "lookup-q:c1ee48273fb90ced819b",
+      "representative_question": "Which permitted and forbidden conclusions or decisions depend on /_comment_balance_version?",
+      "reviewed_semantic_units": [
+        "permitted conclusions",
+        "forbidden conclusions",
+        "affected decisions",
+        "decision-specific policy binding"
+      ],
+      "added_facets": [
+        "policy_decision_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "active_config_leaf:consumers",
+      "parent_count": 1659,
+      "rule": "active_config_leaf:consumers",
+      "representative_parent_id": "lookup-q:431a63eb29d89c4531de",
+      "representative_question": "Which schema/loaders and actual consumers govern /_comment_balance_version; is the key active, ignored or transformed?",
+      "reviewed_semantic_units": [
+        "schemas",
+        "loaders",
+        "actual consumers",
+        "activation/ignored state",
+        "transformations",
+        "per-edge binding"
+      ],
+      "added_facets": [
+        "reader_interpretation_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "active_config_leaf:meaning",
+      "parent_count": 1659,
+      "rule": "active_config_leaf:meaning",
+      "representative_parent_id": "lookup-q:ab432f2b1ef62c352aa1",
+      "representative_question": "What is the accepted meaning, units and policy scope of active config /_comment_balance_version?",
+      "reviewed_semantic_units": [
+        "accepted meaning",
+        "units",
+        "policy scope",
+        "acceptance decision"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "authority_document:reconcile",
+      "parent_count": 6,
+      "rule": "authority_document:reconcile",
+      "representative_parent_id": "lookup-q:420412b633542e5b5963",
+      "representative_question": "Which current authorities, boundaries, status claims and supersessions are declared by docs/governance/miar_registry.json, and which need primary-source verification?",
+      "reviewed_semantic_units": [
+        "current authorities",
+        "boundaries",
+        "declared status claims",
+        "supersessions",
+        "source-verification gaps",
+        "conflicts"
+      ],
+      "added_facets": [
+        "conflict_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "concept:authority",
+      "parent_count": 69,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:5bc28ebe22a68c50352a",
+      "representative_question": "Which current authority establishes DEX-01, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "concept:design",
+      "parent_count": 69,
+      "rule": "concept:design",
+      "representative_parent_id": "lookup-q:1afd0b5480b7b119710f",
+      "representative_question": "Which accepted design, decision and divergences govern DEX-01?",
+      "reviewed_semantic_units": [
+        "accepted designs",
+        "acceptance decision",
+        "divergences"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "concept:evidence",
+      "parent_count": 69,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:537e3dd036e06186ac26",
+      "representative_question": "What source-bound method and evidence support DEX-01, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "concept:meaning",
+      "parent_count": 69,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:313c31a84d7e9b8cd2d6",
+      "representative_question": "What assertion about DEX-01 is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "concept:predicate",
+      "parent_count": 69,
+      "rule": "concept:predicate",
+      "representative_parent_id": "lookup-q:e533fe8d1c9b5ba66dcf",
+      "representative_question": "What executable predicate and domain implement DEX-01; what proves its claimed binding?",
+      "reviewed_semantic_units": [
+        "executable predicate",
+        "full domain",
+        "claimed binding proof"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "domain_direction",
+        "warmup",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "concept_input_edge:relationship",
+      "parent_count": 125,
+      "rule": "concept_input_edge:relationship",
+      "representative_parent_id": "lookup-q:6b8507e01a5e2d6734f4",
+      "representative_question": "What does TRS-04 input_of DEX-01 entail, and under which timing and parameterization?",
+      "reviewed_semantic_units": [
+        "source-target relation semantics",
+        "timing",
+        "parameterization"
+      ],
+      "added_facets": [
+        "parameter_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "declared_consumer_edge:equivalence",
+      "parent_count": 12,
+      "rule": "declared_consumer_edge:equivalence",
+      "representative_parent_id": "lookup-q:6b20760fa146d1f5a23d",
+      "representative_question": "Does branch live_engine_hook.historical_body_ratio preserve the claimed quantity, including transformations and availability?",
+      "reviewed_semantic_units": [
+        "claimed quantity",
+        "transformations",
+        "availability",
+        "domain and proof"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "domain_direction",
+        "warmup",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "declared_consumer_edge:reachability",
+      "parent_count": 12,
+      "rule": "declared_consumer_edge:reachability",
+      "representative_parent_id": "lookup-q:363363c99857b42048cf",
+      "representative_question": "Is branch live_engine_hook.historical_body_ratio currently reachable, historical, inactive or unbound?",
+      "reviewed_semantic_units": [
+        "current reachability",
+        "historical status",
+        "inactive status",
+        "unbound status"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "design_policy_document_candidate:authority",
+      "parent_count": 563,
+      "rule": "design_policy_document_candidate:authority",
+      "representative_parent_id": "lookup-q:089cb29640d8d09ecb3d",
+      "representative_question": "Is docs/governance/ANALYSIS_COVERAGE_AUDIT.md accepted, draft, historical, superseded or conflicting; which decision establishes that?",
+      "reviewed_semantic_units": [
+        "declared status alternatives",
+        "reconciled status",
+        "decision",
+        "supersession",
+        "conflicts"
+      ],
+      "added_facets": [
+        "conflict_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "design_policy_document_candidate:implementation",
+      "parent_count": 563,
+      "rule": "design_policy_document_candidate:implementation",
+      "representative_parent_id": "lookup-q:891d1acd34539ca19b5f",
+      "representative_question": "Which requirements in docs/governance/ANALYSIS_COVERAGE_AUDIT.md bind symbols, identities, readers, and evidence; what is implemented versus open?",
+      "reviewed_semantic_units": [
+        "requirement identity",
+        "per-requirement symbols",
+        "per-requirement semantic identities",
+        "per-requirement readers",
+        "per-requirement evidence",
+        "per-requirement implementation status"
+      ],
+      "added_facets": [
+        "requirement_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "design_policy_document_candidate:prose",
+      "parent_count": 563,
+      "rule": "design_policy_document_candidate:prose",
+      "representative_parent_id": "lookup-q:144625258d5546cc4445",
+      "representative_question": "What complete sentence/atom inventory and policy boundaries does docs/governance/ANALYSIS_COVERAGE_AUDIT.md require?",
+      "reviewed_semantic_units": [
+        "sentence membership",
+        "per-sentence atom membership",
+        "policy boundaries",
+        "term provenance"
+      ],
+      "added_facets": [
+        "term_provenance_set"
+      ],
+      "retyped_facets": [
+        "sentence_inventory",
+        "prose_atom_inventory"
+      ],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "ontology_identity:authority",
+      "parent_count": 362,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:3cc9061bb9a9b2f9191f",
+      "representative_question": "Which current authority establishes UNK-005 unknown_capital_pressure_ratio, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "ontology_identity:consumers",
+      "parent_count": 362,
+      "rule": "ontology_identity:consumers",
+      "representative_parent_id": "lookup-q:d4cf598735ea3c2d8506",
+      "representative_question": "Which designs, slots and actual consumers depend on UNK-005 (unknown_capital_pressure_ratio), including inactive branches?",
+      "reviewed_semantic_units": [
+        "designs",
+        "slots",
+        "actual consumers",
+        "inactive branches",
+        "per-edge interpretation and activation"
+      ],
+      "added_facets": [
+        "reader_interpretation_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "ontology_identity:equivalence",
+      "parent_count": 362,
+      "rule": "ontology_identity:equivalence",
+      "representative_parent_id": "lookup-q:2276ce1d34137b0ffbdd",
+      "representative_question": "Which current domain and exact proof support the claimed implementation relationship for UNK-005 (unknown_capital_pressure_ratio)?",
+      "reviewed_semantic_units": [
+        "current full domain",
+        "exact proof",
+        "claimed implementation binding"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "domain_direction",
+        "warmup",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "ontology_identity:evidence",
+      "parent_count": 362,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:718a1e6818aef137f151",
+      "representative_question": "What source-bound method and evidence support UNK-005 unknown_capital_pressure_ratio, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "ontology_identity:meaning",
+      "parent_count": 362,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:32a6ffc514c487b4f313",
+      "representative_question": "What assertion about UNK-005 unknown_capital_pressure_ratio is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "ontology_identity:producer",
+      "parent_count": 362,
+      "rule": "ontology_identity:producer",
+      "representative_parent_id": "lookup-q:d28fc52ae06c6d85fe7a",
+      "representative_question": "What canonical implementation, parameters and availability compute UNK-005 (unknown_capital_pressure_ratio)?",
+      "reviewed_semantic_units": [
+        "canonical implementation",
+        "parameters",
+        "availability"
+      ],
+      "added_facets": [
+        "parameter_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "recorded_divergence:disposition",
+      "parent_count": 98,
+      "rule": "recorded_divergence:disposition",
+      "representative_parent_id": "lookup-q:6b1714746139914e459f",
+      "representative_question": "For DEX-01 divergence 0, what is observed now, intended, settled and still unresolved?",
+      "reviewed_semantic_units": [
+        "observed current behavior",
+        "intended rule",
+        "settled status",
+        "unresolved items"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "recorded_divergence:scope",
+      "parent_count": 98,
+      "rule": "recorded_divergence:scope",
+      "representative_parent_id": "lookup-q:5d44728ce1507a5e8c92",
+      "representative_question": "Which readers and assertions depend on DEX-01 divergence 0; what evidence permits closure?",
+      "reviewed_semantic_units": [
+        "dependent readers",
+        "affected assertions",
+        "closure evidence",
+        "per-reader dependency binding"
+      ],
+      "added_facets": [
+        "dependency_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_deprecated:authority",
+      "parent_count": 4,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:c23a0f4753568afadcfb",
+      "representative_question": "Which current authority establishes crt_engine:RejectReason.NO_DOUBLE_SWEEP, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_deprecated:consumers",
+      "parent_count": 4,
+      "rule": "representation_deprecated:consumers",
+      "representative_parent_id": "lookup-q:330b42c60b39a3c0c2d8",
+      "representative_question": "Which readers actually consume crt_engine:RejectReason.NO_DOUBLE_SWEEP, with which transformations, timing and configuration?",
+      "reviewed_semantic_units": [
+        "actual readers",
+        "per-reader transformations",
+        "per-reader timing",
+        "per-reader configuration"
+      ],
+      "added_facets": [
+        "reader_interpretation_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_deprecated:equivalence",
+      "parent_count": 4,
+      "rule": "representation_deprecated:equivalence",
+      "representative_parent_id": "lookup-q:737e6789a499ba69d1ee",
+      "representative_question": "Is asserting crt_engine:RejectReason.NO_DOUBLE_SWEEP as its target concept valid on the full declared domain; if not, what debt or refusal applies?",
+      "reviewed_semantic_units": [
+        "target concept identity",
+        "full domain",
+        "mapping admissibility",
+        "binding proof",
+        "debt or refusal",
+        "per-term provenance"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "domain_direction",
+        "warmup",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_deprecated:evidence",
+      "parent_count": 4,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:3cfcc679d396448bfacc",
+      "representative_question": "What source-bound method and evidence support crt_engine:RejectReason.NO_DOUBLE_SWEEP, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_deprecated:meaning",
+      "parent_count": 4,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:e284fc3f13dc1167bc58",
+      "representative_question": "What assertion about crt_engine:RejectReason.NO_DOUBLE_SWEEP is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_representations:authority",
+      "parent_count": 87,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:91fbf461b199c8ddf18a",
+      "representative_question": "Which current authority establishes crt_engine:CRTState.DISPLACEMENT, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_representations:consumers",
+      "parent_count": 87,
+      "rule": "representation_representations:consumers",
+      "representative_parent_id": "lookup-q:59a418b68d713d315e8d",
+      "representative_question": "Which readers actually consume crt_engine:CRTState.DISPLACEMENT, with which transformations, timing and configuration?",
+      "reviewed_semantic_units": [
+        "actual readers",
+        "per-reader transformations",
+        "per-reader timing",
+        "per-reader configuration"
+      ],
+      "added_facets": [
+        "reader_interpretation_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_representations:equivalence",
+      "parent_count": 87,
+      "rule": "representation_representations:equivalence",
+      "representative_parent_id": "lookup-q:b32747b5bbcb933db18e",
+      "representative_question": "Is asserting crt_engine:CRTState.DISPLACEMENT as its target concept valid on the full declared domain; if not, what debt or refusal applies?",
+      "reviewed_semantic_units": [
+        "target concept identity",
+        "full domain",
+        "mapping admissibility",
+        "binding proof",
+        "debt or refusal",
+        "per-term provenance"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "domain_direction",
+        "warmup",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_representations:evidence",
+      "parent_count": 87,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:d7147f56f1c7026e7d8b",
+      "representative_question": "What source-bound method and evidence support crt_engine:CRTState.DISPLACEMENT, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_representations:meaning",
+      "parent_count": 87,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:93ac5f84c7639d99aacb",
+      "representative_question": "What assertion about crt_engine:CRTState.DISPLACEMENT is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_unmapped:authority",
+      "parent_count": 51,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:eaa59e67a7d0553e29cc",
+      "representative_question": "Which current authority establishes crt_engine:CRTState.DISTRIBUTION_C3, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_unmapped:consumers",
+      "parent_count": 51,
+      "rule": "representation_unmapped:consumers",
+      "representative_parent_id": "lookup-q:5c6709dbf4b74a839648",
+      "representative_question": "Which readers actually consume crt_engine:CRTState.DISTRIBUTION_C3, with which transformations, timing and configuration?",
+      "reviewed_semantic_units": [
+        "actual readers",
+        "per-reader transformations",
+        "per-reader timing",
+        "per-reader configuration"
+      ],
+      "added_facets": [
+        "reader_interpretation_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_unmapped:equivalence",
+      "parent_count": 51,
+      "rule": "representation_unmapped:equivalence",
+      "representative_parent_id": "lookup-q:27dd3e02298a72b2376b",
+      "representative_question": "Is asserting crt_engine:CRTState.DISTRIBUTION_C3 as its target concept valid on the full declared domain; if not, what debt or refusal applies?",
+      "reviewed_semantic_units": [
+        "target concept identity",
+        "full domain",
+        "mapping admissibility",
+        "binding proof",
+        "debt or refusal",
+        "per-term provenance"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "domain_direction",
+        "warmup",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_unmapped:evidence",
+      "parent_count": 51,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:2ce210ce76e5e3823b5c",
+      "representative_question": "What source-bound method and evidence support crt_engine:CRTState.DISTRIBUTION_C3, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "representation_unmapped:meaning",
+      "parent_count": 51,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:de3498e47288028e3c0a",
+      "representative_question": "What assertion about crt_engine:CRTState.DISTRIBUTION_C3 is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "scope_gap:complete",
+      "parent_count": 10,
+      "rule": "scope_gap:complete",
+      "representative_parent_id": "lookup-q:d0340afbd4e789f883f1",
+      "representative_question": "What source-bound inventory and verification resolves ALL_PROSE_ATOMS: Documents are enumerated but their sentences/atoms and accepted-design requirements are not yet enumerated.",
+      "reviewed_semantic_units": [
+        "source-bound member inventory",
+        "verification that resolves the named gap"
+      ],
+      "added_facets": [],
+      "retyped_facets": [
+        "scope_inventory"
+      ],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "source_module:discovery",
+      "parent_count": 803,
+      "rule": "source_module:discovery",
+      "representative_parent_id": "lookup-q:15f01a85c661115e13f1",
+      "representative_question": "Which public responsibilities, accepted designs and generated/dynamic surfaces belong to src/__init__.py?",
+      "reviewed_semantic_units": [
+        "public responsibilities",
+        "accepted designs",
+        "generated surfaces",
+        "dynamic surfaces",
+        "design acceptance"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [
+        "dynamic_surface_inventory"
+      ],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "source_symbol:contract",
+      "parent_count": 7293,
+      "rule": "source_symbol:contract",
+      "representative_parent_id": "lookup-q:9a6175e2c5bcab6d6093",
+      "representative_question": "What accepted meaning/design and behavior contract governs src/agent/agent_core.py::AgentCore?",
+      "reviewed_semantic_units": [
+        "accepted meaning",
+        "accepted design",
+        "behavior contract",
+        "design acceptance"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "source_symbol:dependencies",
+      "parent_count": 7293,
+      "rule": "source_symbol:dependencies",
+      "representative_parent_id": "lookup-q:073c09f1b75c5b624d67",
+      "representative_question": "Which inputs, callers, outputs, timing and configuration can change the meaning of src/agent/agent_core.py::AgentCore?",
+      "reviewed_semantic_units": [
+        "inputs",
+        "callers",
+        "outputs",
+        "timing",
+        "configuration",
+        "edge-specific dependency binding"
+      ],
+      "added_facets": [
+        "dependency_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "strategy_source_candidate:activation",
+      "parent_count": 17,
+      "rule": "strategy_source_candidate:activation",
+      "representative_parent_id": "lookup-q:0e181cf8a0509a5a6019",
+      "representative_question": "Which registry identity, active/inactive status, inputs and execution/account boundaries govern src/strategies/s01_crt_wrapper.py?",
+      "reviewed_semantic_units": [
+        "registry identity",
+        "active/inactive status",
+        "inputs",
+        "execution boundary",
+        "account boundary"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "strategy_source_candidate:authority",
+      "parent_count": 17,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:d6573b9dcbe503a40f27",
+      "representative_question": "Which current authority establishes strategy implementation src/strategies/s01_crt_wrapper.py, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "strategy_source_candidate:composition",
+      "parent_count": 17,
+      "rule": "strategy_source_candidate:composition",
+      "representative_parent_id": "lookup-q:a1bf48764e0ce761c9c8",
+      "representative_question": "Are selectors, directions, entry conditions and outcome claims in src/strategies/s01_crt_wrapper.py grounded term by term?",
+      "reviewed_semantic_units": [
+        "selectors",
+        "directions",
+        "entry conditions",
+        "outcome claims",
+        "term-by-term grounding",
+        "composition binding"
+      ],
+      "added_facets": [
+        "composition_binding_set",
+        "term_provenance_set",
+        "composition_validation"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "strategy_source_candidate:evidence",
+      "parent_count": 17,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:6d2f9a1054f5ad350534",
+      "representative_question": "What source-bound method and evidence support strategy implementation src/strategies/s01_crt_wrapper.py, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "strategy_source_candidate:meaning",
+      "parent_count": 17,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:377ec649f78d23f683c4",
+      "representative_question": "What assertion about strategy implementation src/strategies/s01_crt_wrapper.py is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "terminal_reason:classification",
+      "parent_count": 26,
+      "rule": "terminal_reason:classification",
+      "representative_parent_id": "lookup-q:2485246502b38cdd11cf",
+      "representative_question": "Which terminal authority/class does reason 'HTF changed:' denote, and what does it not establish?",
+      "reviewed_semantic_units": [
+        "terminal authority",
+        "terminal class",
+        "unsupported conclusions"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "terminal_reason:producer_coverage",
+      "parent_count": 26,
+      "rule": "terminal_reason:producer_coverage",
+      "representative_parent_id": "lookup-q:650c3bc9ae20d296bea1",
+      "representative_question": "Which actual emitters and matching precedence apply to reason 'HTF changed:', and are all variants covered?",
+      "reviewed_semantic_units": [
+        "actual emitters",
+        "match precedence",
+        "all variants",
+        "emitter-to-variant binding"
+      ],
+      "added_facets": [
+        "emitter_variant_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "vector_slot:authority",
+      "parent_count": 79,
+      "rule": "authority",
+      "representative_parent_id": "lookup-q:b18e875ed06cf7980e94",
+      "representative_question": "Which current authority establishes slot breaker_distance, its status and scope?",
+      "reviewed_semantic_units": [
+        "current authority",
+        "declared status",
+        "scope"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "vector_slot:composition",
+      "parent_count": 79,
+      "rule": "vector_slot:composition",
+      "representative_parent_id": "lookup-q:f17612cb7e89b344ce68",
+      "representative_question": "Which comparisons, selectors, thresholds and claims compose breaker_distance, and are their meanings verified?",
+      "reviewed_semantic_units": [
+        "comparisons",
+        "selectors",
+        "thresholds",
+        "composed claims",
+        "meaning verification",
+        "composition binding"
+      ],
+      "added_facets": [
+        "composition_binding_set",
+        "term_provenance_set",
+        "composition_validation"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "vector_slot:equivalence",
+      "parent_count": 79,
+      "rule": "vector_slot:equivalence",
+      "representative_parent_id": "lookup-q:044d7272045068335924",
+      "representative_question": "Does the actual producer of slot breaker_distance equal registered FM-077, including warmup, units, direction and timing?",
+      "reviewed_semantic_units": [
+        "actual producer",
+        "registered formula",
+        "full domain",
+        "warmup",
+        "units",
+        "direction",
+        "timing",
+        "exact proof"
+      ],
+      "added_facets": [
+        "parameter_set",
+        "term_provenance_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "vector_slot:evidence",
+      "parent_count": 79,
+      "rule": "evidence",
+      "representative_parent_id": "lookup-q:b330795d7262e4bd0174",
+      "representative_question": "What source-bound method and evidence support slot breaker_distance, and what remains unproved?",
+      "reviewed_semantic_units": [
+        "source-bound method",
+        "executed evidence",
+        "unproved residual"
+      ],
+      "added_facets": [],
+      "retyped_facets": [],
+      "disposition": "NO_TEMPLATE_OMISSION_IDENTIFIED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "vector_slot:meaning",
+      "parent_count": 79,
+      "rule": "meaning",
+      "representative_parent_id": "lookup-q:a0b92e8f7d65805dea63",
+      "representative_question": "What assertion about slot breaker_distance is entailed by that authority, including qualifiers and absence?",
+      "reviewed_semantic_units": [
+        "entailed meaning",
+        "qualifiers",
+        "absence",
+        "acceptance versus declaration"
+      ],
+      "added_facets": [
+        "acceptance_decision"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    },
+    {
+      "group": "vector_slot:readers",
+      "parent_count": 79,
+      "rule": "vector_slot:readers",
+      "representative_parent_id": "lookup-q:0ca1da441ae264d1669b",
+      "representative_question": "Do every train, inference, strategy and legacy reader of breaker_distance interpret the same quantity?",
+      "reviewed_semantic_units": [
+        "every train reader",
+        "every inference reader",
+        "every strategy reader",
+        "every legacy reader",
+        "per-reader interpretation",
+        "per-reader transformations"
+      ],
+      "added_facets": [
+        "reader_interpretation_binding_set"
+      ],
+      "retyped_facets": [],
+      "disposition": "AMEND_REQUIRED",
+      "review_basis": "Original full question text compared with each controlled facet; tuple relationships and lexical qualifiers reviewed.",
+      "reviewer": "Codex current session; same agent, not independent signoff",
+      "parent_instance_completeness": "PENDING",
+      "domain_completeness": "PENDING"
+    }
+  ],
+  "independently_signed_off": false,
+  "all_parent_instances_reviewed": false,
+  "freeze_ready": false
+}

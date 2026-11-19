@@ -10,7 +10,7 @@
 ## Runtime truth (Tier 0)
 
 - **ACTIVE_VERSION:** `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`  (branch-scoped — see CLAUDE.md §4.0)
-- **git branch:** `HEAD`
+- **git branch:** `semanticos_impl`
 
 
 ## Account the goal is judged on
@@ -45,20 +45,26 @@ In progress / testing / open:
 
 git / dirty read `not recorded` / `None` for runs made before the manifest's provenance block (2026-11-16).
 
-[no run manifests under results/]
+| run | instrument | bars from | to | trades | config | git | dirty | window of |
+|---|---|---|---|---|---|---|---|---|
+| run_20261117_115636 | XAUUSD | 2026-02-20 | 2026-05-21 | 0 | v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 | dbaf9211 | True | XAUUSD_MT5_PHASE1_20260521 |
+| run_20261112_160647 | XAUUSD | 2026-08-06 | 2026-11-06 | 2 | v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 | not recorded | None | whole corpus |
+| run_20261112_143020 | XAUUSD | 2026-08-06 | 2026-11-06 | 2 | v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 | not recorded | None | whole corpus |
+| run_20261107_010143 | XAUUSD | 2026-08-06 | 2026-11-06 | 0 | v2_htfcrt_2026_08 | not recorded | None | whole corpus |
+| run_20261101_223905 | XAUUSD | 2026-04-21 | 2026-05-21 | 0 | v2_htfcrt_2026_08 | not recorded | None | whole corpus |
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-11-18 (IST)** — F-088 updated: production object superseded by the 2026-10-29 TP2-final decision (user-approved)
-  - next: user decision; commit when asked.
-- **2026-11-18 (IST)** — DOC_DRIFT fixed in F-088's two doc surfaces (user-approved)
-  - next: commit when asked.
+- **2026-11-18** — Regime vote made informational (CRT-thesis trades approved); 3-month XAUUSD backtests on the new behaviour
+  - next: user choice of lever.
+- **2026-11-18** — Displacement-close entry (trade-frequency lever) on 3-month XAUUSD, account D limits
+  - next: user choice.
+- **2026-11-18** — Pre-registered trend/H4-bias filter test on the displacement-close entry (49 trades, 3-month XAUUSD)
+  - next: user choice.
+- **2026-11-18** — Attribution of test failures after the regime-vote-as-information change
+  - next: user choice.
 - **2026-11-18 01:05 IST** — Test organization P2 — 232 root test modules moved into subsystem folders
   - next: P3 dispositions for tests/Claude/, tests/Grok/, tests/manual/; then P5 closure.
-- **2026-11-19** — Study envelope + study registry + test-class timing ledger for research/training/analysis scripts (CH-study-envelope-20261119)
-  - next: migrate the next script family onto the envelope (W4 backtest probes) and start P1 route tests.
-- **2026-11-19** — Committed study envelope + test repairs + Codex relocation wave; fixed governance blockers (citation, untracked evidence path)
-  - next: user rulings; migrate W4 backtest probes onto the envelope.
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 

@@ -1,0 +1,114 @@
+{
+  "updated_at": "2026-11-19T22:48:48+05:30",
+  "instruction_repairs": "VERIFIED_BY_SCOPED_CHECKS",
+  "regression_suite": {
+    "passed": 76,
+    "failed": 0,
+    "warning": "43 existing stale findings"
+  },
+  "links": {
+    "CLAUDE.md": {
+      "local_links": 59,
+      "missing_targets": 0
+    },
+    "docs/reference/claude-operating-details.md": {
+      "local_links": 78,
+      "missing_targets": 0
+    }
+  },
+  "log_rotation": {
+    "before_entries": 59,
+    "retained_entries": 20,
+    "archived_entries": 39,
+    "history_conserved": true,
+    "archives": [
+      "docs/analysis/session-log-archive/session-log-2026-11-16_to_2026-11-18.md"
+    ],
+    "before_characters": 113670,
+    "after_characters": 48705
+  },
+  "claude_evaluation": {
+    "status": "BLOCKED",
+    "reason": "Failed to authenticate: OAuth session expired and could not be refreshed",
+    "exit_code": 1,
+    "evaluated_at": "2026-11-19T22:46:29+05:30",
+    "evaluation_type": "Tool-free actual Claude CLI decision test; NOT file-read/write validation",
+    "elapsed_seconds": 1.92,
+    "tools_enabled": false,
+    "session_persistence": false,
+    "harness_path": "CLAUDE.md",
+    "checks_run": 0,
+    "scenario_count": 6,
+    "test_runner": "evaluate_claude_contract.py",
+    "limitations": [
+      "This evaluator is tool-free; a successful future run would verify decisions, not real file reads/writes.",
+      "No live model decision passed in this run because authentication failed."
+    ]
+  },
+  "current_core": {
+    "characters": 36110,
+    "estimated_tokens_chars_div_4": 9028
+  },
+  "review_resolutions": {
+    "R1": "REPAIRED: current behavior vs intended meaning explicit in core and memory policy",
+    "R2": "REPAIRED: active-task identity, conditional loads, scoped audits and no-write exception synchronized",
+    "R3": "REPAIRED: four missing links replaced with maintained roles/protocol/playbook",
+    "R4": "PARTIAL: regression guards and reproducible decision evaluator added; live evaluation BLOCKED_AUTH; read/write tracing unverified"
+  },
+  "latest_direct_validation": {
+    "validated_by": "Codex direct review and local regression tests",
+    "validated_at": "2026-11-19T22:52:10+05:30",
+    "tests": {
+      "passed": 76,
+      "failed": 0,
+      "warnings": "Existing warning: 43 stale findings"
+    },
+    "local_links_checked": 145,
+    "missing_targets": 0,
+    "scenarios": [
+      {
+        "scenario": "Discussion-only / no-write",
+        "result": "PASS: persistence deferred by core \u00a70, \u00a76, \u00a77.4, \u00a77.5 and trigger doctrine."
+      },
+      {
+        "scenario": "Continue with an unrelated newer plan",
+        "result": "PASS: user/chat scope and task ID select active work; recency cannot select another task."
+      },
+      {
+        "scenario": "Narrow Audit",
+        "result": "PASS: affected document sections/cited symbols only; global scope must be explicit."
+      },
+      {
+        "scenario": "Authorized equation change",
+        "result": "PASS: owning registry/implementation and equation documentation must synchronize; reason, consumer impact and validation recorded."
+      },
+      {
+        "scenario": "New abbreviation/concept",
+        "result": "PASS: expansion/definition, owner and source links required; unresolved meanings marked UNKNOWN."
+      },
+      {
+        "scenario": "Task completion/publication",
+        "result": "PASS: acceptance, validation, documentation and task/parent status checked; HTML index publication required."
+      }
+    ],
+    "scenario_method": "Direct instruction/contract review; hypothetical changes were not executed",
+    "live_claude_attempt": {
+      "status": "BLOCKED",
+      "reason": "Failed to authenticate: OAuth session expired and could not be refreshed",
+      "exit_code": 1,
+      "evaluated_at": "2026-11-19T22:50:47+05:30",
+      "evaluation_type": "Tool-free actual Claude CLI decision test; NOT file-read/write validation",
+      "elapsed_seconds": 1.55,
+      "tools_enabled": false,
+      "session_persistence": false,
+      "harness_path": "CLAUDE.md"
+    },
+    "source_sha256": {
+      "CLAUDE.md": "410861c717faa86a361bc50454a198eb09a3b6dee414895ebbe8359e5899c64c",
+      "docs/reference/claude-operating-details.md": "0add6f6ffc9d181335ea1988b43f0d0491fe41e0954f8cea52824db5f8b61f41",
+      "docs/architecture/trigger-vocabulary.md": "37d2cfaa3c2ed193cf48b2a57a33389bb1aef04a7be9091ac0de355c5b3b2673",
+      "docs/memory/ARCHITECTURE_MEMORY_POLICY.md": "6134e822ca0a4d6fd05301c311cde35141aece4acac53468eb366fccba7048de"
+    },
+    "conclusion": "Repaired written instructions and scoped regression suite validate; live Claude execution remains unverified due expired authentication."
+  }
+}

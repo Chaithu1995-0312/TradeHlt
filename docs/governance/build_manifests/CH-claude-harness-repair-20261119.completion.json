@@ -1,0 +1,213 @@
+{
+  "change_id": "CH-claude-harness-repair-20261119",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "CLAUDE.md",
+    "docs/memory/ARCHITECTURE_MEMORY_POLICY.md",
+    "docs/architecture/trigger-vocabulary.md",
+    "docs/reference/claude-operating-details.md",
+    "tests/governance/test_claude_context_routing.py",
+    "assistant_project.md",
+    "docs/analysis/session-log-archive/session-log-2026-11-16_to_2026-11-18.md",
+    "docs/analysis/claude-harness-evaluation-20261119.json",
+    "HtmlArtifacts/claude_task_lookups_20261119.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-claude-harness-repair-20261119.impact.json",
+    "docs/governance/build_manifests/CH-claude-harness-repair-20261119.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/governance/test_claude_context_routing.py",
+    "tests/test_session_log.py",
+    "tests/test_closure_authority_index.py",
+    "tests/governance/test_documentation_drift_protocol.py",
+    "tests/governance/test_semantic_review_protocol.py",
+    "tests/multi_llm/test_context_compiler.py"
+  ],
+  "repo_state_hash": "6fa9fa3d450b+f4dce3717146",
+  "completion_status": "BLOCKED",
+  "scope": "Scoped harness repairs verified separately from unrelated shared-tree changes. Live decision evaluation requires valid Claude authentication.",
+  "repair_evidence": {
+    "updated_at": "2026-11-19T22:48:48+05:30",
+    "instruction_repairs": "VERIFIED_BY_SCOPED_CHECKS",
+    "regression_suite": {
+      "passed": 76,
+      "failed": 0,
+      "warning": "43 existing stale findings"
+    },
+    "links": {
+      "CLAUDE.md": {
+        "local_links": 59,
+        "missing_targets": 0
+      },
+      "docs/reference/claude-operating-details.md": {
+        "local_links": 78,
+        "missing_targets": 0
+      }
+    },
+    "log_rotation": {
+      "before_entries": 59,
+      "retained_entries": 20,
+      "archived_entries": 39,
+      "history_conserved": true,
+      "archives": [
+        "docs/analysis/session-log-archive/session-log-2026-11-16_to_2026-11-18.md"
+      ],
+      "before_characters": 113670,
+      "after_characters": 48705
+    },
+    "claude_evaluation": {
+      "status": "BLOCKED",
+      "reason": "Failed to authenticate: OAuth session expired and could not be refreshed",
+      "exit_code": 1,
+      "evaluated_at": "2026-11-19T22:46:29+05:30",
+      "evaluation_type": "Tool-free actual Claude CLI decision test; NOT file-read/write validation",
+      "elapsed_seconds": 1.92,
+      "tools_enabled": false,
+      "session_persistence": false,
+      "harness_path": "CLAUDE.md",
+      "checks_run": 0,
+      "scenario_count": 6,
+      "test_runner": "evaluate_claude_contract.py",
+      "limitations": [
+        "This evaluator is tool-free; a successful future run would verify decisions, not real file reads/writes.",
+        "No live model decision passed in this run because authentication failed."
+      ]
+    },
+    "current_core": {
+      "characters": 36110,
+      "estimated_tokens_chars_div_4": 9028
+    },
+    "review_resolutions": {
+      "R1": "REPAIRED: current behavior vs intended meaning explicit in core and memory policy",
+      "R2": "REPAIRED: active-task identity, conditional loads, scoped audits and no-write exception synchronized",
+      "R3": "REPAIRED: four missing links replaced with maintained roles/protocol/playbook",
+      "R4": "PARTIAL: regression guards and reproducible decision evaluator added; live evaluation BLOCKED_AUTH; read/write tracing unverified"
+    }
+  },
+  "construction_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_allsess_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json', 'configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json', 'scripts/governance/seed_script_registry.py', 'scripts/research/run_candidate_comparison.py', 'src/config_layer/crt_entry_margin.py']",
+      "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json', 'src/config_layer/expansion_geometry.py', 'src/research/candidate_comparison/', 'src/config_layer/crt_entry_margin.py']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_allsess_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json",
+        "configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/run_candidate_comparison.py",
+        "src/config_layer/crt_entry_margin.py",
+        "src/config_layer/crt_transition_timing.py",
+        "src/config_layer/expansion_geometry.py",
+        "src/core/engine_runner.py",
+        "src/research/candidate_comparison/",
+        "src/research/measurement/walk_ledger.py",
+        "tests/flow_review/drift_probe.py",
+        "tests/flow_review/test_fr_002b.py",
+        "tests/flow_review/test_fr_003.py",
+        "tests/flow_review/test_fr_006b.py",
+        "tests/flow_review/test_fr_009.py",
+        "tests/flow_review/test_fr_036.py",
+        "tests/flow_review/test_fr_055.py",
+        "tests/flow_review/test_fr_103.py",
+        "tests/flow_review/test_fr_104.py",
+        "tests/flow_review/test_fr_112.py",
+        "tests/flow_review/test_fr_113.py",
+        "tests/flow_review/test_fr_240.py",
+        "tests/flow_review/test_fr_243.py",
+        "tests/flow_review/test_frc_088.py",
+        "tests/flow_review/test_frc_090.py",
+        "tests/flow_review/test_frc_190.py",
+        "tests/helpers/crt_config.py",
+        "tests/research/test_candidate_comparison.py",
+        "tests/research/test_walk_ledger.py",
+        "tests/test_crt_replay_admission.py",
+        "tests/test_crt_replay_commit.py",
+        "tests/test_crt_replay_runner.py",
+        "tests/test_crt_replay_schedule.py",
+        "tests/test_crt_shared_resolver.py",
+        "tests/test_crt_shared_trace.py",
+        "tests/test_engine_runner_dual_gate.py",
+        "tests/test_entry_chain.py",
+        "tests/test_parent_crt_wiring.py",
+        "tests/test_tp1_partial_ledger.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "6fa9fa3d450b+790359c823db",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.10s"
+    }
+  },
+  "work_product_status": "INSTRUCTION_REPAIRS_VERIFIED_AND_PUBLISHED",
+  "live_evaluation_status": "BLOCKED_AUTH",
+  "parent_design_status": "IN_PROGRESS",
+  "html_validation": "PASS: desktop/mobile readability and interactive index entry",
+  "latest_direct_validation": {
+    "validated_by": "Codex direct review and local regression tests",
+    "validated_at": "2026-11-19T22:52:10+05:30",
+    "tests": {
+      "passed": 76,
+      "failed": 0,
+      "warnings": "Existing warning: 43 stale findings"
+    },
+    "local_links_checked": 145,
+    "missing_targets": 0,
+    "scenarios": [
+      {
+        "scenario": "Discussion-only / no-write",
+        "result": "PASS: persistence deferred by core \u00a70, \u00a76, \u00a77.4, \u00a77.5 and trigger doctrine."
+      },
+      {
+        "scenario": "Continue with an unrelated newer plan",
+        "result": "PASS: user/chat scope and task ID select active work; recency cannot select another task."
+      },
+      {
+        "scenario": "Narrow Audit",
+        "result": "PASS: affected document sections/cited symbols only; global scope must be explicit."
+      },
+      {
+        "scenario": "Authorized equation change",
+        "result": "PASS: owning registry/implementation and equation documentation must synchronize; reason, consumer impact and validation recorded."
+      },
+      {
+        "scenario": "New abbreviation/concept",
+        "result": "PASS: expansion/definition, owner and source links required; unresolved meanings marked UNKNOWN."
+      },
+      {
+        "scenario": "Task completion/publication",
+        "result": "PASS: acceptance, validation, documentation and task/parent status checked; HTML index publication required."
+      }
+    ],
+    "scenario_method": "Direct instruction/contract review; hypothetical changes were not executed",
+    "live_claude_attempt": {
+      "status": "BLOCKED",
+      "reason": "Failed to authenticate: OAuth session expired and could not be refreshed",
+      "exit_code": 1,
+      "evaluated_at": "2026-11-19T22:50:47+05:30",
+      "evaluation_type": "Tool-free actual Claude CLI decision test; NOT file-read/write validation",
+      "elapsed_seconds": 1.55,
+      "tools_enabled": false,
+      "session_persistence": false,
+      "harness_path": "CLAUDE.md"
+    },
+    "source_sha256": {
+      "CLAUDE.md": "410861c717faa86a361bc50454a198eb09a3b6dee414895ebbe8359e5899c64c",
+      "docs/reference/claude-operating-details.md": "0add6f6ffc9d181335ea1988b43f0d0491fe41e0954f8cea52824db5f8b61f41",
+      "docs/architecture/trigger-vocabulary.md": "37d2cfaa3c2ed193cf48b2a57a33389bb1aef04a7be9091ac0de355c5b3b2673",
+      "docs/memory/ARCHITECTURE_MEMORY_POLICY.md": "6134e822ca0a4d6fd05301c311cde35141aece4acac53468eb366fccba7048de"
+    },
+    "conclusion": "Repaired written instructions and scoped regression suite validate; live Claude execution remains unverified due expired authentication."
+  }
+}

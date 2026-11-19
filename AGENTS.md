@@ -24,3 +24,9 @@ drifted out of date).
   One-command floor: `python scripts/governance/construction_protocol.py check`.
   Completion claims are mechanically constrained — the census freshness floor and the CI GREEN_FLOOR
   fail on ungoverned feature math whether or not this file was read.
+
+For test organisation and coverage work, additionally follow
+[`coverage-batch-workflow.md`](docs/implementation_plan/coverage-batch-workflow.md).
+It defines subsystem batches, reusable evidence and concise checkpoints; `CLAUDE.md`
+and the construction protocol retain authority. Load this focused workflow only for
+those tasks, rather than importing an entire external agent catalogue.

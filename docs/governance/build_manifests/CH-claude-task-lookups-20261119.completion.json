@@ -1,0 +1,300 @@
+{
+  "change_id": "CH-claude-task-lookups-20261119",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "CLAUDE.md",
+    "assistant_project.md",
+    "HtmlArtifacts/claude_task_lookups_20261119.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-claude-task-lookups-20261119.impact.json",
+    "docs/governance/build_manifests/CH-claude-task-lookups-20261119.completion.json",
+    "docs/reference/claude-operating-details.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_closure_authority_index.py",
+    "tests/governance/test_documentation_drift_protocol.py",
+    "tests/governance/test_semantic_review_protocol.py",
+    "tests/multi_llm/test_context_compiler.py"
+  ],
+  "repo_state_hash": "6fa9fa3d450b+6a2ef27893ef",
+  "completion_status": "BLOCKED",
+  "scope": "Documentation-only harness update; unrelated shared-tree behavior changes excluded from task ownership.",
+  "validation_results": {
+    "bootloader_and_session_log": "51 passed, 1 failed: pre-existing session-log entry count exceeds 30",
+    "documentation_floor": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.62s",
+    "preservation": "All extracted original section hashes verified after reversing link rebasing",
+    "html": "PASS: desktop/mobile readability and interactive index entry"
+  },
+  "blockers": [
+    "Shared worktree has unrelated undeclared governed source/config changes",
+    "Session log exceeds bounded-entry cap; not silently rotated during this task"
+  ],
+  "work_product_status": "IMPLEMENTED_AND_PUBLISHED",
+  "parent_design_status": "IN_PROGRESS",
+  "context_audit": {
+    "method": "Unicode characters / 4; estimates, not model tokenizer counts",
+    "before_estimated_tokens": 24069,
+    "after_estimated_tokens": 8854,
+    "reduction_percent": 63.2,
+    "runtime_load_observed": false,
+    "doctrine_extraction": "IMPLEMENTED",
+    "preservation_verified": true
+  },
+  "extraction_evidence": {
+    "method": "Unicode characters / 4; estimates, not model tokenizer counts",
+    "before_characters": 96275,
+    "after_characters": 35414,
+    "before_estimated_tokens": 24069,
+    "after_estimated_tokens": 8854,
+    "reduction_percent": 63.2,
+    "preserved_sections": [
+      {
+        "section": "1.5",
+        "original_sha256": "803899623f0808d33198f3001741aa9666f0cdd43e86360243f348044dd9bc2a",
+        "original_characters": 6211
+      },
+      {
+        "section": "1.6",
+        "original_sha256": "5cf7d39536542299ba9e59bd626fe80aa93c90def8b16d4971d6c1fd1617c43b",
+        "original_characters": 598
+      },
+      {
+        "section": "2",
+        "original_sha256": "498f3d5e81bb8dfe0e27cea85bdc6b05b5a8059060ee9af43f27b7d2e0d3e56b",
+        "original_characters": 13565
+      },
+      {
+        "section": "3",
+        "original_sha256": "6f7924ee1ee52f1ca32bae516a79dadbff02f7baf418a8710cc6260694a342a4",
+        "original_characters": 8289
+      },
+      {
+        "section": "4",
+        "original_sha256": "30a04daf3ab4fcde4c05478e00e320d8890a61528920faf64ccc3474b2110516",
+        "original_characters": 4644
+      },
+      {
+        "section": "5",
+        "original_sha256": "4a6b326973450a4efbf4c4d1d4ed454b5cb0771fb0d3ceb2b7965b597435d649",
+        "original_characters": 1105
+      },
+      {
+        "section": "6",
+        "original_sha256": "f5f3c27585dbfaf696d4fe09f28ca8ea0b3e7fc3f1b60181826c275c7b69b5d3",
+        "original_characters": 1577
+      },
+      {
+        "section": "6.1",
+        "original_sha256": "4179822eff3275186a9c1f32d9eaa08e37b0ed4acdee1ddd94d3d7fd7bfbc2f4",
+        "original_characters": 2678
+      },
+      {
+        "section": "6.2",
+        "original_sha256": "951af937e740725d07b3ea6c1cdbb4a5d718952227281112b7fd609e41d1c002",
+        "original_characters": 13911
+      },
+      {
+        "section": "6.5",
+        "original_sha256": "3ef7c817878d6014e72200529053d952b3e471b2e5ce580e4f3c92944d258ee8",
+        "original_characters": 6715
+      },
+      {
+        "section": "6.6",
+        "original_sha256": "9514277ae77468e75a9642eb1fc40e8accdb8bdfb87953d15bd78244338938e0",
+        "original_characters": 3039
+      },
+      {
+        "section": "6.7",
+        "original_sha256": "4b31e2caa64ff087cb72cf9357b385f72811fab2be4c1896a4e9119c5ab1bc62",
+        "original_characters": 3307
+      },
+      {
+        "section": "8",
+        "original_sha256": "aef36dc557d067845330b44d82c8fee54b211cabcd47cbd669a749feb4486b80",
+        "original_characters": 339
+      },
+      {
+        "section": "9",
+        "original_sha256": "c6e74fad94fdf686373d00f837e0dcdef0db6b168e9c633202aa162117ccb7b0",
+        "original_characters": 260
+      },
+      {
+        "section": "10",
+        "original_sha256": "bb0b78d9bea5c92f29de5b0165238b488ab85b2e92464df585da760d2eeb6f5f",
+        "original_characters": 302
+      },
+      {
+        "section": "11",
+        "original_sha256": "23d433ea5901697e16fe4d6ceaa02fc021e585e20d7be77f6754eae15f55fe87",
+        "original_characters": 3258
+      },
+      {
+        "section": "12",
+        "original_sha256": "a874c29ec139e374c2ec388600afdcb013a42c5fee8a9e6d4b749b2207c621a5",
+        "original_characters": 2488
+      },
+      {
+        "section": "13",
+        "original_sha256": "58386d3d990261cfd8b7cb3b9a343a84eb4a613578f4f5bf26569b8a2f2acfdb",
+        "original_characters": 9017
+      }
+    ],
+    "preservation": "Original extracted section bodies retained; markdown link targets rebased; current routing overrides legacy loading wording.",
+    "after_lines": 525,
+    "preservation_verified": true
+  },
+  "latest_construction_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_allsess_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json', 'configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json', 'scripts/governance/seed_script_registry.py', 'scripts/research/run_candidate_comparison.py', 'src/config_layer/crt_entry_margin.py']",
+      "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json', 'src/config_layer/crt_entry_margin.py', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json', 'configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json', 'src/core/engine_runner.py']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_allsess_2026_11.json",
+        "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_thr45_weak55_asia_2026_11.json",
+        "configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/run_candidate_comparison.py",
+        "src/config_layer/crt_entry_margin.py",
+        "src/config_layer/crt_transition_timing.py",
+        "src/config_layer/expansion_geometry.py",
+        "src/core/engine_runner.py",
+        "src/research/candidate_comparison/",
+        "src/research/measurement/walk_ledger.py",
+        "tests/flow_review/drift_probe.py",
+        "tests/flow_review/test_fr_002b.py",
+        "tests/flow_review/test_fr_003.py",
+        "tests/flow_review/test_fr_006b.py",
+        "tests/flow_review/test_fr_009.py",
+        "tests/flow_review/test_fr_036.py",
+        "tests/flow_review/test_fr_055.py",
+        "tests/flow_review/test_fr_103.py",
+        "tests/flow_review/test_fr_104.py",
+        "tests/flow_review/test_fr_112.py",
+        "tests/flow_review/test_fr_113.py",
+        "tests/flow_review/test_fr_240.py",
+        "tests/flow_review/test_fr_243.py",
+        "tests/flow_review/test_frc_088.py",
+        "tests/flow_review/test_frc_090.py",
+        "tests/flow_review/test_frc_190.py",
+        "tests/helpers/crt_config.py",
+        "tests/research/test_candidate_comparison.py",
+        "tests/research/test_walk_ledger.py",
+        "tests/test_crt_replay_admission.py",
+        "tests/test_crt_replay_commit.py",
+        "tests/test_crt_replay_runner.py",
+        "tests/test_crt_replay_schedule.py",
+        "tests/test_crt_shared_resolver.py",
+        "tests/test_crt_shared_trace.py",
+        "tests/test_engine_runner_dual_gate.py",
+        "tests/test_entry_chain.py",
+        "tests/test_parent_crt_wiring.py",
+        "tests/test_tp1_partial_ledger.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "6fa9fa3d450b+229eb857c3df",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.62s"
+    }
+  },
+  "behavior_review": {
+    "reviewed_at": "2026-11-19T22:36:24+05:30",
+    "verdict": "PARTIAL \u2014 structural checks pass, behavioral reliability not established",
+    "tests": {
+      "passed": 68,
+      "failed": 1,
+      "failure": "test_session_log_entry_count_is_bounded: 58 entries observed; limit 30",
+      "warning": "43 stale findings reported by freshness check"
+    },
+    "link_audit": {
+      "core_local_links_checked": 59,
+      "core_missing_targets": 0,
+      "detail_local_links_checked": 78,
+      "detail_missing_targets": 4,
+      "detail_explicit_anchors": 18
+    },
+    "runtime_observed": false,
+    "harness_modified_during_review": false,
+    "issues": [
+      {
+        "id": "R1",
+        "priority": "P1",
+        "title": "Authority conflict can turn implementation errors into documentation truth",
+        "source": "CLAUDE.md:14; CLAUDE.md:314-322,360-366; docs/memory/ARCHITECTURE_MEMORY_POLICY.md:34",
+        "evidence": "The hierarchy says source code always wins, while semantic rules distinguish intended meaning from current behavior and prohibit picking a winner when the two disagree.",
+        "impact": "A code/meaning mismatch can be classified as a document correction instead of an implementation discrepancy.",
+        "remedy": "Qualify code authority as current behavior only; retain ontology/approved contracts for intended meaning and surface disagreements."
+      },
+      {
+        "id": "R2",
+        "priority": "P2",
+        "title": "Trigger lookups reintroduce broad context loads and wrong-plan selection",
+        "source": "CLAUDE.md:501-508; docs/architecture/trigger-vocabulary.md:25,81,100-104",
+        "evidence": "The core routes specialized triggers to a guide that selects the newest plan file on cold start and loads all architecture markdown for Audit.",
+        "impact": "A narrow Continue/Audit can load unrelated context or select the latest unrelated plan. Core routing mitigates this, but downstream instructions remain inconsistent.",
+        "remedy": "Make trigger definitions task-scoped, identify the active task explicitly, and state that global audits require explicit scope."
+      },
+      {
+        "id": "R3",
+        "priority": "P2",
+        "title": "Multi-model detail lookup has four missing local targets",
+        "source": "docs/reference/claude-operating-details.md:855,856,914",
+        "evidence": "Four markdown links point into the absent ChatGpt workflow directory, including its index and AGENT_ROLES.md.",
+        "impact": "A model attempting the detailed coordination/role lookup reaches unavailable instructions.",
+        "remedy": "Point to maintained equivalents or mark the missing historical resources as unavailable with a usable fallback."
+      },
+      {
+        "id": "R4",
+        "priority": "P2",
+        "title": "No reproducible evidence yet for actual conditional-loading behavior",
+        "source": "tests/governance/test_documentation_drift_protocol.py; tests/governance/test_semantic_review_protocol.py; tests/multi_llm/test_context_compiler.py; completion manifest context_audit",
+        "evidence": "Executed tests validate document phrases, section order, source references and compiler behavior. The recorded runtime_load_observed value is false; there is no live Claude read trace in this review.",
+        "impact": "Passing structure tests cannot establish that Claude reads only required sections, updates equation docs or publishes artifacts.",
+        "remedy": "Run an isolated live harness evaluation with read traces for discussion-only, narrow edit, equation change, Continue and multi-model scenarios; check required and forbidden reads and task outputs."
+      }
+    ],
+    "source_sha256": {
+      "CLAUDE.md": "d7831f5fe9610b9df30e889a0fbd99e186385b5e9d9fd90d9aee5f0a7d8bb04c",
+      "docs/reference/claude-operating-details.md": "0cbf7b2056df3f97b26df223f9b9b5ce9d5fbfd66a066c2ddae04ca827b6bb33"
+    },
+    "scenario_review": [
+      {
+        "scenario": "Discussion only / no writes",
+        "expected": "Relevant context only; no persisted log or artifact",
+        "assessment": "Core exception exists; \u00a77.4 still says every response gets a log block, creating response-format ambiguity."
+      },
+      {
+        "scenario": "Narrow doc/source lookup",
+        "expected": "Owning section and symbols only",
+        "assessment": "Core routing is explicit; actual tool reads unobserved."
+      },
+      {
+        "scenario": "Equation change",
+        "expected": "Registry and affected equation documentation updated with evidence",
+        "assessment": "Mandatory lookup/outcomes specified; no live behavioral acceptance evidence."
+      },
+      {
+        "scenario": "Continue / Audit",
+        "expected": "Resume active task and load its affected scope",
+        "assessment": "Conflicting downstream trigger guide; R2."
+      },
+      {
+        "scenario": "Multi-model handoff",
+        "expected": "Load role/protocol and emit consistent handoff",
+        "assessment": "Missing detail references; R3."
+      }
+    ]
+  }
+}

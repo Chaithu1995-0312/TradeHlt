@@ -1,0 +1,256 @@
+{
+  "cases": [
+    {
+      "actual": true,
+      "case": "valid",
+      "expected": true,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": []
+      },
+      "problems": []
+    },
+    {
+      "actual": false,
+      "case": "missing_objective",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": []
+      },
+      "problems": [
+        "missing mandatory field: objective"
+      ]
+    },
+    {
+      "actual": false,
+      "case": "blocking_unknown",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": [
+          {
+            "blocking": true,
+            "name": "x"
+          }
+        ]
+      },
+      "problems": [
+        "BLOCKED: unresolved blocking unknown: {'name': 'x', 'blocking': True}"
+      ]
+    },
+    {
+      "actual": false,
+      "case": "default_blocking_unknown",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": [
+          {
+            "name": "x"
+          }
+        ]
+      },
+      "problems": [
+        "BLOCKED: unresolved blocking unknown: {'name': 'x'}"
+      ]
+    },
+    {
+      "actual": true,
+      "case": "nonblocking_unknown",
+      "expected": true,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": [
+          {
+            "blocking": false,
+            "name": "x"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "actual": false,
+      "case": "string_unknown",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "objective": " UNKNOWN ",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": []
+      },
+      "problems": [
+        "BLOCKED: mandatory field 'objective' is UNKNOWN — resolve before implementation"
+      ]
+    },
+    {
+      "actual": false,
+      "case": "unknown_class",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "UNREGISTERED"
+        ],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": []
+      },
+      "problems": [
+        "unknown change class: UNREGISTERED"
+      ]
+    },
+    {
+      "actual": false,
+      "case": "no_classes",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [
+          "tests/test_current_findings.py",
+          "tests/test_doc_citations.py",
+          "tests/test_topic_docs.py"
+        ],
+        "rollback_boundary": "audit only",
+        "unknowns": []
+      },
+      "problems": [
+        "no change_classes declared"
+      ]
+    },
+    {
+      "actual": false,
+      "case": "unacknowledged_checks",
+      "expected": false,
+      "input": {
+        "affected_files": [
+          "audit.md"
+        ],
+        "change_classes": [
+          "DOCUMENTATION_ONLY"
+        ],
+        "change_id": "audit-only",
+        "objective": "bounded probe",
+        "required_checks_ack": [],
+        "rollback_boundary": "audit only",
+        "unknowns": []
+      },
+      "problems": [
+        "required checks not acknowledged: ['tests/test_current_findings.py', 'tests/test_doc_citations.py', 'tests/test_topic_docs.py']"
+      ]
+    }
+  ],
+  "contracts_source_ref": {
+    "kind": "FILE",
+    "path": "docs/governance/change_contracts.json",
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "source_sha256": "dba13717da7b9007d064f70bf8fff38668cf4f4f68591770049992ebb7c49545"
+  },
+  "not_proven": [
+    "universal Phi equivalence",
+    "CI and pytest enforcement",
+    "runtime or current worktree behavior",
+    "other protocol claims"
+  ],
+  "python_version": "3.12.14",
+  "scope": "Bounded pure guard execution with retained contracts; Path.read_text and _load_contracts are injected. Not full-module or repository integration execution.",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "source_function": "validate_impact",
+  "source_ref": {
+    "kind": "AST",
+    "node_type": "FunctionDef",
+    "ordinal": 21,
+    "path": "scripts/governance/construction_protocol.py",
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "source_sha256": "1d86eb01fa8c908bb24e39338a5d464899f31c5167300e941ffb9698cbfd7950"
+  }
+}

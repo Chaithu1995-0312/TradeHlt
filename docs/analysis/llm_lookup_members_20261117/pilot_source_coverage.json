@@ -1,0 +1,507 @@
+{
+  "all_source_codepoints_accounted": true,
+  "codepoints": 4913,
+  "other_documents": "NOT_ANNOTATED",
+  "partition_sha256": "4cf8e40dc85b63d09400f565af98668781cff7616c10f3d8c3a73ecb843fb593",
+  "segments": [
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 59,
+      "line": 1,
+      "start": 0,
+      "unit_id": "lookup-source-unit:59e2a041d80c290a9e83a61c"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 60,
+      "line": 2,
+      "start": 59,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 160,
+      "line": 3,
+      "start": 60,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 261,
+      "line": 4,
+      "start": 160,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 358,
+      "line": 5,
+      "start": 261,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 464,
+      "line": 6,
+      "start": 358,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 558,
+      "line": 7,
+      "start": 464,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 657,
+      "line": 8,
+      "start": 558,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 679,
+      "line": 9,
+      "start": 657,
+      "unit_id": "lookup-source-unit:5c37afac8ba0fa6c71fbc832"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 680,
+      "line": 10,
+      "start": 679,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 712,
+      "line": 11,
+      "start": 680,
+      "unit_id": "lookup-source-unit:93f4b6abd5783d7c839f7a97"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 713,
+      "line": 12,
+      "start": 712,
+      "unit_id": null
+    },
+    {
+      "category": "MARKDOWN_STRUCTURE",
+      "end": 717,
+      "line": 13,
+      "start": 713,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 791,
+      "line": 14,
+      "start": 717,
+      "unit_id": "lookup-source-unit:f073369cec34ce7feaa71665"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 876,
+      "line": 15,
+      "start": 791,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 965,
+      "line": 16,
+      "start": 876,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1037,
+      "line": 17,
+      "start": 965,
+      "unit_id": "lookup-source-unit:920ead939ec0f0f9d84f88a3"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1123,
+      "line": 18,
+      "start": 1037,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1216,
+      "line": 19,
+      "start": 1123,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1305,
+      "line": 20,
+      "start": 1216,
+      "unit_id": "lookup-source-unit:5084c4ceb99fe52c74b946ad"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1398,
+      "line": 21,
+      "start": 1305,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1494,
+      "line": 22,
+      "start": 1398,
+      "unit_id": "lookup-source-unit:51194b66bc972d3e5c874005"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1579,
+      "line": 23,
+      "start": 1494,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1674,
+      "line": 24,
+      "start": 1579,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1776,
+      "line": 25,
+      "start": 1674,
+      "unit_id": "lookup-source-unit:5d631ce80bc0b9c541b2de4e"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1871,
+      "line": 26,
+      "start": 1776,
+      "unit_id": "lookup-source-unit:709233976ec0891e6736b63c"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 1958,
+      "line": 27,
+      "start": 1871,
+      "unit_id": "lookup-source-unit:be895059d894c30a335b10dc"
+    },
+    {
+      "category": "MARKDOWN_STRUCTURE",
+      "end": 1962,
+      "line": 28,
+      "start": 1958,
+      "unit_id": null
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 1963,
+      "line": 29,
+      "start": 1962,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2053,
+      "line": 30,
+      "start": 1963,
+      "unit_id": "lookup-source-unit:cb7574d6ca7aa174e0df1a3b"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 2054,
+      "line": 31,
+      "start": 2053,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2115,
+      "line": 32,
+      "start": 2054,
+      "unit_id": "lookup-source-unit:06f62cf1bbeb85caef62d40b"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 2116,
+      "line": 33,
+      "start": 2115,
+      "unit_id": null
+    },
+    {
+      "category": "MARKDOWN_STRUCTURE",
+      "end": 2140,
+      "line": 34,
+      "start": 2116,
+      "unit_id": null
+    },
+    {
+      "category": "MARKDOWN_STRUCTURE",
+      "end": 2150,
+      "line": 35,
+      "start": 2140,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2258,
+      "line": 36,
+      "start": 2150,
+      "unit_id": "lookup-source-unit:eff44c0c02f9a5b04a0b45fc"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2368,
+      "line": 37,
+      "start": 2258,
+      "unit_id": "lookup-source-unit:6a7f87d5cdf6ea6168b80516"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2467,
+      "line": 38,
+      "start": 2368,
+      "unit_id": "lookup-source-unit:a04dec86afe86f6908328e63"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2570,
+      "line": 39,
+      "start": 2467,
+      "unit_id": "lookup-source-unit:aa4564d1478323175abfdfc8"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2672,
+      "line": 40,
+      "start": 2570,
+      "unit_id": "lookup-source-unit:017ba5fdcd236ffab43c60ac"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2739,
+      "line": 41,
+      "start": 2672,
+      "unit_id": "lookup-source-unit:1e4b5193fec502e2388a601c"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2833,
+      "line": 42,
+      "start": 2739,
+      "unit_id": "lookup-source-unit:281a764c15fc54a9025eb5ec"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 2948,
+      "line": 43,
+      "start": 2833,
+      "unit_id": "lookup-source-unit:1aef0a97a5572486ce10518d"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3033,
+      "line": 44,
+      "start": 2948,
+      "unit_id": "lookup-source-unit:5977c3e36d5aec8ec6a12e3f"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 3034,
+      "line": 45,
+      "start": 3033,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3078,
+      "line": 46,
+      "start": 3034,
+      "unit_id": "lookup-source-unit:96f1250b9905521c67c2b47a"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3174,
+      "line": 47,
+      "start": 3078,
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3241,
+      "line": 48,
+      "start": 3174,
+      "unit_id": "lookup-source-unit:54631aa857e2619744fe4da7"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3340,
+      "line": 49,
+      "start": 3241,
+      "unit_id": "lookup-source-unit:1e0d71594a9b52010734f75f"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3415,
+      "line": 50,
+      "start": 3340,
+      "unit_id": "lookup-source-unit:1e0d71594a9b52010734f75f"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3516,
+      "line": 51,
+      "start": 3415,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3611,
+      "line": 52,
+      "start": 3516,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3712,
+      "line": 53,
+      "start": 3611,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3804,
+      "line": 54,
+      "start": 3712,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3903,
+      "line": 55,
+      "start": 3804,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 3948,
+      "line": 56,
+      "start": 3903,
+      "unit_id": "lookup-source-unit:ede773a55543dd182e0e76cb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4049,
+      "line": 57,
+      "start": 3948,
+      "unit_id": "lookup-source-unit:694f621f73c6a2dcc671d3bb"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4072,
+      "line": 58,
+      "start": 4049,
+      "unit_id": "lookup-source-unit:694f621f73c6a2dcc671d3bb"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 4073,
+      "line": 59,
+      "start": 4072,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4116,
+      "line": 60,
+      "start": 4073,
+      "unit_id": "lookup-source-unit:86885a1d307a018435b1a747"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 4117,
+      "line": 61,
+      "start": 4116,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4197,
+      "line": 62,
+      "start": 4117,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4273,
+      "line": 63,
+      "start": 4197,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4347,
+      "line": 64,
+      "start": 4273,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4432,
+      "line": 65,
+      "start": 4347,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4525,
+      "line": 66,
+      "start": 4432,
+      "unit_id": "lookup-source-unit:4a0794b26ded14b1d7f3eb0d"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4612,
+      "line": 67,
+      "start": 4525,
+      "unit_id": "lookup-source-unit:a588a1e6c5f0b4c95e62338c"
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4774,
+      "line": 68,
+      "start": 4612,
+      "unit_id": "lookup-source-unit:920dfb731eecc9e91d8873a9"
+    },
+    {
+      "category": "WHITESPACE",
+      "end": 4775,
+      "line": 69,
+      "start": 4774,
+      "unit_id": null
+    },
+    {
+      "category": "ANNOTATED_SOURCE_UNIT",
+      "end": 4913,
+      "line": 70,
+      "start": 4775,
+      "unit_id": "lookup-source-unit:4bd6057cb591c5064c3d5008"
+    }
+  ],
+  "semantic_completeness": "PENDING_INDEPENDENT_REVIEW",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "source_ref": {
+    "kind": "FILE",
+    "path": "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "source_sha256": "69a8f06ee8f3d0481a0d8284ce9cc81d67a3b9014155fb80c6c33cd7ec8be01d"
+  },
+  "term_provenance": "NOT_ENUMERATED"
+}

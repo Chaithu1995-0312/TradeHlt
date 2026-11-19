@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-coverage-batch-workflow-20261118",
+  "objective": "Adopt a concise repository-local coverage batching workflow informed by ECC; preserve existing authorities and expose a historical subsystem backlog without claiming new coverage.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "AGENTS.md",
+    "docs/implementation_plan/coverage-batch-workflow.md",
+    "docs/governance/build_manifests/CH-coverage-batch-workflow-20261118.impact.json",
+    "docs/governance/build_manifests/CH-coverage-batch-workflow-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/change_contracts.json",
+    ".github/coverage/coverage.ini",
+    "pyproject.toml"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "additional_checks": [
+    "Verify historical queue sums equal original coverage counts",
+    "Verify all referenced local documents and external pinned source hashes",
+    "Preserve Git index and runtime/config/test implementations"
+  ],
+  "rollback_boundary": "Remove only the added AGENTS navigation paragraph, focused workflow and its manifests. No global configuration or application change."
+}

@@ -1,0 +1,56 @@
+{
+  "all_collections_retained": 74258,
+  "archive_entries_verified": 4317,
+  "bounded_execution_cases": 9,
+  "negative_controls": [
+    {
+      "name": "removed_source_member",
+      "result": "REJECTED"
+    },
+    {
+      "name": "duplicated_source_member",
+      "result": "REJECTED"
+    },
+    {
+      "name": "reordered_source_occurrences",
+      "result": "REJECTED"
+    },
+    {
+      "name": "unknown_field_pointer",
+      "result": "REJECTED"
+    },
+    {
+      "name": "duplicate_yaml_key",
+      "result": "REJECTED"
+    },
+    {
+      "name": "duplicate_json_key",
+      "result": "REJECTED"
+    },
+    {
+      "name": "missing_not_empty",
+      "result": "REJECTED"
+    },
+    {
+      "name": "nested_return_not_outer",
+      "result": "REJECTED"
+    },
+    {
+      "name": "implicit_none_not_explicit_site",
+      "result": "REJECTED"
+    }
+  ],
+  "positive_controls": [
+    "all signature categories/defaults",
+    "nested return ownership",
+    "nested declaration default yield owned by outer",
+    "lambda default yield owned by outer",
+    "implicit None excluded",
+    "full source-unit character partition"
+  ],
+  "semantic_equivalence": "NOT_PROVEN",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "source_member_refs_checked": 6307,
+  "syntax_refs_checked": 24360,
+  "verified_receipts": []
+}

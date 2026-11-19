@@ -1,0 +1,4646 @@
+{
+  "positive_variants": [
+    {
+      "case": "zero_argument_call",
+      "records": [
+        {
+          "boundary_receipt_id": null,
+          "boundary_state": "CANDIDATE",
+          "debt_ids": [],
+          "id": "LKS-7f8d230c51d382b054620f15",
+          "identity_receipt_id": null,
+          "kind": "sentence",
+          "origin_key": {
+            "kind": "sentence",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_mode": "EXPLICIT",
+            "unit_kind": "PARAGRAPH"
+          },
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_mode": "EXPLICIT",
+          "unit_kind": "PARAGRAPH"
+        },
+        {
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9",
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKA-a379ab5e989c4d957ad8bd43",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "atom",
+          "object": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          },
+          "origin_key": {
+            "kind": "atom",
+            "object_mention": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            },
+            "polarity": "POSITIVE",
+            "predicate_id": "direction_rule",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "subject_mention": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "polarity": "POSITIVE",
+          "predicate_id": "direction_rule",
+          "qualifier_atom_ids": [],
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "subject": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-a85d40bb387b046898b01cd9",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-cf81c763131fcc03244fe933",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          }
+        },
+        {
+          "configuration": [],
+          "id": "LKR-f2d900b422e1dbdae1624388",
+          "identity_receipt_id": null,
+          "kind": "reader",
+          "origin": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "origin_key": {
+            "kind": "reader_declaration",
+            "logical_qualified_name": "src/features/candle_math.py::body_size",
+            "node_type": "FunctionDef"
+          },
+          "selectors": [],
+          "semantic_status": "UNASSESSED",
+          "version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac"
+        },
+        {
+          "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKP-7c0553902079fc0e32f64a36",
+          "identity_receipt_id": null,
+          "kind": "policy",
+          "origin_key": {
+            "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "authority": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "kind": "policy"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "acceptance": "NOT_ASSESSED",
+          "assessment_obligation_ids": [
+            "lookup-atom:000005c360749365c8254f22"
+          ],
+          "id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "identity_receipt_id": null,
+          "kind": "document_requirement",
+          "modality": "MUST",
+          "origin_key": {
+            "kind": "document_requirement",
+            "modality": "MUST",
+            "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15"
+          },
+          "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15"
+        },
+        {
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "expansion_debt_ids": [],
+          "id": "LKBC-f2cab9e10ddb0b6478e34db4",
+          "kind": "composition_binding",
+          "operand_ids": [],
+          "operator_site": {
+            "address": 87,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "conditions": [],
+          "configuration": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBD-471e30c9e2b1e0dd90d998a1",
+          "kind": "dependency_binding",
+          "roles": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "source": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "target": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "timing": [],
+          "transforms": [
+            {
+              "mode": "ONCE",
+              "site": {
+                "address": 48,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "BinOp",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ]
+        },
+        {
+          "branch": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "emitter_site": {
+            "address": 87,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBE-8939842a449d9060b84babac",
+          "kind": "emitter_binding",
+          "match_mode": {
+            "ref": {
+              "address": "/entries/0/match",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "97ca2345422725d40a8eb0cba9ffb5ba03a656a767f92c644fd1e2f746682f6b",
+            "value_type": "str"
+          },
+          "pattern_class_id": "REASON-CLASS-0",
+          "pattern_entry": {
+            "address": "/entries/0",
+            "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+            "kind": "FIELD",
+            "path": "configs/formulas/terminal_reason_map.yaml",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED",
+          "terminal_authority": {
+            "ref": {
+              "address": "/entries/0/authority",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "cd06e50162c0db7558b9da79e38a32466b4990753251c9790700b90fa451a512",
+            "value_type": "str"
+          },
+          "variant_representation": "STATIC_EMITTER_TO_PATTERN_CLASS"
+        },
+        {
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "conclusion_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "conditions": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "decision_site": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "disposition": "PERMIT",
+          "id": "LKBP-d88bb5eab42e411bad3edbbc",
+          "kind": "policy_binding",
+          "policy_id": "LKP-7c0553902079fc0e32f64a36",
+          "scope": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "activation": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "configuration": [],
+          "id": "LKBR-e8b8e6900699da7311186e34",
+          "kind": "reader_binding",
+          "position_or_key": {
+            "ref": {
+              "address": "/entries/0/reason",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "77e78a7dfac7ddc88baabb767cf3be0f57889251a63b7a25ed48d56a85feb538",
+            "value_type": "str"
+          },
+          "quantity": {
+            "entry": {
+              "address": "/concepts/DEX-01",
+              "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+              "kind": "FIELD",
+              "path": "configs/formulas/concept_contracts.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "kind": "REGISTRY",
+            "registry_id": "DEX-01",
+            "registry_kind": "CONCEPT"
+          },
+          "reader_id": "LKR-f2d900b422e1dbdae1624388",
+          "reader_version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac",
+          "semantic_status": "UNASSESSED",
+          "timing": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "units": []
+        },
+        {
+          "conditions": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBQ-1a0a4d0dbad832dcd9e92b99",
+          "identities": [
+            {
+              "entry": {
+                "address": "/concepts/DEX-01",
+                "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+                "kind": "FIELD",
+                "path": "configs/formulas/concept_contracts.yaml",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "kind": "REGISTRY",
+              "registry_id": "DEX-01",
+              "registry_kind": "CONCEPT"
+            }
+          ],
+          "implementation_state": "NOT_ASSESSED",
+          "kind": "requirement_binding",
+          "reader_ids": [
+            "LKR-f2d900b422e1dbdae1624388"
+          ],
+          "requirement_id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "semantic_status": "UNASSESSED",
+          "symbols": [
+            {
+              "address": 2,
+              "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+              "kind": "AST",
+              "node_type": "FunctionDef",
+              "path": "src/features/candle_math.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ]
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "UNRESOLVED",
+          "version": 2
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "UNRESOLVED",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "case": "empty_source_list",
+      "records": [
+        {
+          "boundary_receipt_id": null,
+          "boundary_state": "CANDIDATE",
+          "debt_ids": [],
+          "id": "LKS-7f8d230c51d382b054620f15",
+          "identity_receipt_id": null,
+          "kind": "sentence",
+          "origin_key": {
+            "kind": "sentence",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_mode": "EXPLICIT",
+            "unit_kind": "PARAGRAPH"
+          },
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_mode": "EXPLICIT",
+          "unit_kind": "PARAGRAPH"
+        },
+        {
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9",
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKA-a379ab5e989c4d957ad8bd43",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "atom",
+          "object": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          },
+          "origin_key": {
+            "kind": "atom",
+            "object_mention": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            },
+            "polarity": "POSITIVE",
+            "predicate_id": "direction_rule",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "subject_mention": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "polarity": "POSITIVE",
+          "predicate_id": "direction_rule",
+          "qualifier_atom_ids": [],
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "subject": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-a85d40bb387b046898b01cd9",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-cf81c763131fcc03244fe933",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          }
+        },
+        {
+          "configuration": [],
+          "id": "LKR-f2d900b422e1dbdae1624388",
+          "identity_receipt_id": null,
+          "kind": "reader",
+          "origin": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "origin_key": {
+            "kind": "reader_declaration",
+            "logical_qualified_name": "src/features/candle_math.py::body_size",
+            "node_type": "FunctionDef"
+          },
+          "selectors": [],
+          "semantic_status": "UNASSESSED",
+          "version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac"
+        },
+        {
+          "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKP-7c0553902079fc0e32f64a36",
+          "identity_receipt_id": null,
+          "kind": "policy",
+          "origin_key": {
+            "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "authority": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "kind": "policy"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "acceptance": "NOT_ASSESSED",
+          "assessment_obligation_ids": [
+            "lookup-atom:000005c360749365c8254f22"
+          ],
+          "id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "identity_receipt_id": null,
+          "kind": "document_requirement",
+          "modality": "MUST",
+          "origin_key": {
+            "kind": "document_requirement",
+            "modality": "MUST",
+            "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15"
+          },
+          "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15"
+        },
+        {
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "expansion_debt_ids": [],
+          "id": "LKBC-eae9b7e1c0a7cbf46a416bc1",
+          "kind": "composition_binding",
+          "operand_ids": [],
+          "operator_site": {
+            "address": 1726,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "List",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "conditions": [],
+          "configuration": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBD-471e30c9e2b1e0dd90d998a1",
+          "kind": "dependency_binding",
+          "roles": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "source": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "target": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "timing": [],
+          "transforms": [
+            {
+              "mode": "ONCE",
+              "site": {
+                "address": 48,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "BinOp",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ]
+        },
+        {
+          "branch": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "emitter_site": {
+            "address": 87,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBE-8939842a449d9060b84babac",
+          "kind": "emitter_binding",
+          "match_mode": {
+            "ref": {
+              "address": "/entries/0/match",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "97ca2345422725d40a8eb0cba9ffb5ba03a656a767f92c644fd1e2f746682f6b",
+            "value_type": "str"
+          },
+          "pattern_class_id": "REASON-CLASS-0",
+          "pattern_entry": {
+            "address": "/entries/0",
+            "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+            "kind": "FIELD",
+            "path": "configs/formulas/terminal_reason_map.yaml",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED",
+          "terminal_authority": {
+            "ref": {
+              "address": "/entries/0/authority",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "cd06e50162c0db7558b9da79e38a32466b4990753251c9790700b90fa451a512",
+            "value_type": "str"
+          },
+          "variant_representation": "STATIC_EMITTER_TO_PATTERN_CLASS"
+        },
+        {
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "conclusion_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "conditions": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "decision_site": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "disposition": "PERMIT",
+          "id": "LKBP-d88bb5eab42e411bad3edbbc",
+          "kind": "policy_binding",
+          "policy_id": "LKP-7c0553902079fc0e32f64a36",
+          "scope": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "activation": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "configuration": [],
+          "id": "LKBR-e8b8e6900699da7311186e34",
+          "kind": "reader_binding",
+          "position_or_key": {
+            "ref": {
+              "address": "/entries/0/reason",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "77e78a7dfac7ddc88baabb767cf3be0f57889251a63b7a25ed48d56a85feb538",
+            "value_type": "str"
+          },
+          "quantity": {
+            "entry": {
+              "address": "/concepts/DEX-01",
+              "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+              "kind": "FIELD",
+              "path": "configs/formulas/concept_contracts.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "kind": "REGISTRY",
+            "registry_id": "DEX-01",
+            "registry_kind": "CONCEPT"
+          },
+          "reader_id": "LKR-f2d900b422e1dbdae1624388",
+          "reader_version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac",
+          "semantic_status": "UNASSESSED",
+          "timing": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "units": []
+        },
+        {
+          "conditions": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBQ-1a0a4d0dbad832dcd9e92b99",
+          "identities": [
+            {
+              "entry": {
+                "address": "/concepts/DEX-01",
+                "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+                "kind": "FIELD",
+                "path": "configs/formulas/concept_contracts.yaml",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "kind": "REGISTRY",
+              "registry_id": "DEX-01",
+              "registry_kind": "CONCEPT"
+            }
+          ],
+          "implementation_state": "NOT_ASSESSED",
+          "kind": "requirement_binding",
+          "reader_ids": [
+            "LKR-f2d900b422e1dbdae1624388"
+          ],
+          "requirement_id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "semantic_status": "UNASSESSED",
+          "symbols": [
+            {
+              "address": 2,
+              "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+              "kind": "AST",
+              "node_type": "FunctionDef",
+              "path": "src/features/candle_math.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ]
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "UNRESOLVED",
+          "version": 2
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "UNRESOLVED",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "case": "exact_reader_slot_owned_debt",
+      "records": [
+        {
+          "boundary_receipt_id": null,
+          "boundary_state": "CANDIDATE",
+          "debt_ids": [],
+          "id": "LKS-7f8d230c51d382b054620f15",
+          "identity_receipt_id": null,
+          "kind": "sentence",
+          "origin_key": {
+            "kind": "sentence",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_mode": "EXPLICIT",
+            "unit_kind": "PARAGRAPH"
+          },
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_mode": "EXPLICIT",
+          "unit_kind": "PARAGRAPH"
+        },
+        {
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9",
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKA-a379ab5e989c4d957ad8bd43",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "atom",
+          "object": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          },
+          "origin_key": {
+            "kind": "atom",
+            "object_mention": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            },
+            "polarity": "POSITIVE",
+            "predicate_id": "direction_rule",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "subject_mention": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "polarity": "POSITIVE",
+          "predicate_id": "direction_rule",
+          "qualifier_atom_ids": [],
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "subject": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-a85d40bb387b046898b01cd9",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "address": "/$defs/reader_binding/properties/quantity",
+              "file_sha256": "0af3175bcf44e84549d63aa2963cc266ea147c4147cf83b0f2a662c4de09bc81",
+              "kind": "FIELD",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/representation_schema.json",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            {
+              "id": "LKR-f2d900b422e1dbdae1624388",
+              "kind": "LOGICAL",
+              "record_kind": "reader"
+            },
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-cf81c763131fcc03244fe933",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          }
+        },
+        {
+          "configuration": [],
+          "id": "LKR-f2d900b422e1dbdae1624388",
+          "identity_receipt_id": null,
+          "kind": "reader",
+          "origin": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "origin_key": {
+            "kind": "reader_declaration",
+            "logical_qualified_name": "src/features/candle_math.py::body_size",
+            "node_type": "FunctionDef"
+          },
+          "selectors": [],
+          "semantic_status": "UNASSESSED",
+          "version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac"
+        },
+        {
+          "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKP-7c0553902079fc0e32f64a36",
+          "identity_receipt_id": null,
+          "kind": "policy",
+          "origin_key": {
+            "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "authority": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "kind": "policy"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "acceptance": "NOT_ASSESSED",
+          "assessment_obligation_ids": [
+            "lookup-atom:000005c360749365c8254f22"
+          ],
+          "id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "identity_receipt_id": null,
+          "kind": "document_requirement",
+          "modality": "MUST",
+          "origin_key": {
+            "kind": "document_requirement",
+            "modality": "MUST",
+            "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15"
+          },
+          "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15"
+        },
+        {
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "expansion_debt_ids": [],
+          "id": "LKBC-96093e975986cc029233579b",
+          "kind": "composition_binding",
+          "operand_ids": [
+            {
+              "occurrence": {
+                "address": 93,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "value": {
+                "address": 93,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            },
+            {
+              "occurrence": {
+                "address": 95,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "value": {
+                "address": 95,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ],
+          "operator_site": {
+            "address": 48,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "BinOp",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "conditions": [],
+          "configuration": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBD-471e30c9e2b1e0dd90d998a1",
+          "kind": "dependency_binding",
+          "roles": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "source": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "target": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "timing": [],
+          "transforms": [
+            {
+              "mode": "ONCE",
+              "site": {
+                "address": 48,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "BinOp",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ]
+        },
+        {
+          "branch": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "emitter_site": {
+            "address": 87,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBE-8939842a449d9060b84babac",
+          "kind": "emitter_binding",
+          "match_mode": {
+            "ref": {
+              "address": "/entries/0/match",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "97ca2345422725d40a8eb0cba9ffb5ba03a656a767f92c644fd1e2f746682f6b",
+            "value_type": "str"
+          },
+          "pattern_class_id": "REASON-CLASS-0",
+          "pattern_entry": {
+            "address": "/entries/0",
+            "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+            "kind": "FIELD",
+            "path": "configs/formulas/terminal_reason_map.yaml",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED",
+          "terminal_authority": {
+            "ref": {
+              "address": "/entries/0/authority",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "cd06e50162c0db7558b9da79e38a32466b4990753251c9790700b90fa451a512",
+            "value_type": "str"
+          },
+          "variant_representation": "STATIC_EMITTER_TO_PATTERN_CLASS"
+        },
+        {
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "conclusion_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "conditions": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "decision_site": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "disposition": "PERMIT",
+          "id": "LKBP-d88bb5eab42e411bad3edbbc",
+          "kind": "policy_binding",
+          "policy_id": "LKP-7c0553902079fc0e32f64a36",
+          "scope": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "activation": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "configuration": [],
+          "id": "LKBR-2a1092512780a76aeadef6ec",
+          "kind": "reader_binding",
+          "position_or_key": {
+            "ref": {
+              "address": "/entries/0/reason",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "77e78a7dfac7ddc88baabb767cf3be0f57889251a63b7a25ed48d56a85feb538",
+            "value_type": "str"
+          },
+          "quantity": {
+            "debt_id": "LKD-a85d40bb387b046898b01cd9",
+            "state": "UNRESOLVED"
+          },
+          "reader_id": "LKR-f2d900b422e1dbdae1624388",
+          "reader_version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac",
+          "semantic_status": "UNASSESSED",
+          "timing": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "units": []
+        },
+        {
+          "conditions": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBQ-1a0a4d0dbad832dcd9e92b99",
+          "identities": [
+            {
+              "entry": {
+                "address": "/concepts/DEX-01",
+                "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+                "kind": "FIELD",
+                "path": "configs/formulas/concept_contracts.yaml",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "kind": "REGISTRY",
+              "registry_id": "DEX-01",
+              "registry_kind": "CONCEPT"
+            }
+          ],
+          "implementation_state": "NOT_ASSESSED",
+          "kind": "requirement_binding",
+          "reader_ids": [
+            "LKR-f2d900b422e1dbdae1624388"
+          ],
+          "requirement_id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "semantic_status": "UNASSESSED",
+          "symbols": [
+            {
+              "address": 2,
+              "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+              "kind": "AST",
+              "node_type": "FunctionDef",
+              "path": "src/features/candle_math.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ]
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "UNRESOLVED",
+          "version": 2
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "UNRESOLVED",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "case": "noncontiguous_declared_context",
+      "records": [
+        {
+          "boundary_receipt_id": null,
+          "boundary_state": "CANDIDATE",
+          "debt_ids": [],
+          "id": "LKS-b810e202ddf27f52e8e4b49b",
+          "identity_receipt_id": null,
+          "kind": "sentence",
+          "origin_key": {
+            "kind": "sentence",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              },
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_mode": "EXPLICIT",
+            "unit_kind": "PARAGRAPH"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            },
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_mode": "EXPLICIT",
+          "unit_kind": "PARAGRAPH"
+        },
+        {
+          "debt_ids": [
+            "LKD-a90398d2fb4f29d74009dfb3",
+            "LKD-c62a45f8c1f0036435969dc7"
+          ],
+          "id": "LKA-a3b8357d94db5b783c4fce07",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "atom",
+          "object": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          },
+          "origin_key": {
+            "kind": "atom",
+            "object_mention": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            },
+            "polarity": "POSITIVE",
+            "predicate_id": "direction_rule",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              },
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "subject_mention": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "polarity": "POSITIVE",
+          "predicate_id": "direction_rule",
+          "qualifier_atom_ids": [],
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            },
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "subject": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "id": "LKD-a90398d2fb4f29d74009dfb3",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "kind": "debt",
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "term": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "state": "OPEN",
+          "term": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "id": "LKD-c62a45f8c1f0036435969dc7",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "kind": "debt",
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "term": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "state": "OPEN",
+          "term": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          }
+        },
+        {
+          "configuration": [],
+          "id": "LKR-f2d900b422e1dbdae1624388",
+          "identity_receipt_id": null,
+          "kind": "reader",
+          "origin": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "origin_key": {
+            "kind": "reader_declaration",
+            "logical_qualified_name": "src/features/candle_math.py::body_size",
+            "node_type": "FunctionDef"
+          },
+          "selectors": [],
+          "semantic_status": "UNASSESSED",
+          "version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac"
+        },
+        {
+          "anchor_atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKP-49b774e783aa60a9ce3d8a96",
+          "identity_receipt_id": null,
+          "kind": "policy",
+          "origin_key": {
+            "anchor_atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "authority": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "kind": "policy"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "acceptance": "NOT_ASSESSED",
+          "assessment_obligation_ids": [
+            "lookup-atom:000005c360749365c8254f22"
+          ],
+          "id": "LKREQ-436f61d75f95e680d3c52abc",
+          "identity_receipt_id": null,
+          "kind": "document_requirement",
+          "modality": "MUST",
+          "origin_key": {
+            "kind": "document_requirement",
+            "modality": "MUST",
+            "primary_atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b"
+          },
+          "primary_atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b"
+        },
+        {
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "expansion_debt_ids": [],
+          "id": "LKBC-96093e975986cc029233579b",
+          "kind": "composition_binding",
+          "operand_ids": [
+            {
+              "occurrence": {
+                "address": 93,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "value": {
+                "address": 93,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            },
+            {
+              "occurrence": {
+                "address": 95,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "value": {
+                "address": 95,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ],
+          "operator_site": {
+            "address": 48,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "BinOp",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "conditions": [],
+          "configuration": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBD-471e30c9e2b1e0dd90d998a1",
+          "kind": "dependency_binding",
+          "roles": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "source": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "target": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "timing": [],
+          "transforms": [
+            {
+              "mode": "ONCE",
+              "site": {
+                "address": 48,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "BinOp",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ]
+        },
+        {
+          "branch": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "emitter_site": {
+            "address": 87,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBE-8939842a449d9060b84babac",
+          "kind": "emitter_binding",
+          "match_mode": {
+            "ref": {
+              "address": "/entries/0/match",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "97ca2345422725d40a8eb0cba9ffb5ba03a656a767f92c644fd1e2f746682f6b",
+            "value_type": "str"
+          },
+          "pattern_class_id": "REASON-CLASS-0",
+          "pattern_entry": {
+            "address": "/entries/0",
+            "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+            "kind": "FIELD",
+            "path": "configs/formulas/terminal_reason_map.yaml",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED",
+          "terminal_authority": {
+            "ref": {
+              "address": "/entries/0/authority",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "cd06e50162c0db7558b9da79e38a32466b4990753251c9790700b90fa451a512",
+            "value_type": "str"
+          },
+          "variant_representation": "STATIC_EMITTER_TO_PATTERN_CLASS"
+        },
+        {
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "conclusion_atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "conditions": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "decision_site": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "disposition": "PERMIT",
+          "id": "LKBP-4e5715784709aaf84889d876",
+          "kind": "policy_binding",
+          "policy_id": "LKP-49b774e783aa60a9ce3d8a96",
+          "scope": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "activation": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "configuration": [],
+          "id": "LKBR-e8b8e6900699da7311186e34",
+          "kind": "reader_binding",
+          "position_or_key": {
+            "ref": {
+              "address": "/entries/0/reason",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "77e78a7dfac7ddc88baabb767cf3be0f57889251a63b7a25ed48d56a85feb538",
+            "value_type": "str"
+          },
+          "quantity": {
+            "entry": {
+              "address": "/concepts/DEX-01",
+              "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+              "kind": "FIELD",
+              "path": "configs/formulas/concept_contracts.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "kind": "REGISTRY",
+            "registry_id": "DEX-01",
+            "registry_kind": "CONCEPT"
+          },
+          "reader_id": "LKR-f2d900b422e1dbdae1624388",
+          "reader_version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac",
+          "semantic_status": "UNASSESSED",
+          "timing": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "units": []
+        },
+        {
+          "conditions": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBQ-aa9c0e36eee62d52f86c8ef4",
+          "identities": [
+            {
+              "entry": {
+                "address": "/concepts/DEX-01",
+                "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+                "kind": "FIELD",
+                "path": "configs/formulas/concept_contracts.yaml",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "kind": "REGISTRY",
+              "registry_id": "DEX-01",
+              "registry_kind": "CONCEPT"
+            }
+          ],
+          "implementation_state": "NOT_ASSESSED",
+          "kind": "requirement_binding",
+          "reader_ids": [
+            "LKR-f2d900b422e1dbdae1624388"
+          ],
+          "requirement_id": "LKREQ-436f61d75f95e680d3c52abc",
+          "semantic_status": "UNASSESSED",
+          "symbols": [
+            {
+              "address": 2,
+              "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+              "kind": "AST",
+              "node_type": "FunctionDef",
+              "path": "src/features/candle_math.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ]
+        },
+        {
+          "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "debt_ids": [
+            "LKD-a90398d2fb4f29d74009dfb3"
+          ],
+          "id": "LKPT-8a214693d94abe5ecc9390e9",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "debt_ids": [
+            "LKD-a90398d2fb4f29d74009dfb3"
+          ],
+          "id": "LKPT-8a214693d94abe5ecc9390e9",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "UNRESOLVED",
+          "version": 2
+        },
+        {
+          "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "debt_ids": [
+            "LKD-c62a45f8c1f0036435969dc7"
+          ],
+          "id": "LKPT-a5006b622edb95bf1a5f4bf1",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+          "debt_ids": [
+            "LKD-c62a45f8c1f0036435969dc7"
+          ],
+          "id": "LKPT-a5006b622edb95bf1a5f4bf1",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a3b8357d94db5b783c4fce07",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-b810e202ddf27f52e8e4b49b",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "UNRESOLVED",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "case": "exact_operator_and_expansion_owned_debt",
+      "records": [
+        {
+          "boundary_receipt_id": null,
+          "boundary_state": "CANDIDATE",
+          "debt_ids": [],
+          "id": "LKS-7f8d230c51d382b054620f15",
+          "identity_receipt_id": null,
+          "kind": "sentence",
+          "origin_key": {
+            "kind": "sentence",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_mode": "EXPLICIT",
+            "unit_kind": "PARAGRAPH"
+          },
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_mode": "EXPLICIT",
+          "unit_kind": "PARAGRAPH"
+        },
+        {
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9",
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKA-a379ab5e989c4d957ad8bd43",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "atom",
+          "object": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          },
+          "origin_key": {
+            "kind": "atom",
+            "object_mention": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            },
+            "polarity": "POSITIVE",
+            "predicate_id": "direction_rule",
+            "regions": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "subject_mention": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "polarity": "POSITIVE",
+          "predicate_id": "direction_rule",
+          "qualifier_atom_ids": [],
+          "regions": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "subject": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-a85d40bb387b046898b01cd9",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 193
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "address": 784,
+              "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+              "kind": "AST",
+              "node_type": "Name",
+              "path": "src/agent/agent_core.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            {
+              "address": 212,
+              "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+              "kind": "AST",
+              "node_type": "Call",
+              "path": "src/agent/agent_core.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 193
+          }
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "id": "LKD-cf81c763131fcc03244fe933",
+          "identity_receipt_id": null,
+          "kind": "debt",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "debt",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term": {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "start": 210
+            }
+          },
+          "receipt_id": null,
+          "remedy_action": "EXTRACT_FUNCTION",
+          "remedy_targets": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "state": "OPEN",
+          "term": {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+            "start": 210
+          }
+        },
+        {
+          "configuration": [],
+          "id": "LKR-f2d900b422e1dbdae1624388",
+          "identity_receipt_id": null,
+          "kind": "reader",
+          "origin": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "origin_key": {
+            "kind": "reader_declaration",
+            "logical_qualified_name": "src/features/candle_math.py::body_size",
+            "node_type": "FunctionDef"
+          },
+          "selectors": [],
+          "semantic_status": "UNASSESSED",
+          "version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac"
+        },
+        {
+          "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKP-7c0553902079fc0e32f64a36",
+          "identity_receipt_id": null,
+          "kind": "policy",
+          "origin_key": {
+            "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "authority": [
+              {
+                "end": 221,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "kind": "policy"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "acceptance": "NOT_ASSESSED",
+          "assessment_obligation_ids": [
+            "lookup-atom:000005c360749365c8254f22"
+          ],
+          "id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "identity_receipt_id": null,
+          "kind": "document_requirement",
+          "modality": "MUST",
+          "origin_key": {
+            "kind": "document_requirement",
+            "modality": "MUST",
+            "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "sentence_id": "LKS-7f8d230c51d382b054620f15"
+          },
+          "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15"
+        },
+        {
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "expansion_debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKBC-aa41b57c7b6f52cfaced82fa",
+          "kind": "composition_binding",
+          "operand_ids": [
+            {
+              "occurrence": {
+                "address": 457,
+                "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/agent/agent_core.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "value": {
+                "address": 457,
+                "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/agent/agent_core.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            },
+            {
+              "occurrence": {
+                "address": 784,
+                "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/agent/agent_core.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "value": {
+                "address": 784,
+                "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+                "kind": "AST",
+                "node_type": "Name",
+                "path": "src/agent/agent_core.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ],
+          "operator_site": {
+            "address": 212,
+            "file_sha256": "1ea1449be349e7351e1f58394f0301908c62269014ccd25276444ec8b2330472",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/agent/agent_core.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "conditions": [],
+          "configuration": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBD-471e30c9e2b1e0dd90d998a1",
+          "kind": "dependency_binding",
+          "roles": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "source": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "target": {
+            "address": 2,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "FunctionDef",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "timing": [],
+          "transforms": [
+            {
+              "mode": "ONCE",
+              "site": {
+                "address": 48,
+                "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+                "kind": "AST",
+                "node_type": "BinOp",
+                "path": "src/features/candle_math.py",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              }
+            }
+          ]
+        },
+        {
+          "branch": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "emitter_site": {
+            "address": 87,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "Call",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBE-8939842a449d9060b84babac",
+          "kind": "emitter_binding",
+          "match_mode": {
+            "ref": {
+              "address": "/entries/0/match",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "97ca2345422725d40a8eb0cba9ffb5ba03a656a767f92c644fd1e2f746682f6b",
+            "value_type": "str"
+          },
+          "pattern_class_id": "REASON-CLASS-0",
+          "pattern_entry": {
+            "address": "/entries/0",
+            "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+            "kind": "FIELD",
+            "path": "configs/formulas/terminal_reason_map.yaml",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "semantic_status": "UNASSESSED",
+          "terminal_authority": {
+            "ref": {
+              "address": "/entries/0/authority",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "cd06e50162c0db7558b9da79e38a32466b4990753251c9790700b90fa451a512",
+            "value_type": "str"
+          },
+          "variant_representation": "STATIC_EMITTER_TO_PATTERN_CLASS"
+        },
+        {
+          "authority": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "conclusion_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "conditions": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "decision_site": {
+            "address": 92,
+            "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+            "kind": "AST",
+            "node_type": "If",
+            "path": "src/config_layer/crt_engine_v2.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "disposition": "PERMIT",
+          "id": "LKBP-d88bb5eab42e411bad3edbbc",
+          "kind": "policy_binding",
+          "policy_id": "LKP-7c0553902079fc0e32f64a36",
+          "scope": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED"
+        },
+        {
+          "activation": [
+            {
+              "address": 92,
+              "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+              "kind": "AST",
+              "node_type": "If",
+              "path": "src/config_layer/crt_engine_v2.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ],
+          "configuration": [],
+          "id": "LKBR-e8b8e6900699da7311186e34",
+          "kind": "reader_binding",
+          "position_or_key": {
+            "ref": {
+              "address": "/entries/0/reason",
+              "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+              "kind": "FIELD",
+              "path": "configs/formulas/terminal_reason_map.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "value_sha256": "77e78a7dfac7ddc88baabb767cf3be0f57889251a63b7a25ed48d56a85feb538",
+            "value_type": "str"
+          },
+          "quantity": {
+            "entry": {
+              "address": "/concepts/DEX-01",
+              "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+              "kind": "FIELD",
+              "path": "configs/formulas/concept_contracts.yaml",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            },
+            "kind": "REGISTRY",
+            "registry_id": "DEX-01",
+            "registry_kind": "CONCEPT"
+          },
+          "reader_id": "LKR-f2d900b422e1dbdae1624388",
+          "reader_version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac",
+          "semantic_status": "UNASSESSED",
+          "timing": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "units": []
+        },
+        {
+          "conditions": [],
+          "evidence": [
+            {
+              "end": 221,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "id": "LKBQ-1a0a4d0dbad832dcd9e92b99",
+          "identities": [
+            {
+              "entry": {
+                "address": "/concepts/DEX-01",
+                "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+                "kind": "FIELD",
+                "path": "configs/formulas/concept_contracts.yaml",
+                "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+              },
+              "kind": "REGISTRY",
+              "registry_id": "DEX-01",
+              "registry_kind": "CONCEPT"
+            }
+          ],
+          "implementation_state": "NOT_ASSESSED",
+          "kind": "requirement_binding",
+          "reader_ids": [
+            "LKR-f2d900b422e1dbdae1624388"
+          ],
+          "requirement_id": "LKREQ-59dddbeb576d8cda90d12bd1",
+          "semantic_status": "UNASSESSED",
+          "symbols": [
+            {
+              "address": 2,
+              "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+              "kind": "AST",
+              "node_type": "FunctionDef",
+              "path": "src/features/candle_math.py",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+            }
+          ]
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-a85d40bb387b046898b01cd9"
+          ],
+          "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 202,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 193
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "DIRECTION"
+          },
+          "regions": [
+            {
+              "end": 202,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 193
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "DIRECTION",
+          "tier": "UNRESOLVED",
+          "version": 2
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "MODEL_PRIOR_DEBT",
+          "version": 1
+        },
+        {
+          "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+          "debt_ids": [
+            "LKD-cf81c763131fcc03244fe933"
+          ],
+          "id": "LKPT-2747e531e9bb554526919f50",
+          "identity_receipt_id": null,
+          "implicit": false,
+          "kind": "term_provenance",
+          "origin_key": {
+            "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+            "kind": "term_provenance",
+            "regions": [
+              {
+                "end": 214,
+                "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+                "kind": "SPAN",
+                "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+                "start": 210
+              }
+            ],
+            "sentence_id": "LKS-7f8d230c51d382b054620f15",
+            "term_role": "TEMPORAL_SELECTOR"
+          },
+          "regions": [
+            {
+              "end": 214,
+              "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+              "kind": "SPAN",
+              "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+              "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+              "start": 210
+            }
+          ],
+          "semantic_status": "UNASSESSED",
+          "sentence_id": "LKS-7f8d230c51d382b054620f15",
+          "target": null,
+          "term_role": "TEMPORAL_SELECTOR",
+          "tier": "UNRESOLVED",
+          "version": 2
+        }
+      ]
+    }
+  ],
+  "reason_quotient": {
+    "classes_upper_bound": 27,
+    "map_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+    "matcher_source_sha256": "e38c2be02683fbc6ccfd8ccb50ddb1454479739ea1c34afdf934e8cbccae88ca",
+    "runtime_strings_enumerated": false,
+    "unmatched_included": true,
+    "witness_calls": 254
+  },
+  "receipt_scope": "Fixed empty trusted receipt catalog only; no issuer/authenticity/Phi admission implementation certified.",
+  "records": [
+    {
+      "boundary_receipt_id": null,
+      "boundary_state": "CANDIDATE",
+      "debt_ids": [],
+      "id": "LKS-7f8d230c51d382b054620f15",
+      "identity_receipt_id": null,
+      "kind": "sentence",
+      "origin_key": {
+        "kind": "sentence",
+        "regions": [
+          {
+            "end": 221,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 193
+          }
+        ],
+        "sentence_mode": "EXPLICIT",
+        "unit_kind": "PARAGRAPH"
+      },
+      "regions": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_mode": "EXPLICIT",
+      "unit_kind": "PARAGRAPH"
+    },
+    {
+      "debt_ids": [
+        "LKD-a85d40bb387b046898b01cd9",
+        "LKD-cf81c763131fcc03244fe933"
+      ],
+      "id": "LKA-a379ab5e989c4d957ad8bd43",
+      "identity_receipt_id": null,
+      "implicit": false,
+      "kind": "atom",
+      "object": {
+        "end": 214,
+        "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+        "kind": "SPAN",
+        "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "start": 210
+      },
+      "origin_key": {
+        "kind": "atom",
+        "object_mention": {
+          "end": 214,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "start": 210
+        },
+        "polarity": "POSITIVE",
+        "predicate_id": "direction_rule",
+        "regions": [
+          {
+            "end": 221,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 193
+          }
+        ],
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "subject_mention": {
+          "end": 202,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "start": 193
+        }
+      },
+      "polarity": "POSITIVE",
+      "predicate_id": "direction_rule",
+      "qualifier_atom_ids": [],
+      "regions": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "subject": {
+        "end": 202,
+        "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+        "kind": "SPAN",
+        "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "start": 193
+      }
+    },
+    {
+      "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "id": "LKD-a85d40bb387b046898b01cd9",
+      "identity_receipt_id": null,
+      "kind": "debt",
+      "origin_key": {
+        "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "kind": "debt",
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "term": {
+          "end": 202,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "start": 193
+        }
+      },
+      "receipt_id": null,
+      "remedy_action": "EXTRACT_FUNCTION",
+      "remedy_targets": [
+        {
+          "end": 202,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "state": "OPEN",
+      "term": {
+        "end": 202,
+        "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+        "kind": "SPAN",
+        "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "start": 193
+      }
+    },
+    {
+      "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "id": "LKD-cf81c763131fcc03244fe933",
+      "identity_receipt_id": null,
+      "kind": "debt",
+      "origin_key": {
+        "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "kind": "debt",
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "term": {
+          "end": 214,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "start": 210
+        }
+      },
+      "receipt_id": null,
+      "remedy_action": "EXTRACT_FUNCTION",
+      "remedy_targets": [
+        {
+          "end": 214,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 210
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "state": "OPEN",
+      "term": {
+        "end": 214,
+        "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+        "kind": "SPAN",
+        "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "start": 210
+      }
+    },
+    {
+      "configuration": [],
+      "id": "LKR-f2d900b422e1dbdae1624388",
+      "identity_receipt_id": null,
+      "kind": "reader",
+      "origin": {
+        "address": 2,
+        "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+        "kind": "AST",
+        "node_type": "FunctionDef",
+        "path": "src/features/candle_math.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "origin_key": {
+        "kind": "reader_declaration",
+        "logical_qualified_name": "src/features/candle_math.py::body_size",
+        "node_type": "FunctionDef"
+      },
+      "selectors": [],
+      "semantic_status": "UNASSESSED",
+      "version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac"
+    },
+    {
+      "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "authority": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "id": "LKP-7c0553902079fc0e32f64a36",
+      "identity_receipt_id": null,
+      "kind": "policy",
+      "origin_key": {
+        "anchor_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "authority": [
+          {
+            "end": 221,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 193
+          }
+        ],
+        "kind": "policy"
+      },
+      "semantic_status": "UNASSESSED"
+    },
+    {
+      "acceptance": "NOT_ASSESSED",
+      "assessment_obligation_ids": [
+        "lookup-atom:000005c360749365c8254f22"
+      ],
+      "id": "LKREQ-59dddbeb576d8cda90d12bd1",
+      "identity_receipt_id": null,
+      "kind": "document_requirement",
+      "modality": "MUST",
+      "origin_key": {
+        "kind": "document_requirement",
+        "modality": "MUST",
+        "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "sentence_id": "LKS-7f8d230c51d382b054620f15"
+      },
+      "primary_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15"
+    },
+    {
+      "evidence": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "expansion_debt_ids": [],
+      "id": "LKBC-96093e975986cc029233579b",
+      "kind": "composition_binding",
+      "operand_ids": [
+        {
+          "occurrence": {
+            "address": 93,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "Name",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "value": {
+            "address": 93,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "Name",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          }
+        },
+        {
+          "occurrence": {
+            "address": 95,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "Name",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "value": {
+            "address": 95,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "Name",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          }
+        }
+      ],
+      "operator_site": {
+        "address": 48,
+        "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+        "kind": "AST",
+        "node_type": "BinOp",
+        "path": "src/features/candle_math.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "semantic_status": "UNASSESSED"
+    },
+    {
+      "conditions": [],
+      "configuration": [],
+      "evidence": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "id": "LKBD-471e30c9e2b1e0dd90d998a1",
+      "kind": "dependency_binding",
+      "roles": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "source": {
+        "address": 2,
+        "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+        "kind": "AST",
+        "node_type": "FunctionDef",
+        "path": "src/features/candle_math.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "target": {
+        "address": 2,
+        "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+        "kind": "AST",
+        "node_type": "FunctionDef",
+        "path": "src/features/candle_math.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "timing": [],
+      "transforms": [
+        {
+          "mode": "ONCE",
+          "site": {
+            "address": 48,
+            "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+            "kind": "AST",
+            "node_type": "BinOp",
+            "path": "src/features/candle_math.py",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          }
+        }
+      ]
+    },
+    {
+      "branch": {
+        "address": 92,
+        "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+        "kind": "AST",
+        "node_type": "If",
+        "path": "src/config_layer/crt_engine_v2.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "emitter_site": {
+        "address": 87,
+        "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+        "kind": "AST",
+        "node_type": "Call",
+        "path": "src/config_layer/crt_engine_v2.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "evidence": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "id": "LKBE-8939842a449d9060b84babac",
+      "kind": "emitter_binding",
+      "match_mode": {
+        "ref": {
+          "address": "/entries/0/match",
+          "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+          "kind": "FIELD",
+          "path": "configs/formulas/terminal_reason_map.yaml",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        },
+        "value_sha256": "97ca2345422725d40a8eb0cba9ffb5ba03a656a767f92c644fd1e2f746682f6b",
+        "value_type": "str"
+      },
+      "pattern_class_id": "REASON-CLASS-0",
+      "pattern_entry": {
+        "address": "/entries/0",
+        "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+        "kind": "FIELD",
+        "path": "configs/formulas/terminal_reason_map.yaml",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "semantic_status": "UNASSESSED",
+      "terminal_authority": {
+        "ref": {
+          "address": "/entries/0/authority",
+          "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+          "kind": "FIELD",
+          "path": "configs/formulas/terminal_reason_map.yaml",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        },
+        "value_sha256": "cd06e50162c0db7558b9da79e38a32466b4990753251c9790700b90fa451a512",
+        "value_type": "str"
+      },
+      "variant_representation": "STATIC_EMITTER_TO_PATTERN_CLASS"
+    },
+    {
+      "authority": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "conclusion_atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "conditions": [
+        {
+          "address": 92,
+          "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+          "kind": "AST",
+          "node_type": "If",
+          "path": "src/config_layer/crt_engine_v2.py",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        }
+      ],
+      "decision_site": {
+        "address": 92,
+        "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+        "kind": "AST",
+        "node_type": "If",
+        "path": "src/config_layer/crt_engine_v2.py",
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+      },
+      "disposition": "PERMIT",
+      "id": "LKBP-d88bb5eab42e411bad3edbbc",
+      "kind": "policy_binding",
+      "policy_id": "LKP-7c0553902079fc0e32f64a36",
+      "scope": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED"
+    },
+    {
+      "activation": [
+        {
+          "address": 92,
+          "file_sha256": "a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6",
+          "kind": "AST",
+          "node_type": "If",
+          "path": "src/config_layer/crt_engine_v2.py",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        }
+      ],
+      "configuration": [],
+      "id": "LKBR-e8b8e6900699da7311186e34",
+      "kind": "reader_binding",
+      "position_or_key": {
+        "ref": {
+          "address": "/entries/0/reason",
+          "file_sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b",
+          "kind": "FIELD",
+          "path": "configs/formulas/terminal_reason_map.yaml",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        },
+        "value_sha256": "77e78a7dfac7ddc88baabb767cf3be0f57889251a63b7a25ed48d56a85feb538",
+        "value_type": "str"
+      },
+      "quantity": {
+        "entry": {
+          "address": "/concepts/DEX-01",
+          "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+          "kind": "FIELD",
+          "path": "configs/formulas/concept_contracts.yaml",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        },
+        "kind": "REGISTRY",
+        "registry_id": "DEX-01",
+        "registry_kind": "CONCEPT"
+      },
+      "reader_id": "LKR-f2d900b422e1dbdae1624388",
+      "reader_version_sha256": "33f3f8f34e1d34427df0357636f5ef5e17a5dcd51930b68e646a34fa7ad0baac",
+      "semantic_status": "UNASSESSED",
+      "timing": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "units": []
+    },
+    {
+      "conditions": [],
+      "evidence": [
+        {
+          "end": 221,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "id": "LKBQ-1a0a4d0dbad832dcd9e92b99",
+      "identities": [
+        {
+          "entry": {
+            "address": "/concepts/DEX-01",
+            "file_sha256": "5833f99d5a8974a334aa3d08b7aa75492c3febc512757b8da523d5c5056f7aa7",
+            "kind": "FIELD",
+            "path": "configs/formulas/concept_contracts.yaml",
+            "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+          },
+          "kind": "REGISTRY",
+          "registry_id": "DEX-01",
+          "registry_kind": "CONCEPT"
+        }
+      ],
+      "implementation_state": "NOT_ASSESSED",
+      "kind": "requirement_binding",
+      "reader_ids": [
+        "LKR-f2d900b422e1dbdae1624388"
+      ],
+      "requirement_id": "LKREQ-59dddbeb576d8cda90d12bd1",
+      "semantic_status": "UNASSESSED",
+      "symbols": [
+        {
+          "address": 2,
+          "file_sha256": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+          "kind": "AST",
+          "node_type": "FunctionDef",
+          "path": "src/features/candle_math.py",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6"
+        }
+      ]
+    },
+    {
+      "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "debt_ids": [
+        "LKD-a85d40bb387b046898b01cd9"
+      ],
+      "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+      "identity_receipt_id": null,
+      "implicit": false,
+      "kind": "term_provenance",
+      "origin_key": {
+        "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "kind": "term_provenance",
+        "regions": [
+          {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 193
+          }
+        ],
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "term_role": "DIRECTION"
+      },
+      "regions": [
+        {
+          "end": 202,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "target": null,
+      "term_role": "DIRECTION",
+      "tier": "MODEL_PRIOR_DEBT",
+      "version": 1
+    },
+    {
+      "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "debt_ids": [
+        "LKD-a85d40bb387b046898b01cd9"
+      ],
+      "id": "LKPT-3f7bb7bc55c42a63ce89481a",
+      "identity_receipt_id": null,
+      "implicit": false,
+      "kind": "term_provenance",
+      "origin_key": {
+        "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "kind": "term_provenance",
+        "regions": [
+          {
+            "end": 202,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 193
+          }
+        ],
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "term_role": "DIRECTION"
+      },
+      "regions": [
+        {
+          "end": 202,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 193
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "target": null,
+      "term_role": "DIRECTION",
+      "tier": "UNRESOLVED",
+      "version": 2
+    },
+    {
+      "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "debt_ids": [
+        "LKD-cf81c763131fcc03244fe933"
+      ],
+      "id": "LKPT-2747e531e9bb554526919f50",
+      "identity_receipt_id": null,
+      "implicit": false,
+      "kind": "term_provenance",
+      "origin_key": {
+        "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "kind": "term_provenance",
+        "regions": [
+          {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 210
+          }
+        ],
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "term_role": "TEMPORAL_SELECTOR"
+      },
+      "regions": [
+        {
+          "end": 214,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 210
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "target": null,
+      "term_role": "TEMPORAL_SELECTOR",
+      "tier": "MODEL_PRIOR_DEBT",
+      "version": 1
+    },
+    {
+      "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+      "debt_ids": [
+        "LKD-cf81c763131fcc03244fe933"
+      ],
+      "id": "LKPT-2747e531e9bb554526919f50",
+      "identity_receipt_id": null,
+      "implicit": false,
+      "kind": "term_provenance",
+      "origin_key": {
+        "atom_id": "LKA-a379ab5e989c4d957ad8bd43",
+        "kind": "term_provenance",
+        "regions": [
+          {
+            "end": 214,
+            "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+            "kind": "SPAN",
+            "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+            "start": 210
+          }
+        ],
+        "sentence_id": "LKS-7f8d230c51d382b054620f15",
+        "term_role": "TEMPORAL_SELECTOR"
+      },
+      "regions": [
+        {
+          "end": 214,
+          "file_sha256": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+          "kind": "SPAN",
+          "path": "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+          "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+          "start": 210
+        }
+      ],
+      "semantic_status": "UNASSESSED",
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "target": null,
+      "term_role": "TEMPORAL_SELECTOR",
+      "tier": "UNRESOLVED",
+      "version": 2
+    }
+  ],
+  "same_sentence_version_query": [
+    {
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "term_id": "LKPT-3f7bb7bc55c42a63ce89481a",
+      "tier": "MODEL_PRIOR_DEBT",
+      "version": 1
+    },
+    {
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "term_id": "LKPT-3f7bb7bc55c42a63ce89481a",
+      "tier": "UNRESOLVED",
+      "version": 2
+    },
+    {
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "term_id": "LKPT-2747e531e9bb554526919f50",
+      "tier": "MODEL_PRIOR_DEBT",
+      "version": 1
+    },
+    {
+      "sentence_id": "LKS-7f8d230c51d382b054620f15",
+      "term_id": "LKPT-2747e531e9bb554526919f50",
+      "tier": "UNRESOLVED",
+      "version": 2
+    }
+  ],
+  "schema": "lookup-representation-conformance/v2",
+  "scope": "SYNTHETIC_STRUCTURAL_FIXTURES_ONLY; no trading mapping, boundary acceptance or semantic fact certified",
+  "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "source_units": [
+    {
+      "end": 36,
+      "kind": "HEADING",
+      "segmentation_state": "CANDIDATE",
+      "start": 0
+    },
+    {
+      "end": 37,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 36
+    },
+    {
+      "end": 121,
+      "kind": "PARAGRAPH",
+      "segmentation_state": "CANDIDATE",
+      "start": 37
+    },
+    {
+      "end": 192,
+      "kind": "PARAGRAPH",
+      "segmentation_state": "CANDIDATE",
+      "start": 121
+    },
+    {
+      "end": 193,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 192
+    },
+    {
+      "end": 222,
+      "kind": "PARAGRAPH",
+      "segmentation_state": "CANDIDATE",
+      "start": 193
+    },
+    {
+      "end": 223,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 222
+    },
+    {
+      "end": 282,
+      "kind": "PARAGRAPH",
+      "segmentation_state": "CANDIDATE",
+      "start": 223
+    },
+    {
+      "end": 283,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 282
+    },
+    {
+      "end": 342,
+      "kind": "PARAGRAPH",
+      "segmentation_state": "CANDIDATE",
+      "start": 283
+    },
+    {
+      "end": 343,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 342
+    },
+    {
+      "end": 391,
+      "kind": "LIST",
+      "segmentation_state": "CANDIDATE",
+      "start": 343
+    },
+    {
+      "end": 474,
+      "kind": "LIST",
+      "segmentation_state": "CANDIDATE",
+      "start": 391
+    },
+    {
+      "end": 475,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 474
+    },
+    {
+      "end": 493,
+      "kind": "TABLE",
+      "segmentation_state": "CANDIDATE",
+      "start": 475
+    },
+    {
+      "end": 503,
+      "kind": "TABLE",
+      "segmentation_state": "CANDIDATE",
+      "start": 493
+    },
+    {
+      "end": 526,
+      "kind": "TABLE",
+      "segmentation_state": "CANDIDATE",
+      "start": 503
+    },
+    {
+      "end": 527,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 526
+    },
+    {
+      "end": 608,
+      "kind": "PARAGRAPH",
+      "segmentation_state": "CANDIDATE",
+      "start": 527
+    },
+    {
+      "end": 609,
+      "kind": "WHITESPACE",
+      "segmentation_state": "WHITESPACE",
+      "start": 608
+    }
+  ],
+  "verified_receipts": {}
+}

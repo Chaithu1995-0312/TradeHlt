@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-claude-harness-repair-20261119",
+  "objective": "Repair reviewed authority, context-routing, role-link and validation gaps in the Claude harness; preserve session history while bounding the hot log.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["CLAUDE.md", "docs/memory/ARCHITECTURE_MEMORY_POLICY.md", "docs/architecture/trigger-vocabulary.md", "docs/reference/claude-operating-details.md", "tests/governance/test_claude_context_routing.py", "assistant_project.md", "docs/analysis/session-log-archive/session-log-2026-11-16_to_2026-11-18.md", "docs/analysis/claude-harness-evaluation-20261119.json", "HtmlArtifacts/claude_task_lookups_20261119.html", "HtmlArtifacts/system_flow_atlas.html", "docs/governance/build_manifests/CH-claude-harness-repair-20261119.impact.json", "docs/governance/build_manifests/CH-claude-harness-repair-20261119.completion.json"],
+  "authorities_inspected": ["CLAUDE.md", "AGENTS.md", "docs/knowledge-map.md", "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md", "docs/governance/change_contracts.json", "docs/memory/ARCHITECTURE_MEMORY_POLICY.md", "docs/architecture/trigger-vocabulary.md", "docs/reference/claude-operating-details.md", "multi_llm/MULTI_LLM_PROTOCOL.md", "scripts/maintenance/rotate_session_log.py"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "additional_checks": ["tests/governance/test_claude_context_routing.py", "tests/test_session_log.py", "tests/test_closure_authority_index.py", "tests/governance/test_documentation_drift_protocol.py", "tests/governance/test_semantic_review_protocol.py", "tests/multi_llm/test_context_compiler.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this repair's doc/test/report changes; reconstruct the live log from retained plus newly archived entries if rollback is needed. Preserve existing history and unrelated shared-tree changes.",
+  "scope_note": "No runtime/config changes. Tool-free Claude decision evaluation is distinct from live file-read/write validation. Whole-workspace completion may remain blocked by concurrent behavior changes."
+}

@@ -1,0 +1,82 @@
+{
+  "actual_module_projection_reconciliations": 803,
+  "actual_name_index_reconciliation": "PASS",
+  "control_count": 18,
+  "controls": [
+    {
+      "name": "nested_and_header_calls_retained",
+      "result": "PASS"
+    },
+    {
+      "name": "import_alias_relative_and_star_preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "non_name_callees_retained",
+      "result": "PASS"
+    },
+    {
+      "name": "attribute_is_terminal_spelling_only",
+      "result": "PASS"
+    },
+    {
+      "name": "nested_structural_ancestry_explicit",
+      "result": "PASS"
+    },
+    {
+      "name": "decorator_is_not_promoted_to_execution_owner",
+      "result": "PASS"
+    },
+    {
+      "name": "projection_reconciles",
+      "result": "PASS"
+    },
+    {
+      "name": "dropped_call_is_rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "dropped_import_is_rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "duplicate_occurrence_is_rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "index_reconciles",
+      "result": "PASS"
+    },
+    {
+      "name": "missing_bucket_is_rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "wrong_bucket_link_is_rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit_zero_projection",
+      "result": "PASS"
+    },
+    {
+      "name": "argument_unpacking_preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "newline_normalization_matches_parser_positions",
+      "result": "PASS"
+    },
+    {
+      "name": "name_collisions_remain_candidates",
+      "result": "PASS"
+    },
+    {
+      "name": "out_of_bucket_call_is_retained",
+      "result": "PASS"
+    }
+  ],
+  "original_obligation_retention": "PASS_8096_UNCHANGED_ALL_74258_STILL_REQUIRED",
+  "source_execution": "NONE",
+  "structural_ancestry_is_execution_ownership": false
+}

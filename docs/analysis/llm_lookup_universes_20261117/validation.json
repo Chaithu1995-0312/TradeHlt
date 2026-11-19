@@ -1,0 +1,19 @@
+{
+  "schema": "lookup-universe-structural-validation/v1",
+  "result": "PASS",
+  "negative_controls": {
+    "dropped_family": "REJECTED",
+    "dropped_collection": "REJECTED",
+    "finite_carrier_promoted_to_semantic_complete": "REJECTED",
+    "unsupported_not_applicable": "REJECTED",
+    "stale_subject_context": "REJECTED",
+    "weakened_obligation_condition": "REJECTED",
+    "stratum_denominator_shrink": "REJECTED",
+    "fabricated_carrier_count": "REJECTED"
+  },
+  "all_collection_lineage_preserved": true,
+  "denominator_status": "NOT_FROZEN",
+  "independent_review": "PENDING",
+  "semantic_membership": "NOT_ASSESSED",
+  "scope": "Structural provenance/finiteness checks only; no semantic or applicability decision issued here."
+}

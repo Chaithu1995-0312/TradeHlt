@@ -1,0 +1,750 @@
+{
+  "schema": "lookup-decomposition-rules/v1",
+  "version": 1,
+  "facets": {
+    "authority": {
+      "class_id": "LA-AUTHORITY",
+      "predicate": "has_authority",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "acceptance_decision": {
+      "class_id": "LA-AUTHORITY",
+      "predicate": "has_acceptance_decision",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "declared_status": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_declared_status",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "reconciled_status": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_reconciled_status",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "activation_status": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_activation_status",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "implementation_status": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_implementation_status",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "resolution_status": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_resolution_status",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "mapping_admissibility": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_mapping_admissibility",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "terminal_class": {
+      "class_id": "LA-STATUS",
+      "predicate": "has_terminal_class",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "scope": {
+      "class_id": "LA-SCOPE",
+      "predicate": "has_scope",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "definition": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_definition",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "qualifier_set": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_qualifier_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "absence_rule": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_absence_rule",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "unit_definition": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_unit_definition",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "intended_rule": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_intended_rule",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "responsibility_contract": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_responsibility_contract",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "selector_rule_set": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_selector_rule_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "direction_rule": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_direction_rule",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "entry_rule_set": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_entry_rule_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "outcome_claim_set": {
+      "class_id": "LA-DEFINITION",
+      "predicate": "has_outcome_claim_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "observed_behavior": {
+      "class_id": "LA-IMPLEMENTATION",
+      "predicate": "has_observed_behavior",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "producer": {
+      "class_id": "LA-IMPLEMENTATION",
+      "predicate": "has_producer",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "predicate": {
+      "class_id": "LA-IMPLEMENTATION",
+      "predicate": "has_predicate",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "transformation_set": {
+      "class_id": "LA-IMPLEMENTATION",
+      "predicate": "has_transformation_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "input_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_input_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "caller_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_caller_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "output_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_output_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "consumer_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_consumer_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "configuration_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_configuration_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "schema_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_schema_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "loader_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_loader_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "registry_identity_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_registry_identity_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "relation_semantics": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_relation_semantics",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "supersession_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_supersession_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "affected_assertion_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_affected_assertion_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "interpretation_contract_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_interpretation_contract_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "comparison_rule_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_comparison_rule_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "composed_claim_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_composed_claim_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "emitter_set": {
+      "class_id": "LA-RELATION",
+      "predicate": "has_emitter_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "timing": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_timing",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "availability": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_availability",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "parameters": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_parameters",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "proof_domain": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_proof_domain",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "domain_inputs": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_domain_inputs",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "domain_units": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_domain_units",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "domain_time": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_domain_time",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "domain_state": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_domain_state",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "domain_absence": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_domain_absence",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "warmup": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_warmup",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "domain_direction": {
+      "class_id": "LA-DOMAIN",
+      "predicate": "has_domain_direction",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "design_set": {
+      "class_id": "LA-DESIGN",
+      "predicate": "has_design_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "requirement_set": {
+      "class_id": "LA-DESIGN",
+      "predicate": "has_requirement_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "requirement_symbol_set": {
+      "class_id": "LA-DESIGN",
+      "predicate": "has_requirement_symbol_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "requirement_identity_set": {
+      "class_id": "LA-DESIGN",
+      "predicate": "has_requirement_identity_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "requirement_reader_set": {
+      "class_id": "LA-DESIGN",
+      "predicate": "has_requirement_reader_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "requirement_evidence_set": {
+      "class_id": "LA-DESIGN",
+      "predicate": "has_requirement_evidence_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "divergence_set": {
+      "class_id": "LA-DEBT",
+      "predicate": "has_divergence_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "open_debt_set": {
+      "class_id": "LA-DEBT",
+      "predicate": "has_open_debt_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "evidence_gap_set": {
+      "class_id": "LA-DEBT",
+      "predicate": "has_evidence_gap_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "mapping_debt_or_refusal": {
+      "class_id": "LA-DEBT",
+      "predicate": "has_mapping_debt_or_refusal",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "verification_method": {
+      "class_id": "LA-EVIDENCE",
+      "predicate": "has_verification_method",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "executed_evidence_set": {
+      "class_id": "LA-EVIDENCE",
+      "predicate": "has_executed_evidence_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "closure_evidence": {
+      "class_id": "LA-EVIDENCE",
+      "predicate": "has_closure_evidence",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "proof_artifact": {
+      "class_id": "LA-EVIDENCE",
+      "predicate": "has_proof_artifact",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "scope_verification": {
+      "class_id": "LA-EVIDENCE",
+      "predicate": "has_scope_verification",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "permitted_conclusion_set": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_permitted_conclusion_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "forbidden_conclusion_set": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_forbidden_conclusion_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "affected_decision_set": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_affected_decision_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "boundary_set": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_boundary_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "account_boundary": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_account_boundary",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "execution_boundary": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_execution_boundary",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "terminal_authority": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_terminal_authority",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "match_precedence": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_match_precedence",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "threshold_rule_set": {
+      "class_id": "LA-POLICY",
+      "predicate": "has_threshold_rule_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "reason_variant_set": {
+      "class_id": "LA-COVERAGE",
+      "predicate": "has_reason_variant_set",
+      "object_type": "complete_set",
+      "condition": "ALWAYS"
+    },
+    "sentence_inventory": {
+      "class_id": "LA-COVERAGE",
+      "predicate": "has_sentence_inventory",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "prose_atom_inventory": {
+      "class_id": "LA-COVERAGE",
+      "predicate": "has_prose_atom_inventory",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "dynamic_surface_inventory": {
+      "class_id": "LA-COVERAGE",
+      "predicate": "has_dynamic_surface_inventory",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "scope_inventory": {
+      "class_id": "LA-COVERAGE",
+      "predicate": "has_scope_inventory",
+      "object_type": "component",
+      "condition": "ALWAYS"
+    },
+    "equality": {
+      "class_id": "LA-EQUIVALENCE",
+      "predicate": "is_extensionally_equal_on_domain",
+      "object_type": "scoped_predicate_pair",
+      "condition": "WHEN_EXECUTABLE_MAPPING_IS_ASSERTED"
+    }
+  },
+  "rules": {
+    "authority": [
+      "authority",
+      "declared_status",
+      "scope"
+    ],
+    "meaning": [
+      "definition",
+      "qualifier_set",
+      "absence_rule"
+    ],
+    "evidence": [
+      "verification_method",
+      "executed_evidence_set",
+      "evidence_gap_set"
+    ],
+    "concept:predicate": [
+      "predicate",
+      "proof_domain",
+      "proof_artifact",
+      "equality",
+      "domain_inputs",
+      "domain_units",
+      "domain_time",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "concept:design": [
+      "design_set",
+      "acceptance_decision",
+      "divergence_set"
+    ],
+    "concept_input_edge:relationship": [
+      "relation_semantics",
+      "timing",
+      "parameters"
+    ],
+    "declared_consumer_edge:reachability": [
+      "activation_status"
+    ],
+    "declared_consumer_edge:equivalence": [
+      "proof_domain",
+      "transformation_set",
+      "availability",
+      "proof_artifact",
+      "equality",
+      "domain_inputs",
+      "domain_units",
+      "domain_time",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "design_policy_document_candidate:authority": [
+      "declared_status",
+      "reconciled_status",
+      "acceptance_decision",
+      "supersession_set"
+    ],
+    "design_policy_document_candidate:implementation": [
+      "requirement_set",
+      "requirement_symbol_set",
+      "requirement_identity_set",
+      "requirement_reader_set",
+      "requirement_evidence_set",
+      "implementation_status"
+    ],
+    "design_policy_document_candidate:prose": [
+      "sentence_inventory",
+      "prose_atom_inventory",
+      "boundary_set"
+    ],
+    "ontology_identity:consumers": [
+      "design_set",
+      "registry_identity_set",
+      "consumer_set",
+      "activation_status"
+    ],
+    "ontology_identity:equivalence": [
+      "proof_domain",
+      "proof_artifact",
+      "equality",
+      "domain_inputs",
+      "domain_units",
+      "domain_time",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "ontology_identity:producer": [
+      "producer",
+      "parameters",
+      "availability"
+    ],
+    "recorded_divergence:disposition": [
+      "observed_behavior",
+      "intended_rule",
+      "resolution_status",
+      "open_debt_set"
+    ],
+    "recorded_divergence:scope": [
+      "consumer_set",
+      "affected_assertion_set",
+      "closure_evidence"
+    ],
+    "representation_deprecated:consumers": [
+      "consumer_set",
+      "transformation_set",
+      "timing",
+      "configuration_set"
+    ],
+    "representation_deprecated:equivalence": [
+      "registry_identity_set",
+      "proof_domain",
+      "mapping_admissibility",
+      "proof_artifact",
+      "equality",
+      "mapping_debt_or_refusal",
+      "domain_inputs",
+      "domain_units",
+      "domain_time",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "representation_representations:consumers": [
+      "consumer_set",
+      "transformation_set",
+      "timing",
+      "configuration_set"
+    ],
+    "representation_representations:equivalence": [
+      "registry_identity_set",
+      "proof_domain",
+      "mapping_admissibility",
+      "proof_artifact",
+      "equality",
+      "mapping_debt_or_refusal",
+      "domain_inputs",
+      "domain_units",
+      "domain_time",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "representation_unmapped:consumers": [
+      "consumer_set",
+      "transformation_set",
+      "timing",
+      "configuration_set"
+    ],
+    "representation_unmapped:equivalence": [
+      "registry_identity_set",
+      "proof_domain",
+      "mapping_admissibility",
+      "proof_artifact",
+      "equality",
+      "mapping_debt_or_refusal",
+      "domain_inputs",
+      "domain_units",
+      "domain_time",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "active_config_leaf:meaning": [
+      "definition",
+      "unit_definition",
+      "scope"
+    ],
+    "active_config_leaf:consumers": [
+      "schema_set",
+      "loader_set",
+      "consumer_set",
+      "activation_status",
+      "transformation_set"
+    ],
+    "active_config_leaf:boundary": [
+      "permitted_conclusion_set",
+      "forbidden_conclusion_set",
+      "affected_decision_set"
+    ],
+    "authority_document:reconcile": [
+      "authority",
+      "boundary_set",
+      "declared_status",
+      "supersession_set",
+      "evidence_gap_set"
+    ],
+    "scope_gap:complete": [
+      "scope_inventory",
+      "scope_verification"
+    ],
+    "source_module:discovery": [
+      "responsibility_contract",
+      "design_set",
+      "dynamic_surface_inventory"
+    ],
+    "source_symbol:contract": [
+      "definition",
+      "design_set",
+      "observed_behavior"
+    ],
+    "source_symbol:dependencies": [
+      "input_set",
+      "caller_set",
+      "output_set",
+      "timing",
+      "configuration_set"
+    ],
+    "strategy_source_candidate:activation": [
+      "registry_identity_set",
+      "activation_status",
+      "input_set",
+      "execution_boundary",
+      "account_boundary"
+    ],
+    "strategy_source_candidate:composition": [
+      "selector_rule_set",
+      "direction_rule",
+      "entry_rule_set",
+      "outcome_claim_set"
+    ],
+    "terminal_reason:classification": [
+      "terminal_authority",
+      "terminal_class",
+      "forbidden_conclusion_set"
+    ],
+    "terminal_reason:producer_coverage": [
+      "emitter_set",
+      "match_precedence",
+      "reason_variant_set"
+    ],
+    "vector_slot:equivalence": [
+      "producer",
+      "registry_identity_set",
+      "proof_domain",
+      "warmup",
+      "domain_units",
+      "domain_direction",
+      "domain_time",
+      "proof_artifact",
+      "equality",
+      "domain_inputs",
+      "domain_state",
+      "domain_absence",
+      "parameters"
+    ],
+    "vector_slot:readers": [
+      "consumer_set",
+      "interpretation_contract_set",
+      "transformation_set"
+    ],
+    "vector_slot:composition": [
+      "comparison_rule_set",
+      "selector_rule_set",
+      "threshold_rule_set",
+      "composed_claim_set"
+    ]
+  },
+  "atomic_unit": "One subject, one typed predicate, one unknown object slot under pinned context.",
+  "set_policy": "Set-valued slots are atomic requirements for a complete set, not counted factual sentence atoms; expand membership before freezing.",
+  "completeness": "Mechanical coverage does not establish semantic no-omission. Independent parent-to-children completeness review remains required."
+}

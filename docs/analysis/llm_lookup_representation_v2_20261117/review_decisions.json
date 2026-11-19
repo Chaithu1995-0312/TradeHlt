@@ -1,0 +1,602 @@
+{
+  "schema": "lookup-independent-representation-review/v2.1",
+  "reviewer_identity": {
+    "canonical_agent_task": "/root/independent_universe_review",
+    "role": "Independent source, representation and model-validation reviewer",
+    "independence": "Separate reviewer agent; did not author capture code or representation schemas and wrote no packet inputs. Findings were reported for author repair and independently retested."
+  },
+  "independent_of_packet_author": true,
+  "reviewed_at_utc": "2026-11-17T14:50:32.006998+00:00",
+  "reviewed_artifact_hashes": {
+    "docs/analysis/llm_lookup_representation_v2_20261117/active_snapshot.json": "64f2d8ead948d2b63c113ce7a91d6338193a721819eb49631aba1b39d9870c9b",
+    "docs/analysis/llm_lookup_representation_v2_20261117/collection_bindings_v2.jsonl": "94901424ecc0c1f8c83b245d15231a529850c6b0d6ee011fa7f1f3a8a2668389",
+    "docs/analysis/llm_lookup_representation_v2_20261117/conformance_records.json": "c5c3bd0e14fa69e02e2cccbad2ce101cceef2883cd5033e6ad7cf9dd8c0698ab",
+    "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md": "9ee3a9599b2b5e31c75d93f570abc4b195f40ff127f710c05d62bfc3bfd77927",
+    "docs/analysis/llm_lookup_representation_v2_20261117/domains_v2.json": "4aa9b47fe680297f3842bd8566b6ae21adc743428d9b44625c064a989a65f731",
+    "docs/analysis/llm_lookup_representation_v2_20261117/external_vocab_registry.json": "f5196154ef7f9d16ccec959e7256bb247f259ec595e6be57824f1efb312ff22e",
+    "docs/analysis/llm_lookup_representation_v2_20261117/generation.md": "8c57cf0dc88f06b7050821b639074e6b3b1faa03447a9512c60e0b2dc73b1981",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_contract.md": "f4a249754e113c1cb18ba1825a2088af1289a5f28e3c612226c0075ef30e0307",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_decisions.json": "cd469e83365b0855a0aff1420debe9a30b23a47c18ae8ae32989d921e148364d",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_schema.json": "0af3175bcf44e84549d63aa2963cc266ea147c4147cf83b0f2a662c4de09bc81",
+    "docs/analysis/llm_lookup_representation_v2_20261117/review_packet.md": "4c4ae3cc7736c3682b5453d1a39b29e159fa23abb3ab5b56ffdadb36327d6e05",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_indexes.json": "c3af6e94a6c1de3d114404b4d2c5b7d1ffbea9a8de47db03fc13e93d3bd32e7c",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_manifest.json": "063293a275ebf8d5eb391c46670aec77f51c7e2ca86d59e5409997bc4b479917",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_manifest_v2_1.json": "d48507e259ac99b84e9c68c019ea7a00a364d254ecd3e4f1073ada4689b040a9",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_reconciliation.json": "c5f48dd9f39954729f8976b71abc32c8b4b8fce17d0fd927e0172a698c6111e1",
+    "docs/analysis/llm_lookup_representation_v2_20261117/source_snapshot.zip": "420d6f376c6a1c8d452be6cdd8b391e476084e69e210e210fd232c9160ac9948",
+    "docs/analysis/llm_lookup_representation_v2_20261117/source_snapshot_v2_1.zip": "2d615b2b85413ee14b3f4962310083e14d60b1db77f31e79052b2f4392b45cd8",
+    "docs/analysis/llm_lookup_representation_v2_20261117/subject_reconciliation.jsonl": "e52313dbb107a88d26677c8401174331cfe00dbbc0d72cebc6d5ed6778aff4dd",
+    "docs/analysis/llm_lookup_representation_v2_20261117/universe_contracts_v2.json": "837b274f8bb8f9e32622158d9257453fe8b8364e1e994c6c8df89ddbeaf0c34c",
+    "docs/analysis/llm_lookup_representation_v2_20261117/validation.json": "fa1de35ed748686f23ee643f0d56b30ad4a4a5bffcb036c59b5c3c15df66e3f8",
+    "docs/analysis/llm_lookup_representation_v2_20261117/manifest.json": "6a420ccd182b1c7a1df157da92d2e55932b497cab40325eebbbd5f931c788e90"
+  },
+  "source_snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+  "parent_snapshot_id": "dd0f63c4590c531d42837ba6cc641a9ccb7684d7a9d77fdf5a79876b0a79e6b2",
+  "representation_decisions": [
+    {
+      "family": "composition_binding_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "Ordered occurrence/value operands are tied to retained syntactic children, with source-derived arity including zero. Repeated semantic values preserve distinct source occurrences. Expansion debts must target the exact operator and actual expansion occurrences; coverage must include every expansion. Actual runtime expansion arity and semantic value membership remain open.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/composition_binding"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "0507341d4f1c27eb4137ddee7ca5d21d372d836179455e1d111d7ae3816abc6e"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "e995220cf73447e400e06f7bf9dff0e9c0004daf39d33623391c3e1a5a835bd9"
+    },
+    {
+      "family": "dependency_binding_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "Both directed endpoints admit retained declarations and factory Call sites, including supplemental source. Direction and source/version addresses participate in binding identity. Timing/configuration/condition/role sets are canonical and finite; transform paths use unique source occurrences with explicit LOOP_SITE mode. This establishes a static representation, not dependency dataflow truth.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/dependency_binding"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "f5225d4003e70663c6bd14e558eb533e4dda213e77f87e2e74f3d0928629a5eb"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "793a80302d5fe330b659da2540e69bed4d4afab301616cc0539d7b333248ab5f"
+    },
+    {
+      "family": "emitter_variant_binding_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "The representation is a static emitter-to-declared-pattern-class relation. Entry, match mode and terminal authority resolve from exact retained source fields. The isolated retained matcher and independent longest/exact oracle exercised all 27 quotient classes, including UNMATCHED. This finite codomain does not enumerate runtime strings or prove any emitter membership; unmatched behavior remains an error/open obligation.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/emitter_binding"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "60590162f9616a3e090c126de7f6fb2272ebb2d162c99d6aff445356aca41048"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "94cdb30129b5391750e41972dbf40ceec0fba896d6612029f17fb5d0447409ad"
+    },
+    {
+      "family": "policy_decision_binding_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "Typed policy and authority endpoints, registered source-anchored conclusion atoms, PERMIT/FORBID, and canonical condition/scope/authority sets remove arbitrary conclusion strings. Logical endpoints must exist. Acceptance and governing-policy entailment remain unassessed.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/policy_binding"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "67c8d8a1decb8e314e3a6dd4b1671803f3f4226eb05486c9fdd93d07d7a900c1"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "68ecf5abf7581a45ddad7a8a1200c12e1f4354a130ac41f26f5b2a77d24dcf33"
+    },
+    {
+      "family": "prose_atom_inventory",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "One typed subject, controlled predicate, typed object, polarity and source regions define a bounded candidate atom. Qualifiers form a finite DAG within the same sentence context. Parent-region containment, exact debt ownership and explicit implicit/context debt are checked. This is an atom schema; no prose atomization or qualifier-preservation completeness is established.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/atom"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "878a4e3702e766b6019cc4708c0837db6b2cac6ef66ec1cb5ae1d56673a05985"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "6d84bc731f35d00e8392e6a30a303360410be9eee44973ed664844bb32b64f43"
+    },
+    {
+      "family": "reader_interpretation_binding_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "Logical reader identity is separate from a source/config/snapshot-bound version. Declarations/factory sites and position/key/units/timing/activation are typed finite values; all set-valued roles are canonical. An unresolved slot requires debt with the exact logical reader plus retained schema-slot FIELD target. Runtime-instance coverage and interpretation meaning remain open.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/reader_binding"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "47b8afc068f04c22f5b53d93dbaa58c195c7454a9aaaa5db388349b1087a07ed"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "d5e267562202386ea81b5b4719d12afa29606a2ced01816184f542e85e4051b5"
+    },
+    {
+      "family": "requirement_binding_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "LKREQ document requirements are distinct from lookup-atom assessment obligations and have explicit crosswalks. The primary atom must belong to the declared sentence; symbols/identities/readers/evidence use checked typed identities and sets. Acceptance and implementation remain NOT_ASSESSED, so no design approval or executable proof transfers.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/requirement_binding"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "2daa0f17e161d917c976f792e0ea0e29d2cd614531e3a3c0650b8e4567116bfe"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "8a3e15617c3c8ba486dbba02d865b985fddbd2560bba1e068ad2a9787c43487b"
+    },
+    {
+      "family": "sentence_inventory",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "Line-based source units and source-bounded candidate sentence regions are separate. Multi-region context is explicit and canonical; implicit candidates require owning debt. REVIEWED requires a receipt, and the trusted receipt catalog is fixed empty. The representation admits candidates without treating source units, punctuation or arbitrary intervals as accepted sentence boundaries.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/sentence"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "a09caaed055f44cdb7c61430fc6873035f0e64ca47b24bd8792afb4e928f725f"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "aba04eae7140e29b969a62afab14ac20a481af7de7b4f0035320966aa4133dd7"
+    },
+    {
+      "family": "term_provenance_set",
+      "decision": "APPROVE",
+      "representation_admissibility_decision": "APPROVE",
+      "semantic_completeness_decision": "DEFER",
+      "reason": "Sentence/atom ownership, term-region containment, closed roles/tiers, EXT-LKP namespace and distinct version states are defined. Cited debts must own the same atom/sentence and precisely cover the declared term regions; Direction cannot borrow last-selector debt. The external registry is empty and accepted receipt states are blocked. These schemas do not establish external meanings, term mappings or payment proof.",
+      "scope": {
+        "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+        "profile_revision": "2.1",
+        "admission": "JSON Schema plus the CURRENT pinned normative source/FK/cardinality/identity/receipt validators in generation.md. Schema-only validation is insufficient.",
+        "meaning": "Synthetic UNASSESSED structural records only; no factual or executable binding certified."
+      },
+      "evidence": [
+        {
+          "artifact": "representation_schema.json",
+          "pointer": "/$defs/term_provenance"
+        },
+        {
+          "artifact": "representation_contract.md",
+          "section": "CORRECTED 2026-11-17 — pre-admission profile revision 2.1"
+        },
+        {
+          "artifact": "generation.md",
+          "reference": "isolated validate_records and source-resolution definitions; final reviewer regressions below"
+        },
+        {
+          "artifact": "representation_decisions.json",
+          "prior_decision_sha256": "eebff8275f0bdf37783583ddbcee0405c910afd0a3d4749101d4f71af9d54781"
+        }
+      ],
+      "smallest_remaining_representation_fixes": [],
+      "decision_sha256": "1ef3136a1b1d7da2358281d2d07c669de72d8cd8595602e3b6dfd18bffe9daca"
+    }
+  ],
+  "snapshot_retention_decision": {
+    "decision": "APPROVE",
+    "reason": "The retained parent and selected child archives, every entry hash/length, canonical tree IDs and parser profile were independently verified. Exactly three profile paths differ; all runtime/history bytes are inherited byte-for-byte from the retained parent. The selector agrees with the selected seal ID/archive/hash. Archive-only source resolution supports reproducible static addressing.",
+    "scope": "Content-addressed declared composite source tree and retained-parent profile overlay. No claim of OS-atomic capture, WORM filesystem protection, historical double-collection observation, current live parity or production state. Capture attempts are author-recorded metadata; retained bytes and their replay were independently checked.",
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "archive": "source_snapshot_v2_1.zip",
+    "archive_sha256": "2d615b2b85413ee14b3f4962310083e14d60b1db77f31e79052b2f4392b45cd8",
+    "parent_snapshot_id": "dd0f63c4590c531d42837ba6cc641a9ccb7684d7a9d77fdf5a79876b0a79e6b2",
+    "parent_archive_sha256": "420d6f376c6a1c8d452be6cdd8b391e476084e69e210e210fd232c9160ac9948",
+    "evidence": [
+      "Independent full parent+child archive replay and actual parser fingerprints",
+      "All 4,317 entries and both canonical tree IDs reconciled",
+      "Active selector/seal corruption control",
+      "Exactly contract/schema/decision descriptor changed in overlay"
+    ],
+    "decision_sha256": "ce39653b26241a116d925cb1071d585b0a44b4d618830fcc06aaa5c6d3a0f2b3"
+  },
+  "snapshot_reconciliation_decision": {
+    "decision": "APPROVE",
+    "reason": "All original subject IDs, original-context hashes, kind-specific source declarations/records or context paths, current retained locators and observed-record hashes were independently rebuilt and matched. All 74,258 collection rows bind the correct structural reconciliation row. The ten scope gaps remain inventory contexts, not closed source declarations.",
+    "scope": "Structural reconciliation only: 11,254 declaration/context-path resolutions plus ten inventory gaps. PRESENT_STRUCTURAL_ONLY does not assert semantic identity, freshness of historical meaning, acceptance, executable equivalence or truth. Unretained old source bytes remain unavailable.",
+    "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+    "subjects": 11264,
+    "present_structural_only": 11254,
+    "inventory_context_only": 10,
+    "old_verified_evidence_transferred": false,
+    "old_epoch_changes": [
+      {
+        "disposition": "NEW_SOURCE_EPOCH_OLD_PROOFS_NOT_TRANSFERRED",
+        "path": "src/retrieval/config.py",
+        "previous_sha256": "a55504160fd1e15ff1d936467b3967dabf9dd576d44fca6a51d47ad070acce57",
+        "prior_bytes_retained": false,
+        "snapshot_sha256": "86e11528e8315505ca853a2285015ff41c577947ed788fd9801b68d8080bc671"
+      },
+      {
+        "disposition": "NEW_SOURCE_EPOCH_OLD_PROOFS_NOT_TRANSFERRED",
+        "path": "tests/flow_review/test_frc_401.py",
+        "previous_sha256": "83b8783c4d9681c2b7a714ab890a74a51dbf626e3e89ea632c3c898964c8cc38",
+        "prior_bytes_retained": false,
+        "snapshot_sha256": "8e08f6c9b4b6d2a7a6cf9a1d4d45e6091d2f41433b91b22290541016067b0b95"
+      }
+    ],
+    "evidence": [
+      "Independent source-kind reconstruction of every subject row",
+      "Exact original-context/source/observed-value hashes",
+      "Explicit two-file new-epoch reconciliation",
+      "Retained historical manifests and original inventory"
+    ],
+    "decision_sha256": "c5b240377ef38ffa7c5e5792f01305cd3c8b951249530354775874dfaa524682"
+  },
+  "obligation_retention_decision": {
+    "decision": "APPROVE",
+    "reason": "Exact original collection IDs, subjects and family assignments were retained; all collection rows remain REQUIRED, NOT_ASSESSED, PENDING completeness and counts_as_closed=false. All 130,285 effective assessment IDs remain retained. REQUIRED is the obligation disposition, not proof that a proposed semantic or executable relation exists.",
+    "scope": "Original obligation retention and structural linkage. No N/A exceptions, denominator shrink, semantic score or denominator freeze. Existing ten original scope gaps remain open.",
+    "collections": 74258,
+    "assessment_ids": 130285,
+    "applicability": "REQUIRED",
+    "semantic_membership": "NOT_ASSESSED",
+    "denominator_status": "NOT_FROZEN",
+    "evidence": [
+      "Exact archive-only collection/assessment-ID census",
+      "Independent dropped-collection, false-N/A and fabricated-VERIFIED controls",
+      "Exact collection-to-subject reconciliation hashes"
+    ],
+    "decision_sha256": "360a4513b3508de42340c1ac2f93330ac63256a8d3c0192bda22ff11c2134c6d"
+  },
+  "readiness_to_seek_semantic_completeness_review": {
+    "decision": "APPROVE",
+    "reason": "The nine specified representation decisions and immutable-source/structural-reconciliation prerequisites are resolved within this pinned profile. A separate semantic-completeness review may now be sought against explicit actual member inventories and evidence. This approval is permission to enter that separate review stage, not a positive semantic-completeness conclusion or denominator-release decision.",
+    "scope": "Readiness of the requested structural prerequisites only. The current synthetic fixture packet cannot support positive completeness approval. All actual semantic membership, segmentation, external vocabulary, dynamic coverage and proof obligations remain to be supplied.",
+    "smallest_remaining_structural_fixes": [],
+    "remaining_requirements_for_positive_completeness": [
+      "Enumerate and reconcile actual required members for every original family/context, including omitted or failed/open members.",
+      "Establish accepted sentence/atom boundaries, full qualifiers, implicit/non-contiguous meaning and accepted authority bindings.",
+      "Provide source-bound semantic membership, dynamic/reader/config coverage and omission controls.",
+      "Reconcile all original scope gaps and unavailable historical-source limits.",
+      "Register and independently review any nonempty receipt issuer/admission profile before relying on REVIEWED, PAID, identity continuation or accepted-external receipts.",
+      "Supply external definitions and internal mappings; the empty external registry establishes no absence of external obligations."
+    ],
+    "decision_sha256": "6478494573e8bd0cd8b42180381e7be7037bb8b5cead2a9ecdb5e35d8d048c4c"
+  },
+  "semantic_completeness_decision": {
+    "decision": "DEFER",
+    "reason": "No actual family semantic member inventories, accepted segmentation or domain-specific completeness/equivalence proofs were established by this structural review. All fixture records remain UNASSESSED.",
+    "scope": "All full required semantic sets, executable equivalence, actual runtime behavior and response TRUTH.",
+    "denominator_status": "NOT_FROZEN",
+    "lookup_closure": "UNMEASURED",
+    "decision_sha256": "23ea2bdd83b247c49de490de7ab16e12eaa864d6d6e62e3410fc0121ca90285b"
+  },
+  "independent_checks": {
+    "final_reviewer_probe_count": 31,
+    "final_reviewer_negative_count": 28,
+    "final_reviewer_positive_count": 3,
+    "negative_results": {
+      "repeated_dependency_binding_timing": "REJECTED_AS_EXPECTED",
+      "repeated_reader_binding_units": "REJECTED_AS_EXPECTED",
+      "repeated_reader_binding_timing": "REJECTED_AS_EXPECTED",
+      "repeated_reader_binding_activation": "REJECTED_AS_EXPECTED",
+      "leading_zero_pointer_alias": "REJECTED_AS_EXPECTED",
+      "unregistered_reader": "REJECTED_AS_EXPECTED",
+      "source_hash_tamper": "REJECTED_AS_EXPECTED",
+      "unsupported_endpoint": "REJECTED_AS_EXPECTED",
+      "namespace_conflation": "REJECTED_AS_EXPECTED",
+      "qualifier_cycle": "REJECTED_AS_EXPECTED",
+      "fabricated_boundary": "REJECTED_AS_EXPECTED",
+      "fabricated_payment": "REJECTED_AS_EXPECTED",
+      "fabricated_user_tier": "REJECTED_AS_EXPECTED",
+      "version_content_duplication": "REJECTED_AS_EXPECTED",
+      "term_provenance_sentence_atom_owner_mismatch": "REJECTED_AS_EXPECTED",
+      "debt_sentence_atom_owner_mismatch": "REJECTED_AS_EXPECTED",
+      "document_requirement_sentence_atom_owner_mismatch": "REJECTED_AS_EXPECTED",
+      "atom_region_escape": "REJECTED_AS_EXPECTED",
+      "term_provenance_region_escape": "REJECTED_AS_EXPECTED",
+      "unrelated_debt_for_reader_quantity": "REJECTED_AS_EXPECTED",
+      "direction_term_cites_last_selector_debt": "REJECTED_AS_EXPECTED",
+      "implicit_sentence_cites_other_sentence_debt": "REJECTED_AS_EXPECTED",
+      "atom_cites_other_atom_debt": "REJECTED_AS_EXPECTED",
+      "starred_expansion_cites_unrelated_direction_debt": "REJECTED_AS_EXPECTED",
+      "invented_decoded_value_hash": "REJECTED_AS_EXPECTED",
+      "runtime_string_promoted_to_pattern_class": "REJECTED_AS_EXPECTED",
+      "expanded_call_without_debt": "REJECTED_AS_EXPECTED",
+      "duplicate_operand_occurrence": "REJECTED_AS_EXPECTED"
+    },
+    "positive_results": {
+      "input_order_independent_version_validation": "ACCEPTED_AS_EXPECTED",
+      "zero_source_arity": "ACCEPTED_AS_EXPECTED",
+      "repeated_semantic_operand_distinct_source_occurrences": "ACCEPTED_AS_EXPECTED"
+    },
+    "author_positive_variants_independently_executed": [
+      "zero_argument_call",
+      "empty_source_list",
+      "exact_reader_slot_owned_debt",
+      "noncontiguous_declared_context",
+      "exact_operator_and_expansion_owned_debt"
+    ],
+    "author_base_records_independently_validated": 17,
+    "additional_independent_structural_controls": {
+      "dropped_collection": "REJECTED_AS_EXPECTED",
+      "false_na": "REJECTED_AS_EXPECTED",
+      "carrier_to_verified_promotion": "REJECTED_AS_EXPECTED",
+      "archive_byte_corruption": "REJECTED_AS_EXPECTED",
+      "dropped_snapshot_entry": "REJECTED_AS_EXPECTED",
+      "selector_seal_mismatch": "REJECTED_AS_EXPECTED",
+      "changed_original_context": "REJECTED_AS_EXPECTED"
+    },
+    "executed_primary_source_scope": "Only isolated pure retained matcher and selected read-only normative AST definitions. No whole generation recipe, repository runtime import, benchmark or backtest was executed.",
+    "normative_validator_method": "Extracted selected FunctionDef/ClassDef nodes from the first generation.md Python block, initialized archive-only globals and an empty trusted receipt catalog, validated the fixtures/positive variants, then tested independently authored mutations. Dependent IDs were reminted for ownership cases to prevent rejection resting only on stale hashes.",
+    "archive_method": "Separately implemented ZIP/tree/entry/profile checks and full archive-only AST/declaration/subject/collection reconstruction; generator validation.json was not trusted as proof.",
+    "archive_audit_script_sha256": "d24fb329405c13ffac575c9d674ec029339d2539a2ca4eea54d54a059a9dc03e",
+    "final_probe_script_sha256": "e2f5419d44e15a4653a6e5866f5b88329f6744b3e5af20c665531b4b654ac36e",
+    "final_metadata_controls_script_sha256": "5a4b6ef2e14d7383974ea6c6f799368279a5536e29a8c2a2c29f962403fe8beb",
+    "archive_replay": {
+      "parent_and_child_all_entries_verified": true,
+      "retained_files": 4317,
+      "active_archive_bytes": 68231521,
+      "active_uncompressed_bytes": 450913940,
+      "python_files": 2534,
+      "ast_nodes": 3092271,
+      "declarations": 22833,
+      "subjects": 11264,
+      "collections": 74258,
+      "assessment_ids": 130285,
+      "matcher_witnesses": 184,
+      "matcher_classes_exercised": 27,
+      "matcher_codomain_upper_bound": 27,
+      "parser_profile": {
+        "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+        "implementation": "cpython",
+        "executable_sha256": "9f91cee2e1b13d9779ab252507aeee120c379e2543ffe85f63cad129b58ba230",
+        "ast_module_sha256": "b515c23dbbc459329d3b802a3aac742cc456d7472e66f7ed6e9dc97e40596d7d",
+        "pyyaml": "6.0.3",
+        "jsonschema": "4.26.0",
+        "ast_grammar_sha256": "e42e0478c82e7d8135a61321fdf8ccb8c575f04f6ea0b7cfb5d7e2b32377d179"
+      },
+      "live_source_fallback": false
+    },
+    "limits": "Local mutations and source-level finite-encoding arguments establish this scoped structural admission review. They do not establish unrestricted validator soundness, actual trading bindings, semantic completeness or general receipt authenticity/Phi admission correctness."
+  },
+  "review_findings_and_repairs": [
+    {
+      "finding": "Unbounded repetition in dependency timing and reader units/timing/activation",
+      "resolution": "Canonical duplicate-free finite set/value-set checks; independently retested rejected."
+    },
+    {
+      "finding": "Zero-arity source operators rejected by minItems=1",
+      "resolution": "Immutable child profile changes operand_ids.minItems to zero; zero Call and empty List positives independently passed."
+    },
+    {
+      "finding": "Term/debt/document requirement sentence/atom mismatch and escaped atom/term context",
+      "resolution": "Exact owner FKs and declared-region containment; independently retested after identity remint."
+    },
+    {
+      "finding": "Unresolved reader quantity borrowed unrelated debt",
+      "resolution": "Exact logical reader plus retained schema-slot FIELD remedy targets; wrong debt rejected and owned-slot positive passed."
+    },
+    {
+      "finding": "Direction term borrowed last-selector debt; implicit sentence and atom borrowed foreign-owner debt",
+      "resolution": "Exact owning sentence/atom and declared term coverage; all three independent regressions rejected."
+    },
+    {
+      "finding": "Starred expansion borrowed unrelated debt",
+      "resolution": "Exact operator plus actual expansion-occurrence debt ownership and complete expanded-occurrence coverage; unrelated/no-debt cases rejected and exact owned-expansion positive independently passed."
+    }
+  ],
+  "source_evidence": [
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "docs/governance/llm_lookup_assertion_classes.json",
+      "sha256": "9d30fbf652ba3d7ab3ad2f1a49ab4074a05e6a46641d60df226d2e669d412790"
+    },
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "configs/formulas/terminal_reason_map.yaml",
+      "sha256": "9a8a34eace5b778a0442ef73dcf3fd00e4d6b0e8cdd08d2dacc3a4938b39130b"
+    },
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "src/semantics/registry.py",
+      "sha256": "e38c2be02683fbc6ccfd8ccb50ddb1454479739ea1c34afdf934e8cbccae88ca"
+    },
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "docs/analysis/llm_lookup_inventory_20261117/universe.jsonl",
+      "sha256": "e27ab81347ffc3aab873477e35efd9c605f99ee4b7a62d96c117535919dc7c80"
+    },
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "docs/analysis/llm_lookup_expansion_20261117/set_requirements.jsonl",
+      "sha256": "d116f106b392c58a1a1443caec7c13891d7092acc8e24fed5a3fb835cd632556"
+    },
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "docs/analysis/llm_lookup_expansion_20261117/amended_rules.json",
+      "sha256": "9e82e8ef16470d044a51b7a4f445579612a010e696a741d66201d7a6e460c503"
+    },
+    {
+      "snapshot_id": "1b1c70e72c15dffcda17c66f890435093a3637bb15e822bdae10ff2ef2e772d6",
+      "path": "docs/analysis/llm_lookup_representation_v2_20261117/representation_schema.json",
+      "sha256": "0af3175bcf44e84549d63aa2963cc266ea147c4147cf83b0f2a662c4de09bc81"
+    }
+  ],
+  "review_scope_and_limits": [
+    "Approval applies to nine finite typed structural representations under the exact active immutable snapshot, parser profile, JSON Schema AND pinned normative validators.",
+    "The other 39 families receive no inherited v1 proof: their static source basis was replayed under the active retained epoch, while actual memberships and full semantic completeness remain unassessed.",
+    "All 17 base fixtures and five variants are synthetic structural conformance examples, not asserted trading facts or actual complete family inventories.",
+    "Source units and candidate regions are not accepted sentences or factual atoms. The trusted receipt catalog is fixed empty and no paid/reviewed/accepted-external or identity-continuation receipt is admitted.",
+    "Type-only entries manually injected into a future receipt catalog would not establish trustworthy admission. General issuer/authenticity/Phi scope verification requires a separate reviewed profile; current empty-table controls prove blocking only.",
+    "A snapshot is a declared composite tree. No OS-atomic, current live-worktree, production or semantic-history parity is claimed. Old unretained versions are not retroactively recovered.",
+    "Structural reconciliation transfers no semantic or executable evidence. Historical status, missing evidence, empty projections and external-profile absence do not remove obligations.",
+    "No atom was marked verified, no N/A exception granted, no denominator reduced or frozen, and lookup closure remains UNMEASURED. Parent owns the consolidated mandatory session log."
+  ],
+  "remaining_representation_blockers": [],
+  "summary": {
+    "representation_approvals": 9,
+    "representation_deferrals": 0,
+    "snapshot_retention": "APPROVE",
+    "structural_reconciliation": "APPROVE",
+    "obligation_retention": "APPROVE",
+    "readiness_to_seek_separate_semantic_review": "APPROVE",
+    "semantic_completeness": "DEFER",
+    "collections_retained": 74258,
+    "assessment_ids_retained": 130285,
+    "semantic_membership": "NOT_ASSESSED",
+    "denominator_status": "NOT_FROZEN",
+    "lookup_closure": "UNMEASURED"
+  },
+  "decision_hash_specification": "SHA256 of UTF-8 json.dumps(decision_without_decision_sha256,sort_keys=True,ensure_ascii=False). review_sha256 uses the same canonical serialization excluding review_sha256.",
+  "review_sha256": "e4d1288d6f80d75850d05c13aff4f2f1a84afe9b545ce11b114120b7f1c4f7f4"
+}

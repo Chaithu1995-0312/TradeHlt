@@ -1,0 +1,18 @@
+{
+  "allowed_statuses": [
+    "PROPOSED",
+    "ACCEPTED"
+  ],
+  "entries": {},
+  "entry_requirements": [
+    "id",
+    "term",
+    "definition",
+    "source_authorities",
+    "status",
+    "independent_acceptance_receipt"
+  ],
+  "namespace": "EXT-LKP-[A-Z0-9_]+",
+  "policy": "Empty registry is an open external-meaning obligation. No external binding can be asserted accepted until a checked accepted entry exists.",
+  "schema": "lookup-external-vocabulary/v1"
+}

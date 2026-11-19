@@ -1,0 +1,2917 @@
+{
+  "schema": "lookup-universe-contracts/v1",
+  "authority": "Documentation-owned candidate universe declarations, not runtime/concept registration.",
+  "denominator_policy": "No original obligation removed or marked closed. No carrier count is a response-TRUTH or lookup denominator.",
+  "source_scope": "Finite carrier completeness and required semantic-set completeness are different decisions.",
+  "full_semantic_set_finiteness": "NOT_ESTABLISHED merely by a finite source carrier.",
+  "families": [
+    {
+      "family": "affected_assertion_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 98,
+      "original_unresolved": 98,
+      "original_status_counts": {
+        "UNRESOLVED": 98
+      },
+      "carrier_domain_refs": [
+        "requirements"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 130285,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 5178639034404197184691517440,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 130285,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A required assertion actually depends on the divergence, with a traced reader/meaning dependency.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Trace divergence-to-reader-to-assertion relations; no name match suffices.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "affected_decision_set",
+      "class_id": "LA-POLICY",
+      "total_collections": 1659,
+      "original_unresolved": 1659,
+      "original_status_counts": {
+        "UNRESOLVED": 1659
+      },
+      "carrier_domain_refs": [
+        "decision_sites",
+        "requirements"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "decision_sites",
+          "requirements"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 191979,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 7630885698168502677360347136,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(decision_sites,requirements); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 191979,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A decision is governed by the exact full config path and branch condition.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve config path/alias/dataflow to each decision and preserve inactive branches.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "boundary_set",
+      "class_id": "LA-POLICY",
+      "total_collections": 569,
+      "original_unresolved": 568,
+      "original_status_counts": {
+        "UNRESOLVED": 568,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093145106,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774647227834826286768341692821504,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093145106,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "An accepted boundary states scope, trigger, authority and reader.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Atomize policy statements and reconcile acceptance/reader scope.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "caller_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 7293,
+      "original_unresolved": 4377,
+      "original_status_counts": {
+        "CANDIDATE_MEMBERS_EXPANDED": 2916,
+        "UNRESOLVED": 4377
+      },
+      "carrier_domain_refs": [
+        "call_sites",
+        "source_symbols"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "call_sites",
+          "source_symbols"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 193417,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 7688044104212738280473417728,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(call_sites,source_symbols); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 193417,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The call site can invoke the subject under an explicitly scoped execution context.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve lexical/import/attribute/dynamic binding; runtime multiplicity requires abstraction.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "comparison_rule_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 79,
+      "original_unresolved": 79,
+      "original_status_counts": {
+        "UNRESOLVED": 79
+      },
+      "carrier_domain_refs": [
+        "comparison_sites",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "comparison_sites",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 112334,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 4465112923903450792839827456,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(comparison_sites,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 112334,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A comparison consumes this quantity with compatible operand units and timing.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve operands and direction/absence/threshold interpretation.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "composed_claim_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 79,
+      "original_unresolved": 79,
+      "original_status_counts": {
+        "UNRESOLVED": 79
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093209373,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774649782354493355537121433925632,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093209373,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The assertion is a documented composition of this quantity and accepted meanings.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Register composed assertion identities and verify the composition.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "composition_binding_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 96,
+      "original_unresolved": 96,
+      "original_status_counts": {
+        "UNRESOLVED": 96
+      },
+      "carrier_domain_refs": [
+        "expression_sites",
+        "identity_subjects",
+        "requirements"
+      ],
+      "member_roles": [
+        "operator",
+        "operand_ids",
+        "selector",
+        "threshold_quantity",
+        "result_claim",
+        "condition",
+        "domain",
+        "evidence_id"
+      ],
+      "member_role_carriers": {
+        "operator": [
+          "expression_sites",
+          "registry_fields"
+        ],
+        "operand_ids": [
+          "expression_sites",
+          "identity_subjects"
+        ],
+        "selector": [
+          "decision_sites",
+          "expression_sites",
+          "registry_fields"
+        ],
+        "threshold_quantity": [
+          "identity_subjects",
+          "config_leaves",
+          "expression_sites"
+        ],
+        "result_claim": [
+          "requirements",
+          "text_spans"
+        ],
+        "condition": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ],
+        "domain": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "evidence_id": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "operator": 1732351,
+        "operand_ids": 1667014,
+        "selector": 1794045,
+        "threshold_quantity": 1668673,
+        "result_claim": 7592093209373,
+        "condition": 7592093206800,
+        "domain": 7592093145106,
+        "evidence_id": 464801
+      },
+      "complete_tuple_capacity": 1758455382504433077839136869228339257780670974236832514039122244616000,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(expression_sites,identity_subjects,requirements); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 1797299,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The operator, operands, selector, threshold and result claim form this exact binding.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Establish typed roles; do not form a cross-product as asserted members.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "configuration_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 7435,
+      "original_unresolved": 5367,
+      "original_status_counts": {
+        "UNRESOLVED": 5367,
+        "CANDIDATE_MEMBERS_EXPANDED": 2068
+      },
+      "carrier_domain_refs": [
+        "config_leaves",
+        "registry_fields",
+        "expression_sites"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "config_leaves",
+          "registry_fields",
+          "expression_sites"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 1734010,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 68924372506790666310219427840,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(config_leaves,registry_fields,expression_sites); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 1734010,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The complete config path or declared parameter actually influences the subject.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve full paths, aliases, defaults and transformations; config variants remain explicit.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "conflict_set",
+      "class_id": "LA-AUTHORITY",
+      "total_collections": 569,
+      "original_unresolved": 568,
+      "original_status_counts": {
+        "UNRESOLVED": 568,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093275391,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774652406473860690965526384338944,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093275391,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "Two source assertions have overlapping scope and incompatible meanings/status.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile both authorities and their scope before classifying conflict.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "consumer_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 2340,
+      "original_unresolved": 2187,
+      "original_status_counts": {
+        "UNRESOLVED": 2187,
+        "CANDIDATE_MEMBERS_EXPANDED": 153
+      },
+      "carrier_domain_refs": [
+        "ast_nodes",
+        "identity_subjects",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "ast_nodes",
+          "identity_subjects",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3158970,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 125564457539331671186437140480,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(ast_nodes,identity_subjects,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3158970,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A source reader actually consumes the subject quantity or representation.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Prove dataflow/activation/interpretation and account for generated/external readers.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "dependency_binding_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 7391,
+      "original_unresolved": 7391,
+      "original_status_counts": {
+        "UNRESOLVED": 7391
+      },
+      "carrier_domain_refs": [
+        "ast_nodes",
+        "source_symbols",
+        "config_leaves"
+      ],
+      "member_roles": [
+        "edge_id",
+        "source_symbol",
+        "target_symbol",
+        "role",
+        "transform",
+        "timing",
+        "configuration",
+        "condition"
+      ],
+      "member_role_carriers": {
+        "edge_id": [
+          "requirements",
+          "ast_nodes",
+          "registry_fields"
+        ],
+        "source_symbol": [
+          "source_symbols",
+          "ast_nodes"
+        ],
+        "target_symbol": [
+          "source_symbols",
+          "identity_subjects"
+        ],
+        "role": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "transform": [
+          "expression_sites",
+          "registry_fields"
+        ],
+        "timing": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "configuration": [
+          "config_leaves",
+          "registry_fields"
+        ],
+        "condition": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "edge_id": 3288574,
+        "source_symbol": 3099564,
+        "target_symbol": 7974,
+        "role": 7592093145106,
+        "transform": 1732351,
+        "timing": 7592093145106,
+        "configuration": 67677,
+        "condition": 7592093206800
+      },
+      "complete_tuple_capacity": 4170095826588378515389084274960311794209160901867811206208945894400,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(ast_nodes,source_symbols,config_leaves); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3101223,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The source-target role/transform/timing/configuration dependency is real.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve dependency edges and conditional availability without homonym inference.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "design_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 8527,
+      "original_unresolved": 7840,
+      "original_status_counts": {
+        "UNRESOLVED": 7840,
+        "CANDIDATE_MEMBERS_EXPANDED": 687
+      },
+      "carrier_domain_refs": [
+        "design_documents",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "design_documents",
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093145669,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774647250213256469594937348356096,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(design_documents,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093145669,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The design is accepted and explicitly governs this subject.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile design acceptance, version, supersession and symbol-specific binding.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "divergence_set",
+      "class_id": "LA-DEBT",
+      "total_collections": 69,
+      "original_unresolved": 0,
+      "original_status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 46,
+        "EMPTY_DECLARED_PROJECTION": 23
+      },
+      "carrier_domain_refs": [
+        "divergences",
+        "registry_fields",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "divergences",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093145204,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774647231730183583246150528065536,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(divergences,registry_fields,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093145204,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A declared or newly evidenced difference applies to the concept in a stated scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Declared-list enumeration does not prove absence of unrecorded differences.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "dynamic_surface_inventory",
+      "class_id": "LA-COVERAGE",
+      "total_collections": 803,
+      "original_unresolved": 803,
+      "original_status_counts": {
+        "UNRESOLVED": 803
+      },
+      "carrier_domain_refs": [
+        "ast_nodes",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "ast_nodes",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3158289,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 125537388780975534576061618176,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(ast_nodes,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3158289,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The site declares or generates a reader/producer surface under a named abstraction.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Define a finite quotient for generated/runtime objects and prove its coverage.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "emitter_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 26,
+      "original_unresolved": 26,
+      "original_status_counts": {
+        "UNRESOLVED": 26
+      },
+      "carrier_domain_refs": [
+        "call_sites",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "call_sites",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 252142,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 10022277341311302809552048128,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(call_sites,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 252142,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The emitting call/branch produces a reason in this declared terminal pattern.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve reason expression, context and longest-match classification.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "emitter_variant_binding_set",
+      "class_id": "LA-COVERAGE",
+      "total_collections": 26,
+      "original_unresolved": 26,
+      "original_status_counts": {
+        "UNRESOLVED": 26
+      },
+      "carrier_domain_refs": [
+        "call_sites",
+        "terminal_patterns",
+        "decision_sites"
+      ],
+      "member_roles": [
+        "emitter_symbol",
+        "branch",
+        "reason_pattern",
+        "match_mode",
+        "terminal_authority",
+        "condition",
+        "scope"
+      ],
+      "member_role_carriers": {
+        "emitter_symbol": [
+          "source_symbols",
+          "call_sites"
+        ],
+        "branch": [
+          "decision_sites"
+        ],
+        "reason_pattern": [
+          "terminal_patterns"
+        ],
+        "match_mode": [
+          "registry_fields"
+        ],
+        "terminal_authority": [
+          "registry_fields"
+        ],
+        "condition": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "emitter_symbol": 193417,
+        "branch": 61694,
+        "reason_pattern": 26,
+        "match_mode": 66018,
+        "terminal_authority": 66018,
+        "condition": 7592093206800,
+        "scope": 7592093145106
+      },
+      "complete_tuple_capacity": 77939695646170230708127577760007385878558041600,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(call_sites,terminal_patterns,decision_sites); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 247844,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The branch/reason-pattern/terminal-authority binding is exact.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Prove runtime reason expression belongs to the declared pattern class.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "entry_rule_set",
+      "class_id": "LA-DEFINITION",
+      "total_collections": 17,
+      "original_unresolved": 17,
+      "original_status_counts": {
+        "UNRESOLVED": 17
+      },
+      "carrier_domain_refs": [
+        "decision_sites",
+        "registry_fields",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093206800,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774649680081490051073834361651200,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(decision_sites,registry_fields,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093206800,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "An accepted condition is part of this strategy entry rule.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile strategy identity/activation and atomize combined conditions.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "evidence_gap_set",
+      "class_id": "LA-DEBT",
+      "total_collections": 675,
+      "original_unresolved": 675,
+      "original_status_counts": {
+        "UNRESOLVED": 675
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "checks",
+        "scope_gaps"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "checks",
+          "scope_gaps"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 130300,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 5179235262561821339105075200,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,checks,scope_gaps); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 130300,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A specific required check or named scope obligation lacks admissible evidence.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Assess evidence sufficiency per requirement; absence of a file alone is insufficient.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "executed_evidence_set",
+      "class_id": "LA-EVIDENCE",
+      "total_collections": 669,
+      "original_unresolved": 669,
+      "original_status_counts": {
+        "UNRESOLVED": 669
+      },
+      "carrier_domain_refs": [
+        "proof_record_files",
+        "proof_record_lines",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 464801,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 18475162926124306371737360384,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(proof_record_files,proof_record_lines,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 464801,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A source/hash/scope-bound proof or test execution supports this exact assertion.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Validate execution, input/source hashes, scope, negative controls and result.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "forbidden_conclusion_set",
+      "class_id": "LA-POLICY",
+      "total_collections": 1685,
+      "original_unresolved": 1685,
+      "original_status_counts": {
+        "UNRESOLVED": 1685
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093275391,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774652406473860690965526384338944,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093275391,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "An accepted policy forbids this registered conclusion in a stated scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Register the admissible conclusion language and policy boundaries; arbitrary prose is not bounded here.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "input_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 7310,
+      "original_unresolved": 756,
+      "original_status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 6072,
+        "EMPTY_DECLARED_PROJECTION": 282,
+        "UNRESOLVED": 756,
+        "CANDIDATE_MEMBERS_EXPANDED": 200
+      },
+      "carrier_domain_refs": [
+        "signature_inputs",
+        "ast_nodes",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "signature_inputs",
+          "ast_nodes",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3191258,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 126847858522889584366767337472,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(signature_inputs,ast_nodes,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3191258,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "An explicit/implicit dependency supplies an input to the subject under scoped semantics.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Account for signatures, globals, closure/state, external inputs and availability.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "interpretation_contract_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 79,
+      "original_unresolved": 79,
+      "original_status_counts": {
+        "UNRESOLVED": 79
+      },
+      "carrier_domain_refs": [
+        "identity_subjects",
+        "registry_fields",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "identity_subjects",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093145787,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774647254903584642904952068343808,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(identity_subjects,registry_fields,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093145787,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A reader/version has an accepted interpretation of this quantity.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile versioned reader meaning, units, timing and transformations.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "loader_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 1659,
+      "original_unresolved": 1659,
+      "original_status_counts": {
+        "UNRESOLVED": 1659
+      },
+      "carrier_domain_refs": [
+        "source_symbols",
+        "call_sites",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "source_symbols",
+          "call_sites",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 259435,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 10312163471548166685423831040,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(source_symbols,call_sites,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 259435,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A loader resolves this exact config path and activation branch.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Trace loader/factory/default/override chains from the canonical config loader.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "open_debt_set",
+      "class_id": "LA-DEBT",
+      "total_collections": 98,
+      "original_unresolved": 96,
+      "original_status_counts": {
+        "UNRESOLVED": 96,
+        "CANDIDATE_MEMBERS_EXPANDED": 2
+      },
+      "carrier_domain_refs": [
+        "divergences",
+        "requirements",
+        "checks",
+        "scope_gaps"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "divergences",
+          "requirements",
+          "checks",
+          "scope_gaps"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 130398,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 5183130619858299147940319232,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(divergences,requirements,checks,scope_gaps); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 130398,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A named unresolved obligation remains open with an affected assertion and remedy.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile debt status, settlement evidence and hidden/free-text debt statements.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "outcome_claim_set",
+      "class_id": "LA-DEFINITION",
+      "total_collections": 17,
+      "original_unresolved": 17,
+      "original_status_counts": {
+        "UNRESOLVED": 17
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093275391,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774652406473860690965526384338944,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093275391,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The strategy outcome assertion is explicitly stated with walk/basis/cost/scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Separate label, outcome and promotion/approval meanings.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "output_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 7293,
+      "original_unresolved": 0,
+      "original_status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 5463,
+        "EMPTY_DECLARED_PROJECTION": 1830
+      },
+      "carrier_domain_refs": [
+        "explicit_outputs",
+        "ast_nodes",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "explicit_outputs",
+          "ast_nodes",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3175252,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 126211643330160769997206970368,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(explicit_outputs,ast_nodes,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3175252,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This explicit/implicit result or effect is an output of the subject under scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Include implicit returns, mutations, exceptions, side effects and generated outputs.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "parameter_set",
+      "class_id": "LA-DOMAIN",
+      "total_collections": 789,
+      "original_unresolved": 633,
+      "original_status_counts": {
+        "DECLARED_PROJECTION_ENUMERATED": 127,
+        "EMPTY_DECLARED_PROJECTION": 29,
+        "UNRESOLVED": 633
+      },
+      "carrier_domain_refs": [
+        "signature_inputs",
+        "registry_fields",
+        "config_leaves"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "signature_inputs",
+          "registry_fields",
+          "config_leaves"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 100646,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 4000531943482709673795620864,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(signature_inputs,registry_fields,config_leaves); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 100646,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "A declared or implementation parameter affects subject identity or computation.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Bind canonical implementation signatures/config references and identity-bearing roles.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "permitted_conclusion_set",
+      "class_id": "LA-POLICY",
+      "total_collections": 1659,
+      "original_unresolved": 1659,
+      "original_status_counts": {
+        "UNRESOLVED": 1659
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093275391,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774652406473860690965526384338944,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093275391,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "An accepted policy permits this registered conclusion in a stated scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Register the bounded conclusion language and prove policy entailment.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "policy_decision_binding_set",
+      "class_id": "LA-POLICY",
+      "total_collections": 1659,
+      "original_unresolved": 1659,
+      "original_status_counts": {
+        "UNRESOLVED": 1659
+      },
+      "carrier_domain_refs": [
+        "decision_sites",
+        "requirements",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "policy_id",
+        "decision_id",
+        "allowed_or_forbidden_conclusion",
+        "condition",
+        "scope",
+        "authority_id"
+      ],
+      "member_role_carriers": {
+        "policy_id": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "decision_id": [
+          "decision_sites",
+          "requirements"
+        ],
+        "allowed_or_forbidden_conclusion": [
+          "requirements",
+          "text_spans"
+        ],
+        "condition": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "authority_id": [
+          "registry_fields",
+          "design_documents"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "policy_id": 7592093145106,
+        "decision_id": 191979,
+        "allowed_or_forbidden_conclusion": 7592093209373,
+        "condition": 7592093206800,
+        "scope": 7592093145106,
+        "authority_id": 66581
+      },
+      "complete_tuple_capacity": 42466860616197944506308480607543568539939061095328749515729600,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(decision_sites,requirements,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093337085,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This policy controls this decision/conclusion under the stated condition and authority.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve full path, policy scope, decision trigger and label versus outcome.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "prose_atom_inventory",
+      "class_id": "LA-COVERAGE",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "text_spans",
+        "classes",
+        "requirements",
+        "identity_subjects"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "text_spans",
+          "classes",
+          "requirements",
+          "identity_subjects"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093210067,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774649809939982781614665634531328,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(text_spans,classes,requirements,identity_subjects); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093210067,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The source assertion is a reviewed atom with sentence identity and full qualifier coverage.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Review segmentation, implicit/non-contiguous claims and residual terms; intervals are not atoms.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "qualifier_set",
+      "class_id": "LA-DEFINITION",
+      "total_collections": 669,
+      "original_unresolved": 72,
+      "original_status_counts": {
+        "CANDIDATE_MEMBERS_EXPANDED": 597,
+        "UNRESOLVED": 72
+      },
+      "carrier_domain_refs": [
+        "registry_fields",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093145106,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774647227834826286768341692821504,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(registry_fields,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093145106,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The qualifier is entailed by the accepted definition or implementation scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Atomize prose qualifiers, conditions, units, absence, timing and parameterization.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "reader_interpretation_binding_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 2242,
+      "original_unresolved": 2207,
+      "original_status_counts": {
+        "UNRESOLVED": 2207,
+        "CANDIDATE_MEMBERS_EXPANDED": 35
+      },
+      "carrier_domain_refs": [
+        "ast_nodes",
+        "identity_subjects",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "reader_id",
+        "reader_version",
+        "quantity_id",
+        "position_or_key",
+        "transform",
+        "units",
+        "timing",
+        "configuration",
+        "activation",
+        "scope"
+      ],
+      "member_role_carriers": {
+        "reader_id": [
+          "ast_nodes",
+          "identity_subjects",
+          "source_symbols"
+        ],
+        "reader_version": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "quantity_id": [
+          "identity_subjects"
+        ],
+        "position_or_key": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "transform": [
+          "expression_sites",
+          "registry_fields"
+        ],
+        "units": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "timing": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "configuration": [
+          "config_leaves",
+          "registry_fields"
+        ],
+        "activation": [
+          "registry_fields",
+          "decision_sites"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "reader_id": 3100245,
+        "reader_version": 7592093145106,
+        "quantity_id": 681,
+        "position_or_key": 7592093145106,
+        "transform": 1732351,
+        "units": 7592093145106,
+        "timing": 7592093145106,
+        "configuration": 67677,
+        "activation": 127712,
+        "scope": 7592093145106
+      },
+      "complete_tuple_capacity": 797369211170337163572793255911196277087972388901785096035965231911006340575024556671329280,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(ast_nodes,identity_subjects,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3158970,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This reader/version/key/transform/timing/configuration/activation tuple is actual.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve every required tuple role and preserve historical/inactive readers.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "reason_variant_set",
+      "class_id": "LA-COVERAGE",
+      "total_collections": 26,
+      "original_unresolved": 0,
+      "original_status_counts": {
+        "CANDIDATE_MEMBERS_EXPANDED": 26
+      },
+      "carrier_domain_refs": [
+        "terminal_patterns",
+        "call_sites",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "terminal_patterns",
+          "call_sites",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093265238,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774652002906895067096208994209792,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(terminal_patterns,call_sites,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093265238,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The declared reason pattern class covers the scoped runtime reason variants.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Prefix patterns may denote infinitely many strings; prove a finite quotient or keep raw-string completeness unestablished.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "registry_identity_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 600,
+      "original_unresolved": 434,
+      "original_status_counts": {
+        "UNRESOLVED": 434,
+        "DECLARED_PROJECTION_ENUMERATED": 166
+      },
+      "carrier_domain_refs": [
+        "identity_subjects",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "identity_subjects",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 66699,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 2651188125691565015325935616,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(identity_subjects,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 66699,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The registered identity or explicitly recorded unbound/refused status applies to the subject.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile all selected registries, strategy identities, aliases and canonical versus legacy slots.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "requirement_binding_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "source_symbols",
+        "identity_subjects",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "requirement_id",
+        "symbol_id",
+        "semantic_identity",
+        "reader_id",
+        "implementation_status",
+        "evidence_id",
+        "condition",
+        "scope"
+      ],
+      "member_role_carriers": {
+        "requirement_id": [
+          "requirements"
+        ],
+        "symbol_id": [
+          "source_symbols",
+          "ast_nodes"
+        ],
+        "semantic_identity": [
+          "identity_subjects"
+        ],
+        "reader_id": [
+          "ast_nodes",
+          "identity_subjects",
+          "source_symbols"
+        ],
+        "implementation_status": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "evidence_id": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ],
+        "condition": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "requirement_id": 130285,
+        "symbol_id": 3099564,
+        "semantic_identity": 681,
+        "reader_id": 3100245,
+        "implementation_status": 7592093145106,
+        "evidence_id": 464801,
+        "condition": 7592093206800,
+        "scope": 7592093145106
+      },
+      "complete_tuple_capacity": 173416251088039137685215326854324567790846797582488779448745440000,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,source_symbols,identity_subjects,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093283365,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This accepted requirement binds these symbols/identities/readers/status/evidence.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Obtain stable requirement IDs and per-requirement acceptance/binding evidence.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "requirement_evidence_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "proof_record_files",
+        "proof_record_lines",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 595086,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 23653801960528503556428877824,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,proof_record_files,proof_record_lines,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 595086,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This requirement has this specific admissible evidence record.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Bind executions and proof scope to the requirement, not the whole document.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "requirement_identity_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "identity_subjects",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "identity_subjects",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 196984,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 7829827160095762200017453056,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,identity_subjects,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 196984,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This requirement binds this registered semantic/strategy/formula identity.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Verify term-level identity and avoid invented bindings for unregistered concepts.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "requirement_reader_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "ast_nodes",
+        "identity_subjects"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "ast_nodes",
+          "identity_subjects"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3223237,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 128118977206400439966178244608,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,ast_nodes,identity_subjects); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3223237,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This requirement governs this actual reader/version/interpretation.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve reader identity, activation and historical scope.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "requirement_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "document_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "document_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 165186882970,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 6565938059791993890504978830356480,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(document_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 165186882970,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This is an atomic requirement of the accepted/versioned document.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Reconcile acceptance and enumerate each explicit/implicit requirement with residual review.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "requirement_symbol_set",
+      "class_id": "LA-DESIGN",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "requirements",
+        "source_symbols",
+        "ast_nodes"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "requirements",
+          "source_symbols",
+          "ast_nodes"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3229849,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 128381794578281167231674505216,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(requirements,source_symbols,ast_nodes); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3229849,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This requirement binds this precise source symbol or generated-site abstraction.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve symbol identity/version and generated/dynamic sites explicitly.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "schema_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 1659,
+      "original_unresolved": 1659,
+      "original_status_counts": {
+        "UNRESOLVED": 1659
+      },
+      "carrier_domain_refs": [
+        "registry_fields",
+        "source_symbols",
+        "ast_nodes"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "registry_fields",
+          "source_symbols",
+          "ast_nodes"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 3165582,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 125827274911212398451933401088,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(registry_fields,source_symbols,ast_nodes); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 3165582,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This schema constrains the complete config path and type/activation semantics.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve schema/accessor/dataclass/validator behavior and ignored metadata status.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "scope_inventory",
+      "class_id": "LA-COVERAGE",
+      "total_collections": 10,
+      "original_unresolved": 10,
+      "original_status_counts": {
+        "UNRESOLVED": 10
+      },
+      "carrier_domain_refs": [
+        "scope_gaps",
+        "files",
+        "subjects",
+        "requirements"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "scope_gaps",
+          "files",
+          "subjects",
+          "requirements"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 145842,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 5797007130948128532139388928,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(scope_gaps,files,subjects,requirements); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 145842,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The named gap has an exhaustive source-bound subject/requirement inventory.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Use gap-specific admission boundaries; recording the gap does not resolve it.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "selector_rule_set",
+      "class_id": "LA-DEFINITION",
+      "total_collections": 96,
+      "original_unresolved": 96,
+      "original_status_counts": {
+        "UNRESOLVED": 96
+      },
+      "carrier_domain_refs": [
+        "decision_sites",
+        "registry_fields",
+        "text_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "decision_sites",
+          "registry_fields",
+          "text_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093206800,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774649680081490051073834361651200,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(decision_sites,registry_fields,text_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093206800,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This exact selector participates in the slot/strategy composition.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve ordering, last/direction semantics, timing, side and config branches.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "sentence_inventory",
+      "class_id": "LA-COVERAGE",
+      "total_collections": 563,
+      "original_unresolved": 562,
+      "original_status_counts": {
+        "UNRESOLVED": 562,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "document_spans"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "document_spans"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 165186816952,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 6565935435672626555076573879943168,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(document_spans); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 165186816952,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The source interval is a reviewed complete sentence with stable sentence_id.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Resolve Markdown tables/lists/code/prose and sentence boundary ambiguities.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "supersession_set",
+      "class_id": "LA-RELATION",
+      "total_collections": 569,
+      "original_unresolved": 568,
+      "original_status_counts": {
+        "UNRESOLVED": 568,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "design_documents",
+        "requirements",
+        "text_spans",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "design_documents",
+          "requirements",
+          "text_spans",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 7592093275954,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 301774652428852290873792122039873536,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(design_documents,requirements,text_spans,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093275954,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "An accepted decision supersedes an identified source/assertion in a stated scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Distinguish proposed, historical, stale and explicitly superseded authorities.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "term_provenance_set",
+      "class_id": "LA-EVIDENCE",
+      "total_collections": 1244,
+      "original_unresolved": 1243,
+      "original_status_counts": {
+        "UNRESOLVED": 1243,
+        "SOURCE_DRIFT_OR_MISSING_BLOCKED": 1
+      },
+      "carrier_domain_refs": [
+        "text_spans",
+        "identity_subjects",
+        "registry_fields",
+        "requirements"
+      ],
+      "member_roles": [
+        "sentence_id",
+        "atom_id",
+        "term_span",
+        "term_role",
+        "code_symbol_or_concept_or_external_id",
+        "provenance_tier",
+        "debt_id",
+        "remedy"
+      ],
+      "member_role_carriers": {
+        "sentence_id": [
+          "document_spans"
+        ],
+        "atom_id": [
+          "requirements",
+          "text_spans"
+        ],
+        "term_span": [
+          "text_spans"
+        ],
+        "term_role": [
+          "registry_fields",
+          "text_spans"
+        ],
+        "code_symbol_or_concept_or_external_id": [
+          "identity_subjects",
+          "source_symbols",
+          "registry_fields"
+        ],
+        "provenance_tier": [
+          "registry_fields"
+        ],
+        "debt_id": [
+          "requirements",
+          "scope_gaps",
+          "divergences"
+        ],
+        "remedy": [
+          "requirements",
+          "text_spans"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "sentence_id": 165186816952,
+        "atom_id": 7592093209373,
+        "term_span": 7592093079088,
+        "term_role": 7592093145106,
+        "code_symbol_or_concept_or_external_id": 73992,
+        "provenance_tier": 66018,
+        "debt_id": 130393,
+        "remedy": 7592093209373
+      },
+      "complete_tuple_capacity": 349560946142820047590137294381987128662889507660065435546178811069933553569792,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(text_spans,identity_subjects,registry_fields,requirements); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 7592093276072,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "Each asserted term resolves to the exact source/concept/external definition or named debt.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "External vocabulary and per-term tags must be registered; code-span coverage is insufficient.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "threshold_rule_set",
+      "class_id": "LA-POLICY",
+      "total_collections": 79,
+      "original_unresolved": 79,
+      "original_status_counts": {
+        "UNRESOLVED": 79
+      },
+      "carrier_domain_refs": [
+        "comparison_sites",
+        "decision_sites",
+        "config_leaves",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "comparison_sites",
+          "decision_sites",
+          "config_leaves",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 175687,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 6983302421900987763648145408,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(comparison_sites,decision_sites,config_leaves,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 175687,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "The comparison threshold has the correct quantity, units, direction, timing and config scope.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Trace full threshold/config paths and prove composed rule meaning.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "family": "transformation_set",
+      "class_id": "LA-IMPLEMENTATION",
+      "total_collections": 1892,
+      "original_unresolved": 1892,
+      "original_status_counts": {
+        "UNRESOLVED": 1892
+      },
+      "carrier_domain_refs": [
+        "expression_sites",
+        "registry_fields"
+      ],
+      "member_roles": [
+        "subject_id",
+        "member_anchor_id",
+        "scope",
+        "membership_evidence"
+      ],
+      "member_role_carriers": {
+        "subject_id": [
+          "subjects"
+        ],
+        "member_anchor_id": [
+          "expression_sites",
+          "registry_fields"
+        ],
+        "scope": [
+          "text_spans",
+          "registry_fields"
+        ],
+        "membership_evidence": [
+          "proof_record_files",
+          "proof_record_lines",
+          "registry_fields"
+        ]
+      },
+      "role_carrier_cardinalities": {
+        "subject_id": 11264,
+        "member_anchor_id": 1732351,
+        "scope": 7592093145106,
+        "membership_evidence": 464801
+      },
+      "complete_tuple_capacity": 68858429672557434832079939584,
+      "role_identity_policy": "Each role holds a typed source/domain address; free-form future strings and new external IDs are outside this candidate representation. Lists/multiple operands/compound roles require further schema decisions. UNKNOWN/null is an incomplete observation, never a verified member.",
+      "carrier_expression": "FINITE_TAGGED_UNION(expression_sites,registry_fields); tuple roles draw from these carriers only where type-admissible",
+      "carrier_cardinality": 1732351,
+      "tuple_policy": "Finite role assignments are factored, never asserted by cross-product. Source-span anchoring is a candidate representation; implicit/unregistered terms may exceed it.",
+      "carrier_scope": "Admitted fixed source corpus and existing required assertions only",
+      "membership_criterion": "This operation actually transforms the source quantity for the named reader/branch.",
+      "membership_implementation": "DECLARATIVE_NOT_EXECUTABLE",
+      "semantic_finiteness": "NOT_PROVEN_FOR_FULL_REQUIRED_MEANING",
+      "negative_space_witness_required": "Prove ordered dataflow, units, availability and per-reader interpretation.",
+      "applicability_rule": "REQUIRED by default for each original collection obligation. No N/A from missing evidence, empty projections, deprecated status or candidate-carrier absence.",
+      "completeness_decision": "PENDING_INDEPENDENT_REVIEW"
+    }
+  ]
+}
