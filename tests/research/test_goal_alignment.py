@@ -12,7 +12,7 @@ import pytest
 
 from config_layer.strict_config import ConfigKeyMissingError
 from research.config import ResearchConfig
-from research.contracts import EdgeReport
+from execution.primitives.contracts import EdgeReport
 from research.goal_alignment import (
     corpus_span_months,
     edge_report_metrics_dict,

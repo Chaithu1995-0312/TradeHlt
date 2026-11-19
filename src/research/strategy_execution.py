@@ -9,7 +9,7 @@ import json
 import math
 from pathlib import Path
 
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.forward_walk import AdverseFill
 
 from src.control_plane.research_execution import (
     ROOT, OUTPUT, WINDOWS, _hash, _token, _folder, _claim_path, _plan_method,
@@ -23,7 +23,7 @@ _FILL_MODEL_ID = 'sem016_adverse'
 
 
 def _cost_model(specs, instrument):
-    from research.costs import ComponentCostModel
+    from execution.primitives.costs import ComponentCostModel
     return ComponentCostModel.from_spec_block(dict(specs[instrument]['round_trip_cost']), instrument=instrument)
 
 
@@ -166,7 +166,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
     from config_layer.crt_engine_v2 import Candle, Direction, Trade
     from features.feature_schema import CANONICAL_FEATURES, SESSION_MAP
     from research.oracle.labeler import Bar
-    from research.oracle.multi_tp_walk import multi_tp_walk
+    from execution.primitives.multi_tp_walk import multi_tp_walk
     from src.control_plane.backtest_lab_api import _group_stats
     from strategies.base_strategy import BaseStrategy
     from research import route_controls
@@ -505,7 +505,7 @@ def scanner_attribution(plan, rows, price_rows, strategy, config, *, instrument,
     """
     from datetime import timedelta
     from research.oracle.labeler import Bar
-    from research.oracle.multi_tp_walk import multi_tp_walk
+    from execution.primitives.multi_tp_walk import multi_tp_walk
     from src.control_plane.backtest_lab_api import _group_stats
     policy = plan['policy']['scanner_attribution']
     tolerance = float(policy['price_match_tolerance'])

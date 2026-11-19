@@ -40,7 +40,7 @@ def test_v1_policies_are_exactly_the_audited_kernel_modes():
     policy is added here that the kernel rejects, this test goes red — which is the
     point: it forces a pre-registration instead of a second simulator.
     """
-    from research.contracts import Signal
+    from execution.primitives.contracts import Signal
 
     # A one-bar walk is enough to exercise the kernel's exit_model validation.
     class _Bar:
@@ -50,7 +50,7 @@ def test_v1_policies_are_exactly_the_audited_kernel_modes():
         instrument="TEST", timestamp=None, entry_index=0, direction="long",
         entry=100.0, sl_atr_mult=1.0, tp_atr_mult=2.0, atr=1.0,
     )
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.forward_walk import forward_walk
 
     for policy in P.V1_POLICIES:
         forward_walk(sig, [_Bar()], max_forward=1, exit_model=policy)

@@ -133,7 +133,7 @@ in UTC (`/api/research_corpora`). Dates are UTC and the end date is inclusive.
 
 Instruments are the exact keys of the active config's `instrument_specs`. A `SPOT`
 contract (BTCUSDT) is LONG-only with notional capped at the per-trade investment; its
-fee is a fraction of price, priced by `research.costs` from each caller's reference price
+fee is a fraction of price, priced by `execution.primitives.costs` from each caller's reference price
 (strategies, UltronRiskGate, live sizing hint, min-net-target; backtest_v2's ledger still
 refuses it). The BTCUSDT contract was confirmed by the user on 2026-11-01
 (fees, spread and slippage are accepted placeholders, not measured fills); the Binance

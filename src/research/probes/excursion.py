@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk
 
 UNREACHABLE_ATR_MULT = 1e9
 

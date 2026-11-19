@@ -44,8 +44,8 @@ from engines.scoring_engine import compute_scores  # noqa: E402
 from engines.feature_cluster_similarity import _compute_soft_zone_score  # noqa: E402
 from features.candle_math import body_ratio as cm_body_ratio  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
-from research.contracts import Signal  # noqa: E402
-from research.measurement.forward_walk import forward_walk  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
+from execution.primitives.forward_walk import forward_walk  # noqa: E402
 
 OUT_DIR = _ROOT / "data" / "synthetic" / "erp_4h_m15"
 CSV_PATH = OUT_DIR / "SYNTH_4H_M15.csv"

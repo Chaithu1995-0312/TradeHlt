@@ -27,9 +27,9 @@ _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from research.contracts import Signal  # noqa: E402
-from research.costs import ComponentCostModel  # noqa: E402
-from research.measurement.forward_walk import horizon_excursion  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
+from execution.primitives.costs import ComponentCostModel  # noqa: E402
+from execution.primitives.forward_walk import horizon_excursion  # noqa: E402
 from research.oracle.exit_analysis import (  # noqa: E402
     capture_ratios,
     ceiling_block,

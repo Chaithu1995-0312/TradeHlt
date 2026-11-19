@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from research.contracts import Hypothesis
+from execution.primitives.contracts import Hypothesis
 
 HYPOTHESIS_REGISTRY: dict[str, Hypothesis] = {}
 

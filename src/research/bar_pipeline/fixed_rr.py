@@ -30,7 +30,7 @@ import math
 
 import pandas as pd
 
-from research.oracle.multi_tp_walk import OUT_TIMEOUT, TIE_BREAK_PRODUCTION, multi_tp_walk
+from execution.primitives.multi_tp_walk import OUT_TIMEOUT, TIE_BREAK_PRODUCTION, multi_tp_walk
 from research.oracle.reference_walker import reference_walk
 
 STATUS_RESOLVED = "RESOLVED"

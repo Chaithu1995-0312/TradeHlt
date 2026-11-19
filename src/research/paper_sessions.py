@@ -161,7 +161,7 @@ class Session:
     def tick(self,rows,price,timestamp):
         from config_layer.crt_engine_v2 import Candle, Direction, Trade
         from research.oracle.labeler import Bar
-        from research.oracle.multi_tp_walk import multi_tp_walk
+        from execution.primitives.multi_tp_walk import multi_tp_walk
         from features.feature_pipeline import FeaturePipeline
         from features.feature_schema import CANONICAL_FEATURES
         from features.strategy_context import context_arrays, row_context_values

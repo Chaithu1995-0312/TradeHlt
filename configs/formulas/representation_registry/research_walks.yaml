@@ -1,4 +1,4 @@
-# REP shard — producer: research_walks (research.measurement.forward_walk, research.oracle.multi_tp_walk).
+# REP shard — producer: research_walks (execution.primitives.forward_walk, execution.primitives.multi_tp_walk).
 # Each walk returns GROSS R. walk_params (exit_model, max_forward, partial_fraction, trail_fraction,
 # stop_policy, tie_break, ...) are chosen by the caller per measurement, so the measurement that runs
 # the walk records them; this shard names the walk (I-15, TRS-08).
@@ -11,7 +11,7 @@ representations:
 
   Outcome.rr_achieved:
     concept_id: TRS-08
-    encoding: "float R (price move / risk_distance), research.contracts.Outcome"
+    encoding: "float R (price move / risk_distance), execution.primitives.contracts.Outcome"
     parameterization: {walk: forward_walk, basis: gross, cost_model: none}
     absence: "n/a (forward_walk always returns an Outcome; TIMEOUT marks the horizon)"
 

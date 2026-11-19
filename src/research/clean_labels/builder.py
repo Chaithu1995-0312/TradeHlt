@@ -1,6 +1,6 @@
 """Shared clean-label builder: TradeNet Bernoulli heads + Envelope continuous targets.
 
-Governing path truth: research.measurement.forward_walk(exit_model=intrabar_fixed)
+Governing path truth: execution.primitives.forward_walk(exit_model=intrabar_fixed)
 and horizon_excursion. Stream fields are diagnostics only (F-022).
 """
 from __future__ import annotations
@@ -76,8 +76,8 @@ from research.clean_labels.protocol import (
     compute_protocol_hash,
     freeze_block,
 )
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk, horizon_excursion
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk, horizon_excursion
 
 # Stream outcome families (diagnostic agreement only — never primary y)
 _TP1_STREAM = frozenset({"TP1", "TP2", "TP1_HIT", "TP2_HIT", "TP_HIT"})

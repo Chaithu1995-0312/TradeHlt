@@ -27,7 +27,7 @@ ROOT_TYPE = "OpportunityEpisode"
 
 POPULATIONS = (
     "DETECTION_STREAM",    # opportunity_scanner long/short per bar (first corpus)
-    "HYPOTHESIS_SIGNAL",   # research.contracts.Signal from Hypothesis.detect
+    "HYPOTHESIS_SIGNAL",   # execution.primitives.contracts.Signal from Hypothesis.detect
     "SPINE_TRADE",         # CRT TRADE_OPENED → accepted ledger trade
     "SPINE_REJECTED",
     "STRUCTURAL_EVENT",
@@ -59,14 +59,14 @@ OBSERVATION_FIELDS = (
 )
 
 # ── Exit policy set (v1 — FROZEN) ──────────────────────────────────────────
-# EXACTLY the three modes `research.measurement.forward_walk` already implements.
+# EXACTLY the three modes `execution.primitives.forward_walk` already implements.
 # Adding a policy that the audited kernel cannot express would require a SECOND
 # exit simulator — substrate §18 rates that risk CRITICAL. Multi-level exits
 # (TP1/TP2 + partial_tp_fraction, F-056) are therefore a declared NON-GOAL of
 # this program and need their own pre-registration.
 V1_POLICIES = ("intrabar_fixed", "trailing", "close_only")
 GOVERNING_POLICY = "intrabar_fixed"
-POLICY_KERNEL = "research.measurement.forward_walk"
+POLICY_KERNEL = "execution.primitives.forward_walk"
 
 MAX_FORWARD = 40
 COST_BPS = 12.0  # round-trip; diagnostic only — never mutates canonical steps

@@ -61,7 +61,7 @@ from research.provenance import utc_stamp_compact as _utc  # noqa: E402 — rese
 
 @dataclass(frozen=True)
 class FixedUsdCostAdapter:
-    """Duck-types research.costs.CostModel for fixed USD round-trip.
+    """Duck-types execution.primitives.costs.CostModel for fixed USD round-trip.
 
     Primary under xau_metals_protocol_v1. EdgeReport.round_trip_bps is left 0
     (meaningless for USD mode); real cost is recorded in manifests.
@@ -146,8 +146,8 @@ def stream_retest_candidates(
     from config_layer.crt_engine_v2 import CRTEngine
     from config_layer.production_config import get_prod_section
     from data_ingestion.xauusd_phase1_candidate import guard_xauusd_csv_path
-    from research.contracts import Signal
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import forward_walk
     from runtime.backtest_v2 import CandleLoader, HTFBuilder
 
     crt_cfg = ConfigBuilder().build(instrument=INSTRUMENT)
@@ -763,7 +763,7 @@ def build_outcomes(
     units: list[dict], idxs: list[int]
 ) -> list:
     """Gross Outcome list for M4; cost applied via FixedUsdCostAdapter."""
-    from research.contracts import Outcome, Signal
+    from execution.primitives.contracts import Outcome, Signal
 
     outs = []
     for i in idxs:

@@ -27,7 +27,7 @@ if str(_SRC) not in sys.path:
 
 import research.controls            # noqa: F401  — registers the falsification controls
 from research.config import ResearchConfig
-from research.costs import CostModel
+from execution.primitives.costs import CostModel
 from research.measurement.metrics import EdgeAggregator
 from research.qualification import (
     QualConfig, benjamini_hochberg, evaluate_pre_bh, finalize, _net_rrs,

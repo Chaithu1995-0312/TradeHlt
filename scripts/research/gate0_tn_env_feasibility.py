@@ -28,8 +28,8 @@ if str(SRC) not in sys.path:
 sys.path.insert(0, str(ROOT / "scripts" / "analysis"))
 
 from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
-from research.contracts import Signal  # noqa: E402
-from research.measurement.forward_walk import forward_walk, horizon_excursion  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
+from execution.primitives.forward_walk import forward_walk, horizon_excursion  # noqa: E402
 from research.zone_label_audit import honest_outcome, MAX_FORWARD  # noqa: E402
 from bnbusdt_trade_anatomy import load_candles  # noqa: E402
 
@@ -483,7 +483,7 @@ def main(argv=None) -> int:
         "evidence": {
             "reuse": [
                 "research.zone_label_audit.honest_outcome",
-                "research.measurement.forward_walk",
+                "execution.primitives.forward_walk",
                 "research.measurement.horizon_excursion",
                 "features.dataset_builder.extract_feature_vector",
                 "scripts/analysis/bnbusdt_trade_anatomy.load_candles",

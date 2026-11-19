@@ -219,8 +219,8 @@ def resolve_entry_geometry(unit: dict, bars: list[Bar]) -> tuple[int, float, flo
 
 def compute_net_rr_for_unit(unit: dict, bars: list[Bar], cost) -> dict:
     """Governing exit geometry + cost → net R for one unit."""
-    from research.contracts import Signal
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import forward_walk
 
     # Fast path: train units already carry train_y_rr (same protocol as train labels)
     if (
@@ -428,7 +428,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"ERROR: units not found: {units_path}", file=sys.stderr)
         return 2
 
-    from research.costs import CostModel
+    from execution.primitives.costs import CostModel
 
     cost = CostModel(round_trip_bps=COST_BPS)
     seed = _seed_u32(PROTOCOL_ID)

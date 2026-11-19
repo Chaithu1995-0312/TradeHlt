@@ -428,8 +428,8 @@ def run_resolver_arm(
     signals: list[ExpansionEntrySignal], candles: list[Any], instrument: str,
     *, max_forward: int = DEFAULT_MAX_FORWARD,
 ) -> tuple[list, dict[str, int]]:
-    from research.contracts import Signal
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import forward_walk
 
     outcomes = []
     counters = {"future_empty_near_corpus_end": 0}
@@ -460,7 +460,7 @@ def run_engine_arm(engine_trades: list[EngineTrade], instrument: str) -> list:
     """
     from datetime import datetime
 
-    from research.contracts import Outcome, Signal
+    from execution.primitives.contracts import Outcome, Signal
 
     outcomes = []
     for t in engine_trades:
@@ -483,7 +483,7 @@ def run_engine_arm(engine_trades: list[EngineTrade], instrument: str) -> list:
 
 
 def compare(resolver_outcomes: list, engine_outcomes: list) -> dict[str, Any]:
-    from research.costs import DEFAULT_COST_MODEL
+    from execution.primitives.costs import DEFAULT_COST_MODEL
     from research.measurement.bootstrap import bootstrap_ci, seed_from_key
     from research.measurement.metrics import EdgeAggregator
 
@@ -624,7 +624,7 @@ def write_report(out_path: Path, *, comparison: dict, engine_provenance: dict,
                           if engine_trades else 0.0)
     a("This strategy's stops are ATR-buffer-anchored and genuinely tight relative to "
       "price (a property of the construction, not a measurement artifact). The flat "
-      "12bps-of-**price** research cost model (`src/research/costs.py`, designed for "
+      "12bps-of-**price** research cost model (`src/execution/primitives/costs.py`, designed for "
       "the Edge Discovery program's typically wider stops) converts to an enormous "
       "cost in **R** terms when the risk distance is this small: "
       "`cost_r(entry, risk_distance) = (12bps * entry) / risk_distance`. On the "

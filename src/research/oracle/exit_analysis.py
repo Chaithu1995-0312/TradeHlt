@@ -81,7 +81,7 @@ def horizon_excursions(
 ) -> dict:
     """Exit-agnostic MFE/MAE in PRICE units for every bar, both directions.
 
-    Vectorised counterpart of `research.measurement.forward_walk.horizon_excursion`,
+    Vectorised counterpart of `execution.primitives.forward_walk.horizon_excursion`,
     which this must agree with bar-for-bar (asserted by
     `tests/research/test_exit_ceilings.py`, not assumed).
 

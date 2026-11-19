@@ -33,7 +33,7 @@ import pandas as pd
 from config_layer.goal_schema import GoalSpec, load_goal_spec
 from config_layer.strict_config import require_all
 from config_layer.goal_validator import GoalReport, GoalValidator
-from research.contracts import EdgeReport
+from execution.primitives.contracts import EdgeReport
 
 
 def corpus_span_months(csv_path: str) -> float:

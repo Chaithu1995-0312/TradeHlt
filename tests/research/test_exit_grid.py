@@ -51,7 +51,7 @@ def test_incumbent_cell_present():
 
 
 def _cost():
-    from research.costs import CostModel
+    from execution.primitives.costs import CostModel
     return CostModel(12.0)
 
 

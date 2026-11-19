@@ -1,7 +1,7 @@
 """FRB-010: wrong-side stops are construction errors in both twins."""
 import pytest
 
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from research.oracle.reference_walker import reference_walk
 
 

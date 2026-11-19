@@ -6,7 +6,7 @@ from typing import Any, Optional
 
 from config_layer.crt_engine_v2 import StateMachine
 from config_layer.production_config import PROD_VERSION, load_prod_config_from_registry
-from research.costs import ComponentCostModel
+from execution.primitives.costs import ComponentCostModel
 from research.probes.costs_path import net_r as net_r_timeout
 from research.probes.scoreboard import profit_factor, scoreboard_row
 from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader, MultiInstrumentRunner

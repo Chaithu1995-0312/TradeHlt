@@ -59,7 +59,7 @@ import runtime.backtest_v2 as _bt                                  # noqa: E402
 from config_layer.goal_validator import GoalValidator             # noqa: E402
 from research.adapters.spine_signal_source import ProductionSpineSource  # noqa: E402
 from research.config import ResearchConfig                         # noqa: E402
-from research.costs import CostModel                               # noqa: E402
+from execution.primitives.costs import CostModel                               # noqa: E402
 from research.hypotheses.spine_hypothesis import SpineHypothesis   # noqa: E402
 from research.measurement.metrics import EdgeAggregator            # noqa: E402
 from governance.measurement_basis import TIE_BREAK_PRODUCTION  # noqa: E402

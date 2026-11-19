@@ -6,10 +6,10 @@ from datetime import datetime
 
 import pytest
 
-from research.costs import UNKNOWN, MEASURED, ComponentCostModel, CostModel
-from research.measurement.forward_walk import AdverseFill, forward_walk
-from research.contracts import Signal
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.costs import UNKNOWN, MEASURED, ComponentCostModel, CostModel
+from execution.primitives.forward_walk import AdverseFill, forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from semantics.market.events import MarketEvent
 from semantics.trading.cost import component_cost, flat_cost
 from semantics.trading.entry import APPROVAL_BAR_LEGACY, LEGACY_DIVERGENCE, RESTING_ORDER, legacy_entry, resting_entry

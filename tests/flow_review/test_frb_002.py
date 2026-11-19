@@ -4,8 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk_oco
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk_oco
 
 
 @pytest.mark.xfail(strict=True, reason="FRB-002")

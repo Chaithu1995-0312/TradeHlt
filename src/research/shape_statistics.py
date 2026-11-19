@@ -12,7 +12,7 @@ WHY THIS LIVES IN research/ AND NOT features/
     here by accident.
 
 WHY DIRECTION-AGNOSTIC HORIZON STATS AND NOT forward_walk SL/TP OUTCOMES
-    research.measurement.forward_walk simulates a TRADE and therefore requires a direction and an
+    execution.primitives.forward_walk simulates a TRADE and therefore requires a direction and an
     exit geometry. Shapes are bar-level descriptions with no declared trade direction; assigning
     one per shape would be policy invention. The profile instead reports, per (shape, horizon):
         fwd_ret   — (close[t+h] − close[t]) / ATR_abs[t]      signed drift

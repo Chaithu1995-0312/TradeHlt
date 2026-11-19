@@ -32,7 +32,7 @@ for _p in (str(_ROOT), str(_SRC)):
         sys.path.insert(0, _p)
 
 import research.hypotheses  # noqa: F401,E402
-from research.costs import CostModel  # noqa: E402
+from execution.primitives.costs import CostModel  # noqa: E402
 from research.exit_grid import Entry, cell_metrics, net_rr  # noqa: E402
 from research.registry import get_hypothesis  # noqa: E402
 from utils.console_safe import safe_print  # noqa: E402

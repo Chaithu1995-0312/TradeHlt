@@ -406,3 +406,14 @@ Belief Update / ROI / Goal: Goal: every W4 study on a governed 3-month window. B
 Open Questions: approve the load_ontology copy fix?; Wave 2 (20 BacktestRunner scripts) not started.
 Next Step: migrate Wave 2 scripts with backtest_window/run_backtest.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-20
+Topic: Kernel primitives migration merged (continued from Codex worktree); load_ontology copy cost
+Decision/Output: Codex's isolated-worktree migration (branch kernel-primitives-20261120, 3f013575) was validated (450 + 207 tests; completion manifest COMPLETE) and merged into semanticos_impl. Six shared modules (costs, contracts, forward_walk, multi_tp_walk, stop_policy, crt_exit_walk) now live in src/execution/primitives; old research paths alias them via sys.modules; kernel->research ratchet 19 -> 8. Separately, features/registry/_loader.load_ontology returns copies by unpickling cached bytes (4a8cdc1b; deepcopy was ~4x slower; same fresh-copy contract). A duplicate migration started in the main workspace was discarded (kept in scratchpad) once the Codex worktree was found.
+Belief Update / ROI / Goal: Goal: unify research workflow on historical 3-month windows. Belief: the deepcopy cost seen under cProfile (0.64 s/call) was inflated; unprofiled it is 0.047 s, so the real-run cost is dominated elsewhere (a real 3-month run is ~405 s). Knowledge ROI: medium. Action: Wave 2 (20 BacktestRunner probes) next.
+Open Questions: 8 pre-existing failures in test_decision_chain_registry / test_ontology_config_parity (unchanged by this work); Codex's uncommitted behavior-rulings WIP remains in the working tree.
+Next Step: Wave 2 of the W4 migration plan.
+---
+

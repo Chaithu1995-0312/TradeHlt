@@ -5,7 +5,7 @@ The research platform's uncertainty machinery is otherwise permutation + Benjami
 for the DESCRIPTIVE Historical-Statistics layer (shape_statistics.py). It is a *description*
 of sampling uncertainty, never a significance test and never an edge claim.
 
-ISOLATION: numpy + stdlib only; no live-spine imports, no research.contracts coupling.
+ISOLATION: numpy + stdlib only; no live-spine imports, no execution.primitives.contracts coupling.
 DESCRIPTIVE ONLY (§6.5 Authority-Ladder Level <= 1) — a CI narrows or widens a description; it
 grants no authority.
 

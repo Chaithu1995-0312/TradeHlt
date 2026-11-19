@@ -11,7 +11,7 @@ import math
 from config_layer.crt_engine_v2 import Direction
 from config_layer.reviewed_lifecycle import FrozenSetup, ReviewedExecution
 from governance.measurement_basis import Basis
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from research.oracle.reference_walker import reference_walk
 from semantics.trading.target import fixed_r_target
 from semantics.types import Bias

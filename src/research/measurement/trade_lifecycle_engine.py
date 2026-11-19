@@ -14,8 +14,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Mapping, Sequence
 
-from research.contracts import Outcome, Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Outcome, Signal
+from execution.primitives.forward_walk import forward_walk
 
 # Frozen MC-JOINT-01 state set — do not extend without a new census.
 JOINT_STATES = frozenset({

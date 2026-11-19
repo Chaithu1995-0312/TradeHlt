@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from research.adapters.spine_signal_source import SpineEntry
 from research.hypotheses.spine_hypothesis import SpineHypothesis
 from research.indicators import atr
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.forward_walk import forward_walk
 
 _T0 = datetime(2025, 1, 1)
 

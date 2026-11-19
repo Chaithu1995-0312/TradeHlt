@@ -33,7 +33,7 @@ from typing import Sequence
 from interpreters.regime_observer import RegimeLabeler
 from research.candle_state.encoder import CandleStateEncoder
 from config_layer.strict_config import require
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.indicators import atr
 from research.registry import register_hypothesis
 from research.weekly_sweep.weekly_range import (

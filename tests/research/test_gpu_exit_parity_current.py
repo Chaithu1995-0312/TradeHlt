@@ -206,7 +206,7 @@ def test_booking_requires_admission_and_complete_inputs():
 
 def test_ledger_partial_must_match_engine_switch(engine):
     from research.gpu.cpu_reference import _host
-    from research.oracle.crt_exit_walk import CRTExitPolicy
+    from execution.primitives.crt_exit_walk import CRTExitPolicy
     from research.gpu.cpu_reference import _candle
     case = _boundary_cases()[0]
     host = _host(engine, case)                       # tp1_partial False

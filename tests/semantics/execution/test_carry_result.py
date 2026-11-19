@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from research.costs import UNKNOWN, ComponentCostModel
+from execution.primitives.costs import UNKNOWN, ComponentCostModel
 from semantics.execution.carry import carry
 from semantics.execution.position import exit_rule, exit_schedule, replay_position
 from semantics.execution.result import position_result

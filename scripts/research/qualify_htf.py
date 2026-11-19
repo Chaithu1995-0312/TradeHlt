@@ -45,7 +45,7 @@ if str(_SRC) not in sys.path:
 import research.controls    # noqa: F401  (register controls)
 import research.hypotheses  # noqa: F401  (register hypotheses, incl. spine)
 from research.config import ResearchConfig                       # noqa: E402
-from research.costs import CostModel                             # noqa: E402
+from execution.primitives.costs import CostModel                             # noqa: E402
 from research.measurement.metrics import EdgeAggregator          # noqa: E402
 from governance.measurement_basis import TIE_BREAK_PRODUCTION  # noqa: E402
 from research.provenance import provenance_block                 # noqa: E402

@@ -127,8 +127,8 @@ def load_units_ledger(
 
 def case_walk(ts: str, direction: str, entry: float, atr: float) -> dict:
     from data_ingestion.xauusd_phase1_candidate import guard_xauusd_csv_path
-    from research.contracts import Signal
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import forward_walk
 
     path = guard_xauusd_csv_path("data/mt5/XAUUSD_M15.csv", "XAUUSD")
     df = pd.read_csv(path)

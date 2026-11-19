@@ -35,8 +35,8 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from config_layer.crt_engine_v2 import Candle               # noqa: E402
-from research.contracts import Signal                        # noqa: E402
-from research.measurement.forward_walk import forward_walk, horizon_excursion  # noqa: E402
+from execution.primitives.contracts import Signal                        # noqa: E402
+from execution.primitives.forward_walk import forward_walk, horizon_excursion  # noqa: E402
 
 # ── constants ──────────────────────────────────────────────────────────────────
 COST_RT = 0.0012                       # 12 bps round-trip, fraction of notional

@@ -22,16 +22,16 @@ import pandas as pd
 from governance.run_identity import read_crt_consumer_artifacts
 from config_layer.setup import CONFIRMED_ENTRY_SEMANTICS
 from research.oracle.labeler import Bar, label_corpus
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 
 ROOT = Path(__file__).resolve().parents[3]
 PRODUCERS = (
     "src/research/oracle/lifecycle_alignment.py",
     "src/research/oracle/labeler.py",
-    "src/research/oracle/multi_tp_walk.py",
+    "src/execution/primitives/multi_tp_walk.py",
     "src/governance/run_identity.py",
     "src/data_ingestion/corpus_store.py",
-    "src/research/costs.py",
+    "src/execution/primitives/costs.py",
 )
 
 
@@ -156,7 +156,7 @@ def walk_opened(events, trace, raw, settings, *, crt_engine=None, partial_tp_ena
         if crt_engine is not None:
             from config_layer.crt_engine_v2 import Candle
             from config_layer.crt_setup_handover import execution_snapshot
-            from research.oracle.crt_exit_walk import CRTExitPolicy
+            from execution.primitives.crt_exit_walk import CRTExitPolicy
             if locked is None:
                 raise ValueError("canonical exit replay requires a recorded locked founding")
             execution = execution_snapshot(crt_engine)

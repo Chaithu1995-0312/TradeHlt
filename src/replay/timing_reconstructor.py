@@ -9,7 +9,7 @@ offline backfill of existing logs/**/opportunities.jsonl (no re-scan needed), us
 scripts/analysis/build_pattern_library.py and the two early_invalidation_* scripts.
 CORRECTED 2026-11-18: this docstring said opportunity_scanner.py also called this core;
 it never did (it had its own _simulate). Both now walk through the one walk authority,
-research.measurement.forward_walk (walk_prices + level_touches), so they cannot drift.
+execution.primitives.forward_walk (walk_prices + level_touches), so they cannot drift.
 
 Design contract (matches CLAUDE.md invariants):
   - No lookahead: we only ever read candles AT or AFTER entry; the favorable
@@ -41,7 +41,7 @@ from data_ingestion.ohlcv_schema import (
     require_ohlcv_columns, require_reviewed_clock, resolve_ohlcv_headers,
 )
 from utils.parquet_store import iter_records
-from research.measurement.forward_walk import level_touches, walk_prices
+from execution.primitives.forward_walk import level_touches, walk_prices
 
 # Favorable R-levels we time (matches the falsification-gate experiment).
 R_LEVELS: Tuple[float, ...] = (0.25, 0.5, 1.0)

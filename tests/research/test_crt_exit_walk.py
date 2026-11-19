@@ -6,8 +6,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from config_layer.crt_engine_v2 import Candle, CRTState, Direction, Trade
-from research.oracle.crt_exit_walk import CRTExitPolicy
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.crt_exit_walk import CRTExitPolicy
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from tests.helpers.crt_config import crt_config_for_test, crt_engine_for_test
 
 ORIGIN = datetime(2026, 1, 1, tzinfo=timezone.utc)

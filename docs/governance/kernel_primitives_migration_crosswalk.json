@@ -1,0 +1,55 @@
+{
+  "change_id": "CH-kernel-primitives-20261120",
+  "baseline_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05",
+  "hash_basis": "UTF-8 bytes, CRLF normalized to LF",
+  "modules": [
+    {
+      "legacy_module": "research.costs",
+      "canonical_module": "execution.primitives.costs",
+      "legacy_path": "src/research/costs.py",
+      "canonical_path": "src/execution/primitives/costs.py",
+      "before_sha256_lf": "ec59399d1659e8a036020eefa495f4b2626f26f45be3d26b04436814dbecb50e",
+      "after_sha256_lf": "939b2d1ed598053b950bc6940359ad090b64a91320ff5131d403d0cb2f23b80d"
+    },
+    {
+      "legacy_module": "research.contracts",
+      "canonical_module": "execution.primitives.contracts",
+      "legacy_path": "src/research/contracts.py",
+      "canonical_path": "src/execution/primitives/contracts.py",
+      "before_sha256_lf": "34a12dbc0ff3f920b91f62e46dae4e4c176100376c2cb2066988d537747e0d45",
+      "after_sha256_lf": "34a12dbc0ff3f920b91f62e46dae4e4c176100376c2cb2066988d537747e0d45"
+    },
+    {
+      "legacy_module": "research.measurement.forward_walk",
+      "canonical_module": "execution.primitives.forward_walk",
+      "legacy_path": "src/research/measurement/forward_walk.py",
+      "canonical_path": "src/execution/primitives/forward_walk.py",
+      "before_sha256_lf": "c0f496ec56a9860f34e32645bdec6b950bc6f7b017413d8636ef63b367827247",
+      "after_sha256_lf": "dea45f66c895b8e1c6d8af41a8c5b0c6cb791b8e74e278a53fd4a6d7fa487826"
+    },
+    {
+      "legacy_module": "research.oracle.multi_tp_walk",
+      "canonical_module": "execution.primitives.multi_tp_walk",
+      "legacy_path": "src/research/oracle/multi_tp_walk.py",
+      "canonical_path": "src/execution/primitives/multi_tp_walk.py",
+      "before_sha256_lf": "e0b2e91d82cedc33aba877f8563e48b81ff1ea96d98de1ccd2a7404b9dfd2b3f",
+      "after_sha256_lf": "abb758f58e6a408d1de2dad1279b7db641498403bc7d4b5d64b9673faaa3b38d"
+    },
+    {
+      "legacy_module": "research.oracle.stop_policy",
+      "canonical_module": "execution.primitives.stop_policy",
+      "legacy_path": "src/research/oracle/stop_policy.py",
+      "canonical_path": "src/execution/primitives/stop_policy.py",
+      "before_sha256_lf": "f5875fddcdf106f0e60811edd312df0ccfc02e2d20e38b699eaa307557b37b95",
+      "after_sha256_lf": "f5875fddcdf106f0e60811edd312df0ccfc02e2d20e38b699eaa307557b37b95"
+    },
+    {
+      "legacy_module": "research.oracle.crt_exit_walk",
+      "canonical_module": "execution.primitives.crt_exit_walk",
+      "legacy_path": "src/research/oracle/crt_exit_walk.py",
+      "canonical_path": "src/execution/primitives/crt_exit_walk.py",
+      "before_sha256_lf": "f5a4ef68754e70551814c808a3e452c3b122d4cb48e02de82b0981efd422eb50",
+      "after_sha256_lf": "a731181ad0a0cc83e78e728e772e09a6fa42ede8621f2eb89ddbc7635513817f"
+    }
+  ]
+}

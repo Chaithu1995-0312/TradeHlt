@@ -24,7 +24,7 @@ Per SWEEP decision, per horizon H:
 matching every prior excursion computation in this investigation -- never the canonical
 close-relative `atr` (the F-072 trap, verified against source repeatedly this session).
 
-COST MODEL: SEM-015 `research.costs.ComponentCostModel`, built from the MEASURED
+COST MODEL: SEM-015 `execution.primitives.costs.ComponentCostModel`, built from the MEASURED
 xauusd_mt5_cost_calibration manifest (half_spread=$0.045, commission=$0.04, entry_slippage
 PROXY_FROM_STOP=$0.09 [no MARKET fills were captured historically, F-082], stop_slippage=$0.09).
 `exit_kind="TIMEOUT"` because this object holds to a fixed horizon with NO stop or take-profit
@@ -43,7 +43,7 @@ UNDERSTATE true cost for LONG positions whose horizon crosses a rollover (the mo
 never nets in the SHORT credit either, per the same F-034 discipline -- so this is a one-sided,
 conservative-in-one-direction omission, not a two-sided cancellation).
 
-REUSE. `ComponentCostModel` from `research.costs` (SEM-015, unmodified). Corpus loading from
+REUSE. `ComponentCostModel` from `execution.primitives.costs` (SEM-015, unmodified). Corpus loading from
 `p001_excursion_probe.load_corpus`. MFE_R/MAE_R (uncapped direction-normalized excursion) are
 NOT recomputed -- they already exist per decision per horizon in `excursion.parquet` as
 `fav_exc`/`adv_exc`; this probe reads them rather than re-deriving them a second way.
@@ -63,7 +63,7 @@ from typing import Optional
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from research.costs import ComponentCostModel, UnmeasuredCostError  # noqa: E402
+from execution.primitives.costs import ComponentCostModel, UnmeasuredCostError  # noqa: E402
 
 from research.probes import corpus as p001  # noqa: E402
 from research.probes.governance import assert_no_claim_keys  # noqa: E402

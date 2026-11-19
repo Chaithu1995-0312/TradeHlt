@@ -15,8 +15,8 @@ from core.gate_intelligence import compute_crt_levels
 from features.feature_pipeline import FeaturePipeline, required_warmup_rows
 from features.feature_schema import CANONICAL_FEATURES, SCHEMA_HASH
 from features.formula_registry import compute_research, load_ontology, validate_research_registry
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk, AdverseFill, signal_geometry
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk, AdverseFill, signal_geometry
 from research.oracle.labeler import Bar
 from research.number_validation.producers import produce_moments, produce_eventual_null
 from research.number_validation.data_layer import build_frames, load_pool
@@ -89,7 +89,7 @@ def run(definition_path, out_dir, *, feature_cache_dir=None):
     out_dir.mkdir(parents=True)
     sources = [Path(__file__), ROOT/"src/research/number_validation/data_layer.py",
         ROOT/"src/research/resample.py", ROOT/"src/features/feature_pipeline.py",
-        ROOT/"src/features/derived_math.py", ROOT/"src/research/measurement/forward_walk.py",
+        ROOT/"src/features/derived_math.py", ROOT/"src/execution/primitives/forward_walk.py",
         ROOT/"src/core/gate_intelligence.py", ROOT/"tools/feature_audit/audit_primitives.py",
         ROOT/"src/research/number_validation/producers.py",config_path]
     sources += list((ROOT/"src/features").rglob("*.py"))
@@ -139,7 +139,7 @@ def run(definition_path, out_dir, *, feature_cache_dir=None):
             cache = Path(feature_cache_dir)
             prior = json.loads((cache/"declaration.json").read_text(encoding="utf-8"))
             excluded = {str(Path(__file__)),str(ROOT/"src/research/number_validation/producers.py"),
-                str(ROOT/"src/research/measurement/forward_walk.py")}
+                str(ROOT/"src/execution/primitives/forward_walk.py")}
             for name,sha in prior["source_sha256"].items():
                 if name not in excluded and hashlib.sha256(Path(name).read_bytes()).hexdigest()!=sha:
                     raise ValueError("feature cache dependency changed")

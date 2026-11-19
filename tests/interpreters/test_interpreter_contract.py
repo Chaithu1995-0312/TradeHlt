@@ -21,8 +21,8 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from config_layer.crt_engine_v2 import Candle, Direction
-from research.contracts import Hypothesis
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Hypothesis
+from execution.primitives.forward_walk import forward_walk
 from research.measurement.metrics import EdgeAggregator
 
 from interpreters.adapter import InterpreterHypothesis

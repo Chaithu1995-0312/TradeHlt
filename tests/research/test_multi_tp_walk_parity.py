@@ -28,7 +28,7 @@ _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from research.oracle.multi_tp_walk import (  # noqa: E402
+from execution.primitives.multi_tp_walk import (  # noqa: E402
     OUT_STOPPED,
     OUT_TIMEOUT,
     OUT_TP1_BE_STOP,
@@ -192,7 +192,7 @@ def test_kernel_agrees_with_naive_twin(tie_break, direction):
 
 def test_naive_twin_agrees_under_adverse_fill():
     """Gap/slippage fills must triangulate too — that is where R stops being a constant."""
-    from research.measurement.forward_walk import AdverseFill
+    from execution.primitives.forward_walk import AdverseFill
 
     rng = random.Random(4242)
     entry, adverse = 100.0, AdverseFill(stop_slippage=0.09, model_gaps=True)
@@ -223,8 +223,8 @@ def test_degenerate_config_reduces_to_forward_walk():
     circular to certify a new kernel against a workflow this program treats as unverified.
     A disagreement is a finding about one of the two implementations and must be resolved.
     """
-    from research.contracts import Signal
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import forward_walk
 
     rng = random.Random(99)
     entry = 100.0

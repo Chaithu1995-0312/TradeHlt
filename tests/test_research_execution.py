@@ -215,7 +215,7 @@ def test_btc_spot_caps_notional_and_charges_fee_on_price(config):
 
 
 def test_cost_model_prices_fraction_fees_and_leaves_per_unit_blocks_alone(config):
-    from research.costs import ComponentCostModel
+    from execution.primitives.costs import ComponentCostModel
     btc=dict(config['instrument_specs']['BTCUSDT']['round_trip_cost'])
     with pytest.raises(ValueError,match='reference price'):
         ComponentCostModel.from_spec_block(btc,instrument='BTCUSDT')

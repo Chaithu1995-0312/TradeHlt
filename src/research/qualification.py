@@ -30,8 +30,8 @@ import hashlib
 import inspect
 from dataclasses import dataclass
 
-from research.contracts import EdgeReport, Outcome
-from research.costs import CostModel
+from execution.primitives.contracts import EdgeReport, Outcome
+from execution.primitives.costs import CostModel
 from research.measurement.metrics import EdgeAggregator
 
 # Governance versions — the statistical method IS governance. Bump when the gate

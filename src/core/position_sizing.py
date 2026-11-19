@@ -463,14 +463,14 @@ def target_exit_round_trip_cost_per_unit(
 ) -> float:
     """Measured round-trip cost (price units per unit traded) of a trade closed at its target.
 
-    Priced by the ONE cost authority, ``research.costs.ComponentCostModel.cost_price``
+    Priced by the ONE cost authority, ``execution.primitives.costs.ComponentCostModel.cost_price``
     (entry: half spread + commission + entry slippage; target exit: half spread +
     commission), built from ``instrument_specs.<SYM>.round_trip_cost``. Raises
     ``ConfigKeyMissingError`` when the block is not declared, ``KeyError`` when it is
     incomplete, ``UnmeasuredCostError`` when its status is not MEASURED. ``price`` prices a
     ``FRACTION_OF_PRICE`` commission (required for that basis, ignored otherwise).
     """
-    from research.costs import ComponentCostModel  # lazy: keeps core import-light
+    from execution.primitives.costs import ComponentCostModel  # lazy: keeps core import-light
 
     if not isinstance(instrument_specs, Mapping) or instrument not in instrument_specs \
             or not isinstance(instrument_specs[instrument], Mapping) \
@@ -502,7 +502,7 @@ def stop_round_trip_cost_per_unit(
     if not isinstance(instrument_specs, Mapping) or not isinstance(instrument_specs.get(instrument), Mapping) \
             or ROUND_TRIP_COST_KEY not in instrument_specs[instrument]:
         return None
-    from research.costs import ComponentCostModel  # lazy: keeps core import-light
+    from execution.primitives.costs import ComponentCostModel  # lazy: keeps core import-light
 
     model = ComponentCostModel.from_spec_block(
         dict(instrument_specs[instrument][ROUND_TRIP_COST_KEY]), instrument=instrument, price=price,
@@ -615,7 +615,7 @@ def evaluate_net_target(
     ``net_target_unpriced:<cause>`` when the contract or cost is not declared (fail closed).
     ``detail`` carries net_inr / min_net_target_inr / round_trip_cost_per_unit when priced.
     """
-    from research.costs import UnmeasuredCostError
+    from execution.primitives.costs import UnmeasuredCostError
 
     try:
         spec = instrument_spec(instrument_specs, instrument, consumer=consumer)

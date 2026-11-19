@@ -199,7 +199,7 @@ def _config():
 def priced_specs(specs, instrument, price):
     """instrument_specs with a FRACTION_OF_PRICE commission resolved to price units at ``price``.
 
-    The cost authority (research.costs.ComponentCostModel) charges per-unit price amounts; an
+    The cost authority (execution.primitives.costs.ComponentCostModel) charges per-unit price amounts; an
     exchange fee that is a share of notional is converted here, per trade, at the caller's price.
     Blocks without that basis are returned unchanged.
     """
@@ -212,7 +212,7 @@ def priced_specs(specs, instrument, price):
     if not (isinstance(price, (int, float)) and math.isfinite(price) and price > 0):
         raise ValueError('A positive price is required to price a fraction-of-price commission')
     priced = dict(specs)
-    # Once priced, the block is an ordinary per-unit block (research.costs.COMMISSION_PER_UNIT).
+    # Once priced, the block is an ordinary per-unit block (execution.primitives.costs.COMMISSION_PER_UNIT).
     priced[instrument] = {**specs[instrument], 'round_trip_cost': {**block, 'commission': fraction * float(price),
                                                                    'commission_basis': 'PRICE_UNITS_PER_UNIT'}}
     return priced

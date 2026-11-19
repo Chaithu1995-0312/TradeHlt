@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Sequence
 
 from research.config import ResearchConfig
-from research.costs import CostModel
+from execution.primitives.costs import CostModel
 from research.measurement.metrics import EdgeAggregator
 from research.qualification import _net_rrs
 

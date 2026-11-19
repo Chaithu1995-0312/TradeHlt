@@ -18,7 +18,7 @@ Authority: research/docs + governance-hygiene only (§6.5). The live gate is pur
 never reads these labels (F-036 NON_PIVOTAL); this audit grants ZoneGate no production authority.
 
 Pure logic module — all file I/O lives in the thin driver `scripts/research/zone_label_audit.py`.
-Exit truth is the UNCHANGED `research.measurement.forward_walk(exit_model="intrabar_fixed")`.
+Exit truth is the UNCHANGED `execution.primitives.forward_walk(exit_model="intrabar_fixed")`.
 """
 from __future__ import annotations
 
@@ -27,8 +27,8 @@ import statistics as _stats
 from dataclasses import dataclass, asdict
 
 from bitnet.zone_cosine_searcher import compute_gaussian_score
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk
 
 # ── constants (pre-registered; frozen before running — E-001) ────────────────────
 MIN_N: int = 30                # sufficiency floor; below this NO expectancy claim is made

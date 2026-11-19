@@ -33,7 +33,7 @@ from core.position_sizing import (
     tp1_fraction_from_execution_planner,
 )
 from core.ultron_risk_gate import UltronRiskGate
-from research.costs import UnmeasuredCostError, xau_measured_cost_model
+from execution.primitives.costs import UnmeasuredCostError, xau_measured_cost_model
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ACTIVE = os.path.join(ROOT, "configs", "production", "v2_htfcrt_2026_08.json")

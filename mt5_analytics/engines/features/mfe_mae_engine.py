@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from research.contracts import Signal  # type: ignore
-from research.measurement.forward_walk import horizon_excursion  # type: ignore
+from execution.primitives.contracts import Signal  # type: ignore
+from execution.primitives.forward_walk import horizon_excursion  # type: ignore
 
 _NULL = {
     "mfe_r": None,

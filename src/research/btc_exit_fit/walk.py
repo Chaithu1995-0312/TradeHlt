@@ -2,7 +2,7 @@
 
 Two entry objects, each the exact single-target reduction of an existing kernel:
 
-  close_entry  (B1, every M15 bar)  == `research.oracle.multi_tp_walk` with partial_fraction=0,
+  close_entry  (B1, every M15 bar)  == `execution.primitives.multi_tp_walk` with partial_fraction=0,
                trail_fraction=None, adverse_fill=None, tie_break="production": enter at bar i's
                CLOSE, walk bars i+1..i+H, stop tested before target on every bar, stop fills at
                the stop, target at the target, open at the horizon -> marked to bar i+H's close.

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from research.costs import xau_measured_cost_model
+from execution.primitives.costs import xau_measured_cost_model
 from research.oracle.labeler import (
     COST_SOURCE_CONFIG,
     COST_SOURCE_MANIFEST,

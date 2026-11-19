@@ -42,8 +42,8 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from config_layer.production_config import get_prod_section  # noqa: E402
-from research.costs import ComponentCostModel  # noqa: E402
-from research.measurement.forward_walk import AdverseFill  # noqa: E402
+from execution.primitives.costs import ComponentCostModel  # noqa: E402
+from execution.primitives.forward_walk import AdverseFill  # noqa: E402
 from research.oracle.exit_analysis import (  # noqa: E402
     ceiling_block,
     gate_verdict,
@@ -55,7 +55,7 @@ from research.oracle.labeler import (  # noqa: E402
     SL_GEOMETRIES,
     label_corpus,
 )
-from research.oracle.multi_tp_walk import TIE_BREAK_PRODUCTION  # noqa: E402
+from execution.primitives.multi_tp_walk import TIE_BREAK_PRODUCTION  # noqa: E402
 from research.oracle.exit_sweep import (  # noqa: E402
     build_bars,
     policy_for,
@@ -69,7 +69,7 @@ from research.oracle.scan import (  # noqa: E402
     partition,
     state_columns,
 )
-from research.oracle.stop_policy import (  # noqa: E402
+from execution.primitives.stop_policy import (  # noqa: E402
     POLICY_PRODUCTION,
     NoModification,
     default_policy_grid,

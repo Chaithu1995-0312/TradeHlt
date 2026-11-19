@@ -39,8 +39,8 @@ from typing import Callable, Sequence
 
 from config_layer.strict_config import require_all, require_section
 
-from research.contracts import Outcome
-from research.costs import CostModel
+from execution.primitives.contracts import Outcome
+from execution.primitives.costs import CostModel
 from research.measurement.metrics import EdgeAggregator
 from research.qualification import (
     QualConfig,

@@ -3,7 +3,7 @@
 | Projector  | Input                                | Population        |
 |------------|--------------------------------------|-------------------|
 | detection  | opportunities.jsonl geometry + candles | DETECTION_STREAM  |
-| hypothesis | research.contracts.Signal + candles    | HYPOTHESIS_SIGNAL |
+| hypothesis | execution.primitives.contracts.Signal + candles    | HYPOTHESIS_SIGNAL |
 | spine      | TradeRecord / journal + candles         | SPINE_TRADE       |
 
 All are OFFLINE. Nothing in the live or backtest hot path may write episodes

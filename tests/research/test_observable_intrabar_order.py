@@ -22,9 +22,9 @@ _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from research.contracts import Signal                                        # noqa: E402
-from research.measurement.forward_walk import forward_walk                   # noqa: E402
-from research.oracle.multi_tp_walk import (                                  # noqa: E402
+from execution.primitives.contracts import Signal                                        # noqa: E402
+from execution.primitives.forward_walk import forward_walk                   # noqa: E402
+from execution.primitives.multi_tp_walk import (                                  # noqa: E402
     EV_STAY, EV_STOP, EV_TP1, EV_TP2, EXIT_KIND_AMBIGUOUS, RR_BASIS_ACTUAL,
     RR_BASIS_COMPAT_MIN_BRANCH, TIE_BREAK_OBSERVABLE, TIE_BREAK_PRODUCTION,
     _legal_branches, multi_tp_walk,

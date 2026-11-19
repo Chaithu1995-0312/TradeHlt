@@ -4,7 +4,7 @@ Research transcription only. Two CPU oracles: the frozen
 ``results/research/crt_exit_alignment_20261019_v2/cpu_exit_vectors.json`` (partial-ON
 vectors; its one partial-OFF vector predates the TP2-final rule and is reported as
 superseded), and the LIVE reference ``research.gpu.cpu_reference.reference_rows``, which
-drives today's engine (``research.oracle.crt_exit_walk.walk_crt``) on the same cases.
+drives today's engine (``execution.primitives.crt_exit_walk.walk_crt``) on the same cases.
 TP1 partial off (2026-10-29) = TP1 is not an event; the whole position exits at TP2 or the
 original stop. Money (costs, tax, INR) is booked on CPU by ``cpu_reference.book_rows``.
 This module does not write that file, does not price cost or net R, and does

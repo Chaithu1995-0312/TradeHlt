@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from research.contracts import Signal
-from research.measurement.forward_walk import (
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import (
     AFTER_STOP, BEFORE_STOP, NO_STOP_LEVEL, NO_STOP_TOUCH, NOT_TOUCHED, SAME_BAR_AS_STOP,
     AdverseFill, forward_walk, horizon_excursion, level_touches, refine_with_prints,
     touch_window, walk_prices,
@@ -179,7 +179,7 @@ def test_production_fill_rules():
 
 
 def test_production_fill_bar_equals_tp2_final_walk():
-    from research.oracle.multi_tp_walk import multi_tp_walk
+    from execution.primitives.multi_tp_walk import multi_tp_walk
 
     paths = [
         [(100, 106, 99, 105), (105, 111, 104, 110)],          # TP1 then TP2

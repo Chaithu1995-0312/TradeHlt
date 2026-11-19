@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk_oco
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk_oco
 from research.path.ambiguity_census import oco_census
 
 

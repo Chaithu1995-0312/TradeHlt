@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from research.costs import CostModel, ComponentCostModel, UnmeasuredCostError
-from research.measurement.forward_walk import AdverseFill
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.costs import CostModel, ComponentCostModel, UnmeasuredCostError
+from execution.primitives.forward_walk import AdverseFill
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from research.trade_trace import BarrierSpec, barrier_reference
 
 

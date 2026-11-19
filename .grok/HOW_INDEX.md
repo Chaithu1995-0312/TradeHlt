@@ -216,7 +216,7 @@ GCMC v1: see `.grok/CLOSURE_KPI.md`. This extract lists topic Ins/Outs; the KPI 
 - Plain: The Interpreter Contract is the frozen interface every future market interpreter (P&F, Wyckoff, Market Profile, Order Flow, …) must satisfy *before* it ships — so a new interpreter becomes an **experiment measured against G001**, not a belief. An **Interpreter** is an *event/feature producer*: it observes a window and emits events + confidence/strength that feed **fusion**.
 - **Ins:** a `window: Sequence[Candle]` (+ `features`, `ctx{instrument}`); reuses the frozen
 - **Outs:** `InterpreterReading` (the pure `observe()` result); via the adapter, research `Signal`s
-- Cited files: `src/interpreters/contract.py`, `src/interpreters/adapter.py`, `src/interpreters/reference.py`, `scripts/research/qualify_interpreter.py`, `src/interpreters/point_and_figure.py`, `src/research/contracts.py`, `tests/interpreters/test_interpreter_contract.py`, `tests/interpreters/test_reference_ma_cross.py`, `tests/interpreters/test_reference_interpreter_e2e.py`, `tests/interpreters/test_invariant_guards.py`, `tests/test_metrics_v2.py`
+- Cited files: `src/interpreters/contract.py`, `src/interpreters/adapter.py`, `src/interpreters/reference.py`, `scripts/research/qualify_interpreter.py`, `src/interpreters/point_and_figure.py`, `src/execution/primitives/contracts.py`, `tests/interpreters/test_interpreter_contract.py`, `tests/interpreters/test_reference_ma_cross.py`, `tests/interpreters/test_reference_interpreter_e2e.py`, `tests/interpreters/test_invariant_guards.py`, `tests/test_metrics_v2.py`
 
 ### USEFUL — Topic: Metrics Layer V2 (RR / distribution / concentration / survival / efficiency)
 
@@ -225,7 +225,7 @@ GCMC v1: see `.grok/CLOSURE_KPI.md`. This extract lists topic Ins/Outs; the KPI 
 - Plain: The Metrics Layer is the second-order measurement surface that lets us judge *whether a change actually helps the goal* — turning "does P&F look interesting?" into "does it move Δexpectancy / Δfrequency / ΔDD / ΔRR vs baseline?". Before it, the system knew entry / exit / PnL but not *how far price moved, how much was left on the table, how quickly, how efficiently*.
 - **Ins:** the closed-trade ledger (`TradeJournal.closed` → `TradeRecord` fields: `pnl_rr_net`,
 - **Outs:** `BacktestMetrics.distribution["metrics_v2"]` = `{rr, concentration, distribution,
-- Cited files: `src/runtime/backtest_v2.py`, `src/analytics/metrics_oracle.py`, `src/research/measurement/forward_walk.py`, `src/journal/__init__.py`, `src/journal/schema.py`, `src/journal/trade_execution_link_v1_0.py`, `src/journal/trade_identity_v1_0.py`, `src/journal/trade_provenance_v1_0.py`, `tests/test_metrics_v2.py`, `tests/runtime/test_replay_determinism.py`, `tests/research/test_runner_determinism.py`
+- Cited files: `src/runtime/backtest_v2.py`, `src/analytics/metrics_oracle.py`, `src/execution/primitives/forward_walk.py`, `src/journal/__init__.py`, `src/journal/schema.py`, `src/journal/trade_execution_link_v1_0.py`, `src/journal/trade_identity_v1_0.py`, `src/journal/trade_provenance_v1_0.py`, `tests/test_metrics_v2.py`, `tests/runtime/test_replay_determinism.py`, `tests/research/test_runner_determinism.py`
 
 ### USEFUL — Topic: Portfolio Allocation
 

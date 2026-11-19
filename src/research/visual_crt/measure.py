@@ -24,8 +24,8 @@ from typing import Sequence
 
 from config_layer.strict_config import require
 from governance.measurement_basis import TIE_BREAK_PRODUCTION
-from research.costs import ComponentCostModel
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.costs import ComponentCostModel
+from execution.primitives.forward_walk import AdverseFill
 from research.provenance import provenance_block
 from research.visual_crt.controls import (
     long_only_control,

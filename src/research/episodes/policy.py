@@ -1,6 +1,6 @@
 """PolicyEvaluator — labels derived from an episode under a chosen exit policy.
 
-THE ONE RULE: this module wraps `research.measurement.forward_walk` and nothing
+THE ONE RULE: this module wraps `execution.primitives.forward_walk` and nothing
 else. It contains no exit logic of its own — no SL/TP comparison, no tie-break, no
 trailing ratchet. Substrate §18 rates "second exit kernel drift" CRITICAL, and the
 P2 parity floor exists to prove that rule held: labels produced here must be
@@ -25,7 +25,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.episodes.protocol import (
     COST_BPS,
     GOVERNING_POLICY,
@@ -33,7 +33,7 @@ from research.episodes.protocol import (
     V1_POLICIES,
 )
 from research.episodes.schema import Observation, OpportunityEpisode
-from research.measurement.forward_walk import forward_walk, horizon_excursion
+from execution.primitives.forward_walk import forward_walk, horizon_excursion
 
 EVALUATOR_ID = "research.episodes.policy.PolicyEvaluator"
 
@@ -60,7 +60,7 @@ class LabelSet:
     """Derived labels for one (episode, policy) pair.
 
     Carries the policy identity that deliberately does NOT live on the episode
-    (substrate §12). Fields mirror `research.contracts.Outcome` so existing
+    (substrate §12). Fields mirror `execution.primitives.contracts.Outcome` so existing
     consumers can migrate without reshaping their readers.
     """
 

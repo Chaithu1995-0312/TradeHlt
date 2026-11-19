@@ -76,9 +76,9 @@ from governance.measurement_basis import (  # noqa: E402
     UNSTAMPED,
     canonicalise,
 )
-from research.costs import ComponentCostModel  # noqa: E402
-from research.measurement.forward_walk import AdverseFill  # noqa: E402
-from research.oracle.multi_tp_walk import (  # noqa: E402
+from execution.primitives.costs import ComponentCostModel  # noqa: E402
+from execution.primitives.forward_walk import AdverseFill  # noqa: E402
+from execution.primitives.multi_tp_walk import (  # noqa: E402
     TIE_BREAK_OPTIMISTIC,
     TIE_BREAK_PRODUCTION,
     multi_tp_walk,

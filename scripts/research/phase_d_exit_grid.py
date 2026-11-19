@@ -35,8 +35,8 @@ for _p in (str(_ROOT), str(_SRC)):
 
 import research.hypotheses   # noqa: F401,E402  (register hypotheses incl. spine)
 from research.config import ResearchConfig                            # noqa: E402
-from research.contracts import Signal                                 # noqa: E402
-from research.costs import CostModel                                  # noqa: E402
+from execution.primitives.contracts import Signal                                 # noqa: E402
+from execution.primitives.costs import CostModel                                  # noqa: E402
 from research.exit_grid import (                                      # noqa: E402
     Entry, ceilings, pool_cells, sweep_instrument, verdict,
 )
@@ -44,7 +44,7 @@ from research.forensics import (                                      # noqa: E4
     _classify, _expectancy_decomposition, _loss_mechanisms,
 )
 from research.indicators import atr as research_atr                   # noqa: E402
-from research.measurement.forward_walk import forward_walk, horizon_excursion  # noqa: E402
+from execution.primitives.forward_walk import forward_walk, horizon_excursion  # noqa: E402
 from research.registry import get_hypothesis                          # noqa: E402
 from utils.console_safe import safe_print                            # noqa: E402
 

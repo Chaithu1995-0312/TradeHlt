@@ -9,7 +9,7 @@
 > - [`envelope-layer-design.md`](envelope-layer-design.md) — post-entry operating envelope  
 > - [`model-design-intent.md`](model-design-intent.md) — missing-stage context  
 > - [`signal-flow.md`](signal-flow.md) — candle→order spine  
-> - Governing exit kernel: `src/research/measurement/forward_walk.py`  
+> - Governing exit kernel: `src/execution/primitives/forward_walk.py`<br>
 > - Clean-label protocol: `src/research/clean_labels/protocol.py`  
 > - Path-tensor precedent: `src/research/ic002_entry_evolution/`  
 > - Finding **F-022**: `opportunities.jsonl` is a detection stream, not a trade ledger  
@@ -106,7 +106,7 @@ An episode is a **bounded opportunity window with a frozen entry decision contex
 ```text
 population ∈ {
   DETECTION_STREAM,     # opportunity_scanner long/short per bar
-  HYPOTHESIS_SIGNAL,    # research.contracts.Signal from Hypothesis.detect
+  HYPOTHESIS_SIGNAL,    # execution.primitives.contracts.Signal from Hypothesis.detect
   SPINE_TRADE,          # CRT TRADE_OPENED → accepted ledger trade
   SPINE_REJECTED,       # optional: rejected candidates
   STRUCTURAL_EVENT,     # sweep / BOS / liquidity / regime window
@@ -178,14 +178,14 @@ OHLCV
 ```text
 OHLCV → CandleLoader
   → Hypothesis.detect() OR geometry from opportunities
-  → research.measurement.forward_walk(exit_model=intrabar_fixed)   [GOVERNING]
+  → execution.primitives.forward_walk(exit_model=intrabar_fixed)   [GOVERNING]
   → Outcome scalars (+ optional horizon_excursion)
   → EdgeReport / clean_labels / forensics / exit_grid
 ```
 
 **Key files:**  
-`src/research/measurement/forward_walk.py`,  
-`src/research/contracts.py` (`Signal`, `Outcome`),  
+`src/execution/primitives/forward_walk.py`,<br>
+`src/execution/primitives/contracts.py` (`Signal`, `Outcome`),<br>
 `src/research/runner.py`,  
 `src/research/clean_labels/builder.py`,  
 `src/research/forensics.py`,  
@@ -239,7 +239,7 @@ Path state exists **inside** the walk loop and is **thrown away** on return.
 
 | Responsibility | Module | Notes |
 |----------------|--------|-------|
-| Governing walk | `research.measurement.forward_walk` | `intrabar_fixed` = truth; SL-before-TP; no-lookahead |
+| Governing walk | `execution.primitives.forward_walk` | `intrabar_fixed` = truth; SL-before-TP; no-lookahead |
 | OCO / straddle | `forward_walk_oco` | Delegates post-fill to `forward_walk` |
 | Exit-agnostic envelope | `horizon_excursion` | Full-horizon MFE/MAE; never exits |
 | Legacy scanner | `opportunity_scanner._simulate` | Trailing model |

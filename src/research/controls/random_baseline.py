@@ -15,7 +15,7 @@ import random
 from typing import Sequence
 
 from config_layer.strict_config import require
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.indicators import atr
 
 

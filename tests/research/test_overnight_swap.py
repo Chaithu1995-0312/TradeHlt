@@ -11,7 +11,7 @@ import pytest
 
 from config_layer.crt_engine_v2 import Direction
 from features.market_calendar import get_calendar
-from research.costs import ComponentCostModel
+from execution.primitives.costs import ComponentCostModel
 from tests.test_cost_reconciliation import MODEL, SPECS, _close, _journal, _no_swap_model, _open, _trade
 
 LONG_PER_NIGHT, SHORT_PER_NIGHT = 1.07151, 0.46917

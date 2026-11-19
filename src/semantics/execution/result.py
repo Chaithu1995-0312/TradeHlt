@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from research.costs import ComponentCostModel, CostModel
+from execution.primitives.costs import ComponentCostModel, CostModel
 
 from semantics.execution.carry import Carry
 from semantics.execution.position import CLOSED, ExitReason, Position

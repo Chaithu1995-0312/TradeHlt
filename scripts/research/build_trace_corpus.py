@@ -134,7 +134,7 @@ def _future(a: int, b: int):
 
 
 def _fw_worker(sig_kind):
-    from research.measurement.forward_walk import forward_walk, forward_walk_oco
+    from execution.primitives.forward_walk import forward_walk, forward_walk_oco
     sig, kind = sig_kind
     ei = sig.entry_index
     if kind == "oco":

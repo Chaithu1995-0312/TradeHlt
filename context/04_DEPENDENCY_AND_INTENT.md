@@ -45,7 +45,7 @@ Unverified quantities do not acquire a proof through this digest.
 | Trail | FM-246 | price | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade |
 | RR | FM-248 | dimensionless reward/risk | UNVERIFIED | src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1 |
 | Size | FM-249 | broker lots or absence | UNVERIFIED | src/core/position_sizing.py::size_trade_lots |
-| Cost | SEM-015 | round-trip price per unit | UNVERIFIED | src/research/costs.py::ComponentCostModel.cost_price |
+| Cost | SEM-015 | round-trip price per unit | UNVERIFIED | src/execution/primitives/costs.py::ComponentCostModel.cost_price |
 | P&L | FM-247 | price per unit | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade |
 
 ## Registered threshold catalog

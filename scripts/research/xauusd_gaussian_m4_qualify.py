@@ -9,7 +9,7 @@ Design: docs/implementation_plan/xauusd-gaussian-toward-economics-2026-07-23.md 
 Uses existing research machinery only:
   * research.qualification.evaluate_pre_bh / finalize / benjamini_hochberg
   * research.measurement.metrics.EdgeAggregator
-  * research.costs.CostModel (12 bps)
+  * execution.primitives.costs.CostModel (12 bps)
 
 OOS split: chronological suffix matching E0 holdout (train then oos by timestamp).
 Per-arm oos_split = n_oos / n_arm so the gate cut matches the journal HOLDOUT boundary.
@@ -106,7 +106,7 @@ def build_outcomes_for_arm(
     arm: str,
 ) -> list:
     """Chronological Outcomes for one arm. gross_rr in Outcome; cost applied by aggregator."""
-    from research.contracts import Outcome, Signal
+    from execution.primitives.contracts import Outcome, Signal
 
     rows = [r for r in ledger if arm in (r.get("arms") or [])]
     # random arm may only appear as random_match_n in membership
@@ -215,7 +215,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"ERROR: units missing: {units_path}", file=sys.stderr)
         return 2
 
-    from research.costs import CostModel
+    from execution.primitives.costs import CostModel
     from research.measurement.metrics import EdgeAggregator
     from research.qualification import (
         BH_METHOD_VERSION,

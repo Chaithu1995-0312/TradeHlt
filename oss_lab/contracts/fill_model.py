@@ -39,7 +39,7 @@ TRADLATEST_RESEARCH_INTRABAR = FillModelDeclaration(
     price_priority="SL_before_TP_same_bar",
     volume_assumptions="unit_size_no_market_impact",
     notes=(
-        "Mirrors research.measurement.forward_walk + research.costs.CostModel.",
+        "Mirrors execution.primitives.forward_walk + execution.primitives.costs.CostModel.",
         "Spine uses seeded ATR-fraction slippage — deliberately different; see provenance.",
     ),
 )

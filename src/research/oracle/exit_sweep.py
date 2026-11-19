@@ -24,8 +24,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from research.oracle.labeler import Bar
-from research.oracle.multi_tp_walk import TIE_BREAK_PRODUCTION, multi_tp_walk
-from research.oracle.stop_policy import POLICY_PRODUCTION, NoModification
+from execution.primitives.multi_tp_walk import TIE_BREAK_PRODUCTION, multi_tp_walk
+from execution.primitives.stop_policy import POLICY_PRODUCTION, NoModification
 
 #: Stop-placement variants. `disp_bar` is bar-local (the production construction); the
 #: `fixed_*` family is a width sweep off close in ATR multiples.

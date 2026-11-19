@@ -224,7 +224,7 @@ ENGINE_FILL_MODEL_ID = "engine_intrabar"
 #   commission, no tax) — kept byte-identical for configs without a measured cost block.
 # "measured_component": the ledger books fills from the SAME measured cost authority the
 #   min-net-target admission uses (instrument_specs.<SYM>.round_trip_cost via
-#   research.costs.ComponentCostModel), commission included, exit cost by order type, and
+#   execution.primitives.costs.ComponentCostModel), commission included, exit cost by order type, and
 #   tax_rate_on_profit deducted from each winning trade's INR result — so a TP2 trade's
 #   booked net equals its admission estimate.
 COST_BASIS_SIMULATED = "simulated"
@@ -667,7 +667,7 @@ class TradePathStats:
 
     MFE/MAE are entry-relative price excursions tracked over bars strictly AFTER
     entry (including the exit bar), updated from each streaming bar's high/low —
-    deliberately identical to `research.measurement.forward_walk` so that the
+    deliberately identical to `execution.primitives.forward_walk` so that the
     frozen forward_walk is the verifying ORACLE for this hot-loop tracking.
 
     OBSERVATION-ONLY: nothing here feeds the exit/SL/TP decision. Derived fields
@@ -1440,7 +1440,7 @@ class TradeJournal:
         # (target_state_equation.md C8d.1), the same equation the research route applies.
         self.firm_limits = firm_limits
         # Measured cost basis (backtest.cost_basis = measured_component): fills are priced by
-        # this research.costs.ComponentCostModel (no RNG draw, spread_half ignored) and
+        # this execution.primitives.costs.ComponentCostModel (no RNG draw, spread_half ignored) and
         # tax_rate is booked under tax_basis (TAX_BASES). None = the legacy simulated basis.
         if cost_model is not None and (tax_rate is None or capital_curve.sizing_basis != "lots_inr"
                                        or tax_basis not in TAX_BASES):
@@ -1502,7 +1502,7 @@ class TradeJournal:
         high/low. The caller invokes it once per candle for bars strictly after
         entry (the entry bar opens later in its own iteration) and including the
         exit bar (which closes later in its iteration) — so MFE/MAE span the exact
-        same bar range as research.measurement.forward_walk (the oracle).
+        same bar range as execution.primitives.forward_walk (the oracle).
         """
         rec = self.open_trade
         if rec is None:
@@ -3934,7 +3934,7 @@ class BacktestRunner:
         _ledger_cost_model, _ledger_tax_rate = None, None
         if self.cfg.cost_basis == COST_BASIS_MEASURED:
             from config_layer.strict_config import ConfigKeyMissingError
-            from research.costs import ComponentCostModel
+            from execution.primitives.costs import ComponentCostModel
             _spec_cfg =(_instrument_specs_cfg or {}).get(self.cfg.instrument)
             if not isinstance(_spec_cfg, dict) or "round_trip_cost" not in _spec_cfg:
                 raise ConfigKeyMissingError(

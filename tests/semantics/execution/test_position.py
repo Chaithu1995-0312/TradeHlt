@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from semantics.execution.position import (
     CLOSED, OPEN, PARTIAL, ExitReason, exit_rule, exit_schedule, replay_position,
 )

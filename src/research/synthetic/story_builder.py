@@ -23,8 +23,8 @@ from engines.scoring_engine import compute_scores
 from engines.feature_cluster_similarity import _compute_soft_zone_score
 from features.candle_math import body_ratio as cm_body_ratio
 from features.feature_schema import CANONICAL_FEATURES
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk
 from research.synthetic.ontology import StoryOntology
 from research.synthetic.story_spec import StorySpec
 

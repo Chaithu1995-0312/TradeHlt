@@ -14,10 +14,10 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Mapping, Optional, Sequence
 
-from research.contracts import Signal
-from research.costs import ComponentCostModel, CostModel
-from research.measurement.forward_walk import Touches, forward_walk, level_touches
-from research.oracle.multi_tp_walk import is_stop_exit, multi_tp_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.costs import ComponentCostModel, CostModel
+from execution.primitives.forward_walk import Touches, forward_walk, level_touches
+from execution.primitives.multi_tp_walk import is_stop_exit, multi_tp_walk
 
 from semantics.identity import parameterization_id
 from semantics.trading.cost import Cost, component_cost, flat_cost

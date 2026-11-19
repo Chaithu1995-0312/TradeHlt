@@ -22,7 +22,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
-from research.costs import (  # noqa: E402
+from execution.primitives.costs import (  # noqa: E402
     DEFAULT_COST_MODEL,
     DEFAULT_ROUND_TRIP_BPS,
     ENTRY_SLIP_PROXY_FROM_STOP,

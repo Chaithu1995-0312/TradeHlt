@@ -14782,7 +14782,7 @@ execution_behaviours:
     semantic_category: ExecutionBehaviour
     knowledge_status: CHARACTERIZED
     description: "The cost of transacting one unit, decomposed into its four broker-owned components (half-spread, commission, order-type-conditional slippage, overnight swap) rather than collapsed into a single flat basis-point haircut. Cost is a property of the BROKER and the ORDER TYPE, not of market volatility."
-    observed_behaviour: "The research harness charges a flat 12 bps round-trip to every trade of every instrument (src/research/costs.py DEFAULT_ROUND_TRIP_BPS). On XAUUSD at ~$3,300/oz that bills $3.96/oz round-trip. The repo's own MEASURED broker calibration (live MT5 terminal, ICMarketsSC-Demo, 2026-08-06) reports c_per_side = $0.175/oz, i.e. $0.35/oz round-trip -- the flat constant over-charges XAUUSD by ~11.3x on a stop exit and ~15.2x on a take-profit exit (the two differ because only the stop leg pays stop slippage). At the configured sl_atr_mult=1.0 and XAUUSD median ATR $7.342 the flat model charges 0.5394R against a measured 0.0477R (stop exit) / 0.0354R (TP exit) -- i.e. ~0.49R of phantom cost per trade, which reproduces F-081's separately-reported 0.56R Arm-A cost to within the difference between its sl_atr_mult and this reference case."
+    observed_behaviour: "The research harness charges a flat 12 bps round-trip to every trade of every instrument (src/execution/primitives/costs.py DEFAULT_ROUND_TRIP_BPS). On XAUUSD at ~$3,300/oz that bills $3.96/oz round-trip. The repo's own MEASURED broker calibration (live MT5 terminal, ICMarketsSC-Demo, 2026-08-06) reports c_per_side = $0.175/oz, i.e. $0.35/oz round-trip -- the flat constant over-charges XAUUSD by ~11.3x on a stop exit and ~15.2x on a take-profit exit (the two differ because only the stop leg pays stop slippage). At the configured sl_atr_mult=1.0 and XAUUSD median ATR $7.342 the flat model charges 0.5394R against a measured 0.0477R (stop exit) / 0.0354R (TP exit) -- i.e. ~0.49R of phantom cost per trade, which reproduces F-081's separately-reported 0.56R Arm-A cost to within the difference between its sl_atr_mult and this reference case."
     mathematical_definition: "c_per_side = half_spread + abs(commission) + slippage(order_type); round_trip = 2 * c_per_side, plus swap_per_night * nights_held for positions carried overnight. Stop-order slippage is charged ONLY on stop-order exits; a take-profit limit order does not slip in the holder's favour. Conversion to R units preserves the existing ratio semantics: cost_r = cost_price / risk_distance."
     units: "price units per unit traded per side (USD/oz for XAUUSD)"
     formula: "entry_leg = half_spread + abs(commission) + entry_slippage ; exit_leg = half_spread + abs(commission) + (stop_slippage if stop exit else 0) ; round_trip = entry_leg + exit_leg + (abs(swap) * nights_held if swap is a debit)"
@@ -14799,9 +14799,9 @@ execution_behaviours:
       - net_rr
     producers:
       - src/research/mt5_cost_calibration.py
-      - src/research/costs.py
+      - src/execution/primitives/costs.py
     consumers:
-      - src/research/costs.py
+      - src/execution/primitives/costs.py
       - src/research/measurement/metrics.py
       - src/research/provenance.py
     transitions: []
@@ -14817,7 +14817,7 @@ execution_behaviours:
       - "F-025 / F-035 / F-081 (docs/current-findings.md): the recorded pattern of cost-dominated magnitude claims that this node explains."
     origin: "Registered 2026-08-19 (CH-cost-model-broker-truth) after the attached feature/state inventory prompted an execution-realism review of the measurement spine. The measurement predates the node by ~2 weeks; the node is the missing semantic identity, not a new observation."
     status: active
-    version: 2
+    version: 3
     owner: research-measurement
     traceability:
       manifest: docs/governance/build_manifests/CH-cost-model-broker-truth.impact.json
@@ -14846,7 +14846,7 @@ execution_behaviours:
     semantic_category: ExecutionBehaviour
     knowledge_status: CHARACTERIZED
     description: "A stop-loss is an order, not a price guarantee: it fills at the next available price once triggered. When a bar opens beyond the stop level, the realised exit is that open, not the stop level -- so a stop exit can lose materially more than the 1R it nominally risked."
-    observed_behaviour: "src/research/measurement/forward_walk.py returns rr = (trail_stop - entry) / risk_distance on every SL_HIT, which is exactly -1.000R for a fixed stop, regardless of how far the triggering bar gapped through the level. The measurement spine therefore models a perfect stop fill on every losing trade. Because ~30 modules consume forward_walk, this optimism is inherited by every outcome-bearing research result in the repository."
+    observed_behaviour: "src/execution/primitives/forward_walk.py returns rr = (trail_stop - entry) / risk_distance on every SL_HIT, which is exactly -1.000R for a fixed stop, regardless of how far the triggering bar gapped through the level. The measurement spine therefore models a perfect stop fill on every losing trade. Because ~30 modules consume forward_walk, this optimism is inherited by every outcome-bearing research result in the repository."
     mathematical_definition: "fill = bar.open when the bar opens beyond the stop (long: bar.open <= sl; short: bar.open >= sl); otherwise fill = sl minus stop_slippage for a long and sl plus stop_slippage for a short. rr = (fill - entry) / risk_distance for a long, (entry - fill) / risk_distance for a short. The take-profit side is deliberately NOT symmetric: a resting limit order does not fill better than its level, so TP stays at the level."
     units: R (multiples of the entry-to-stop risk distance)
     formula: "rr_sl_long = (min(bar.open, sl) - entry) / risk_distance ; mirrored for short"
@@ -14860,7 +14860,7 @@ execution_behaviours:
     produced_outputs:
       - rr_achieved
     producers:
-      - src/research/measurement/forward_walk.py
+      - src/execution/primitives/forward_walk.py
     consumers:
       - src/research/measurement/metrics.py
       - src/research/exit_grid.py
@@ -14872,16 +14872,16 @@ execution_behaviours:
       - "The no-lookahead guard and the SL-before-TP tie-break are invariant under this change."
     confidence: Certain
     evidence:
-      - "src/research/measurement/forward_walk.py SL_HIT branch: rr computed from trail_stop, never from bar.open -- source-verified 2026-08-19."
+      - "src/execution/primitives/forward_walk.py SL_HIT branch: rr computed from trail_stop, never from bar.open -- source-verified 2026-08-19."
       - "results/research/xauusd_mt5_cost_calibration/ slippage_by_order_type CSV: STOP-order slippage median $0.09, p90 $0.32 (n=7), i.e. non-zero even in near-market conditions."
       - "F-035 (docs/current-findings.md): XAUUSD was excluded from the FX cross-asset program specifically because holiday gaps tripped the FX gap gate -- independent evidence that gapping is material on this instrument."
     origin: "Registered 2026-08-19 (CH-cost-model-broker-truth) alongside SEM-015. Identified while auditing what the measurement spine assumes about execution, prompted by the feature/state inventory review."
     status: active
-    version: 1
+    version: 2
     owner: research-measurement
     traceability:
       manifest: docs/governance/build_manifests/CH-cost-model-broker-truth.impact.json
-      implements: src/research/measurement/forward_walk.py
+      implements: src/execution/primitives/forward_walk.py
     notes: "This correction moves results in the OPPOSITE direction to SEM-015: SEM-015 removes phantom cost (results improve), SEM-016 charges honest gap loss (results worsen). They must not be described as a single 'costs were too high' correction. Opt-in and default-inert in this change; grants NO economic authority. forward_walk_oco is deliberately untouched in this pass."
     epistemic:
       known_invariants:
@@ -14913,7 +14913,7 @@ execution_behaviours:
     semantic_category: ExecutionBehaviour
     knowledge_status: MATHEMATICALLY_DEFINED
     description: "The production CRT trade does not have one take-profit. It has two, and the first one only closes part of the position: at TP1 a configured fraction is realised, the stop is moved, and the remainder runs to TP2. The realised R of a trade is therefore a BLEND of two exit prices, not a single level, and the possible outcomes form a discrete ladder rather than the single pair a one-target model produces."
-    observed_behaviour: "src/config_layer/crt_engine_v2.py ExecutionEngine.update_trade declares a TP2 > SL > TP1 branch order, but it is fed a single scalar trigger price by _intrabar_trigger_price, which itself checks the stop before any target -- so the EFFECTIVE same-bar precedence on the backtest path is SL-first. On TP1 from OPEN it books partial_pnl = partial_fraction * dir * (tp1 - entry) and then MUTATES trade.sl_price to entry + 0.5 * (tp1 - entry) -- a half-way trail, NOT breakeven, despite the config key being named partial_tp_breakeven_enabled. src/runtime/backtest_v2.py then blends the reported exit price at three sites with f = execution_planner.partial_tp_fraction: TP1_BE_STOP and TP1_BE_RESET use f*tp1 + (1-f)*sl_trail, TP1_TP2 uses f*tp1 + (1-f)*tp2. At tp1_mult 1.0 this yields +1.5R for TP1_TP2, +0.75R for TP1_BE_STOP, and -1.0R for a clean stop. src/research/measurement/forward_walk.py cannot express any of this: it models a single TP, no partial, and no trail, so outcome-bearing research results have been measured on a DIFFERENT exit object than the one production trades."
+    observed_behaviour: "src/config_layer/crt_engine_v2.py ExecutionEngine.update_trade declares a TP2 > SL > TP1 branch order, but it is fed a single scalar trigger price by _intrabar_trigger_price, which itself checks the stop before any target -- so the EFFECTIVE same-bar precedence on the backtest path is SL-first. On TP1 from OPEN it books partial_pnl = partial_fraction * dir * (tp1 - entry) and then MUTATES trade.sl_price to entry + 0.5 * (tp1 - entry) -- a half-way trail, NOT breakeven, despite the config key being named partial_tp_breakeven_enabled. src/runtime/backtest_v2.py then blends the reported exit price at three sites with f = execution_planner.partial_tp_fraction: TP1_BE_STOP and TP1_BE_RESET use f*tp1 + (1-f)*sl_trail, TP1_TP2 uses f*tp1 + (1-f)*tp2. At tp1_mult 1.0 this yields +1.5R for TP1_TP2, +0.75R for TP1_BE_STOP, and -1.0R for a clean stop. src/execution/primitives/forward_walk.py cannot express any of this: it models a single TP, no partial, and no trail, so outcome-bearing research results have been measured on a DIFFERENT exit object than the one production trades."
     mathematical_definition: "Given entry e, direction d in {+1,-1}, stop s, targets t1 t2, partial fraction f, and risk_dist = abs(e - s): while status is OPEN, a bar closes the trade at s (R = d*(s-e)/risk_dist) if the stop is touched, or transitions to status TP1 if t1 is touched. On that transition partial_pnl = f*d*(t1-e) and the stop becomes s2 = e + 0.5*(t1-e). While status is TP1, touching t2 gives R = (partial_pnl + (1-f)*d*(t2-e))/risk_dist and touching s2 gives R = partial_pnl/risk_dist. CORRECTED 2026-08-20 (E-001): same-bar precedence in the production BACKTEST path is SL-FIRST, not TP2 > SL > TP1. crt_engine_v2._intrabar_trigger_price collapses each bar to ONE scalar trigger price, checking sl_touch before any target, and update_trade then evaluates its TP2 > SL > TP1 branch order against that already-resolved scalar -- so the branch order almost never binds and the effective behaviour is conservative. The optimistic TP2 > SL > TP1 precedence over raw high/low exists only in src/analytics/sl_tp_comparator.py simulate_exit, an analytics sidecar that the backtest never calls. The two conventions differ only on bars that span both a target and the stop."
     units: R (multiples of the entry-to-stop risk distance)
     formula: "R_tp1_tp2 = f*tp1_mult + (1-f)*tp2_mult ; R_tp1_be_stop = f*tp1_mult + (1-f)*0.5*tp1_mult ; R_stop = -1"
@@ -14934,7 +14934,7 @@ execution_behaviours:
       - src/config_layer/crt_engine_v2.py
       - src/runtime/backtest_v2.py
     consumers:
-      - src/research/oracle/multi_tp_walk.py
+      - src/execution/primitives/multi_tp_walk.py
     transitions:
       - "OPEN -> TP1 (partial realised, stop trails to half-way)"
       - "OPEN -> STOPPED (clean stop, R = -1)"
@@ -14953,11 +14953,11 @@ execution_behaviours:
       - "Ledger fixture: XAUUSD TRADE_OPENED CRT-0001 (entry 2318.21, atr_abs 2.16714286) reproduces risk_dist 0.7534285714, tp1 2319.3401428571 at tp1_mult 1.5 breakout intent, tp2 2319.7168571429 at tp2_mult 2.0 -- arithmetic confirmed against the on-disk events.jsonl row."
     origin: "Registered 2026-08-20 (profitable-entry oracle program) BEFORE the kernel that implements it, per CLAUDE.md 6.6. Discovered while establishing what the Entry/SL/TP1/TP2 logic in the codebase actually is: the two-target partial-exit behaviour is load-bearing in production and was entirely unregistered, and the research measurement kernel cannot represent it."
     status: active
-    version: 2
+    version: 3
     owner: research-measurement
     traceability:
       manifest: UNKNOWN
-      implements: src/research/oracle/multi_tp_walk.py
+      implements: src/execution/primitives/multi_tp_walk.py
     notes: "Registering this node makes explicit a gap that was previously invisible: production trades a two-target partial-exit object while research measures a single-target one. This node grants NO authority and asserts nothing about which object is better -- it only names the difference so a measurement can declare which one it used. The half-way trail is reproduced as-is under the program explicit assume-happy-flow scope; whether it SHOULD be breakeven is a separate adjudication, not this node claim. REFINED IN PLACE 2026-09-23 (CH-measurement-basis-declaration, v1->v2, no identity change): the tie_break this node's mathematical_definition calls 'production'/'optimistic' abstractly now has a named, closed-vocabulary home -- SEM-038's tie_break axis, canonicalised via governance.measurement_basis. This node's own construction and measurements are unchanged; SEM-038 only names the enum member this node already used as a string."
     epistemic:
       known_invariants:
@@ -15014,10 +15014,10 @@ execution_behaviours:
     evidence:
       - "docs/analysis/feature-identity-state-inventory-2026-08-19.xlsx: the declared measurement surface this label is joined against -- 48 decision-vector slots, 65 FM identities, 50 ontology discrete feature-states, 37 machine states, 9 CRT resolver states."
       - "scripts/research/opportunity_scanner.py: existing proof that dense per-bar dual-direction labelling is tractable on this corpus, at a different exit geometry."
-      - "src/research/measurement/forward_walk.py: the no-lookahead contract this label walk inherits -- bars strictly after the entry index, guarded rather than assumed."
+      - "src/execution/primitives/forward_walk.py: the no-lookahead contract this label walk inherits -- bars strictly after the entry index, guarded rather than assumed."
     origin: "Registered 2026-08-20 (profitable-entry oracle program) BEFORE the labeler that implements it, per CLAUDE.md 6.6. Created to name the outcome-first construction explicitly so it cannot be confused with a detector result, and so the lookahead inherent in selecting bars by their future is recorded on the node rather than living only in a report caveats."
     status: active
-    version: 2
+    version: 3
     owner: research-measurement
     traceability:
       manifest: UNKNOWN
@@ -15050,7 +15050,7 @@ execution_behaviours:
     semantic_category: ExecutionBehaviour
     knowledge_status: MATHEMATICALLY_DEFINED
     description: "A rule that MOVES the stop of an open trade as the trade progresses, using only information already available. Distinct from the stop PLACEMENT geometry (SEM-017), which fixes a level once at entry: a dynamic policy makes the stop a function of the path realised so far. The production trade contains exactly one such rule, and the wider class has never been measured against it."
-    observed_behaviour: "Production has ONE dynamic stop: on the TP1 transition, src/config_layer/crt_engine_v2.py ExecutionEngine.update_trade reassigns trade.sl_price to entry + 0.5*(tp1-entry), a HALF-WAY trail (SEM-017). There is no ratchet, no breakeven rule, and no time-based tightening anywhere on the production path, despite the config key being named partial_tp_breakeven_enabled. Three unrelated ratchet implementations exist OFF that path and none of them drives a two-target trade: src/research/measurement/forward_walk.py exit_model='trailing' (single TP, opt-in, described in its own docstring as legacy), src/replay/timing_reconstructor.py forward-walks a trailing stop with a trail_mult, and src/research/path/ambiguity_census.py records that in intrabar_fixed 'the trailing stop never ratchets'. So the class of causal stop policies is absent for the object production actually trades."
+    observed_behaviour: "Production has ONE dynamic stop: on the TP1 transition, src/config_layer/crt_engine_v2.py ExecutionEngine.update_trade reassigns trade.sl_price to entry + 0.5*(tp1-entry), a HALF-WAY trail (SEM-017). There is no ratchet, no breakeven rule, and no time-based tightening anywhere on the production path, despite the config key being named partial_tp_breakeven_enabled. Three unrelated ratchet implementations exist OFF that path and none of them drives a two-target trade: src/execution/primitives/forward_walk.py exit_model='trailing' (single TP, opt-in, described in its own docstring as legacy), src/replay/timing_reconstructor.py forward-walks a trailing stop with a trail_mult, and src/research/path/ambiguity_census.py records that in intrabar_fixed 'the trailing stop never ratchets'. So the class of causal stop policies is absent for the object production actually trades."
     mathematical_definition: "A policy P maps (entry, initial stop, tp1, tp2, direction, TP1 status, and the running favourable/adverse extremes over bars with index <= i-1) to the stop level applied to bar i. CAUSALITY CONSTRAINT: the stop applied to bar i may depend only on bars STRICTLY BEFORE i. A policy that consults bar i's own high or low to set the stop that bar i is then tested against is not causal, because the within-bar order of the ratchet and the stop touch is unknowable from OHLC. MONOTONICITY CONSTRAINT: for a long, the stop is non-decreasing over the life of the trade; for a short, non-increasing. A rule that moves a stop AWAY from price is widening risk, not managing it, and is out of this node's scope."
     units: price (the stop level), parameterised in R or in ATR multiples
     formula: "stop_i = max(stop_{i-1}, f(extremes over bars <= i-1)) for a long ; stop_i = min(stop_{i-1}, f(...)) for a short"
@@ -15069,8 +15069,8 @@ execution_behaviours:
     producers:
       - src/config_layer/crt_engine_v2.py
     consumers:
-      - src/research/oracle/stop_policy.py
-      - src/research/oracle/multi_tp_walk.py
+      - src/execution/primitives/stop_policy.py
+      - src/execution/primitives/multi_tp_walk.py
     transitions:
       - "stop unchanged (no trigger condition met)"
       - "stop tightened toward price (ratchet, breakeven, or time decay fired)"
@@ -15082,16 +15082,16 @@ execution_behaviours:
     confidence: Certain
     evidence:
       - "src/config_layer/crt_engine_v2.py ExecutionEngine.update_trade: the TP1-from-OPEN branch is the only site on the production path that reassigns trade.sl_price during a trade -- source-verified 2026-08-21."
-      - "src/research/measurement/forward_walk.py: exit_model='trailing' ratchets trail_stop toward peak, but the same function models a single TP with no partial, so it cannot express a two-target trade."
+      - "src/execution/primitives/forward_walk.py: exit_model='trailing' ratchets trail_stop toward peak, but the same function models a single TP with no partial, so it cannot express a two-target trade."
       - "src/research/path/ambiguity_census.py:58 records that under intrabar_fixed the trailing stop never ratchets, and that a tie-break therefore always resolves to SL at exactly -1.0R -- the fixed-stop case whose ambiguity a ratchet strictly worsens."
       - "src/replay/timing_reconstructor.py: an independent third ratchet implementation, single-TP, used for replay reconstruction only."
     origin: "Registered 2026-08-21 (exit-geometry decomposition program) BEFORE the policy module that implements it, per CLAUDE.md 6.6. Created because the profitable-entry oracle program established that the declared vocabulary carries relative information that never crosses zero, leaving exit geometry as one of three candidate explanations -- and the causal stop-policy class turned out to be entirely absent for the two-target production object."
     status: active
-    version: 1
+    version: 2
     owner: research-measurement
     traceability:
       manifest: UNKNOWN
-      implements: src/research/oracle/stop_policy.py
+      implements: src/execution/primitives/stop_policy.py
     notes: "This node grants NO authority. Naming the class does not license adding any policy to production: per CLAUDE.md 6.5 only a measured G001 improvement does, and this program is descriptive. The node exists so that the ONE dynamic stop production already runs can be compared against a control that has none, which is a question about live behaviour that has never been asked. A second structural fact belongs here rather than in a report: a trail wider than the remaining distance to the target is INERT BY CONSTRUCTION, because the target ends the trade before the trail can ever bind. Such cells must be reported as structurally unreachable, never as a measured no-effect -- the two are indistinguishable in a results table and only one of them is evidence."
     epistemic:
       known_invariants:
@@ -15141,7 +15141,7 @@ execution_behaviours:
       - capture_ratio
     producers:
       - src/research/exit_grid.py
-      - src/research/measurement/forward_walk.py
+      - src/execution/primitives/forward_walk.py
       - src/research/forensics.py
     consumers:
       - scripts/research/exit_geometry_scan.py
@@ -15160,11 +15160,11 @@ execution_behaviours:
       - "src/research/exit_grid.py ceilings(): the four quantities and the ALPHA / ENGINEERING regime classification, source-verified 2026-08-21."
       - "src/research/path/ambiguity_census.py module docstring: the algebraic proof that min_achievable_cost cancels so reality_gap == mfe_capture - e_gross exactly, and that mfe_capture is tie-break immune while e_gross is tie-break exposed."
       - "src/research/forensics.py _opp_bundle: capture_ratio percentiles and MFE reach thresholds already implemented over the same records."
-      - "src/research/measurement/forward_walk.py horizon_excursion: the exit-agnostic walk that never exits on SL or TP, which is what makes mfe_capture independent of any exit convention."
+      - "src/execution/primitives/forward_walk.py horizon_excursion: the exit-agnostic walk that never exits on SL or TP, which is what makes mfe_capture independent of any exit convention."
       - "v2 2026-09-14: the mfe_basis distinction is not hypothetical. scripts/research/opportunity_scanner.py:97-100 accumulates mfe INSIDE the loop it returns from at :110, :119 and :129, so every excursion in logs/XAUUSD/20260913_130531/opportunities.jsonl is truncated at its own exit. Measured over all 94,332 rows: 1,491 rows have mfe_r exactly 0 (capture undefined), 4,007 have 0 < mfe_r < 0.05 (unstable), and 29,339 have mfe_r > 0 with rr < 0 (capture negative) -- 31 percent of the corpus that a naive low-capture band would silently absorb."
     origin: "Registered 2026-08-21 (exit-geometry decomposition program) to separate three ceilings that the existing implementation computes but does not distinguish by attainability, and to attach the cost-basis and exit-object declarations that make a ceiling comparable to the thing it is bounding."
     status: active
-    version: 2
+    version: 3
     version_history:
       - "v1 2026-08-21: initial registration (three ceilings, cost-basis and exit-object declarations)."
       - "v2 2026-09-14: REFINED IN PLACE (no new node, no identity change, knowledge_status unchanged). Added mfe_basis as a required input plus two validation rules -- the HORIZON_AGNOSTIC vs EXIT_TRUNCATED basis declaration, and the four degenerate capture states. Motivated by SEM-037, whose kernel produces an exit-truncated excursion that cannot serve as this node's denominator; the refinement names that boundary rather than letting a differently-based number inherit this node's name."
@@ -28880,11 +28880,11 @@ decision_chain_inventory:
     formula_id: SEM-015
     unit: round-trip price per unit
     producer:
-      file: src/research/costs.py
+      file: src/execution/primitives/costs.py
       qualname: ComponentCostModel.cost_price
       output: scoped output
-      reference: src/research/costs.py::ComponentCostModel.cost_price
-      citation: src/research/costs.py:363
+      reference: src/execution/primitives/costs.py::ComponentCostModel.cost_price
+      citation: src/execution/primitives/costs.py:363
       ast_sha256: 186a7afe390549b50ae11003ca8e9920ae32137d4309d9a289046069120d4cf8
       file_sha256: fac5c8d26553cb5673ca6e3e6fb99a5c9734a34ed037f98dcb2c26840e7e3291
       source_inputs:

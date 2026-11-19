@@ -69,7 +69,7 @@ def test_kernel_bars_uses_positions_and_preserves_prices():
 @pytest.fixture
 def synthetic_account_and_cost():
     from core.position_sizing import NetTargetPolicy
-    from research.costs import ComponentCostModel
+    from execution.primitives.costs import ComponentCostModel
 
     # Unit-test inputs only: this declared usable cost block is not evidence of live broker costs.
     block = dict(half_spread=0.5, commission=0.25, entry_slippage=0.5, stop_slippage=2,

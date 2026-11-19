@@ -23,7 +23,7 @@ from typing import Sequence
 
 from research.candle_state.encoder import VOL_COMPRESSION, CandleStateEncoder
 from config_layer.strict_config import require
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.indicators import atr
 from research.registry import register_hypothesis
 

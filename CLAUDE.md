@@ -271,14 +271,14 @@ Before touching any code, read these in order:
 
 Any research or validation that walks bars after an entry (stop/target hit, R achieved,
 MFE/MAE, bars or time to 1R/2R/TP) **calls these — never a new bar loop.** All live in
-[`src/research/measurement/forward_walk.py`](src/research/measurement/forward_walk.py)
+[`src/execution/primitives/forward_walk.py`](src/execution/primitives/forward_walk.py)
 except the production two-target trade. Guarded by `tests/research/test_level_touches.py`.
 
 | Question | Call |
 |---|---|
 | One stop + one target, levels as ATR multiples | `forward_walk(signal, …)` (`exit_model` intrabar_fixed / trailing / close_only; `adverse_fill`; `tie_break`) |
 | Same, levels already as prices (recorded trade, anchor ± k·σ) | `walk_prices(direction, entry, sl, tp, …)` — also returns exit price, stop in force, gap flag |
-| Production trade — TP2-final since 2026-10-29 (no TP1 event, original stop, stop first on a shared bar) | `research.oracle.multi_tp_walk(..., partial_fraction=0)` ≡ `walk_prices(…, tp=TP2)`. With a partial it is the pre-2026-10-29 production (F-088) / a research arm |
+| Production trade — TP2-final since 2026-10-29 (no TP1 event, original stop, stop first on a shared bar) | `execution.primitives.multi_tp_walk(..., partial_fraction=0)` ≡ `walk_prices(…, tp=TP2)`. With a partial it is the pre-2026-10-29 production (F-088) / a research arm |
 | When was 1R / 2R / any R level first touched, ignoring exits | `level_touches(…)` — bar, index, gap, order vs stop (`same_bar_as_stop` = OHLC cannot order it); price comparison as the engine does it |
 | On which bar would production fill a target at that level | `level_touches(…).levels[k]` with `production_fill` True — that bar is the production TP2 fill bar |
 | Bar touch → elapsed time | `touch_window(entry_time, touch_bar_open, bar_length)` — an (earliest, latest) window, never one number |

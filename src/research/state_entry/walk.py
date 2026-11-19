@@ -1,6 +1,6 @@
 """EntryUnit -> R under the SEM-017 two-target object (MC-STATEENTRY labels + exits).
 
-Two exit ARMS, one kernel (``research.oracle.multi_tp_walk``):
+Two exit ARMS, one kernel (``execution.primitives.multi_tp_walk``):
 
     close_only (PRIMARY)  every forward bar is fed with open=high=low=close plus
                           AdverseFill(model_gaps=True). A stop fires only when a bar CLOSES
@@ -19,8 +19,8 @@ from dataclasses import dataclass
 from typing import Optional, Sequence
 
 from research.indicators import atr as research_atr
-from research.measurement.forward_walk import AdverseFill
-from research.oracle.multi_tp_walk import TIE_BREAK_PRODUCTION, multi_tp_walk
+from execution.primitives.forward_walk import AdverseFill
+from execution.primitives.multi_tp_walk import TIE_BREAK_PRODUCTION, multi_tp_walk
 from research.state_entry.extract import (
     ENTER_SWEEP,
     EXECUTION_AT_APPROVAL,

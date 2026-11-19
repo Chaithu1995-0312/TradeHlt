@@ -234,7 +234,7 @@ These modules are load-bearing; changes have wide blast radius:
 | **utils.logging_config** | 36 | Universal logging setup |
 | **features.feature_schema** | 35 | 38-dim canonical definition |
 | **utils.integrity_events** | 18 | Event types |
-| **research.contracts** | 18 | Interpreter contracts |
+| **execution.primitives.contracts** | 18 | Interpreter contracts |
 
 **Strategy**: Avoid breaking changes. Use strict versioning and compatibility layers.
 

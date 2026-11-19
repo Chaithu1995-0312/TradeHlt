@@ -10,12 +10,12 @@ from pathlib import Path
 from typing import Any
 
 from data_ingestion.corpus_store import AdmittedCorpus, load as corpus_load
-from research.contracts import Signal
-from research.costs import xau_measured_cost_model
+from execution.primitives.contracts import Signal
+from execution.primitives.costs import xau_measured_cost_model
 from research.mc_kit.bars import load_bars as _kit_load_bars, parse_ts_iso19 as _parse_ts
 from research.mc_kit.stats import trade_stats as _stats
 from research.mc_kit.trade import exit_kind as _exit_kind, walk_horizon
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.forward_walk import AdverseFill
 from research.mother_range.geometry import Bar, InsideCloseEntry, detect_inside_close_entries
 
 CONTRACT_ID = "MC-MRANGE-XAUUSD-M15-V1"
@@ -27,7 +27,7 @@ CORPUS = Path("data/mt5/XAUUSD_M15.csv")
 # takes dataset_id / sha256 from the AdmittedCorpus it actually consumed (corpus_store.load).
 
 # research-framework consolidation Phase 3 (2026-09-14): the byte-identical duplicate of this
-# ComponentCostModel literal in sujan_crt/driver.py is now research.costs.xau_measured_cost_model()
+# ComponentCostModel literal in sujan_crt/driver.py is now execution.primitives.costs.xau_measured_cost_model()
 # (see archive/research_framework_phase3*_2026-09-14/ for the pre-edit originals).
 _XAU_COST = xau_measured_cost_model()
 

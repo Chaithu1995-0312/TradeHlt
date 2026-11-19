@@ -78,7 +78,7 @@ def test_pit_alignment_features_join_by_stream_position():
                     reason="XAUUSD frozen candidate not present")
 def test_parallel_forward_walk_kernel_matches_sequential():
     """Determinism gate (fast): the --jobs>1 parallel forward_walk KERNEL must produce Outcomes identical
-    to a direct research.measurement.forward_walk (what --jobs 1 / run_instrument calls) for the same
+    to a direct execution.primitives.forward_walk (what --jobs 1 / run_instrument calls) for the same
     signals. Exercises the worker future-slicing + forward_walk without a full corpus rebuild.
 
     The full byte-identity of the whole corpus is proven manually (kept out of CI for runtime):
@@ -90,7 +90,7 @@ def test_parallel_forward_walk_kernel_matches_sequential():
 
     from data_ingestion.xauusd_phase1_candidate import guard_xauusd_csv_path
     from research.config import ResearchConfig
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.forward_walk import forward_walk
     from research.registry import get_hypothesis
     from runtime.backtest_v2 import CandleLoader
     import research.hypotheses  # noqa: F401  (register)

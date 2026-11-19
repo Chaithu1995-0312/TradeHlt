@@ -13,13 +13,13 @@ from pathlib import Path
 from typing import Any
 
 from data_ingestion.corpus_store import AdmittedCorpus, load as corpus_load
-from research.contracts import Signal
-from research.costs import xau_measured_cost_model
+from execution.primitives.contracts import Signal
+from execution.primitives.costs import xau_measured_cost_model
 from research.indicators import atr as research_atr
 from research.mc_kit.bars import load_bars as _kit_load_bars, parse_ts_iso19 as _parse_ts
 from research.mc_kit.stats import trade_stats as _stats
 from research.mc_kit.trade import exit_kind as _exit_kind, walk_horizon
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.forward_walk import AdverseFill
 from research.sujan_crt.geometry import Bar, VetoParams
 from research.sujan_crt.vetoes import SujanCandidate, detect_funnel_entries
 
@@ -43,7 +43,7 @@ PARAMS = VetoParams(
 )
 
 # research-framework consolidation Phase 3 (2026-09-14): the byte-identical duplicate of this
-# ComponentCostModel literal in mother_range/driver.py is now research.costs.xau_measured_cost_model()
+# ComponentCostModel literal in mother_range/driver.py is now execution.primitives.costs.xau_measured_cost_model()
 # (see archive/research_framework_phase3*_2026-09-14/ for the pre-edit originals).
 _XAU_COST = xau_measured_cost_model()
 

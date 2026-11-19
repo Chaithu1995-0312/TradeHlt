@@ -30,7 +30,7 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from config_layer.production_config import get_active_version, get_prod_section  # noqa: E402
-from research.costs import xau_measured_cost_model  # noqa: E402
+from execution.primitives.costs import xau_measured_cost_model  # noqa: E402
 from research.state_entry.evaluate import POSITIVE, evaluate  # noqa: E402
 from research.state_entry.extract import bars_from_candles, extract_units, load_events  # noqa: E402
 from research.state_entry.walk import Geometry, walk_all  # noqa: E402

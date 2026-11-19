@@ -158,8 +158,8 @@ def build_training_units(
     from config_layer.config_builder import ConfigBuilder
     from config_layer.production_config import get_prod_section
     from runtime.backtest_v2 import HTFBuilder, CandleLoader
-    from research.contracts import Signal
-    from research.measurement.forward_walk import forward_walk
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import forward_walk
     from training.bar_semantic_tracker import ReasonCode
 
     crt_cfg = ConfigBuilder().build(instrument=INSTRUMENT)

@@ -302,7 +302,7 @@ class BacktestConfig:
 
 **`TradePathStats`** (Metrics Layer V2 — Layer A; on `TradeRecord.path`). Raw within-trade path
 observations tracked once per bar (strictly after entry, incl. the exit bar) by
-`TradeJournal.observe_open_bar`, deliberately identical to `research.measurement.forward_walk`
+`TradeJournal.observe_open_bar`, deliberately identical to `execution.primitives.forward_walk`
 (the verifying oracle). Observation-only — never feeds the exit decision.
 
 ```python

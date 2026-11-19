@@ -102,7 +102,7 @@ tbl.to_csv(OUT / "xau_10d_features.csv", index=False)
 # never on the wrong side of entry, minus one tick. A trade is kept only if
 # (TP distance - round-trip cost) > 0; otherwise no trade from bar i, try i+1.
 # Next entry = close of the TP bar j. LOOKAHEAD BY CONSTRUCTION — oracle, never a signal.
-from research.costs import xau_measured_cost_model  # noqa: E402
+from execution.primitives.costs import xau_measured_cost_model  # noqa: E402
 _COST = xau_measured_cost_model()
 COST_TP = _COST.cost_price(exit_kind="TP_HIT")   # entry leg + limit exit leg, $/oz; swap excluded (UNMEASURED)
 TICK = 0.01

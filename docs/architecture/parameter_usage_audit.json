@@ -8358,7 +8358,7 @@
           "kind": "mention"
         },
         {
-          "file": "src/research/oracle/stop_policy.py",
+          "file": "src/execution/primitives/stop_policy.py",
           "line": 36,
           "kind": "mention"
         },
@@ -26850,7 +26850,7 @@
           "kind": "mention"
         },
         {
-          "file": "src/research/oracle/stop_policy.py",
+          "file": "src/execution/primitives/stop_policy.py",
           "line": 24,
           "kind": "mention"
         },

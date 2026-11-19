@@ -15,8 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from research.costs import CostModel
-from research.contracts import Outcome, Signal
+from execution.primitives.costs import CostModel
+from execution.primitives.contracts import Outcome, Signal
 from research.measurement.metrics import EdgeAggregator
 from research.qualification import _net_rrs
 from research import qualify_matrix as qm

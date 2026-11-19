@@ -27,7 +27,7 @@ import math
 from dataclasses import asdict, dataclass
 from typing import Optional, Sequence
 
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 
 LINK_STATES = ("SWEEP", "DISPLACEMENT", "EXPANSION", "RETEST", "EXECUTION")
 # States in which the engine still holds the setup at bar close (a RESET returns to RANGE).
@@ -158,7 +158,7 @@ def walk_engine(entry: float, side: str, stop: float, tp2_multiple: float, engin
     """The same candidate trade walked through the engine's own position service
     (``crt_exit_walk.CRTExitPolicy``). ``candles`` are engine ``Candle`` objects indexed by
     position. Partial follows the engine's ``tp1_partial`` (False = TP2 final)."""
-    from research.oracle.crt_exit_walk import CRTExitPolicy
+    from execution.primitives.crt_exit_walk import CRTExitPolicy
 
     r = abs(entry - stop)
     s = 1.0 if side == "long" else -1.0

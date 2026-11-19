@@ -78,7 +78,7 @@ from config_layer.production_config import (  # noqa: E402
     load_prod_config_from_registry,
 )
 from features.crt_state_resolver import CRTStateResolver  # noqa: E402
-from research.costs import ComponentCostModel, UnmeasuredCostError  # noqa: E402
+from execution.primitives.costs import ComponentCostModel, UnmeasuredCostError  # noqa: E402
 from runtime.backtest_v2 import (  # noqa: E402
     BacktestConfig,
     BacktestRunner,

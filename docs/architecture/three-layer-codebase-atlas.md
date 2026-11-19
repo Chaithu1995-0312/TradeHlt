@@ -86,7 +86,7 @@ Modules many others depend on. **Changes here have wide blast radius.**
 | `utils.logging_config` | 36 | 2 | Every module logs |
 | `features.feature_schema` | 35 | 1 | 38-dim canonical contract |
 | `utils.integrity_events` | 18 | 2 | Event type definitions |
-| `research.contracts` | 18 | 3 | Interpreter interface contract |
+| `execution.primitives.contracts` | 18 | 3 | Interpreter interface contract |
 
 ### Critical Exporters (High Out-Degree)
 

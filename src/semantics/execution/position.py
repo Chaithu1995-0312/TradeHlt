@@ -1,7 +1,7 @@
 """DEX-05 position under DEX-06 exit schedule and DEX-07 exit rule.
 
 The resting exits (stop, TP1 partial, trailed runner, TP2, stop first on a shared bar) ARE
-`research.oracle.multi_tp_walk`; nothing here re-walks them. A DEX-07 rule that fires on the
+`execution.primitives.multi_tp_walk`; nothing here re-walks them. A DEX-07 rule that fires on the
 k-th bar after the fill closes the position at that bar's close AFTER the bar's resting fills
 (after_resting_fills). That is exactly a walk truncated to k bars with TIMEOUT_MARK_TO_CLOSE:
 the walk settles every bar's stop/targets first and marks the remainder at the last close.
@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional, Sequence
 
-from research.oracle.multi_tp_walk import (
+from execution.primitives.multi_tp_walk import (
     OUT_STOPPED, OUT_TIMEOUT, OUT_TP1_BE_STOP, OUT_TP1_TP2,
     TIE_BREAK_PRODUCTION, TIMEOUT_MARK_TO_CLOSE, multi_tp_walk,
 )

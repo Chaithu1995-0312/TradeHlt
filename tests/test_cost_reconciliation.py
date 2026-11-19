@@ -15,7 +15,7 @@ import pytest
 
 from config_layer.crt_engine_v2 import Candle, Direction, Trade
 from core.position_sizing import NetTargetPolicy
-from research.costs import ComponentCostModel
+from execution.primitives.costs import ComponentCostModel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACTIVE = os.path.join(ROOT, "configs", "production", "v2_htfcrt_2026_08.json")

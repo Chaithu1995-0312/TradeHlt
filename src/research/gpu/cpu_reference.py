@@ -58,7 +58,7 @@ def _host(engine, case: dict):
 
 def reference_rows(cases: list[dict], engine) -> list[dict]:
     """Walk each case through the current engine; rows match ``compare_walk``'s expected shape."""
-    from research.oracle.crt_exit_walk import CRTExitPolicy, walk_crt
+    from execution.primitives.crt_exit_walk import CRTExitPolicy, walk_crt
 
     _require_current_cases(cases)
     rows = []
@@ -89,7 +89,7 @@ def reference_rows(cases: list[dict], engine) -> list[dict]:
 def _new_journal(*, instrument, instrument_specs, usd_inr_rate, tax_rate, tax_basis, net_target_policy,
                  capital_inr, risk_fraction):
     """One canonical TradeJournal on the measured cost basis, TP2-only (TP1 share 0)."""
-    from research.costs import ComponentCostModel
+    from execution.primitives.costs import ComponentCostModel
     from runtime.backtest_v2 import CapitalCurve, SlippageModel, TradeJournal
 
     if net_target_policy is None:

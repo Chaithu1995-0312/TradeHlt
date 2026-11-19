@@ -17,8 +17,8 @@ import importlib
 from pathlib import Path
 import numpy as np
 import pytest
-from research.costs import CostModel, ComponentCostModel
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.costs import CostModel, ComponentCostModel
+from execution.primitives.forward_walk import AdverseFill
 from research.trade_trace import BarrierSpec, barrier_reference
 from research.gpu import barrier_backend, get_backend
 

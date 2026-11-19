@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from research.costs import xau_measured_cost_model
+from execution.primitives.costs import xau_measured_cost_model
 from research.state_entry import evaluate as ev_mod
 from research.state_entry.evaluate import (
     INSUFFICIENT,

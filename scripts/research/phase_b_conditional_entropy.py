@@ -44,9 +44,9 @@ from research.conditional_entropy_grid import (                  # noqa: E402
     BarFeatures, bar_features, horizon_pairs, partition_stat, permutation_pvalue,
     candidate_cells, seed_for, PartitionStat,
 )
-from research.contracts import Signal                            # noqa: E402
-from research.costs import CostModel                             # noqa: E402
-from research.measurement.forward_walk import forward_walk       # noqa: E402
+from execution.primitives.contracts import Signal                            # noqa: E402
+from execution.primitives.costs import CostModel                             # noqa: E402
+from execution.primitives.forward_walk import forward_walk       # noqa: E402
 from research.qualification import benjamini_hochberg, permutation_p_value  # noqa: E402
 from utils.console_safe import safe_print                        # noqa: E402
 

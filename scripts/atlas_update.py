@@ -327,7 +327,7 @@ def refresh_measurement_contracts(data: dict, content: str) -> tuple[dict, str]:
                      'src/config_layer/crt_engine_v2.py','src/config_layer/semantic_parameters.py',
                      'src/config_layer/execution_planner.py','src/core/gate_intelligence.py',
                      'src/core/ultron_risk_gate.py','src/bitnet/bitnet_registry.py',
-                     'src/bitnet/composition.py','src/research/oracle/crt_exit_walk.py',
+                     'src/bitnet/composition.py','src/execution/primitives/crt_exit_walk.py',
                      'src/research/gpu/exit_parity.py',
                      'src/features/level_lifecycle.py','src/features/magnitude_states.py',
                      'src/features/strategy_context.py','src/live/mt5_bridge.py',

@@ -20,8 +20,8 @@ if str(_SRC) not in sys.path:
 import dataclasses                                                       # noqa: E402
 
 from config_layer.crt_engine_v2 import Candle                            # noqa: E402
-from research.contracts import Signal                                    # noqa: E402
-from research.measurement.forward_walk import forward_walk, forward_walk_oco  # noqa: E402
+from execution.primitives.contracts import Signal                                    # noqa: E402
+from execution.primitives.forward_walk import forward_walk, forward_walk_oco  # noqa: E402
 
 _T0 = datetime(2026, 1, 1)
 

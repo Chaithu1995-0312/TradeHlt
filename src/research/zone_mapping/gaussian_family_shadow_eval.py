@@ -38,9 +38,9 @@ from engines.ema_momentum_kernel import EmaMomentumKernel
 from engines.ml_gaussian_engine import MLGaussianEngine
 from features.feature_pipeline import FeaturePipeline
 from features.feature_schema import CANONICAL_FEATURES
-from research.contracts import Signal
-from research.costs import DEFAULT_COST_MODEL, CostModel
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.costs import DEFAULT_COST_MODEL, CostModel
+from execution.primitives.forward_walk import forward_walk
 from research.zone_mapping.collect_trade_opened_features import _harden_crt_config
 from research.zone_mapping.historical_zone_mapper import (
     HistoricalZoneMapper,

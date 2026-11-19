@@ -5,7 +5,7 @@ import pytest
 
 from research.oracle.exit_sweep import sweep_cell
 from research.oracle.labeler import Bar
-from research.oracle.stop_policy import BreakevenAtR, NoModification
+from execution.primitives.stop_policy import BreakevenAtR, NoModification
 
 
 @pytest.mark.xfail(strict=True, reason="FRB-014")

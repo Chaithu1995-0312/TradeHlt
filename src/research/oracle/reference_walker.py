@@ -3,7 +3,7 @@
 WHY A SECOND IMPLEMENTATION
 ---------------------------
 The usual correctness proof for a new exit kernel is parity against
-`research.measurement.forward_walk`. That proof is only as good as `forward_walk`, and
+`execution.primitives.forward_walk`. That proof is only as good as `forward_walk`, and
 this program treats existing measurement workflows as unverified rather than as ground
 truth. Parity against a suspect kernel proves consistency, not correctness.
 
@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from research.oracle.multi_tp_walk import (
+from execution.primitives.multi_tp_walk import (
     OUT_STOPPED,
     OUT_TIMEOUT,
     OUT_TP1_BE_STOP,

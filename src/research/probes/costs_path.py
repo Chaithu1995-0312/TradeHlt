@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from research.costs import ComponentCostModel
+from execution.primitives.costs import ComponentCostModel
 from research.probes.horizon import close_at_horizon
 
 _ROOT = Path(__file__).resolve().parents[3]

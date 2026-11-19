@@ -13,7 +13,7 @@ cannot drift from the code:
 * walk cards             docs/architecture/execution_state_equation.md section 12
 * strategy equations     src/strategies/s*.py compute() (AST: conditions, assignments,
                          feature reads, config reads) + the thresholds each strategy holds
-* account / exit         core.position_sizing (active account), research.oracle.multi_tp_walk,
+* account / exit         core.position_sizing (active account), execution.primitives.multi_tp_walk,
                          research.gpu.exit_parity
 
 Also reports the joins (which strategy condition uses the same FM as a CRT state rule) and
@@ -363,7 +363,7 @@ def account_layer() -> dict:
 def exit_layer() -> dict:
     from config_layer.production_config import get_prod_section
     from research.gpu import exit_parity
-    from research.oracle.multi_tp_walk import multi_tp_walk
+    from execution.primitives.multi_tp_walk import multi_tp_walk
 
     planner = get_prod_section("execution_planner")
     return {

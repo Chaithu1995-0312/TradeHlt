@@ -51,7 +51,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from research.provenance import sha256_file as _sha256  # noqa: E402 — research-framework Phase 4 dedup
-from research.measurement.forward_walk import AdverseFill, walk_prices  # noqa: E402 — one walk authority
+from execution.primitives.forward_walk import AdverseFill, walk_prices  # noqa: E402 — one walk authority
 
 # ── v0.8 frozen constants (cited, not renegotiated) ───────────────────────────
 L = 12

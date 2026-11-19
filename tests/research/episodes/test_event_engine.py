@@ -164,8 +164,8 @@ def test_short_direction_is_handled(engine):
 
 # ── the cross-check that stops a second definition of "reached 1R" ───────
 def test_reached_1r_agrees_with_horizon_excursion(engine):
-    from research.contracts import Signal
-    from research.measurement.forward_walk import horizon_excursion
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import horizon_excursion
 
     class _B:
         def __init__(self, o):
@@ -183,8 +183,8 @@ def test_reached_1r_agrees_with_horizon_excursion(engine):
 def test_reached_1r_agrees_with_horizon_excursion_on_random_paths(seed, engine):
     import random
 
-    from research.contracts import Signal
-    from research.measurement.forward_walk import horizon_excursion
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import horizon_excursion
 
     rng = random.Random(seed)
     bars, price = [], 100.0
@@ -234,8 +234,8 @@ def test_exact_1r_boundary_follows_the_kernel_not_a_rounded_ratio(engine):
     got = engine.detect(ep).first("REACHED_R", r=1.0)
     assert got.t == 2, "detector fired on a bar the governing kernel does not count as 1R"
 
-    from research.contracts import Signal
-    from research.measurement.forward_walk import horizon_excursion
+    from execution.primitives.contracts import Signal
+    from execution.primitives.forward_walk import horizon_excursion
 
     class _B:
         def __init__(self, o):

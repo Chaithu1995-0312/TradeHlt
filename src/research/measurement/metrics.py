@@ -21,8 +21,8 @@ import inspect
 from statistics import median
 from typing import Sequence
 
-from research.contracts import EdgeReport, Outcome
-from research.costs import DEFAULT_COST_MODEL, CostModel
+from execution.primitives.contracts import EdgeReport, Outcome
+from execution.primitives.costs import DEFAULT_COST_MODEL, CostModel
 
 
 def _percentile(values: list[float], p: float) -> float:

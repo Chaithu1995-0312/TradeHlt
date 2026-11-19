@@ -4,7 +4,7 @@ Research-only. Grants no production authority: nothing here is imported by src/c
 src/engines, src/runtime or any production config path.
 """
 
-from research.oracle.multi_tp_walk import (
+from execution.primitives.multi_tp_walk import (
     OracleOutcome,
     is_stop_exit,
     multi_tp_walk,

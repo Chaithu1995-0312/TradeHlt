@@ -26,7 +26,7 @@ import research.controls    # noqa: F401,E402  (register controls)
 import research.hypotheses  # noqa: F401,E402  (register market_shape)
 from data_ingestion.xauusd_phase1_candidate import guard_xauusd_csv_path  # noqa: E402
 from research.config import ResearchConfig                                # noqa: E402
-from research.costs import CostModel                                      # noqa: E402
+from execution.primitives.costs import CostModel                                      # noqa: E402
 from research.measurement.metrics import EdgeAggregator                   # noqa: E402
 from research.qualification import (                                      # noqa: E402
     QualConfig, benjamini_hochberg, evaluate_pre_bh, finalize, _net_rrs)

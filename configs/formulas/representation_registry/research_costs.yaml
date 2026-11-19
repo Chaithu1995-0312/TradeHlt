@@ -1,4 +1,4 @@
-# REP shard — producer: research_costs (research.costs).
+# REP shard — producer: research_costs (execution.primitives.costs).
 # cost_source (the calibration: manifest + sha256, or SYNTHETIC) is carried by each model instance
 # (ComponentCostModel.source), not fixed here.
 

@@ -19,8 +19,8 @@ from research.zone_label_audit import (  # noqa: E402
     ZoneAudit, verify_membership, _bootstrap_ci, audit_zones, classify_verdict,
     honest_outcome, net_r, MIN_N,
 )
-from research.contracts import Signal  # noqa: E402
-from research.measurement.forward_walk import forward_walk  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
+from execution.primitives.forward_walk import forward_walk  # noqa: E402
 
 
 # ── tiny candle stub (forward_walk reads .high/.low/.close/.index/.timestamp) ──────
@@ -94,7 +94,7 @@ def test_bootstrap_ci_deterministic_and_brackets_mean():
 def _fake_outcome(rr, outcome):
     sig = Signal(instrument="X", timestamp=datetime(2026, 1, 1), entry_index=0,
                  direction="long", entry=100.0, sl_atr_mult=1.0, tp_atr_mult=2.0, atr=1.0)
-    from research.contracts import Outcome
+    from execution.primitives.contracts import Outcome
     return Outcome(signal=sig, outcome=outcome, rr_achieved=rr, mfe=0.0, mae=0.0,
                    duration_candles=1, time_to_tp=None, time_to_failure=1, reached_1r=False)
 

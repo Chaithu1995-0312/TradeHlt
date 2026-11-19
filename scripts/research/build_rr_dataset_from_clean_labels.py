@@ -14,7 +14,7 @@ that never touch the stop). F-045 registered the RR kill-test as INDETERMINATE
 re-derived through forward_walk.
 
 This adapter instead consumes `results/clean_labels/{instrument}/<run>/clean_labels.jsonl`,
-whose y-fields are derived by research.measurement.forward_walk(exit_model=intrabar_fixed)
+whose y-fields are derived by execution.primitives.forward_walk(exit_model=intrabar_fixed)
 with cost applied (see src/research/clean_labels/builder.py). Stream fields never
 become primary y.
 

@@ -10,9 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 import numpy as np
 
-from research.oracle.multi_tp_walk import OracleOutcome, multi_tp_walk
-from research.costs import ComponentCostModel, CostModel
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.multi_tp_walk import OracleOutcome, multi_tp_walk
+from execution.primitives.costs import ComponentCostModel, CostModel
+from execution.primitives.forward_walk import AdverseFill
 
 
 @dataclass(frozen=True)

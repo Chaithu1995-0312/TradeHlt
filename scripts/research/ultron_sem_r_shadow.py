@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from research.costs import xau_measured_cost_model
+from execution.primitives.costs import xau_measured_cost_model
 
 
 def main() -> None:

@@ -11,7 +11,7 @@ Costs (all three reported, none is the verdict):
   gross              - no cost;
   spread_lower_bound - the MEASURED MT5 BTCUSD spread (median $5/BTC, 15.1M ticks), charged once
                        per round trip; commission/slippage UNMEASURED so this is a LOWER bound;
-  flat_12bps         - research.costs flat ruler (placeholder used by the cards page).
+  flat_12bps         - execution.primitives.costs flat ruler (placeholder used by the cards page).
 Passive same-side control = holding from the same entry to the horizon end, in the same R units.
 One month is descriptive: no holdout, no economic claim, no authority.
 """

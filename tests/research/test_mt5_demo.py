@@ -302,7 +302,7 @@ def test_broker_realized_losses_enforce_configured_daily_stop(setup):
 
 
 def test_demo_assumptions_refused_by_default_cost_and_risk_consumers(setup):
-    from research.costs import ComponentCostModel, UnmeasuredCostError
+    from execution.primitives.costs import ComponentCostModel, UnmeasuredCostError
     from core.position_sizing import stop_round_trip_cost_per_unit
     _, config, _ = setup
     block = config['instrument_specs']['BTCUSD']['round_trip_cost']

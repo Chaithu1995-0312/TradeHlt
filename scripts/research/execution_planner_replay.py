@@ -26,7 +26,7 @@ replay_bnbusdt.json payload, byte-for-byte comparable with the adba177 script's 
 
   ARM 1 (default / unchanged)  analytics.sl_tp_comparator.simulate_exit — closes the WHOLE
       position at the first of TP2 > SL > TP1 over raw high/low (sl_tp_comparator.py:149-205).
-  ARM 2 (new)                  research.oracle.multi_tp_walk — the SEM-017 two-target object
+  ARM 2 (new)                  execution.primitives.multi_tp_walk — the SEM-017 two-target object
       production actually trades: partial_fraction realised at TP1, the runner trailed to
       entry + trail_fraction*(tp1-entry), remainder to TP2 (crt_engine_v2.py:2596-2603).
       tie_break="optimistic" reproduces simulate_exit's TP2 > SL > TP1 precedence over raw
@@ -64,7 +64,7 @@ from analytics.sl_tp_comparator import (                       # noqa: E402
 from data_ingestion.corpus_gate import admit_corpus               # noqa: E402
 from data_ingestion.dataset_registry import DatasetAdmissionError  # noqa: E402
 from data_ingestion.dataset_integrity import DatasetIntegrityError  # noqa: E402
-from research.oracle.multi_tp_walk import (                     # noqa: E402
+from execution.primitives.multi_tp_walk import (                     # noqa: E402
     OUT_STOPPED,
     OUT_TIMEOUT,
     OUT_TP1_BE_STOP,
@@ -601,7 +601,7 @@ def main(argv=None) -> int:
             "fingerprints_identical": (requested_fingerprint == admitted_fingerprint),
         },
         "walk_arm_spec": {
-            "kernel": "research.oracle.multi_tp_walk",
+            "kernel": "execution.primitives.multi_tp_walk",
             "tie_break": WALK_TIE_BREAK,
             "partial_fraction": WALK_PARTIAL_FRACTION,
             "trail_fraction": WALK_TRAIL_FRACTION,

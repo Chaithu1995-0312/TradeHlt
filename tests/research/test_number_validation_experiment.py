@@ -6,9 +6,9 @@ from datetime import datetime, timedelta
 from config_layer.crt_engine_v2 import Candle
 from features.calendar_periods import aggregate_calendar
 from research.resample import resample
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.oracle.labeler import Bar
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.forward_walk import forward_walk
 from research.number_validation.experiment import locate_first_exit, walk_selected, ADVERSE, independent_atr
 from features.feature_pipeline import FeaturePipeline
 import json
@@ -108,7 +108,7 @@ def test_invalid_snapshot_is_rejected():
 
 
 def test_canonical_geometry_accessor_keeps_actual_atr_encoding():
-    from research.measurement.forward_walk import signal_geometry
+    from execution.primitives.forward_walk import signal_geometry
     signal=Signal("BTCUSD",datetime(2026,1,1),0,"long",100,0.5,1.5,4)
     assert signal.atr==4
     assert signal_geometry(signal)==(2,6,98,106)

@@ -41,7 +41,7 @@ from data_ingestion.xauusd_phase1_candidate import (  # noqa: E402
     PHASE1_STATUS, authority_status_note, guard_xauusd_csv_path,
 )
 from research.config import ResearchConfig                       # noqa: E402
-from research.costs import CostModel                             # noqa: E402
+from execution.primitives.costs import CostModel                             # noqa: E402
 from research.measurement.metrics import EdgeAggregator          # noqa: E402
 from governance.measurement_basis import TIE_BREAK_PRODUCTION  # noqa: E402
 from research.provenance import provenance_block                 # noqa: E402

@@ -20,8 +20,8 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
-from research.contracts import Signal  # noqa: E402
-from research.measurement.forward_walk import (  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
+from execution.primitives.forward_walk import (  # noqa: E402
     AdverseFill,
     forward_walk,
 )

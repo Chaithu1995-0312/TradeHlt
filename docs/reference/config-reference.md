@@ -187,7 +187,7 @@ to match the name — without a test failing.
 **What this key implies about measurement.** With the key `false` (every config since
 2026-10-29) production is **TP2-final**: one fixed stop, one target at TP2, stop first on a
 shared bar. A single-target walk with its target at TP2 and the original stop IS that object:
-`research.oracle.multi_tp_walk(..., partial_fraction=0)` ≡ `forward_walk.walk_prices(..., tp=TP2)`,
+`execution.primitives.multi_tp_walk(..., partial_fraction=0)` ≡ `forward_walk.walk_prices(..., tp=TP2)`,
 and its fill bar is `level_touches(...).levels[k]` with `production_fill` True (same fill bar on
 94,428/94,428 XAUUSD M15 entries, 2026-11-18; F-088 CORRECTED). Lookup: CLAUDE.md §3.5.
 *History (key `true`, before 2026-10-29):* production traded the two-target, partial-exit,

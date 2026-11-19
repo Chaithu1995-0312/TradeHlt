@@ -4,7 +4,7 @@ Every OSS adapter maps native output into this contract.
 Missing fields MUST use Presence tokens + FieldProvenance — never invent values.
 
 Distinct from journal.schema.TradeRecord (spine decision journal) and from
-research.contracts.Outcome (edge-discovery forward-walk). This is the OSS-lab
+execution.primitives.contracts.Outcome (edge-discovery forward-walk). This is the OSS-lab
 normalized ledger only.
 """
 

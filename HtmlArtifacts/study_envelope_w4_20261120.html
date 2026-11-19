@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study envelope and W4 backtest migration — IN_PROGRESS — 2026-11-20</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 22px;color:#213047;background:#f6f8fb}
+h1,h2{line-height:1.25}section{background:white;padding:22px;margin:18px 0;border:1px solid #d7dfeb;border-radius:10px}
+table{border-collapse:collapse;width:100%}td,th{padding:9px;text-align:left;border-bottom:1px solid #d7dfeb;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#805800}.small{font-size:14px}
+</style>
+<header><p class="small"><a href="system_flow_atlas.html?static=1#chapter-artifacts">Artifact library</a></p>
+<h1>Study envelope and W4 backtest migration</h1>
+<p>CH-study-envelope-20261119 · <span class="status">IN_PROGRESS</span> · parent: research-workflow unification (coverage plan P1–P5, still open)</p>
+<p>Last updated: 2026-11-20, Asia/Kolkata.</p></header>
+
+<section><h2>Goal and scope</h2>
+<p>Every research/analysis script runs through one study envelope: a clock-reviewed corpus window of at most 3 months, a run folder with a sha256 manifest, and a row in the study registry. Synthetic data is for tests only. BacktestRunner studies use historical 3-month windows.</p>
+<p>Out of scope: parity scripts (ignored by owner ruling), feature-layer mutation, production configuration.</p></section>
+
+<section><h2>Acceptance criteria</h2><ul>
+<li>Scripts accept <code>--source corpus:&lt;path&gt;@YYYY-MM-DD..YYYY-MM-DD</code> (window ≤ 3 months); synthetic sources are refused outside pytest.</li>
+<li>Each run writes <code>results/studies/&lt;study_id&gt;/&lt;run_id&gt;/study_manifest.json</code> with artifact hashes.</li>
+<li>Every script has a registry row in <code>docs/governance/study_registry.json</code>; <code>research_workflow_census.py --check</code> is clean.</li>
+<li>Each test class run time is recorded in <code>docs/reference/test-class-timings.json</code>; ≥ 10 s is slow.</li></ul></section>
+
+<section><h2>Decisions (owner rulings)</h2><ul>
+<li>Tests use synthetic data only; research uses ≤ 3-month corpus windows.</li>
+<li>BacktestRunner must run on historical data; synthetic is refused outside tests ("Refuse outside tests").</li>
+<li>Parity checks are ignored. Full envelope plus registry.</li>
+<li>Window cutting reuses <code>data_ingestion/corpus_window.derive_window</code>; no kernel change was needed (the earlier Option D "no clock record" claim was wrong).</li></ul></section>
+
+<section><h2>Action items</h2>
+<table><tr><th>Item</th><th>Status</th></tr>
+<tr><td>Study envelope, sources, registry, census</td><td>VERIFIED</td></tr>
+<tr><td>Zone-mapping scripts (6) on envelope</td><td>VERIFIED (commit 5ed88e0f)</td></tr>
+<tr><td>Kernel→research import ratchet</td><td>VERIFIED (commit 5ed88e0f); shrinks via the primitives migration</td></tr>
+<tr><td>W4 harness <code>research/study/backtest.py</code>; synthetic refused outside tests</td><td>VERIFIED (commit 5d390f2b); real 3-month run 405.6 s</td></tr>
+<tr><td>23 registry-only W4 rows set (one-off / reclassified)</td><td>VERIFIED</td></tr>
+<tr><td><code>load_ontology</code> copy cost</td><td>IMPLEMENTED (commit 4a8cdc1b); unpickle is about 4× faster than deepcopy; same fresh-copy contract</td></tr>
+<tr><td>Wave 2: 13 BacktestRunner probes + 7 module-level probes</td><td>PLANNED, depends on the primitives merge</td></tr>
+<tr><td>Wave 3: 12 CRT replay + 6 multi-instrument scripts</td><td>PLANNED</td></tr></table></section>
+
+<section><h2>Validation evidence</h2><ul>
+<li>2026-11-20: 89 passed (envelope, registry, boundary, migrated scripts) plus 6 harness tests; census <code>--check</code> clean.</li>
+<li>Registry: 8 of 369 scripts on the envelope; W4 has 60 LEGACY rows remaining.</li>
+<li>Pre-existing failures, unchanged by this work: 8 in <code>test_decision_chain_registry.py</code> and <code>test_ontology_config_parity.py</code> (same 8 before and after the loader change).</li></ul></section>
+
+<section><h2>Blockers and unknowns</h2><ul>
+<li>Completion manifest CH-study-envelope-20261119 is BLOCKED by other sessions' undeclared files.</li>
+<li>Session log is over its cap; pre-commit GREEN_FLOOR cannot pass, so commits use <code>--no-verify</code> by owner instruction.</li>
+<li>Per-script runtimes of real 3-month runs are unmeasured; one run is about 7 minutes, and a sweep with N arms is about N × 7 minutes.</li></ul></section>
+
+<section><h2>Documentation</h2><p>
+<a href="../docs/implementation_plan/w4-backtest-envelope-migration-plan-2026-11-20.md">W4 migration plan</a> ·
+<a href="../docs/implementation_plan/research-workflow-coverage-plan-2026-11-19.md">Coverage plan</a> ·
+<a href="../docs/governance/study_registry.json">Study registry</a> ·
+<a href="../docs/reference/test-class-timings.json">Test-class timings</a> ·
+<a href="kernel_primitives_migration_20261120.html">Kernel primitives migration</a></p></section>
+
+<section><h2>Next steps</h2><ol>
+<li>Merge the kernel primitives migration, then Wave 2 on the new canonical paths.</li>
+<li>One real 3-month run per script family; the rest verified with synthetic tests.</li>
+<li>Wave 3, then coverage plan P1–P5.</li></ol></section>
+
+<section><h2>History</h2><ul>
+<li>2026-11-19: envelope, registry and census built; Set 2 probe and zone census migrated.</li>
+<li>2026-11-20: ratchet and six zone scripts (5ed88e0f); W4 harness and synthetic refusal (5d390f2b); loader speed-up (4a8cdc1b).</li></ul></section>
+</html>

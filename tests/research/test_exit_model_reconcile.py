@@ -10,8 +10,8 @@ import pytest
 
 from governance.measurement_basis import TIE_BREAK_PRODUCTION
 from research.config import ResearchConfig
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk, horizon_excursion
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk, horizon_excursion
 from research.provenance import TRUTH_STANDARD_VERSION, provenance_block
 
 

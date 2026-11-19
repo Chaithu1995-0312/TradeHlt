@@ -39,9 +39,9 @@ from pathlib import Path
 from typing import Iterator, Sequence
 
 from features.parent_candle import ParentCandleBuilder
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.indicators import atr as research_atr
-from research.measurement.forward_walk import AdverseFill, forward_walk
+from execution.primitives.forward_walk import AdverseFill, forward_walk
 from research.visual_crt.geometry import detect_directional_displacement, detect_pool_sweep
 from research.visual_crt.pools import visible_pools
 from research.visual_crt.retest import detect_pool_retest
@@ -165,7 +165,7 @@ def _net_r(
     over-charging XAUUSD by ~11x.
 
     Any other value must expose `cost_r(entry, risk_distance, exit_kind=..., direction=...)` —
-    i.e. `research.costs.ComponentCostModel` (SEM-015), which is exit-aware: stop slippage is
+    i.e. `execution.primitives.costs.ComponentCostModel` (SEM-015), which is exit-aware: stop slippage is
     charged on a stop exit and never on a take-profit.
     """
     if risk_distance <= 0:

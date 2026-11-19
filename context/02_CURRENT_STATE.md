@@ -10,7 +10,7 @@
 ## Runtime truth (Tier 0)
 
 - **ACTIVE_VERSION:** `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`  (branch-scoped — see CLAUDE.md §4.0)
-- **git branch:** `semanticos_impl`
+- **git branch:** `HEAD`
 
 
 ## Account the goal is judged on
@@ -45,26 +45,20 @@ In progress / testing / open:
 
 git / dirty read `not recorded` / `None` for runs made before the manifest's provenance block (2026-11-16).
 
-| run | instrument | bars from | to | trades | config | git | dirty | window of |
-|---|---|---|---|---|---|---|---|---|
-| run_20261112_160647 | XAUUSD | 2026-08-06 | 2026-11-06 | 2 | v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 | not recorded | None | whole corpus |
-| run_20261112_143020 | XAUUSD | 2026-08-06 | 2026-11-06 | 2 | v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 | not recorded | None | whole corpus |
-| run_20261107_010143 | XAUUSD | 2026-08-06 | 2026-11-06 | 0 | v2_htfcrt_2026_08 | not recorded | None | whole corpus |
-| run_20261101_223905 | XAUUSD | 2026-04-21 | 2026-05-21 | 0 | v2_htfcrt_2026_08 | not recorded | None | whole corpus |
-| run_20261007_051216 | XAUUSD | 2026-07-06 | 2026-08-07 | 0 | v2_htfcrt_2026_08 | not recorded | None | whole corpus |
+[no run manifests under results/]
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-11-16 (IST)** — Commit of the working tree (user: no other sessions are working) + check for bugs
-  - next: User decision.
-- **2026-11-16 (IST)** — User asked whether the codebase is semantically equivalent to the common ("trained") trading-concept meanings
-  - next: superseded by the next entry.
-- **2026-11-17 (IST)** — Schema 11.0: seven vector slots carry the common meaning of their names (user: semantic equivalence is a hard constraint, no parity needed, one update, go ahead with all rules) — F-133
-  - next: user decision on committing while the other session's files are red; then a short XAUUSD window backtest on schema 11.0.
-- **2026-11-17 (IST)** — User said "Continue"; recheck of the commit blocker
-  - next: user decision.
-- **2026-11-17 (IST)** — Schema 12.0 - audit of active FM entries against common trading meaning; two renames and one re-rule (F-134)
-  - next: floor result, commit, user decision on `atr`.
+- **2026-11-18 (IST)** — F-088 updated: production object superseded by the 2026-10-29 TP2-final decision (user-approved)
+  - next: user decision; commit when asked.
+- **2026-11-18 (IST)** — DOC_DRIFT fixed in F-088's two doc surfaces (user-approved)
+  - next: commit when asked.
+- **2026-11-18 01:05 IST** — Test organization P2 — 232 root test modules moved into subsystem folders
+  - next: P3 dispositions for tests/Claude/, tests/Grok/, tests/manual/; then P5 closure.
+- **2026-11-19** — Study envelope + study registry + test-class timing ledger for research/training/analysis scripts (CH-study-envelope-20261119)
+  - next: migrate the next script family onto the envelope (W4 backtest probes) and start P1 route tests.
+- **2026-11-19** — Committed study envelope + test repairs + Codex relocation wave; fixed governance blockers (citation, untracked evidence path)
+  - next: user rulings; migrate W4 backtest probes onto the envelope.
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 

@@ -15,7 +15,7 @@ ENTRY_SLIP_MEASURED = "MEASURED"
 ENTRY_SLIP_PROXY_FROM_STOP = "PROXY_FROM_STOP"
 
 #: Exit kinds closed by a STOP order, and therefore paying stop slippage.
-#: `forward_walk` emits these verbatim (see research.contracts.Outcome).
+#: `forward_walk` emits these verbatim (see execution.primitives.contracts.Outcome).
 _STOP_EXITS = frozenset({"SL_HIT"})
 
 

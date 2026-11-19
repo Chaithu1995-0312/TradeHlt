@@ -1,7 +1,7 @@
 """FRB-013: reference_walk promises the same contract as multi_tp_walk."""
 import pytest
 
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 from research.oracle.reference_walker import reference_walk
 
 

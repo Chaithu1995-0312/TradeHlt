@@ -43,7 +43,7 @@ from research.adapters.spine_signal_source import (  # noqa: E402
     SpineEntry,
 )
 from research.config import ResearchConfig  # noqa: E402
-from research.costs import CostModel  # noqa: E402
+from execution.primitives.costs import CostModel  # noqa: E402
 from research.hypotheses.spine_hypothesis import SpineHypothesis  # noqa: E402
 from research.measurement.metrics import EdgeAggregator  # noqa: E402
 from governance.measurement_basis import TIE_BREAK_PRODUCTION  # noqa: E402

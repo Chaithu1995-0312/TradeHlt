@@ -430,7 +430,7 @@ def test_module_imports_identity_tokens_directly_and_nothing_else_from_identity(
     assert identity_imports == ["identity.tokens"], identity_imports
 
     for banned in ("identity.check", "features.feature_pipeline", "config_layer.crt_engine_v2",
-                   "runtime.backtest_v2", "research.forward_walk", "research.costs"):
+                   "runtime.backtest_v2", "research.forward_walk", "execution.primitives.costs"):
         assert not any(m == banned or m.startswith(banned + ".") for m in imported), banned
 
 

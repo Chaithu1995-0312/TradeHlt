@@ -20,9 +20,9 @@ import statistics
 from dataclasses import dataclass
 from typing import Sequence
 
-from research.contracts import Signal
-from research.costs import CostModel
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.costs import CostModel
+from execution.primitives.forward_walk import forward_walk
 
 SL_GRID_DEFAULT = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0)
 TP_GRID_DEFAULT = (1.0, 1.5, 2.0, 3.0, 4.0, 5.0)

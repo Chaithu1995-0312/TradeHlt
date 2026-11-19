@@ -25,7 +25,7 @@ _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from research.costs import ComponentCostModel  # noqa: E402
+from execution.primitives.costs import ComponentCostModel  # noqa: E402
 from research.oracle.labeler import (  # noqa: E402
     SL_GEOMETRIES,
     TIE_BREAKS,
@@ -271,7 +271,7 @@ def test_walk_kernel_is_multi_tp_walk_uniformly():
 
 
 def test_fill_model_id_reflects_adverse_fill_argument():
-    from research.measurement.forward_walk import AdverseFill
+    from execution.primitives.forward_walk import AdverseFill
 
     matrix, raw = _synthetic(n=80)
     no_fill, _ = label_corpus(matrix, raw, cost_model=_cost_model(), adverse_fill=None,

@@ -8,7 +8,7 @@ from pathlib import Path
 import research.controls   # noqa: F401  (register controls)
 import research.hypotheses  # noqa: F401  (register hypotheses)
 from config_layer.crt_engine_v2 import Candle
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.forward_walk import forward_walk
 from research.measurement.metrics import EdgeAggregator
 from research.registry import HYPOTHESIS_REGISTRY, get_hypothesis
 
@@ -58,6 +58,9 @@ def test_opposite_behaviors_run_through_identical_pipeline():
 def test_measurement_core_does_not_branch_on_family():
     # The behavior-blindness guarantee: the measurement pipeline must never inspect
     # a hypothesis's behavior label. (runner/qualification add their own guard at M3/M4.)
-    for fname in ("measurement/forward_walk.py", "measurement/metrics.py", "costs.py"):
-        src = (_SRC_RESEARCH / fname).read_text(encoding="utf-8")
-        assert "family" not in src, f"{fname} must not reference .family"
+    from importlib import import_module
+    for name in ("execution.primitives.forward_walk", "research.measurement.metrics",
+                 "execution.primitives.costs"):
+        module = import_module(name)
+        src = Path(module.__file__).read_text(encoding="utf-8")
+        assert "family" not in src, f"{name} must not reference .family"

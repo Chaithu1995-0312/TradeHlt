@@ -4,8 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from research.contracts import Outcome, Signal
-from research.costs import DEFAULT_COST_MODEL, ZERO_COST, CostModel
+from execution.primitives.contracts import Outcome, Signal
+from execution.primitives.costs import DEFAULT_COST_MODEL, ZERO_COST, CostModel
 from research.measurement.metrics import EdgeAggregator
 
 

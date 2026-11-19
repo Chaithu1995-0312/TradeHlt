@@ -26,8 +26,8 @@ _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from research.oracle.multi_tp_walk import multi_tp_walk  # noqa: E402
-from research.oracle.stop_policy import (  # noqa: E402
+from execution.primitives.multi_tp_walk import multi_tp_walk  # noqa: E402
+from execution.primitives.stop_policy import (  # noqa: E402
     BreakevenAtR,
     NoModification,
     RatchetATR,

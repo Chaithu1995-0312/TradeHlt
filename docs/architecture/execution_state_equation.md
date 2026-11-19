@@ -583,7 +583,7 @@ XAUUSD (active, `instrument_specs.XAUUSD.round_trip_cost`, F-082 measured): half
 
 | Piece | Where | Rule |
 |---|---|---|
-| One cost authority | `research.costs.ComponentCostModel` | New per-leg surface `entry_leg_price()` / `exit_leg_price(limit\|stop\|market)`; `cost_price` unchanged (legs sum to it for target/stop — tested). |
+| One cost authority | `execution.primitives.costs.ComponentCostModel` | New per-leg surface `entry_leg_price()` / `exit_leg_price(limit\|stop\|market)`; `cost_price` unchanged (legs sum to it for target/stop — tested). |
 | Cost basis switch | `backtest.cost_basis` (strict, every config with a `backtest` section) | `measured_component` = the ledger uses the same `round_trip_cost` block as admission. `simulated` = legacy percentage spread + random ATR slippage, no commission/tax — kept byte-identical for configs without a measured block. Active + e01lifecycle (the two with the net target on) = `measured_component`; the other 15 = `simulated`. On the measured basis an instrument with no `round_trip_cost` block fails closed when the ledger is built (`BacktestRunner.run`), not at config resolution. |
 | Exit order type | `backtest_v2._EXIT_ORDER_BY_REASON` | Every ledger exit reason maps to limit / stop / market; an unmapped reason raises (no free exits). |
 | Tax on booked results | `CapitalCurve.apply_trade(..., tax_rate)` | Same convention as admission: tax on each winning trade, losses untaxed (conservative — real tax is yearly on net profit). Needs the INR basis. |

@@ -32,8 +32,8 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Sequence
 
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk
 from research.visual_crt.driver import HORIZON_BARS, Bar, LedgerRow, _net_r
 
 #: 24h at M15. Contract: splits.embargo.

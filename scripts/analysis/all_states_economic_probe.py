@@ -21,7 +21,7 @@ either would repeat exactly the small-n trap (TF's n=51, FF's n=55) that has alr
 retracted conclusions this session.
 
 REUSE. Same object as `sweep_structure_economic_probe.py`: hold from next-bar open to fixed
-horizon close, no SL/TP, net of SEM-015 measured cost (`research.costs.ComponentCostModel`,
+horizon close, no SL/TP, net of SEM-015 measured cost (`execution.primitives.costs.ComponentCostModel`,
 exit_kind=TIMEOUT, nights_held=0 -- see that module for the full cost-model rationale, unchanged
 here). Episode-concentration check on both tails at every horizon, exactly as done for SWEEP,
 because a distribution that looks different but is 90% one episode is not a different state

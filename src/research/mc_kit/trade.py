@@ -16,8 +16,8 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
-from research.contracts import Signal
-from research.measurement.forward_walk import AdverseFill, forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import AdverseFill, forward_walk
 
 
 def walk_horizon(

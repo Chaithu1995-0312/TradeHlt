@@ -45,7 +45,7 @@ if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
 from research.adapters.spine_signal_source import ProductionSpineSource, SpineEntry
-from research.contracts import EdgeReport
+from execution.primitives.contracts import EdgeReport
 from research.goal_alignment import goal_report_for_edge
 
 

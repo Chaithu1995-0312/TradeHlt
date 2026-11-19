@@ -3,7 +3,7 @@ test_metrics_v2.py — Metrics Layer V2.
 
 Phase 0 (this file, first): the HOT-LOOP gate. Prove that the live within-trade
 MFE/MAE tracking (`TradeJournal.observe_open_bar` → `TradePathStats`) computes the
-SAME excursions as the frozen research oracle `research.measurement.forward_walk`
+SAME excursions as the frozen research oracle `execution.primitives.forward_walk`
 over the same bar range. This is the determinism/anti-lookahead guard for the only
 change that touches the Trust-Layer backtest loop.
 
@@ -24,8 +24,8 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from config_layer.crt_engine_v2 import Candle
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk
 from runtime.backtest_v2 import TradeJournal, TradeRecord
 
 _BASE = datetime(2025, 1, 1, 0, 0, 0)

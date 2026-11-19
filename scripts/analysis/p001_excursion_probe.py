@@ -31,7 +31,7 @@ trades, but excursion is not -- long-MFE == up_exc == short-MAE, and long-MAE ==
 short-MFE. Emitting both directions would duplicate every bar as perfectly anti-correlated rows
 and double the apparent n while adding zero information. So: one row per bar, n = bars.
 
-REUSE, NOT REIMPLEMENTATION. Excursion comes from the governed `research.measurement.forward_walk`
+REUSE, NOT REIMPLEMENTATION. Excursion comes from the governed `execution.primitives.forward_walk`
 kernel driven with UNREACHABLE SL/TP multiples, so the walk never exits and its `mfe`/`mae` are
 the full-horizon excursions -- inheriting the same bar-iteration semantics every other measured
 result in this repo uses. That reuse is certified against an independent naive max/min twin
@@ -77,7 +77,7 @@ from typing import Any, Optional
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from research.contracts import Signal  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
 from research.probes.corpus import (  # noqa: E402
     join_and_verify,
     load_corpus,
@@ -88,7 +88,7 @@ from research.probes.governance import (  # noqa: E402
     assert_no_claim_keys,
 )
 
-from research.measurement.forward_walk import forward_walk  # noqa: E402
+from execution.primitives.forward_walk import forward_walk  # noqa: E402
 from research.probes.excursion import (  # noqa: E402
     UNREACHABLE_ATR_MULT,
     Bar as _Bar,
@@ -496,7 +496,7 @@ def main() -> int:
         ),
         "atr_basis": "engine.live_context.live_atr (PRICE UNITS) -- never the canonical close-relative atr (FM-041)",
         "unit_note": "one row per BAR; up/down excursion fully describe it (no long/short duplication)",
-        "kernel": "research.measurement.forward_walk with unreachable SL/TP, twin-certified to 1e-10",
+        "kernel": "execution.primitives.forward_walk with unreachable SL/TP, twin-certified to 1e-10",
         "integrity": integrity,
         "population_counts": counts,
         "episode_inventory": episode_inventory(joined, corpus, horizon=20),

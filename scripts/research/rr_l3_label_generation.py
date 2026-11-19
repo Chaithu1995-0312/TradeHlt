@@ -38,8 +38,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from config_layer.crt_engine_v2 import Candle  # noqa: E402
-from research.contracts import Signal  # noqa: E402
-from research.measurement.forward_walk import forward_walk  # noqa: E402
+from execution.primitives.contracts import Signal  # noqa: E402
+from execution.primitives.forward_walk import forward_walk  # noqa: E402
 from research.zone_label_audit import COST_RT, MAX_FORWARD, net_r  # noqa: E402
 
 from scripts.governance.rr_l1_freeze_certificate import (  # noqa: E402

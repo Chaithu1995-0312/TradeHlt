@@ -234,8 +234,8 @@ Static kit URLs (server): `/ui_kits/control_plane/`, `/ui_kits/crt_dashboard/` (
 | `src/research/mother_range/driver.py` | trade-contract exemplar |
 | `src/research/sujan_crt/driver.py` | trade-contract exemplar |
 | `src/research/evidence/*.py` | prior-contract exemplars |
-| `src/research/measurement/forward_walk.py` | walk + AdverseFill reuse |
-| `src/research/costs.py` | ComponentCostModel / planned `xau_measured_cost_model()` |
+| `src/execution/primitives/forward_walk.py` | walk + AdverseFill reuse |
+| `src/execution/primitives/costs.py` | ComponentCostModel / planned `xau_measured_cost_model()` |
 | `docs/research-readiness/*` | committed artifact baselines |
 
 **Scaffold vs live:** UI **design-only**. Backend kit **not built**. Step-0 / migrate / composer are planned flows. Difference chips (gross|net, zero_risk, volume, sha, split, verdict vocab, finalize_run, JSON opts) must stay explicit — never silent unify.

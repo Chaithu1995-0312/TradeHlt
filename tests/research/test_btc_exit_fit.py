@@ -14,7 +14,7 @@ if str(_ROOT / "src") not in sys.path:
 from research.bar_pipeline.fixed_rr import STATUS_RESOLVED, _walk as fixed_rr_walk  # noqa: E402
 from research.btc_exit_fit.walk import close_entry_grid, open_entry_grid  # noqa: E402
 from research.oracle.labeler import Bar  # noqa: E402
-from research.oracle.multi_tp_walk import multi_tp_walk  # noqa: E402
+from execution.primitives.multi_tp_walk import multi_tp_walk  # noqa: E402
 
 
 def _path(n=3000, seed=7):

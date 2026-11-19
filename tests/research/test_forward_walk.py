@@ -5,8 +5,8 @@ from datetime import datetime
 
 import pytest
 
-from research.contracts import Signal
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import forward_walk
 
 
 @dataclass

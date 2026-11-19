@@ -189,7 +189,7 @@ The runtime still owns event/reset dispatch; the existing `_resolve_exit` and
 `TradeJournal` own gross ledger pricing, normalization and path statistics.
 The CPU copy advances no original engine/setup/feed and reads only later candles.
 
-`CRTExitPolicy` is in `src/research/oracle/crt_exit_walk.py`. It requires an explicit
+`CRTExitPolicy` is in `src/execution/primitives/crt_exit_walk.py`. It requires an explicit
 engine template, entry candle/ATR, recorded displacement origin when the rule is
 enabled, ledger partial settings, and an actual-feed-end declaration. The result
 is `CRTExitWalkResult` (status, optional OracleOutcome, step trace, control snapshot,

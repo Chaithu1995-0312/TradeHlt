@@ -1,4 +1,4 @@
-"""SEM-017 array port; authority: research.oracle.multi_tp_walk.multi_tp_walk.
+"""SEM-017 array port; authority: execution.primitives.multi_tp_walk.multi_tp_walk.
 
 Production/optimistic paths batch observations and sides on the chosen device.
 observable_only uses the canonical CPU branch enumerator explicitly: branch-set
@@ -9,8 +9,8 @@ import hashlib
 import json
 import numpy as np
 from research.trade_trace.kernel import BarrierBatch, barrier_reference
-from research.oracle.multi_tp_walk import OracleOutcome
-from research.costs import ComponentCostModel
+from execution.primitives.multi_tp_walk import OracleOutcome
+from execution.primitives.costs import ComponentCostModel
 from .arrays import get_backend
 
 

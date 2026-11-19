@@ -1,0 +1,51 @@
+{
+  "change_id": "CH-kernel-primitives-20261120",
+  "objective": "Relocate six shared cost and walk modules to execution.primitives without behavioral changes, retain legacy import compatibility and preserve historical evidence.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "affected_files": [
+    "src/execution/primitives/",
+    "src/research/",
+    "src/core/position_sizing.py",
+    "src/runtime/backtest_v2.py",
+    "src/semantics/",
+    "src/replay/",
+    "configs/formulas/",
+    "configs/governance/kernel_research_import_exceptions.json",
+    "scripts/",
+    "tests/",
+    "docs/",
+    "HtmlArtifacts/",
+    "CLAUDE.md",
+    "assistant_project.md",
+    "mt5_analytics/engines/features/mfe_mae_engine.py",
+    "oss_lab/contracts/",
+    "tools/btc_chart/",
+    "tools/xau_chart/",
+    ".grok/HOW_INDEX.md",
+    "ui_kits/crt_dashboard/README.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_kernel_primitives_migration.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_session_log.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert migration-owned changes together, including imports, compatibility shims, current mappings, mutable pins and resolved exception removals. Preserve existing historical evidence and unrelated workspace changes.",
+  "source_baseline": "5ed88e0f, isolated worktree; original workspace modifications excluded",
+  "behavior_change": false,
+  "compatibility": "Retain old research module paths as aliases of canonical modules; identical classes, functions and monkeypatch state."
+}

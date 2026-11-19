@@ -39,9 +39,9 @@ for _p in (str(_ROOT), str(_SRC)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from research.contracts import Signal                                  # noqa: E402
-from research.costs import CostModel                                   # noqa: E402
-from research.measurement.forward_walk import forward_walk            # noqa: E402
+from execution.primitives.contracts import Signal                                  # noqa: E402
+from execution.primitives.costs import CostModel                                   # noqa: E402
+from execution.primitives.forward_walk import forward_walk            # noqa: E402
 from research.selection_effect import (                                # noqa: E402
     delta_e, fold_reason, pooled_delta, seed_for, sign_consistency,
     stratified_permutation_p,

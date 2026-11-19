@@ -35,7 +35,7 @@ pytestmark = pytest.mark.skipif(
 
 import research.controls           # noqa: F401,E402  — register controls for the gate
 from research.config import ResearchConfig                              # noqa: E402
-from research.costs import CostModel                                    # noqa: E402
+from execution.primitives.costs import CostModel                                    # noqa: E402
 from research.measurement.metrics import EdgeAggregator                 # noqa: E402
 from research.qualification import (                                    # noqa: E402
     QualConfig, _net_rrs, benjamini_hochberg, evaluate_pre_bh, finalize,

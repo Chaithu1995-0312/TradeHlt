@@ -41,7 +41,7 @@ if str(_SRC) not in sys.path:
 
 from features.feature_pipeline import FeaturePipeline  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
-from research.measurement.forward_walk import walk_prices  # noqa: E402
+from execution.primitives.forward_walk import walk_prices  # noqa: E402
 
 logger = logging.getLogger("OpportunityScanner")
 
@@ -74,7 +74,7 @@ def _simulate(direction: str, entry: float, sl: float, tp: float,
     Conservative tie-break: if a single bar touches both TP and trail,
     trail (SL) wins — matches existing backtest convention.
 
-    The walk is the one walk authority (research.measurement.forward_walk.walk_prices,
+    The walk is the one walk authority (execution.primitives.forward_walk.walk_prices,
     exit_model="trailing"); the original bar loop is archived at
     archive/retired_walk_copies_2026-11-18/scripts/research/opportunity_scanner.py.
     """

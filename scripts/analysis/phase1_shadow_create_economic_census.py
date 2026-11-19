@@ -43,7 +43,7 @@ for _p in (str(_ROOT), str(_SRC)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from research.costs import ComponentCostModel, UnmeasuredCostError  # noqa: E402
+from execution.primitives.costs import ComponentCostModel, UnmeasuredCostError  # noqa: E402
 from utils.duckdb_query import open_views  # noqa: E402
 
 from research.probes.corpus import load_corpus  # noqa: E402

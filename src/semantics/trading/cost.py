@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from research.costs import UNKNOWN, ComponentCostModel, CostModel
+from execution.primitives.costs import UNKNOWN, ComponentCostModel, CostModel
 
 from semantics.identity import parameterization_id
 

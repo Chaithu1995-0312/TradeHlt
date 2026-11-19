@@ -1,8 +1,8 @@
 """M4 QualificationGate tests — the 7-gate rejection logic, permutation, and BH FDR."""
 from datetime import datetime
 
-from research.contracts import Outcome, Signal
-from research.costs import ZERO_COST, ComponentCostModel
+from execution.primitives.contracts import Outcome, Signal
+from execution.primitives.costs import ZERO_COST, ComponentCostModel
 from research.measurement.metrics import EdgeAggregator
 from research.qualification import (
     QualConfig,

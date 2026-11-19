@@ -20,7 +20,7 @@ import extract_ranges as frozen
 from config_layer.crt_engine_v2 import Candle
 from data_ingestion.corpus_store import load
 from research.resample import resample
-from research.oracle.multi_tp_walk import multi_tp_walk
+from execution.primitives.multi_tp_walk import multi_tp_walk
 
 OUT = ROOT / "results/research/h113_intrabar_20261020"
 PAGE = ROOT / "docs/artifacts/2026-10-20_h113-intrabar-evidence.html"
@@ -221,7 +221,7 @@ def main():
         ROOT / "results/research/accumulation_long_equation_check_20261020/investment_report.json",
     ]
     producers = [Path(__file__), ROOT / "tools/btc_chart/extract_ranges.py",
-                 ROOT / "src/research/oracle/multi_tp_walk.py", ROOT / "src/research/oracle/stop_policy.py",
+                 ROOT / "src/execution/primitives/multi_tp_walk.py", ROOT / "src/execution/primitives/stop_policy.py",
                  ROOT / "src/research/resample.py", ROOT / "src/data_ingestion/corpus_store.py",
                  ROOT / "src/data_ingestion/dataset_registry.py",
                  ROOT / "configs/data_provenance/ohlcv_clock_registry.json"]

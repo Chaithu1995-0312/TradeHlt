@@ -70,7 +70,7 @@ CRT-0002 and CRT-0005 both had sweep_detected = 0 on their approval bars, so FM-
 
 ## Missed setups in XAUUSD run_20261112_192407
 
-Audit scope is the unbooked setups that reached BEGIN_SOFT_CONF on the 6,072-bar XAUUSD M15 parity-candidate run. Dates below are in UTC. The gross counterfactuals use approval-bar close and the run's original trade pricing. Each plan is walked independently from the next bar with the [canonical CRT exit walker](../../src/research/oracle/crt_exit_walk.py). These outcomes exclude costs and portfolio admission. Pricing reconstruction matched all four recorded prices on five engine-opened control plans.
+Audit scope is the unbooked setups that reached BEGIN_SOFT_CONF on the 6,072-bar XAUUSD M15 parity-candidate run. Dates below are in UTC. The gross counterfactuals use approval-bar close and the run's original trade pricing. Each plan is walked independently from the next bar with the [canonical CRT exit walker](../../src/execution/primitives/crt_exit_walk.py). These outcomes exclude costs and portfolio admission. Pricing reconstruction matched all four recorded prices on five engine-opened control plans.
 
 ### Aug 27 short that reached TP2
 

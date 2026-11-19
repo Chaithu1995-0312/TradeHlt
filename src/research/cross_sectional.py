@@ -28,7 +28,7 @@ import random
 import statistics
 from dataclasses import dataclass, field
 
-from research.costs import DEFAULT_ROUND_TRIP_BPS
+from execution.primitives.costs import DEFAULT_ROUND_TRIP_BPS
 from research.qualification import benjamini_hochberg, permutation_p_value
 
 # Verdict labels (the §6 ladder). REDUNDANT = passes gates 1–6 but does not beat the

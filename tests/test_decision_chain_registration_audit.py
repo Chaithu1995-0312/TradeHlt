@@ -245,7 +245,7 @@ def test_fm090_uses_same_strict_primitive_but_a_distinct_reference_and_lifecycle
 def test_runner_stop_pnl_is_not_ledger_blend_even_when_trail_level_matches():
     from config_layer.crt_engine_v2 import ExecutionEngine, Trade
     from config_layer.state_identity import Direction
-    from research.oracle.multi_tp_walk import multi_tp_walk
+    from execution.primitives.multi_tp_walk import multi_tp_walk
     engine = ExecutionEngine.__new__(ExecutionEngine)
     engine.log = logging.getLogger("audit.test")
     trade = Trade("audit", Direction.LONG, 100., 98., 102., 104., status="OPEN")

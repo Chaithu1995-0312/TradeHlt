@@ -58,7 +58,7 @@ from research.candle_state.encoder import (                             # noqa: 
     DIR_BEAR_STRONG, DIR_BEAR_WEAK, DIR_BULL_STRONG, DIR_BULL_WEAK, DIR_DOJI,
 )
 from research.config import ResearchConfig                              # noqa: E402
-from research.costs import CostModel                                    # noqa: E402
+from execution.primitives.costs import CostModel                                    # noqa: E402
 from research.hypotheses.weekly_sweep_reversal import WeeklySweepReversal  # noqa: E402
 from research.measurement.metrics import EdgeAggregator                 # noqa: E402
 from governance.measurement_basis import TIE_BREAK_PRODUCTION  # noqa: E402

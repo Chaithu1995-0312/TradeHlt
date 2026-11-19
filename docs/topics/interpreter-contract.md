@@ -5,7 +5,7 @@
 > code it covers, how it's reached, what tests it, what's still open — **without loading the
 > rest of the codebase**. Link, don't inline.
 >
-> Created: 2026-06-14 · Updated: 2026-06-14 (Plan 4: MA-cross reference + e2e chain proof) · Status: living
+> Created: 2026-06-14 · Updated: 2026-11-20 · Status: living
 
 ## In plain language
 The Interpreter Contract is the frozen interface every future market interpreter (P&F, Wyckoff,
@@ -40,7 +40,7 @@ opaque/forbidden-for-decisions · `schema_version` (contract) ≠ `version()` (i
   (Plan 5), the FIRST real interpreter: double-top / double-bottom on an ATR-fraction box grid.
   Shadow-measured → **REJECT** (F-028; FROZEN). Extends `EventKind` with `DOUBLE_TOP_BREAKOUT` /
   `DOUBLE_BOTTOM_BREAKDOWN` (the designed extension point).
-- [`src/research/contracts.py`](../../src/research/contracts.py) (`Hypothesis`, `Signal`) — the
+- [`src/execution/primitives/contracts.py`](../../src/execution/primitives/contracts.py) (`Hypothesis`, `Signal`) — the
   adapter target (frozen; never edited). `forward_walk` + `qualification.py` — the reused oracle.
 
 ## Ins / Outs
@@ -94,3 +94,5 @@ the research [Edge Discovery Program](../../src/research/) and reuses its measur
   box/reversal sweep.** Next: Plan 6 fusion experiments (gated on honest verdicts, not alpha).
 - **Need more info:** whether ANY interpreter improves G001 — two falsified so far (MA cross, P&F);
   the chain reliably rejects weak producers, which is the point.
+
+- **2026-11-20 — kernel primitives migration.** Canonical costs/contracts/walk paths now use `execution.primitives`; legacy research imports remain compatibility aliases. No formula or trading behavior changed.

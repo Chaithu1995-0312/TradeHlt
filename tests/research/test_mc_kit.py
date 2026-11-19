@@ -31,9 +31,9 @@ def _ssot(p):
 from research.mc_kit import bars as kit_bars
 from research.mc_kit import stats as kit_stats
 from research.mc_kit import trade as kit_trade
-from research.costs import xau_measured_cost_model
-from research.contracts import Signal
-from research.measurement.forward_walk import AdverseFill
+from execution.primitives.costs import xau_measured_cost_model
+from execution.primitives.contracts import Signal
+from execution.primitives.forward_walk import AdverseFill
 
 
 # ── verbatim originals ──────────────────────────────────────────────────────────────────────
@@ -237,7 +237,7 @@ def _bar(i: int, high: float, low: float, close: float):
 
 
 def test_walk_horizon_matches_manual_forward_walk_call() -> None:
-    from research.measurement.forward_walk import forward_walk as _fw
+    from execution.primitives.forward_walk import forward_walk as _fw
     sig = Signal(instrument="XAUUSD", timestamp=datetime(2026, 1, 1, tzinfo=timezone.utc),
                  entry_index=0, direction="long", entry=100.0, sl_atr_mult=1.0, tp_atr_mult=2.0,
                  atr=1.0)

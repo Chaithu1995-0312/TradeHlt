@@ -1,6 +1,6 @@
 """Measurement core — no-lookahead forward-walk + edge aggregation."""
 
-from research.measurement.forward_walk import (
+from execution.primitives.forward_walk import (
     forward_walk, level_touches, refine_with_prints, touch_window, walk_prices,
 )
 from research.measurement.metrics import EdgeAggregator

@@ -12,9 +12,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.exit_grid import Entry
-from research.measurement.forward_walk import forward_walk, forward_walk_oco
+from execution.primitives.forward_walk import forward_walk, forward_walk_oco
 from research.path.ambiguity_census import (
     EXPECTED_SL_RR,
     MIN_CELL_N,

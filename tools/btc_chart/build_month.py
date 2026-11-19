@@ -6,7 +6,7 @@ Binance file: 2026-09-08 00:00 through 2026-10-08 23:45 UTC.
 Volume is Binance base size on the canonical `volume` column. MT5 BTCUSD tick
 counts are joined on canonical UTC and kept on `mt5_tick_count`. The XAU
 measured dollar cost is not used. The pay section uses the flat 12 bps ruler
-in research.costs, on the same 1-ATR stop / 2-ATR target / 16-bar shape as
+in execution.primitives.costs, on the same 1-ATR stop / 2-ATR target / 16-bar shape as
 the gold page.
 
 Observation only. No production authority.
@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "tools" / "xau_chart"))
 from data_ingestion.corpus_store import load as corpus_load  # noqa: E402
 from features.feature_pipeline import FeaturePipeline  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURES, SCHEMA_HASH, SCHEMA_VERSION  # noqa: E402
-from research.costs import DEFAULT_ROUND_TRIP_BPS, CostModel  # noqa: E402
+from execution.primitives.costs import DEFAULT_ROUND_TRIP_BPS, CostModel  # noqa: E402
 import amd_btc  # noqa: E402
 import smc_zone_prices as SZ  # noqa: E402
 
@@ -332,7 +332,7 @@ def build() -> dict:
             "in_canonical_vector": False,
         },
         "cost": {
-            "ruler": "research.costs.CostModel",
+            "ruler": "execution.primitives.costs.CostModel",
             "round_trip_bps": DEFAULT_ROUND_TRIP_BPS,
             "stop_atr": STOP,
             "target_atr": TGT,
@@ -477,7 +477,7 @@ svg text {{ font:11px ui-monospace,monospace; fill:#5b6475; }}
 <li>Spot file <code>{m['binance_path']}</code>, clock <code>{m['clock']}</code>. Month bars after warm-up: <b>{m['month_bars']}</b>. Schema <b>{m['schema_version']}</b>, {m['n_features']} features, hash <code>{m['schema_hash']}</code>. Active config <code>{m['active_version']}</code>.</li>
 <li>Tick file <code>{m['mt5_path']}</code> is BTCUSD CFD, clock <code>mt5_icmarkets_xau</code>, converted to UTC by the corpus loader. Matches on the month: <b>{v['month_tick_matches']}</b> of {v['month_raw_bars']} raw bars. Rows where the two numbers are equal: <b>{v['rows_where_values_equal']}</b>.</li>
 <li><code>volume</code> is Binance base size and is the canonical slot. <code>mt5_tick_count</code> is stored beside it and is not a canonical slot. <code>volume_ratio</code> is computed from Binance volume.</li>
-<li>Cost ruler: flat <b>{summary['cost']['round_trip_bps']:.0f} bps</b> round trip (<code>research.costs.CostModel</code>). The gold $0.26/oz model is not used. Stop 1 ATR, target 2 ATR, horizon 16 bars. The last 16 bars of the file cannot finish that walk.</li>
+<li>Cost ruler: flat <b>{summary['cost']['round_trip_bps']:.0f} bps</b> round trip (<code>execution.primitives.costs.CostModel</code>). The gold $0.26/oz model is not used. Stop 1 ATR, target 2 ATR, horizon 16 bars. The last 16 bars of the file cannot finish that walk.</li>
 <li>The live ASIA window is 00:00–{amd.get('asia_end_hour_utc')}:00 UTC and overlaps LONDON from 07:00. The day-state uses that ASIA end as one pool boundary. It does not split the overlap into a second label.</li>
 <li>Built {m['generated_utc']}.</li>
 </ul>

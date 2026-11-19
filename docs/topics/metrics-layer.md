@@ -5,7 +5,7 @@
 > code it covers, how it's reached, what tests it, what's still open — **without loading the
 > rest of the codebase**. Link, don't inline.
 >
-> Created: 2026-06-14 · Updated: 2026-09-03 · Status: living
+> Created: 2026-06-14 · Updated: 2026-11-20 · Status: living
 
 ## In plain language
 The Metrics Layer is the second-order measurement surface that lets us judge *whether a change
@@ -28,7 +28,7 @@ telemetry (`goal_report`). A→B→C only.
 - [`src/analytics/metrics_oracle.py`](../../src/analytics/metrics_oracle.py) — Oracle V2:
   `percentile` / `median` / `planned_rr` / `avg_planned_rr` / `top_n_contribution` — independent
   recompute (imports nothing from the production metrics path).
-- [`src/research/measurement/forward_walk.py`](../../src/research/measurement/forward_walk.py) —
+- [`src/execution/primitives/forward_walk.py`](../../src/execution/primitives/forward_walk.py) —
   the **frozen MFE/MAE oracle** the live within-trade tracking must match (reused, never modified).
 
 - **Spine inventory (2026-09-03 citation pass — path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.:**
@@ -83,3 +83,5 @@ measured against G001 — not before Oracle V2 parity is green.
   TradeAttributionStats}` split; per-session RR attribution; survival metrics by win/loss subset.
 - **Need more info:** none.
 - **2026-09-03 — spine citation pass:** named 5 previously unreferenced spine paths under Code covered (path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.).
+
+- **2026-11-20 — kernel primitives migration.** Canonical costs/contracts/walk paths now use `execution.primitives`; legacy research imports remain compatibility aliases. No formula or trading behavior changed.

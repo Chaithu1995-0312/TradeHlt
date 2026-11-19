@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kernel primitives migration — COMPLETE — 2026-11-20</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 22px;color:#213047;background:#f6f8fb}
+h1,h2{line-height:1.25}section{background:white;padding:22px;margin:18px 0;border:1px solid #d7dfeb;border-radius:10px}
+table{border-collapse:collapse;width:100%}td,th{padding:9px;text-align:left;border-bottom:1px solid #d7dfeb;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#805800}.small{font-size:14px}
+</style>
+<header><p class="small"><a href="system_flow_atlas.html?static=1#chapter-artifacts">Artifact library</a></p>
+<h1>Shared cost and walk primitives</h1>
+<p>CH-kernel-primitives-20261120 · <span class="status">COMPLETE (migration); boundary debt remains OPEN</span></p>
+<p>Last updated: 2026-11-20, Asia/Kolkata. Parent: kernel/research import-direction boundary; residual exceptions remain OPEN.</p></header>
+<section><h2>Goal and acceptance</h2>
+<p>Move the six shared implementations into <code>execution.primitives</code> without changing costs, formulas, trade policy or ledger outputs. Preserve old import paths, current citations and historical evidence.</p>
+<ul><li>Kernel consumers import canonical primitives without loading research implementations.</li>
+<li>Old and new paths expose the same module, classes, functions and private helpers.</li>
+<li>Existing behavioral tests and two-instrument journal parity pass.</li>
+<li>Current pointers resolve; historical pins retain their original revision.</li>
+<li>Only resolved boundary exceptions are removed; completion checks are mechanically green.</li></ul></section>
+<section><h2>Design decisions</h2>
+<p>Canonical modules: costs, contracts, forward_walk, multi_tp_walk, stop_policy, crt_exit_walk. The last two move with multi_tp_walk to close its research-side dependency chain. Package initialization stays lightweight; CRT delegation remains lazy.</p>
+<p>Legacy paths alias canonical modules through <code>sys.modules</code>. This preserves monkeypatch state and old pickle lookups as well as public imports. Function bodies, dataclass fields, defaults and numerical policies stay unchanged.</p>
+<p>Current source pointers move together. Historical reports, sealed bindings, frozen vectors and past source hashes remain evidence of their original revision. Reexecution requires the existing research revalidation lifecycle; this migration does not renew a seal.</p></section>
+<section><h2>Work and dependencies</h2>
+<table><tr><th>Action</th><th>Status</th><th>Dependency / owner</th></tr>
+<tr><td>Impact declaration and isolated source snapshot</td><td>VERIFIED</td><td>Baseline 5ed88e0f / Codex</td></tr>
+<tr><td>Move implementations, aliases and maintained callers</td><td>VERIFIED</td><td>Approved impact / Codex</td></tr>
+<tr><td>Repoint current citations and registry mappings</td><td>VERIFIED</td><td>Canonical sources / Codex</td></tr>
+<tr><td>Reference inventory and hash crosswalk</td><td>VERIFIED</td><td>Baseline and final sources / Codex</td></tr>
+<tr><td>Behavioral, compatibility and governance checks</td><td>VERIFIED</td><td>All migration edits / Codex</td></tr>
+<tr><td>Completion and artifact publication</td><td>VERIFIED</td><td>Required checks / Claude (completed after Codex ran out of tokens)</td></tr></table></section>
+<section><h2>Evidence and documentation</h2>
+<p>Source snapshot: isolated worktree at <code>5ed88e0f</code>; unrelated original-workspace modifications are excluded.</p>
+<ul><li>Pre-move cost/walk/semantics/boundary baseline: 273 passed, 2 skipped. The skips belong to the existing baseline and confer no measurement authority.</li>
+<li>Migration tests compare executable ASTs with the pre-move revision, import identity, old/current pickle lookup, lazy imports and byte-identical XAUUSD/BTCUSDT account journals.</li>
+<li><a href="../docs/governance/build_manifests/CH-kernel-primitives-20261120.impact.json">Approved impact manifest</a></li>
+<li><a href="../docs/governance/kernel_primitives_reference_inventory.json">Reference disposition inventory</a></li>
+<li><a href="../docs/governance/kernel_primitives_migration_crosswalk.json">Source paths and normalized hash crosswalk</a></li>
+<li><a href="../docs/governance/build_manifests/CH-kernel-primitives-20261120.completion.json">Completion checks and source binding</a></li></ul>
+<p>Documentation surfaces: canonical walk lookup, execution/cost topics, current findings pointers, semantic implementation mappings and generated citation/library indexes. Meaning, production config and economic conclusions are unchanged.</p></section>
+<section><h2>Remaining work and history</h2>
+<p>Migration complete. The eight remaining kernel→research exceptions (chart_series, research_execution, research_registry, semantic_query and others) are unrelated boundary debt and stay recorded in the ratchet. Compatibility shims remain until a separately authorized removal.</p>
+<p>2026-11-20: user approved six-module dependency scope, compatibility shims and the migration plan. Impact validated; pre-move baseline recorded. Implementation and verification in progress.</p>
+<p>2026-11-20 (Claude, continuing for Codex): validation 450 passed / 3 skipped (cost, walk, semantics, sizing, replay, boundary, registry); governance 207 passed; completion manifest validated COMPLETE in the isolated worktree; ratchet 19 → 8 entries; then merged into semanticos_impl.</p></section>
+</html>

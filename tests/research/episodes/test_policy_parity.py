@@ -18,13 +18,13 @@ import pytest
 
 from research.clean_labels.builder import BuildConfig, label_one_unit
 from research.clean_labels.protocol import COST_BPS, EXIT_MODEL, MAX_FORWARD, TP2_ATR_MULT
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.episodes.builder import build_episode
 from research.episodes.policy import PolicyEvaluator
 from research.episodes.projectors.detection import project_record
 from research.episodes.protocol import V1_POLICIES
 from research.episodes.schema import EntrySnapshot
-from research.measurement.forward_walk import forward_walk
+from execution.primitives.forward_walk import forward_walk
 
 
 class Bar:
@@ -181,7 +181,7 @@ def test_stretch_target_reproduces_clean_labels_tp2_head():
 
 
 def test_horizon_envelope_matches_horizon_excursion():
-    from research.measurement.forward_walk import horizon_excursion
+    from execution.primitives.forward_walk import horizon_excursion
 
     candles = _make_candles(7)
     entry = _entry()

@@ -39,7 +39,7 @@ import research.controls    # noqa: F401,E402  (register controls)
 import research.hypotheses  # noqa: F401,E402  (register hypotheses, incl. spine)
 from interpreters.regime_observer import RegimeLabeler            # noqa: E402
 from research.config import ResearchConfig                        # noqa: E402
-from research.costs import CostModel                              # noqa: E402
+from execution.primitives.costs import CostModel                              # noqa: E402
 from research.process_characterization import characterize        # noqa: E402
 from governance.measurement_basis import TIE_BREAK_PRODUCTION  # noqa: E402
 from research.provenance import provenance_block                  # noqa: E402

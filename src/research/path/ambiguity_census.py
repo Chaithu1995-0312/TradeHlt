@@ -51,9 +51,9 @@ import statistics
 from dataclasses import dataclass
 from typing import Sequence
 
-from research.contracts import Signal
+from execution.primitives.contracts import Signal
 from research.exit_grid import Entry, _cell_key
-from research.measurement.forward_walk import forward_walk, forward_walk_oco
+from execution.primitives.forward_walk import forward_walk, forward_walk_oco
 
 # In `intrabar_fixed` the trailing stop never ratchets (that is `trailing`-only), so a
 # tie-break ALWAYS resolves to SL and the realized RR is exactly -1.0. Asserted, not assumed:

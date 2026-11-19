@@ -195,7 +195,7 @@ class TestBootstrapDegenerateCI:
 
 class TestReportStructure:
     def test_methodology_precedes_comparison_table(self, m, tmp_path):
-        from research.contracts import Outcome, Signal
+        from execution.primitives.contracts import Outcome, Signal
         from datetime import datetime
 
         sig = Signal(instrument="XAUUSD", timestamp=datetime(2024, 1, 1),

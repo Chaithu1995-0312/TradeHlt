@@ -9,8 +9,8 @@ import json
 import random
 from datetime import datetime
 
-from research.contracts import Outcome, Signal
-from research.costs import ZERO_COST
+from execution.primitives.contracts import Outcome, Signal
+from execution.primitives.costs import ZERO_COST
 from research.measurement.metrics import EdgeAggregator
 from research.qualification import QualConfig
 from research.regime_conditioning import RegimeConfig, evaluate_scope
