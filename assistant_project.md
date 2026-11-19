@@ -386,3 +386,13 @@ Belief Update / ROI / Goal: Goal: research that is reproducible and testable. Be
 Open Questions: 8 CONTINUATION/e01/resolver behaviour rulings; bare-atr certification tests; commit with --no-verify needs user OK; completion manifest BLOCKED by other sessions' undeclared production-config changes.
 Next Step: migrate the next script family onto the envelope (W4 backtest probes) and start P1 route tests.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19
+Topic: Committed study envelope + test repairs + Codex relocation wave; fixed governance blockers (citation, untracked evidence path)
+Decision/Output: Commits d5f5c505 (study envelope, registry, timing ledger), a963b9ca (root-baseline test repairs incl. GD-004 NaN contract per owner), 3edfd52f (Codex's 123-file test relocation wave + regenerated inventory workbooks; 266 tests pass). All --no-verify, user-authorised (floor blocked by session-log cap). Fixed: F-067/F-132 untracked evidence path (committed the relocated test), entry-exit-map.md engine_runner citation 640 -> 678 (EngineRunner.run moved). Not fixed (owner decision, TruthConflict): 23 kernel->research imports (core/semantics/runtime import research.costs/oracle/measurement) vs test_kernel_does_not_import_research. Completion manifest CH-study-envelope-20261119 stays BLOCKED: 8 undeclared governed files from other sessions (4 new production configs, MC-CTXATTR instance, run_candidate_comparison.py, crt_entry_margin.py, crt_transition_timing.py).
+Belief Update / ROI / Goal: Goal: green, committed research framework. Belief: remaining reds are decisions (boundary, CONTINUATION intent, e01 configs, resolver slots, bare atr) not mechanical defects. Knowledge ROI: high. Action: user rulings, then migrate next script family.
+Open Questions: Kernel->research boundary (move costs/walk authority to a kernel-side package, or ratchet?); the 5 behaviour rulings in FAILING-TESTS.md.
+Next Step: user rulings; migrate W4 backtest probes onto the envelope.
+---
