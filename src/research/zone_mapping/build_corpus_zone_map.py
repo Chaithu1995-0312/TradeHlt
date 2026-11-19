@@ -50,15 +50,37 @@ def map_corpus_frame(
     progress_every: int = 5000,
 ) -> tuple[list[dict], dict[str, Any]]:
     """
-    FeaturePipeline → map every finalized bar → census.
+    Load `csv_path` through the corpus SSOT, then `map_frame` it.
+
+    Returns (map_records, census_dict).
+    """
+    from data_ingestion.corpus_store import load as _corpus_load  # CH-corpus-ssot: the corpus SSOT
+    raw = _corpus_load(csv_path, sequence_check=False).frame()
+    source_meta = {"csv_path": str(csv_path),
+                   "csv_sha256": _file_sha256(csv_path) if Path(csv_path).is_file() else ""}
+    return map_frame(raw, instrument=instrument, zone_config=zone_config,
+                     progress_every=progress_every, source_meta=source_meta)
+
+
+def map_frame(
+    raw: pd.DataFrame,
+    *,
+    instrument: str = "XAUUSD",
+    calendar: Any = None,
+    zone_config: Optional[ZoneMapConfig] = None,
+    progress_every: int = 5000,
+    source_meta: Optional[dict[str, Any]] = None,
+) -> tuple[list[dict], dict[str, Any]]:
+    """
+    FeaturePipeline → map every finalized bar → census, for an OHLCV frame already loaded
+    (e.g. by the study envelope). `calendar` is passed to FeaturePipeline (None = taken from the
+    frame's instrument tag, as FeaturePipeline does).
 
     Returns (map_records, census_dict).
     """
     cfg = zone_config or ZoneMapConfig.from_prod_engine_runner()
     mapper = HistoricalZoneMapper(cfg)
-
-    from data_ingestion.corpus_store import load as _corpus_load  # CH-corpus-ssot: the corpus SSOT
-    raw = _corpus_load(csv_path, sequence_check=False).frame()
+    raw = raw.copy()
     raw.columns = [c.strip().lower() for c in raw.columns]
     if "timestamp" not in raw.columns:
         if "date" in raw.columns and "time" in raw.columns:
@@ -66,9 +88,9 @@ def map_corpus_frame(
         elif "date" in raw.columns:
             raw["timestamp"] = raw["date"]
         else:
-            raise ValueError(f"No timestamp column in {csv_path}")
+            raise ValueError("No timestamp column in the frame")
 
-    pipeline = FeaturePipeline(raw)
+    pipeline = FeaturePipeline(raw, calendar=calendar) if calendar is not None else FeaturePipeline(raw)
     enriched, vectors = pipeline.run()
     ts_series = pd.to_datetime(enriched["timestamp"])
     n = len(vectors)
@@ -95,8 +117,7 @@ def map_corpus_frame(
     census = compute_zone_census(labels, registry_zone_ids=zone_ids)
     census["meta"] = {
         "instrument": instrument,
-        "csv_path": str(csv_path),
-        "csv_sha256": _file_sha256(csv_path) if Path(csv_path).is_file() else "",
+        **(source_meta or {}),
         "registry_path": cfg.registry_path,
         "registry_sha256": mapper._registry_sha256,
         "feature_cluster_similarity_cluster_threshold": cfg.feature_cluster_similarity_cluster_threshold,

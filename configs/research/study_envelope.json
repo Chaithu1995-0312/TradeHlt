@@ -1,0 +1,17 @@
+{
+  "_doc": "Study envelope (src/research/study): the one way research, training and analysis scripts read data, write outputs and record provenance. Every key is required; a missing key is an error (config-first, no code defaults). 2026-11-19 USER: research/analysis runs use at most 3 months of corpus until the research framework is complete; tests use synthetic data only.",
+  "max_window_months": 3,
+  "output_root": "results/studies",
+  "corpus_timeframes": ["M1", "M5", "M15", "M30", "H1", "H4", "D1"],
+  "synthetic": {
+    "start_price": 2000.0,
+    "step_volatility": 0.0015,
+    "wick_volatility": 0.0008,
+    "base_volume": 1000.0,
+    "max_bars": 20000
+  },
+  "test_timing": {
+    "slow_class_seconds": 10.0,
+    "ledger_path": "docs/reference/test-class-timings.json"
+  }
+}

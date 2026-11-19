@@ -376,3 +376,13 @@ Belief Update / ROI / Goal: Goal: a test tree where a module's folder names its 
 Open Questions: should the 38 governance-owned tests join tests/governance/ (adds them to GREEN_FLOOR)? Repoint the 221 machine-read citations so those modules can move?
 Next Step: P3 dispositions for tests/Claude/, tests/Grok/, tests/manual/; then P5 closure.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-19
+Topic: Study envelope + study registry + test-class timing ledger for research/training/analysis scripts (CH-study-envelope-20261119)
+Decision/Output: New `src/research/study/` (config, sources, envelope, registry, test_timing) + `configs/research/study_envelope.json` (max_window_months 3, strict keys). One `--source` spec: `corpus:<path>@A..B` (clock-reviewed, corpus_store SSOT, <=3 months) or `synthetic:seed,bars`; one run folder + `study_manifest.json` (provenance, artifact sha256, FAILED recorded). Registry `docs/governance/study_registry.json` (369 scripts, W1-W10, SITS ids) via `scripts/analysis/research_workflow_census.py`; timing ledger `docs/reference/test-class-timings.json` via `scripts/maintenance/record_test_timings.py` (both SITS-registered). Migrated `build_zone_census.py` (new `map_frame`) and `set2_consumer_scale_probe.py`. Earlier this turn chain: fixture repairs (GD004 NaN contract per owner, calendar, planner, resolver, builder, 48->79 pins), ledger 356/745 repaired, inventory workbooks regenerated, research workflow coverage plan written. 62 new tests pass; 2 migrated-script classes slow (14-15 s).
+Belief Update / ROI / Goal: Goal: research that is reproducible and testable. Belief: script duplication is exhausted (~520 lines); the divergence is in loading/output/provenance (66/143 via corpus_store, 79 results dirs, 37% stamped) — the envelope fixes that class. Knowledge ROI: high. Action: migrate scripts onto the envelope family by family; tests synthetic only; research windows <=3 months.
+Open Questions: 8 CONTINUATION/e01/resolver behaviour rulings; bare-atr certification tests; commit with --no-verify needs user OK; completion manifest BLOCKED by other sessions' undeclared production-config changes.
+Next Step: migrate the next script family onto the envelope (W4 backtest probes) and start P1 route tests.
+---

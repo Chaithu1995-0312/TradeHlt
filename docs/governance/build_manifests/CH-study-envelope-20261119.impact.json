@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-study-envelope-20261119",
+  "objective": "Add the study envelope (src/research/study): one --source spec (corpus window capped at 3 months by config, or synthetic bars), one run folder + study_manifest.json with provenance, a study registry of all 369 research/training/analysis scripts (W1-W10), and a per-test-class timing ledger. Migrate two scripts onto it.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "configs/research/study_envelope.json",
+    "src/research/study/__init__.py",
+    "src/research/study/config.py",
+    "src/research/study/sources.py",
+    "src/research/study/envelope.py",
+    "src/research/study/registry.py",
+    "src/research/study/test_timing.py",
+    "src/research/zone_mapping/build_corpus_zone_map.py",
+    "scripts/research/build_zone_census.py",
+    "scripts/analysis/set2_consumer_scale_probe.py",
+    "scripts/analysis/research_workflow_census.py",
+    "scripts/maintenance/record_test_timings.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "docs/governance/study_registry.json",
+    "docs/reference/test-class-timings.json",
+    "tests/research/test_study_envelope.py",
+    "tests/research/test_test_timing.py",
+    "tests/research/test_study_registry.py",
+    "tests/research/test_study_migrated_scripts.py",
+    "docs/implementation_plan/research-workflow-coverage-plan-2026-11-19.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-study-envelope-20261119.impact.json",
+    "docs/governance/build_manifests/CH-study-envelope-20261119.completion.json"
+  ],
+  "authorities_inspected": [
+    "src/data_ingestion/corpus_store.py",
+    "src/data_ingestion/clock_registry.py",
+    "src/control_plane/research_execution.py (CORPUS_SOURCE, research_corpora)",
+    "src/research/provenance.py",
+    "src/utils/run_manifest.py",
+    "src/features/market_calendar.py",
+    "src/governance/script_registry.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/change_contracts.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_script_registry.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "tests/research/test_study_envelope.py",
+    "tests/research/test_test_timing.py",
+    "tests/research/test_study_registry.py",
+    "tests/research/test_study_migrated_scripts.py (slow)",
+    "scripts/analysis/research_workflow_census.py --check"
+  ],
+  "unknowns": [],
+  "classification_gap": "No change class for a research-library framework outside the control-plane route. Closest: SCRIPT_LIFECYCLE_CHANGE (two new registered scripts, two migrated) + DOCUMENTATION_ONLY (registry/ledger/plan). No production config, formula, gate, engine or promotion change. USER 2026-11-19: parity not required for envelope migration.",
+  "rollback_boundary": "Remove src/research/study/, configs/research/study_envelope.json, the two new scripts and their SITS overlays, the registry/ledger files and the four test files; restore the two migrated scripts and build_corpus_zone_map.py from HEAD."
+}

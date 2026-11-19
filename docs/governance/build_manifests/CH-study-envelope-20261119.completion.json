@@ -1,0 +1,58 @@
+{
+  "change_id": "CH-study-envelope-20261119",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "configs/research/study_envelope.json",
+    "src/research/study/__init__.py",
+    "src/research/study/config.py",
+    "src/research/study/sources.py",
+    "src/research/study/envelope.py",
+    "src/research/study/registry.py",
+    "src/research/study/test_timing.py",
+    "src/research/zone_mapping/build_corpus_zone_map.py",
+    "scripts/research/build_zone_census.py",
+    "scripts/analysis/set2_consumer_scale_probe.py",
+    "scripts/analysis/research_workflow_census.py",
+    "scripts/maintenance/record_test_timings.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "docs/governance/study_registry.json",
+    "docs/reference/test-class-timings.json",
+    "tests/research/test_study_envelope.py",
+    "tests/research/test_test_timing.py",
+    "tests/research/test_study_registry.py",
+    "tests/research/test_study_migrated_scripts.py",
+    "docs/implementation_plan/research-workflow-coverage-plan-2026-11-19.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-study-envelope-20261119.impact.json",
+    "docs/governance/build_manifests/CH-study-envelope-20261119.completion.json"
+  ],
+  "checks_executed": [
+    "tests/research/test_study_envelope.py",
+    "tests/research/test_study_migrated_scripts.py (slow)",
+    "tests/research/test_study_registry.py",
+    "tests/research/test_test_timing.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_script_registry.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implemented": "Envelope + registry + timing ledger; 62 new tests pass (2 slow classes 14-15 s flagged in the ledger and marked slow). Registry: 369 scripts, W1 57 / W2 27 / W3 31 / W4 68 / W5 55 / W6 15 / W7 5 / W8 13 / W9 50 / W10 48; 2 on the envelope. Real-corpus check: 3-month XAUUSD window loads 5,787 bars; a 4-month request is refused.",
+  "integration_boundary": "No commit. The working tree carries other sessions' undeclared governed changes and this session's earlier test-fixture repairs (separate change); completion stays BLOCKED until those are committed or declared.",
+  "checks_run": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_script_registry.py",
+    "tests/test_topic_docs.py"
+  ]
+}
