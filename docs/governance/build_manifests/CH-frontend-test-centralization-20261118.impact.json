@@ -1,0 +1,73 @@
+{
+  "change_id": "CH-frontend-test-centralization-20261118",
+  "objective": "Centralize ten frontend test/smoke files under tests/frontend while preserving assertions, browser function entry points and real UI asset imports. Measure native Node coverage separately from Python.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js",
+    "ui_kits/crt_dashboard/tests/directional-workflow.test.cjs",
+    "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.smoke.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.test.cjs",
+    "ui_kits/crt_dashboard/tests/trade-chart-focus.test.cjs",
+    "ui_kits/crt_dashboard/tests/validation-workspace.test.cjs",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/shared/appearance.test.cjs",
+    "ui_kits/shared/appearance.smoke.js",
+    "tests/frontend/crt_dashboard/client-workspace.smoke.js",
+    "tests/frontend/crt_dashboard/directional-workflow.test.cjs",
+    "tests/frontend/crt_dashboard/hypothesis-choices.test.cjs",
+    "tests/frontend/crt_dashboard/strategy-playground.smoke.cjs",
+    "tests/frontend/crt_dashboard/strategy-playground.test.cjs",
+    "tests/frontend/crt_dashboard/trade-chart-focus.test.cjs",
+    "tests/frontend/crt_dashboard/validation-workspace.test.cjs",
+    "tests/frontend/crt_dashboard/workspace-navigation.test.cjs",
+    "tests/frontend/shared/appearance.test.cjs",
+    "tests/frontend/shared/appearance.smoke.js",
+    "tests/README.md",
+    "tests/frontend/README.md",
+    "ui_kits/crt_dashboard/README.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/governance/build_manifests/CH-frontend-test-centralization-20261118.impact.json",
+    "docs/governance/build_manifests/CH-frontend-test-centralization-20261118.completion.json",
+    "tests/frontend/run.cjs"
+  ],
+  "authorities_inspected": [
+    "pyproject.toml",
+    "ui_kits/crt_dashboard/build.cjs",
+    "ui_kits/crt_dashboard/README.md",
+    "docs/governance/change_contracts.json",
+    ".github/workflows/",
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js",
+    "ui_kits/crt_dashboard/tests/directional-workflow.test.cjs",
+    "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.smoke.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.test.cjs",
+    "ui_kits/crt_dashboard/tests/trade-chart-focus.test.cjs",
+    "ui_kits/crt_dashboard/tests/validation-workspace.test.cjs",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/shared/appearance.test.cjs",
+    "ui_kits/shared/appearance.smoke.js"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "11 native Node cases before/after",
+    "exact source preservation after allowlisted asset-path substitutions",
+    "standalone Playground smoke with installed Chromium and external screenshot redirect",
+    "two MCP smoke functions syntax/byte identity preserved, live prerequisites disclosed",
+    "UI assets/Python monitored inputs/shared index unchanged",
+    "dashboard build --check",
+    "repeatable native Node runner preserves seven-file/eleven-case unit selection"
+  ],
+  "unknowns": [],
+  "classification_gap": "No test-relocation class exists; closest class is CI_COVERAGE_CHANGE. No CI selector, registered script identity, production JSX, bundle or backend changes.",
+  "browser_boundary": "Use installed Playwright/Chromium only. No package/browser downloads. Do not start broker/backend or fabricate saved-run evidence. Preserve two opt-in MCP functions; missing live prerequisites are pending, not passing.",
+  "rollback_boundary": "Restore only ten old test paths and remove destinations; revert exact documentation changes. Preserve all unrelated dirty work."
+}

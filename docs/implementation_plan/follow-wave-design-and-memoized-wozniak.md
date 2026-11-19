@@ -84,7 +84,7 @@ Task types (one schema each):
   (status ladder in `flow_review/gen_ledger.py` — never move status backwards).
 - Secret patterns: the repo's existing secret scan used for F-071 commits (find with `grep -rn "secret" scripts/`
   during implementation; if none exists, a small pattern list in config).
-- Test loading pattern for scripts: `tests/test_gen_call_flows.py` (`importlib.util.spec_from_file_location`).
+- Test loading pattern for scripts: `tests/analysis/test_gen_call_flows.py` (`importlib.util.spec_from_file_location`).
 
 ## Implementation plan for Sonnet (same session, in order; each step ends green)
 1. **Freeze the old loop.** Stop nothing running; mark `flow_review/handoff/README.md` as legacy (pointer to the

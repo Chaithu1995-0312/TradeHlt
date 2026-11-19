@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-test-validation-evidence-20261118",
+  "objective": "Extend the existing CI coverage layer with independently testable evidence checks for test outcomes, exact statement/branch completeness, snapshot drift and one-to-one test relocation. Prepare an external HTML progress report without modifying runtime decisions, production config or concurrent Claude work.",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "affected_files": [
+    ".github/coverage/validation.py",
+    "tests/harness/test_coverage_validation.py",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    ".github/coverage/coverage.ini",
+    ".github/coverage/record.py",
+    ".github/workflows/python-coverage.yml",
+    ".github/workflows/erp-test-harness.yml",
+    "pyproject.toml",
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md",
+    "docs/implementation_plan/test-impact-selection-design-2026-11-17.md"
+  ],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "additional_checks": ["tests/harness/test_coverage_validation.py", "branch and statement coverage for .github/coverage/validation.py", "HTML browser verification"],
+  "unknowns": [],
+  "concurrent_workspace_boundary": "Existing tracked and untracked source, tests, configs, session-log and governance edits belong to other sessions. This batch changes only the declared paths; a global completion check may report their undeclared changes. No Git staging or commit is performed.",
+  "documentation_decision": "The user-facing plan and live HTML progress report are in the Codex outputs directory. No runtime documentation meaning changes. Preserve the concurrently edited session log; record this batch in its own manifests and report.",
+  "rollback_boundary": "Remove this batch's four new files only; preserve all pre-existing working-tree changes and external reports."
+}

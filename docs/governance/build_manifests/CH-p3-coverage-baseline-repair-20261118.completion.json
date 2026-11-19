@@ -1,0 +1,22 @@
+{
+  "change_id": "CH-p3-coverage-baseline-repair-20261118",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "declared_files": [
+    ".github/coverage/validation.py",
+    "tests/harness/test_coverage_validation.py",
+    "tests/Claude/test_K_smc_identity.py",
+    "tests/Grok/test_A_crt_journeys.py",
+    "tests/Grok/test_B_provenance.py",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.completion.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.completion.json"
+  ],
+  "checks_executed": ["tests/test_construction_protocol.py", "tests/Claude", "tests/Grok"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implemented": "Schema contract pins current v13 identity, ATR rename and unchanged SMC positions. Three positive trade controls supply frozen founding-sweep inputs, canonical structural score and the real risk policy. Production fail-closed behavior unchanged.",
+  "targeted_results": "All four previously failing cases pass individually. Complete author suites included in a 427-pass offline run; test names and parametrization unchanged.",
+  "integration_boundary": "The declaration includes both explicitly owned batches to prevent mistaking this task's other test changes for third-party work. Pre-existing concurrent src/config/test changes remain outside our ownership; final global completion is not asserted.",
+  "remaining_work": "Reference/migration updates, whole-tree coverage and final integration remain open. No Git staging or commit."
+}

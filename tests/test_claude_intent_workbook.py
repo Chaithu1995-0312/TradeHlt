@@ -61,9 +61,9 @@ def test_every_claude_test_module_appears(tmp_path: Path):
     files = {r["File"] for r in data}
     disk = {
         str(p.relative_to(_REPO)).replace("\\", "/")
-        for p in (_REPO / "tests" / _SUITE).glob("test_*.py")
+        for p in (_REPO / "tests").rglob("test_[JKLM]_*.py")
     }
-    assert disk <= files
+    assert disk == files
 
 
 def test_every_row_is_a_mapped_claude_family(tmp_path: Path):
@@ -181,11 +181,11 @@ def test_the_two_suites_do_not_share_a_family_letter():
     """Grok owns A-I and Claude owns J-M, so a merged view is unambiguous."""
     grok_families = {
         gen.family_from_filename(p.name)
-        for p in (_REPO / "tests" / "Grok").glob("test_*.py")
+        for p in (_REPO / "tests").rglob("test_[ABCDEFGHI]_*.py")
     }
     claude_families = {
         gen.family_from_filename(p.name)
-        for p in (_REPO / "tests" / "Claude").glob("test_*.py")
+        for p in (_REPO / "tests").rglob("test_[JKLM]_*.py")
     }
     assert grok_families and claude_families
     assert grok_families.isdisjoint(claude_families)

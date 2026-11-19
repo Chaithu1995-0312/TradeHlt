@@ -10,7 +10,210 @@ assertions are unchanged.
 |---|---|---|---|---|
 | P1 pilot | 2026-11-17 | 6 | `tests/research/` | DONE — collection and outcomes match baseline |
 | P2 domain batches | 2026-11-18 | 232 moved, 324 remain at root | per subsystem | DONE (first pass) — collection identical, no outcome regressions |
-| P3 exceptional suites (`tests/Claude/`, `tests/Grok/`, `tests/manual/`) | — | — | — | NOT STARTED |
+| P2 held-back follow-up | 2026-11-18 | 6 moved, 318 remain at root | analysis, config_layer, core, runtime | DONE locally — 36 cases preserved and pass; uncommitted |
+| P3 Claude audit families | 2026-11-18 | 4 modules + 1 support module | config_layer, features, engines, integration; helpers | VERIFIED locally — 66 cases and workbook metadata preserved; uncommitted |
+| P3 Grok audit families | 2026-11-18 | 9 modules + 1 support module | config_layer, execution, integration, semantics, production_configs, features, data_ingestion; helpers | VERIFIED locally — 140 cases and workbook metadata preserved; uncommitted |
+| P3 manual exception | 2026-11-18 | `tests/manual/live_smoke.py` | retained under manual | REVIEWED — mt5_analytics owner, real-terminal opt-in, default pytest collects zero cases |
+| P3 active research suites | 2026-11-18 | 4 modules | tests/research | VERIFIED locally — 22 cases pass before/after; assertions preserved; inherited fixture additions reviewed; uncommitted |
+| P3 frontend suites | 2026-11-18 | 10 JavaScript files | tests/frontend/crt_dashboard and shared | VERIFIED locally — 11 native Node cases and standalone Playground browser smoke pass before/after; two live-dashboard MCP functions retained opt-in; uncommitted |
+| P3 source-embedded BitNet smoke | 2026-11-18 | 1 source module split into 2 test modules | tests/bitnet and tests/manual | VERIFIED locally — original seven cases retained; five passes preserved, one obsolete import repaired, one unavailable training-API check remains failing and opt-in |
+| P3 standalone research framework | 2026-11-18 | 1 module, 34 cases | tests/harness | VERIFIED locally — cases/assertions/outcomes preserved; harness floor expands from 57 to 91 passing cases; native unittest and six CLI scenarios pass |
+
+## Standalone research framework (2026-11-18)
+
+The active prototype's
+`researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/tests/test_core.py`
+now lives at `tests/harness/test_research_ssot_framework.py`; the empty retired test
+package initializer was removed. Source imports and the example-root reference are
+the only executable changes to the test module. All 34 cases, assertion ASTs and
+per-phase outcomes are preserved, with reviewed shared safety/clock fixture additions.
+
+The existing whole-folder harness CI selection intentionally grows from 57 to 91
+cases, preserving all former members with no duplicates. All 91 pass. The centralized
+suite also runs with native unittest from the standalone package directory. Package
+source, CLI, example manifest and pyproject remain unchanged. Six CLI scenarios cover
+the five commands plus invalid-manifest refusal: the example remains blocked and
+inventory does not execute inspected fixture code.
+
+Separate prototype coverage measures all three package source modules, including
+the checked CLI scenarios: 553/601 statements (92.01%) and 284/330 branches (86.06%),
+zero exclusions. This does not alter the configured production coverage scope or
+certify all prototype behavior. The pre-hardening archived copy remains historical.
+
+## Source-embedded BitNet smoke (2026-11-18)
+
+`src/bitnet/_smoke_test.py` was test-only code with no runtime caller. Six supported
+runtime cases now live in `tests/bitnet/test_smoke.py`. The original
+`test_train_pipeline_has_bitnet` is retained in
+`tests/manual/bitnet_training_legacy_smoke.py`; it is still an explicitly failing
+diagnostic because the old root training file and `run_bitnet_search` API are absent.
+It was outside default discovery before and remains opt-in. No skip/xfail or replacement
+training-API assertion was introduced.
+
+Baseline: five pass, two fail. After: six supported cases pass and the one legacy
+case still fails. The only outcome change is the zone-gate check, whose old
+`live_engine` import now names the canonical `engines.live_engine` module. All seven
+assertion bodies are otherwise preserved; shared test safety/clock fixture additions
+are recorded. The six supported cases intentionally enter default discovery.
+
+The old self-test leaves configured-source coverage inventory. This changes the source
+denominator from 1,440 to 1,439 files and must not be presented as a production coverage
+gain. Runtime/training implementations and configuration remain unchanged.
+
+## Frontend suites (2026-11-18)
+
+Eight files from `ui_kits/crt_dashboard/tests/` now live in `tests/frontend/crt_dashboard/`;
+`ui_kits/shared/appearance.test.cjs` and `appearance.smoke.js` now live in
+`tests/frontend/shared/`. File names and assertions are preserved. Only asset-import
+and asset-root paths change; real UI implementations and bundles stay unchanged.
+Historical build manifests and session records retain their original paths.
+
+The seven offline Node files report eleven cases before/after, with matching identities
+and outcomes. The standalone Playground smoke passes before/after using installed
+Chromium, its existing API fixtures, and an external screenshot redirect. The two MCP
+browser functions retain their original entry points and remain opt-in; dashboard/run
+prerequisites were unavailable for their live journeys in this batch. Their preservation
+and syntax checks do not count as completed browser journeys.
+
+`node tests/frontend/run.cjs` is the repeatable offline entry point. Native Node coverage
+is scoped to the shared appearance module and uses line/branch/function metrics; JSX VM
+and browser coverage remain pending. Python coverage and CI selections are unchanged.
+
+## Active research suites (2026-11-18)
+
+| Old path | New path |
+|---|---|
+| `userinvestigation/btc_crt_range/test_crt_range.py` | `tests/research/test_crt_range.py` |
+| `userinvestigation/fm_scan/test_fm_scan.py` | `tests/research/test_fm_scan.py` |
+| `userinvestigation/orb/test_orb.py` | `tests/research/test_orb.py` |
+| `userinvestigation/trend_follow/test_trend.py` | `tests/research/test_trend.py` |
+
+All 22 synthetic cases pass before and after relocation, with matching case identities,
+markers and setup/call/teardown outcomes. Only study import paths and two command docstrings
+change. Study implementations, assertions and economic assumptions stay unchanged.
+The suites intentionally enter default discovery and inherit `tests/conftest.py`'s safety-state
+isolation and test clock declarations; the exact fixture additions are recorded in the external
+validation evidence. Existing curated CI file selections stay unchanged. Archived verification
+payloads, embedded framework copies, BitNet smoke and frontend suites still require dispositions.
+
+## P3 Grok audit families and manual disposition (2026-11-18)
+
+| Old path | New path | Owning behavior |
+|---|---|---|
+| `tests/Grok/test_A_crt_journeys.py` | `tests/config_layer/test_A_crt_journeys.py` | CRT state-machine journeys |
+| `tests/Grok/test_B_provenance.py` | `tests/execution/test_B_provenance.py` | Execution geometry and provenance |
+| `tests/Grok/test_C_parity.py` | `tests/integration/test_C_parity.py` | Cross-implementation session/scale parity |
+| `tests/Grok/test_D_semantic_os.py` | `tests/semantics/test_D_semantic_os.py` | Semantic grounding and fail-closed identity |
+| `tests/Grok/test_E_config_split_brain.py` | `tests/production_configs/test_E_config_split_brain.py` | Production-config authority and consumption |
+| `tests/Grok/test_F_unit_scale.py` | `tests/config_layer/test_F_unit_scale.py` | CRT price/ATR/range unit contracts |
+| `tests/Grok/test_G_time_semantics.py` | `tests/features/test_G_time_semantics.py` | Feature clocks, sessions and DST |
+| `tests/Grok/test_H_ingestion.py` | `tests/data_ingestion/test_H_ingestion.py` | Candle input/sequence validity |
+| `tests/Grok/test_I_parent_htf_journeys.py` | `tests/config_layer/test_I_parent_htf_journeys.py` | Parent/M15 state-graph separation |
+| `tests/Grok/_fixtures.py` | `tests/helpers/grok_auditor.py` | Synthetic builders and independent comparison helper |
+
+All 140 Grok cases pass before and after. ASTs match except the helper import relocation,
+including the earlier A/B risk-policy repairs. Exact node-ID multisets, fixture definitions,
+marker names and per-case setup/call/teardown outcomes match. Pytest reordered fixture
+groups after package removal; execution order is not claimed identical. All 140 workbook
+rows match by node ID after path normalization and sorting the referred-file lists; no
+intent, case, attribution or parametrization fields were lost. Both audit workbooks and
+selector checks pass (24 cases). Both authors now use exact file membership in SCR-359.
+
+Family D intentionally joins the existing whole-folder semantics gate: collection grows
+from 199 to 210 cases, preserving every original member and adding exactly its 11 cases.
+The other eight moves introduce no new whole-folder gate membership. No gate selector,
+conftest, assertion, production calculation or execution restriction was changed.
+
+The retired Grok package initializer was removed. Its synthetic fixtures remain test
+support; the mirrored session lookup is retained as an independent comparison helper,
+not promoted into production during a relocation. Historical generated workbooks and
+dated snapshots retain provenance; temporary workbook generation verifies current paths.
+
+`tests/manual/live_smoke.py` is retained in its existing home. Owner: `mt5_analytics`.
+Reason: real-terminal availability, deal/candle reads and structural execution-boundary
+checks are a manual release probe. Default collection produces zero cases (pytest exit 5,
+the expected no-tests status). It was not executed against MT5 again in this batch; prior
+live results remain historical and do not establish nonempty real-trade reconstruction.
+
+Evidence: `C:/Users/Hi/Documents/Codex/2026-11-18/chec/outputs/test-validation-plan/grok-migration/`.
+Change record: `CH-p3-grok-domain-migration-20261118`. Original P3 author/manual disposition
+is complete locally; the user's external/frontend extension and global integration remain
+pending. Root count remains 318; no shared-index staging or commit.
+
+## P3 Claude audit-family relocation (2026-11-18)
+
+| Old path | New path | Owning behavior |
+|---|---|---|
+| `tests/Claude/test_J_directional_displacement.py` | `tests/config_layer/test_J_directional_displacement.py` | Directional displacement state-machine guards |
+| `tests/Claude/test_K_smc_identity.py` | `tests/features/test_K_smc_identity.py` | Feature/schema identity and SMC meaning |
+| `tests/Claude/test_L_schema_artifact_staleness.py` | `tests/engines/test_L_schema_artifact_staleness.py` | Model-scoring schema fail-open/fail-closed contracts |
+| `tests/Claude/test_M_reachability_vs_certification.py` | `tests/integration/test_M_reachability_vs_certification.py` | Cross-layer runtime reachability and certification boundaries |
+| `tests/Claude/_fixtures.py` | `tests/helpers/claude_auditor.py` | Synthetic test builders; no production formula ownership |
+
+The retired Claude package initializer was removed. The only test-code change is J's helper
+import. All four test ASTs and the helper AST otherwise match the pre-move working copies,
+including the earlier K schema and M citation repairs. No new conftest or default execution
+restriction was introduced. `tests/integration/` was created for its first cross-layer suite;
+no existing whole-folder governance selector was broadened.
+
+Before/after: 66 cases pass, with identical parametrized node-ID multisets, fixture definitions,
+marker names and setup/call/teardown outcomes after exact path normalization. All 66 successful
+workbook rows also match after normalizing test/helper paths: family letters J–M, method/case
+identity, intent/source/failure descriptions, author attribution and parametrization remain.
+
+The existing SCR-359 workbook generator now supports exact file membership independently of
+its legacy directory discovery. Empty/missing/duplicate selections fail before starting pytest;
+collection keeps only selected file identities. Grok retains directory discovery. No parallel
+test registry, wrapper test copies, production math or new script identity was introduced.
+Historical workbooks and dated manifests retain their original provenance. Current workbooks
+are validated through temporary generation in the workbook floors.
+
+Evidence: `C:/Users/Hi/Documents/Codex/2026-11-18/chec/outputs/test-validation-plan/claude-migration/`.
+Change record: `CH-p3-claude-domain-migration-20261118`. Root count remains 318. Grok families
+A–I, the opt-in manual script, external/frontend classification and global integration remain
+separate pending work; this batch does not establish full P3/P5 closure.
+
+## P2 held-back follow-up (2026-11-18)
+
+The six root modules previously restored during the shared-index commit collision were clean
+before this batch. They are now relocated as follows; filenames, test names, assertions and
+parametrization are unchanged. Three repository-root expressions changed from `parents[1]`
+to `parents[2]` to preserve the same resolved paths. Complete ASTs match after reversing only
+that location adjustment. The canonical EMA test retains `atr_relative` and `UTC_CALENDAR`.
+
+| Old path | New path | Owning behavior |
+|---|---|---|
+| `tests/test_gen_call_flows.py` | `tests/analysis/test_gen_call_flows.py` | Static call-flow analysis and review packets |
+| `tests/test_crt_canonical_ema.py` | `tests/config_layer/test_crt_canonical_ema.py` | CRT consumption of canonical EMA measurements |
+| `tests/test_crt_transition_timing.py` | `tests/config_layer/test_crt_transition_timing.py` | CRT transition timing configuration contract |
+| `tests/test_firm_rules_reward_share.py` | `tests/core/test_firm_rules_reward_share.py` | Declared firm payout rules |
+| `tests/test_gross_r_equation.py` | `tests/runtime/test_gross_r_equation.py` | Backtest journal and gross-R reporting |
+| `tests/test_ledger_reward_split.py` | `tests/core/test_ledger_reward_split.py` | Ledger payout split and phase checks |
+
+Measured against dirty HEAD `d0d3d602c0280e48b221b88d88cd092028602b22`, using
+`D:\Tradelatest\venv\Scripts\python.exe`. Before: 36 passed; after: 36 passed, no skips or
+failures. Node-ID multisets, fixture names/definition origins/scopes, marker names and all
+setup/call/teardown outcomes match after exact file-path normalization. No duplicate test
+basenames exist in the current `tests/` tree. Monitored source/config inputs and HEAD stayed
+unchanged during comparison. Destination folders introduce no additional conftest.
+
+Active path searches found one living design-document example, updated in this batch.
+`docs/current-findings.md` already names the new canonical EMA path. Historical manifests,
+archives and generated snapshot inventories retain the paths of their original evidence.
+No runtime code, CI selector, pytest configuration or global fixture changed. This batch is
+not committed and does not establish P2/P3/P5 completion.
+
+Machine-readable collection, fixture and outcome evidence:
+`C:/Users/Hi/Documents/Codex/2026-11-18/chec/outputs/test-validation-plan/heldback-migration/`.
+Change record: `CH-test-heldback-migration-20261118`.
+
+Integration checks: the four destination folders collect 1,890 cases without collection
+errors. Required documentation/construction checks yield 32 passes and two failures in the
+shared unstaged tree: the moved EMA evidence path is not yet tracked in Git's index, and
+`docs/architecture/entry-exit-map.md` has an unrelated stale citation to the modified
+`src/core/engine_runner.py`. With only the six renames staged in an external temporary index,
+the same checks yield 33 passes and only that citation failure. The real Git index checksum
+is unchanged. This is integration-preview evidence, not a shared-tree green-floor claim.
 
 ## P0 baseline (2026-11-17)
 

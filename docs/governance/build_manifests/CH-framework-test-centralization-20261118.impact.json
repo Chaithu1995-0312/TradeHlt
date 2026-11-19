@@ -1,0 +1,51 @@
+{
+  "change_id": "CH-framework-test-centralization-20261118",
+  "objective": "Centralize all 34 active standalone research_ssot unittest cases in tests/harness, retaining package/CLI/examples in the original standalone experiment. Intentionally add exactly 34 cases to the existing whole-folder harness CI floor.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/tests/test_core.py",
+    "tests/harness/test_research_ssot_framework.py",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/tests/__init__.py",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/README.md",
+    "tests/README.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/governance/build_manifests/CH-framework-test-centralization-20261118.impact.json",
+    "docs/governance/build_manifests/CH-framework-test-centralization-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/tests/test_core.py",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/README.md",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/pyproject.toml",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/src/research_ssot/core.py",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/src/research_ssot/cli.py",
+    "tests/conftest.py",
+    "pyproject.toml",
+    ".github/workflows/erp-test-harness.yml",
+    ".github/workflows/python-coverage.yml",
+    "docs/governance/change_contracts.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "34 case IDs/assertions/outcomes before/after",
+    "explicit shared safety/clock fixture delta review",
+    "harness floor membership: all prior cases plus exactly 34, no duplicates",
+    "affected harness not-slow floor passes",
+    "native unittest before/after from standalone cwd",
+    "CLI validation behavior and example roots preserved",
+    "separate three-module statement/branch coverage",
+    "source/examples/pyproject/config/index stability"
+  ],
+  "unknowns": [],
+  "classification_gap": "No test-relocation class exists; closest is CI_COVERAGE_CHANGE. No registered script path or package implementation change.",
+  "ci_decision": "tests/harness is already selected as a whole folder by ERP and Python-coverage CI. This deliberate 34-case expansion is documented and reconciled. Source package remains standalone and is not promoted into trading runtime.",
+  "coverage_decision": "Prototype source is outside six configured Python roots. Report its three source modules separately; do not claim whole-repository coverage from this isolated scope.",
+  "rollback_boundary": "Restore original package test/empty init and remove centralized file; revert only exact navigation/command updates. Keep archived prototype copy and unrelated dirty work."
+}

@@ -18,7 +18,7 @@ A stdlib-only, plan-only intent → dependency DAG → evidence report prototype
 From this directory:
 
 ```bash
-PYTHONPATH=src python -m unittest -v
+python ../../../tests/harness/test_research_ssot_framework.py -v
 PYTHONPATH=src python -m research_ssot.cli validate --manifest examples/manifest.json
 PYTHONPATH=src python -m research_ssot.cli plan --manifest examples/manifest.json --intent crt_expiry_diagnosis --out /tmp/plan.json
 PYTHONPATH=src python -m research_ssot.cli apply --plan /tmp/plan.json --results results.json --base-dir <artifact dir> --out /tmp/plan_applied.json
@@ -26,6 +26,15 @@ PYTHONPATH=src python -m research_ssot.cli report --plan /tmp/plan.json --out /t
 ```
 
 The example intentionally remains blocked because three required contracts are unresolved. Its claims must therefore remain unsupported. Example placeholder identities are illustrative, not verified repository identities.
+
+The active 34-case suite is centralized at
+`tests/harness/test_research_ssot_framework.py` in the repository root. It locates
+this package's source and examples explicitly; no package install is required for
+that native unittest command. From the repository root, run it with
+`venv/Scripts/python.exe -m pytest -q tests/harness/test_research_ssot_framework.py`.
+The package, CLI and examples remain this standalone experiment; centralizing tests
+does not integrate the prototype into the trading runtime. The archived pre-hardening
+copy is historical and retains its own original files.
 
 ## Safety boundary
 

@@ -1,0 +1,71 @@
+{
+  "change_id": "CH-p3-grok-domain-migration-20261118",
+  "objective": "Relocate Grok audit families A-I by owning subsystem and synthetic support to tests/helpers, preserving all 140 cases and workbook metadata. Intentionally add family D's eleven cases to the existing semantics whole-folder floor with exact membership reconciliation.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "SCRIPT_LIFECYCLE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "tests/Grok/test_A_crt_journeys.py",
+    "tests/Grok/test_B_provenance.py",
+    "tests/Grok/test_C_parity.py",
+    "tests/Grok/test_D_semantic_os.py",
+    "tests/Grok/test_E_config_split_brain.py",
+    "tests/Grok/test_F_unit_scale.py",
+    "tests/Grok/test_G_time_semantics.py",
+    "tests/Grok/test_H_ingestion.py",
+    "tests/Grok/test_I_parent_htf_journeys.py",
+    "tests/Grok/_fixtures.py",
+    "tests/config_layer/test_A_crt_journeys.py",
+    "tests/execution/test_B_provenance.py",
+    "tests/integration/test_C_parity.py",
+    "tests/semantics/test_D_semantic_os.py",
+    "tests/production_configs/test_E_config_split_brain.py",
+    "tests/config_layer/test_F_unit_scale.py",
+    "tests/features/test_G_time_semantics.py",
+    "tests/data_ingestion/test_H_ingestion.py",
+    "tests/config_layer/test_I_parent_htf_journeys.py",
+    "tests/helpers/grok_auditor.py",
+    "tests/Grok/__init__.py",
+    "scripts/analysis/test_functionality_excel.py",
+    "tests/test_grok_intent_workbook.py",
+    "tests/test_claude_intent_workbook.py",
+    "tests/README.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md",
+    "docs/governance/build_manifests/CH-p3-grok-domain-migration-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-grok-domain-migration-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "scripts/analysis/test_functionality_excel.py",
+    "tests/test_claude_intent_workbook.py",
+    "tests/test_grok_intent_workbook.py",
+    "tests/Claude/_fixtures.py",
+    "tests/conftest.py",
+    "pyproject.toml",
+    "docs/governance/change_contracts.json",
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "before/after J-M case, fixture, marker and outcome reconciliation",
+    "before/after workbook metadata equivalence after exact path normalization",
+    "both intent-workbook suites",
+    "exact file-selection failures and subprocess routing",
+    "unchanged ASTs except helper import relocation",
+    "semantics floor collection: existing cases preserved plus exactly eleven relocated D cases"
+  ],
+  "unknowns": [],
+  "workspace_boundary": "Preserve this task's existing A/B repairs and all unrelated dirty work. No shared-index, runtime/config/model change.",
+  "documentation_decision": "Update current migration record and navigation. Preserve family IDs, case names, author attribution, workbook titles and node-ID grain. Do not generate user-facing spreadsheets in this batch; workbook tests use temporary outputs.",
+  "registry_decision": "SCR-359 stays at the same registered path and purpose. Exact Grok suite membership replaces its author-directory discovery. No script identity changes.",
+  "rollback_boundary": "Restore only the nine Grok paths/helper/package and exact selector/workbook/navigation hunks; preserve prior A/B repairs."
+}

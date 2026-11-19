@@ -42,16 +42,30 @@ class Suite(NamedTuple):
     """One auditor suite: where its tests live and where its intent book goes."""
 
     name: str           # "Grok" | "Claude" — also the `Added by` column value
-    directory: Path     # tests/<name>
+    directory: Path     # legacy discovery directory, used only when modules is empty
     out: Path           # docs/analysis/<name.lower()>_test_intent.xlsx
     sheet: str          # primary sheet title
     pointer_sheet: str  # pointer sheet title on the class-grain book
+    modules: tuple[str, ...] = ()  # explicit repo-relative membership after domain relocation
 
 
 _SUITES: dict[str, Suite] = {
-    "Grok": Suite("Grok", GROK_DIR, GROK_OUT, "Grok Method Intent", "Grok Intent Pointer"),
+    "Grok": Suite("Grok", GROK_DIR, GROK_OUT, "Grok Method Intent", "Grok Intent Pointer",
+        ("tests/config_layer/test_A_crt_journeys.py",
+         "tests/execution/test_B_provenance.py",
+         "tests/integration/test_C_parity.py",
+         "tests/semantics/test_D_semantic_os.py",
+         "tests/production_configs/test_E_config_split_brain.py",
+         "tests/config_layer/test_F_unit_scale.py",
+         "tests/features/test_G_time_semantics.py",
+         "tests/data_ingestion/test_H_ingestion.py",
+         "tests/config_layer/test_I_parent_htf_journeys.py")),
     "Claude": Suite(
-        "Claude", CLAUDE_DIR, CLAUDE_OUT, "Claude Method Intent", "Claude Intent Pointer"
+        "Claude", CLAUDE_DIR, CLAUDE_OUT, "Claude Method Intent", "Claude Intent Pointer",
+        ("tests/config_layer/test_J_directional_displacement.py",
+         "tests/features/test_K_smc_identity.py",
+         "tests/engines/test_L_schema_artifact_staleness.py",
+         "tests/integration/test_M_reachability_vs_certification.py"),
     ),
 }
 
@@ -64,7 +78,7 @@ def _suite(suite: str | Suite) -> Suite:
 # J-M. A letter absent from this map is still inventoried, with Topic layer
 # UNMAPPED, so a new family never needs a design-doc edit to appear.
 _FAMILY_LAYER = {
-    # ── Grok (tests/Grok, families A-I) ──
+    # ── Grok audit families A-I, placed by subsystem ──
     "A": "2 CRT 9-state M15 spine",
     "B": "8 Execution geometry + Ultron",
     "C": "7 Scoring / fusion / decision",
@@ -74,7 +88,7 @@ _FAMILY_LAYER = {
     "G": "0 OHLCV + clocks + no-lookahead",
     "H": "0 OHLCV + clocks + no-lookahead",
     "I": "4 Parent 3-candle 12-state",
-    # ── Claude (tests/Claude, families J-M) ──
+    # ── Claude audit families J-M, placed by subsystem ──
     "J": "3 Directional displacement F-074",
     "K": "6 SMC primitives F-076",
     "L": "1 Ontology / feature vector",
@@ -270,6 +284,14 @@ def _resolve_module_to_file(mod: str, file_path: Path) -> str | None:
             return str(py.relative_to(REPO)).replace("\\", "/")
         if init.is_file():
             return str(init.relative_to(REPO)).replace("\\", "/")
+        if not mod.startswith("."):
+            src_cand = REPO / "src" / Path(*mod.split("."))  # src-layout imports
+            if src_cand.with_suffix(".py").is_file():
+                return str(src_cand.with_suffix(".py").relative_to(REPO)).replace("\\", "/")
+            if (src_cand / "__init__.py").is_file():
+                return str((src_cand / "__init__.py").relative_to(REPO)).replace("\\", "/")
+        if not mod.startswith(".") and candidate.is_dir():
+            return str(candidate.relative_to(REPO)).replace("\\", "/") + "/"  # namespace package
         # best-effort path even if missing (still a referred target)
         rel = str(Path(*mod.split(".")).with_suffix(".py")).replace("\\", "/")
         if root in _PROJECT_ROOTS:
@@ -294,10 +316,14 @@ def extract_imports(tree: ast.AST, file_path: Path) -> list[str]:
     refs: list[str] = []
     seen: set[str] = set()
 
-    def add(mod: str | None) -> None:
+    def add(mod: str | None, *, strict: bool = False) -> None:
         if not mod:
             return
         resolved = _resolve_module_to_file(mod, file_path)
+        # strict: `from pkg import Name` may import a symbol, not a submodule, so
+        # a guessed pkg/Name.py that does not exist is dropped, never reported.
+        if strict and not (resolved and (REPO / resolved).is_file()):
+            return
         if resolved and resolved not in seen:
             seen.add(resolved)
             refs.append(resolved)
@@ -324,12 +350,12 @@ def extract_imports(tree: ast.AST, file_path: Path) -> list[str]:
                 for alias in node.names:
                     if alias.name == "*":
                         continue
-                    add(f"{base}.{alias.name}")
+                    add(f"{base}.{alias.name}", strict=True)
             elif node.level and node.level > 0:
                 add("." * node.level)
                 for alias in node.names:
                     if alias.name != "*":
-                        add("." * node.level + alias.name)
+                        add("." * node.level + alias.name, strict=True)
     return sorted(refs)
 
 
@@ -655,13 +681,27 @@ def analyze_grok_methods(path: Path) -> list[dict]:   # back-compat alias
     return analyze_suite_methods(path)
 
 
-def collect_nodeids(suite: str | Suite = "Grok") -> list[str]:
-    """Collector contract: sys.executable -m pytest --collect-only -q tests/<Suite>."""
+def suite_test_files(suite: str | Suite) -> tuple[Path, ...]:
+    """Preserve auditor membership independently of subsystem placement.
+
+    Empty, missing or duplicate selections fail before pytest can fall back to
+    collecting the entire repository. Unmigrated suites retain directory discovery.
+    """
     sui = _suite(suite)
-    rel_dir = str(sui.directory.relative_to(REPO)).replace("\\", "/")
+    paths = (tuple(REPO / name for name in sui.modules) if sui.modules else
+             tuple(sorted(sui.directory.glob("test_*.py"))))
+    if not paths or len(paths) != len(set(paths)) or any(not path.is_file() for path in paths):
+        raise CollectFailed(f"{sui.name}: empty, duplicate or missing suite test files")
+    return paths
+
+
+def collect_nodeids(suite: str | Suite = "Grok") -> list[str]:
+    """Collect only the suite's exact files, retaining parametrized node identity."""
+    sui = _suite(suite)
+    files = [path.relative_to(REPO).as_posix() for path in suite_test_files(sui)]
     try:
         proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "--collect-only", "-q", rel_dir],
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", *files],
             cwd=REPO,
             timeout=120,
             capture_output=True,
@@ -681,14 +721,15 @@ def collect_nodeids(suite: str | Suite = "Grok") -> list[str]:
         s = line.strip().replace("\\", "/")
         if "::" not in s:
             continue
-        prefix = f"{rel_dir}/"
-        if s.startswith(prefix) or f"/{prefix}" in s:
-            # keep repo-relative form
-            if not s.startswith(prefix):
-                s = s[s.find(prefix):]
+        root_prefix = REPO.as_posix() + "/"
+        if s.startswith(root_prefix):
+            s = s[len(root_prefix):]
+        if _file_from_nodeid(s) in files:
             nodeids.append(s)
     if not nodeids:
         raise CollectFailed("collect produced 0 nodeids")
+    if len(nodeids) != len(set(nodeids)):
+        raise CollectFailed("collect produced duplicate nodeids")
     return nodeids
 
 
@@ -723,7 +764,7 @@ def build_intent_rows(
     for nid in nodeids:
         key = (_file_from_nodeid(nid), _method_from_nodeid(nid))
         arity[key] = arity.get(key, 0) + 1
-    for path in sorted(sui.directory.glob("test_*.py")):
+    for path in suite_test_files(sui):
         for rec in analyze_suite_methods(path):
             by_file_method[(rec["File"], rec["Method"])] = rec
     rows: list[dict] = []
@@ -833,12 +874,11 @@ def write_intent_excel(
     ws2.freeze_panes = "A2"
 
     ws3 = wb.create_sheet("README")
-    rel_dir = str(sui.directory.relative_to(REPO)).replace("\\", "/")
     notes = [
         f"{sui.name} auditor suite — one row per pytest nodeid (test case)",
         "Generated by scripts/analysis/test_functionality_excel.py (SCR-359)",
         "Regenerate: python scripts/analysis/test_functionality_excel.py",
-        f"Intent is extracted from {rel_dir} docstrings. Do not hand-edit this book.",
+        "Intent is extracted from the selected suite files' docstrings. Do not hand-edit this book.",
         "INTENT_INFERRED = no docstring. INTENT_PARTIAL = docstring missing Source: or Failure mode:.",
         f"Nodeid rows: {len(rows)}",
         f"Function rows: {len(grouped)}",
@@ -862,7 +902,7 @@ def write_collect_failed_stub(out: Path, detail: str, suite: str | Suite = "Grok
     stub = {
         "Family": "-",
         "Topic layer": "UNMAPPED",
-        "File": str(sui.directory.relative_to(REPO)).replace("\\", "/"),
+        "File": "; ".join(sui.modules) if sui.modules else sui.directory.relative_to(REPO).as_posix(),
         "Method": "-",
         "Nodeid": "",
         "Case id": "-",
@@ -1116,12 +1156,12 @@ def main(argv: list[str] | None = None) -> int:
     grok.add_argument(
         "--skip-grok-intent",
         action="store_true",
-        help="Do not invoke pytest for tests/Grok. Do not touch the Grok sibling.",
+        help="Do not invoke pytest for Grok audit families A-I. Do not touch the Grok sibling.",
     )
     grok.add_argument(
         "--require-grok-intent",
         action="store_true",
-        help="Non-zero exit if the tests/Grok collect fails.",
+        help="Non-zero exit if Grok audit-family collection fails.",
     )
     claude = parser.add_mutually_exclusive_group()
     claude.add_argument(
@@ -1132,12 +1172,12 @@ def main(argv: list[str] | None = None) -> int:
     claude.add_argument(
         "--skip-claude-intent",
         action="store_true",
-        help="Do not invoke pytest for tests/Claude. Do not touch the Claude sibling.",
+        help="Do not invoke pytest for Claude audit families J-M. Do not touch the Claude sibling.",
     )
     claude.add_argument(
         "--require-claude-intent",
         action="store_true",
-        help="Non-zero exit if the tests/Claude collect fails.",
+        help="Non-zero exit if Claude audit-family collection fails.",
     )
     args = parser.parse_args(argv)
 

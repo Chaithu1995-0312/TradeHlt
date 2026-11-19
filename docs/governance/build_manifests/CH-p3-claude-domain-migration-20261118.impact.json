@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-p3-claude-domain-migration-20261118",
+  "objective": "Move Claude audit families J-M into config_layer, features, engines and integration; move synthetic support to tests/helpers; preserve case and workbook metadata while selecting exact suite files independently of folder placement.",
+  "change_classes": ["CI_COVERAGE_CHANGE", "SCRIPT_LIFECYCLE_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "tests/Claude/test_J_directional_displacement.py", "tests/config_layer/test_J_directional_displacement.py",
+    "tests/Claude/test_K_smc_identity.py", "tests/features/test_K_smc_identity.py",
+    "tests/Claude/test_L_schema_artifact_staleness.py", "tests/engines/test_L_schema_artifact_staleness.py",
+    "tests/Claude/test_M_reachability_vs_certification.py", "tests/integration/test_M_reachability_vs_certification.py",
+    "tests/Claude/_fixtures.py", "tests/helpers/claude_auditor.py", "tests/Claude/__init__.py",
+    "scripts/analysis/test_functionality_excel.py", "tests/test_claude_intent_workbook.py",
+    "tests/analysis/test_auditor_suite_selection.py", "tests/README.md", "docs/reference/testing.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md",
+    "docs/governance/build_manifests/CH-p3-claude-domain-migration-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-claude-domain-migration-20261118.completion.json"
+  ],
+  "authorities_inspected": ["scripts/analysis/test_functionality_excel.py", "tests/test_claude_intent_workbook.py", "tests/test_grok_intent_workbook.py", "tests/Claude/_fixtures.py", "tests/conftest.py", "pyproject.toml", "docs/governance/change_contracts.json", "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_script_registry.py", "tests/test_script_matrix_sync.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "additional_checks": ["before/after J-M case, fixture, marker and outcome reconciliation", "before/after workbook metadata equivalence after exact path normalization", "both intent-workbook suites", "exact file-selection failures and subprocess routing", "unchanged ASTs except helper import relocation"],
+  "unknowns": [],
+  "workspace_boundary": "K and M contain this task's earlier reviewed repairs: preserve their exact pre-move bytes. J, L, helper, generator and workbook checks are inspected before edits. No src/config/model or shared-index change. Historical evidence remains historical.",
+  "documentation_decision": "Update current migration record and navigation. Preserve family IDs, case names, author attribution, workbook titles and node-ID grain. Do not generate user-facing spreadsheets in this batch; workbook tests use temporary outputs.",
+  "registry_decision": "The existing registered SCR-359 generator stays at its current path and purpose. No new scripts, schema, or script-registry identity is introduced; existing lifecycle floors are retained.",
+  "rollback_boundary": "Restore only the four audit paths/helper/package and exact selector/workbook/navigation hunks. Preserve this task's preceding K/M repairs and all other dirty-tree work."
+}

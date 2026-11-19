@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-test-intent-source-20261118",
+  "objective": "Repair the missing source citation in one Claude intent docstring exposed by the coverage-validation profile. Preserve all test assertions and runtime behavior.",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "affected_files": ["tests/Claude/test_M_reachability_vs_certification.py", "docs/governance/build_manifests/CH-test-intent-source-20261118.impact.json", "docs/governance/build_manifests/CH-test-intent-source-20261118.completion.json"],
+  "authorities_inspected": [".github/workflows/python-coverage.yml", "pyproject.toml", "scripts/analysis/test_functionality_excel.py parse_grok_docstring", "tests/test_claude_intent_workbook.py test_house_style_holds_for_every_claude_case", "src/agent/modes/pipeline_mode.py _live_dry_run"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "additional_checks": ["tests/test_claude_intent_workbook.py::test_house_style_holds_for_every_claude_case", "tests/Claude/test_M_reachability_vs_certification.py::test_the_agent_live_entry_point_imports_hooked_live_engine"],
+  "unknowns": [],
+  "baseline_evidence": "coverage-validation profile: 51 passed, one failed. Intent quality is INTENT_PARTIAL solely for test_the_agent_live_entry_point_imports_hooked_live_engine, whose docstring has Failure mode but lacks Source.",
+  "scope_note": "One docstring citation only; no weakening, skipping, formula, runtime or shared helper changes.",
+  "rollback_boundary": "Remove the added Source docstring line and this batch's two manifests. Preserve all other shared-tree edits."
+}

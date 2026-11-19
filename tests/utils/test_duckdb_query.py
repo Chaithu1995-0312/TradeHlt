@@ -238,3 +238,49 @@ def test_check_lineage_false_opts_out(tmp_path: Path) -> None:
     # No raise -- the mismatch is real but uninspected, exactly as before this story for a
     # caller that explicitly opts out.
     assert con.execute("select count(*) from crt").fetchone() == (2,)
+
+
+def test_optional_dependency_absence_is_importable_and_explicit(monkeypatch) -> None:
+    """A missing optional package must preserve module import and give an install hint."""
+    import builtins
+    import runpy
+
+    real_import = builtins.__import__
+
+    def without_duckdb(name, *args, **kwargs):
+        if name == 'duckdb':
+            raise ImportError('deliberate optional-dependency absence')
+        return real_import(name, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(builtins, '__import__', without_duckdb)
+        absent = runpy.run_path(dq.__file__)
+    assert absent['duckdb_available']() is False
+    with pytest.raises(RuntimeError, match=r'pip install tradelatest\[parquet\]'):
+        absent['open_views']({'t': 'unused.parquet'})
+    # Materialized data must still pass through without optional DuckDB classes.
+    marker = object()
+    assert absent['_wrap'](marker) is marker
+
+
+@pytest.mark.parametrize('tables', [{}, {'t': ''}, {'t': '  '}, {'t': None}])
+def test_empty_query_scope_and_invalid_globs_are_rejected(tables) -> None:
+    with pytest.raises(ValueError, match='at least one|non-empty string'):
+        open_views(tables)
+
+
+def test_lineage_rejects_same_run_with_different_corpus_bytes(tmp_path: Path) -> None:
+    left = _project(_write_jsonl(tmp_path/'left.jsonl', _lineage_records('same_run', 'sha_A')))
+    right = _project(_write_jsonl(tmp_path/'right.jsonl', _lineage_records('same_run', 'sha_B')))
+    with pytest.raises(LineageConflictError, match='disagree on corpus_sha256'):
+        open_views({'left_view': left.as_posix(), 'right_view': right.as_posix()})
+
+
+def test_readonly_query_keyword_and_invalid_query_type(tmp_path: Path) -> None:
+    import duckdb
+
+    con = _one_view(tmp_path)
+    assert con.execute(query='select count(*) from t').fetchone() == (2,)
+    with pytest.raises(duckdb.InvalidInputException, match='provide either'):
+        con.sql(object())
+    assert con.execute('select count(*) from t').fetchone() == (2,)

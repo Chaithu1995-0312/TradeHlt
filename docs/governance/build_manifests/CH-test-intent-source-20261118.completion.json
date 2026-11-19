@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-test-intent-source-20261118",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE"
+  ],
+  "declared_files": [
+    ".github/coverage/validation.py",
+    "tests/harness/test_coverage_validation.py",
+    "tests/Claude/test_K_smc_identity.py",
+    "tests/Grok/test_A_crt_journeys.py",
+    "tests/Grok/test_B_provenance.py",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.completion.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.completion.json",
+    "tests/Claude/test_M_reachability_vs_certification.py",
+    "docs/governance/build_manifests/CH-test-intent-source-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-intent-source-20261118.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_claude_intent_workbook.py::test_house_style_holds_for_every_claude_case",
+    "tests/Claude/test_M_reachability_vs_certification.py::test_the_agent_live_entry_point_imports_hooked_live_engine"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implemented": "Added the exact source citation to the live-entrypoint test docstring; assertions and runtime code unchanged.",
+  "integration_boundary": "This task owns the twelve declared files across three batches. Other concurrent governed changes remain outside scope; no whole-tree completion claim or Git mutation."
+}

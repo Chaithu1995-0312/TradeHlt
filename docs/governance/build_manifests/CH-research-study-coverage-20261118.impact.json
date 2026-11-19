@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-research-study-coverage-20261118",
+  "objective": "Add synthetic boundary and independent arithmetic tests for four research implementations. Aim full statements/branches without exclusions or production edits; explicitly distinguish defensive dependency-stub guards from integrated paths.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE"
+  ],
+  "affected_files": [
+    "tests/research/test_crt_range.py",
+    "tests/research/test_fm_scan.py",
+    "tests/research/test_orb.py",
+    "tests/research/test_trend.py",
+    "docs/governance/build_manifests/CH-research-study-coverage-20261118.impact.json",
+    "docs/governance/build_manifests/CH-research-study-coverage-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "pyproject.toml",
+    "tests/conftest.py",
+    ".github/workflows/erp-test-harness.yml",
+    ".github/workflows/python-coverage.yml",
+    "docs/governance/change_contracts.json",
+    "userinvestigation/btc_crt_range/test_crt_range.py",
+    "userinvestigation/fm_scan/test_fm_scan.py",
+    "userinvestigation/orb/test_orb.py",
+    "userinvestigation/trend_follow/test_trend.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "additional_checks": [
+    "original case identities preserved and pass",
+    "four-module statement/branch coverage, zero exclusions",
+    "study/source/config/index hashes stable",
+    "sizing/tax/cost arithmetic uses explicit synthetic account values",
+    "random controls use actual walks and known seeded samples"
+  ],
+  "unknowns": [],
+  "classification_gap": "No test-relocation class exists; CI_COVERAGE_CHANGE is closest discovery/measurement class. No script registry identity or implementation changes.",
+  "rollback_boundary": "Only new test functions/imports in four already relocated modules; preserve all original tests and unrelated edits."
+}

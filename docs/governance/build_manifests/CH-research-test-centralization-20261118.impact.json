@@ -1,0 +1,49 @@
+{
+  "change_id": "CH-research-test-centralization-20261118",
+  "objective": "Centralize four synthetic research unit suites under tests/research; preserve study code and test assertions. Intentionally enter default discovery and inherited test safety fixtures.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "userinvestigation/btc_crt_range/test_crt_range.py",
+    "userinvestigation/fm_scan/test_fm_scan.py",
+    "userinvestigation/orb/test_orb.py",
+    "userinvestigation/trend_follow/test_trend.py",
+    "tests/research/test_crt_range.py",
+    "tests/research/test_fm_scan.py",
+    "tests/research/test_orb.py",
+    "tests/research/test_trend.py",
+    "tests/README.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/governance/build_manifests/CH-research-test-centralization-20261118.impact.json",
+    "docs/governance/build_manifests/CH-research-test-centralization-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "pyproject.toml",
+    "tests/conftest.py",
+    ".github/workflows/erp-test-harness.yml",
+    ".github/workflows/python-coverage.yml",
+    "docs/governance/change_contracts.json",
+    "userinvestigation/btc_crt_range/test_crt_range.py",
+    "userinvestigation/fm_scan/test_fm_scan.py",
+    "userinvestigation/orb/test_orb.py",
+    "userinvestigation/trend_follow/test_trend.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "before/after node IDs, markers, assertions and all-phase outcomes",
+    "review inherited safety fixture delta",
+    "source and shared index stability",
+    "focused branch coverage of four original study implementations"
+  ],
+  "unknowns": [],
+  "classification_gap": "No test-relocation class exists; CI_COVERAGE_CHANGE is closest discovery/measurement class. No script registry identity or implementation changes.",
+  "discovery_decision": "Four synthetic suites enter testpaths=tests. Existing curated CI explicit paths unchanged. Inherit tests/conftest safety isolation and test clock fixtures, with exact fixture delta recorded.",
+  "rollback_boundary": "Restore only four original test files and remove four destinations; revert exact navigation additions. Preserve all unrelated dirty paths."
+}

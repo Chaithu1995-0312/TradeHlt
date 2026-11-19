@@ -13,7 +13,9 @@ it does not certify every chart, status badge or alpha-composited background.
 Preferences are shared across kits on the same browser origin; different ports
 and standalone files may have separate storage.
 
-Verify theme helpers with `node --test ui_kits/shared/appearance.test.cjs`.
+Verify theme helpers with `node --test tests/frontend/shared/appearance.test.cjs`.
+Run all offline frontend files with `node tests/frontend/run.cjs` from the repository
+root; see `tests/frontend/README.md` for browser prerequisites and coverage scope.
 
 The landing screen is **Client Workspace**. Select a supported service and question,
 choose a saved run, inspect method coverage, compare runs and export a scope/evidence
@@ -28,7 +30,8 @@ registered-callable dependencies and conservative source bindings. Draft choices
 saved in this browser; review acknowledgement is renewed after reopening. Historical
 run performance is not attributed to a newly defined strategy/FM hypothesis.
 
-The repeatable browser smoke suite is `tests/client-workspace.smoke.js`. Invoke it
+The repeatable browser smoke suite is `tests/frontend/crt_dashboard/client-workspace.smoke.js`
+(relative to the repository root). Invoke it
 through Playwright MCP's `browser_run_code_unsafe` with that file's absolute path.
 It checks service selection, run comparison, export semantics and 390px controls.
 It fails if inspection sends a write request. This verifies UI behavior, not strategy
@@ -267,6 +270,6 @@ conditions; it does not validate the displayed FM ranges, UTC-hour selection or
 future profitability. Position sizing and account/broker approval remain separate.
 
 Checks: `tests/test_strategy_playground.py`, the dashboard Node tests and
-`ui_kits/crt_dashboard/tests/strategy-playground.smoke.cjs`. The smoke test uses
+`tests/frontend/crt_dashboard/strategy-playground.smoke.cjs`. The smoke test uses
 explicit illustrative fixtures and an installed Playwright/Edge; it verifies UI
 behavior, including 390px layout and expiry, without market or account actions.

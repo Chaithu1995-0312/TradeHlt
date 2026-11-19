@@ -19,7 +19,7 @@ test runs. The two are independent.
 4. Keep finding / story / FR / FRC identifiers in file names and docstrings.
 5. Keep fixture data next to the test that uses it unless several folders share it
    (`tests/fixtures/`, `tests/golden/`). Shared helper code lives in `tests/helpers/`.
-6. 324 older tests still sit directly in `tests/` (2026-11-18; reasons per module in
+6. 318 older test modules still sit directly in `tests/` (2026-11-18; reasons per module in
    `docs/implementation_plan/test-organization-migration-record.md`). They are being moved in reviewed batches;
    do not add new tests at the top level.
 
@@ -33,8 +33,12 @@ name**. Two test files with the same name in different folders will collide — 
 | `tests/` | collection policy (`collect_ignore`, `--run-measurement`), autouse clock and kill-switch isolation, `canonical_vectors` fixture, archived-ledger skip |
 | `tests/flow_review/`, `tests/flow_review_agent/`, `tests/harness/`, `tests/mt5_analytics/` | folder-specific fixtures |
 
-`tests/Claude/` and `tests/Grok/` are packages (they have `__init__.py`) named after the model that
-wrote them; review them by what they assert, not by the folder name.
+Audit families A–M now live by owning subsystem; both authors' synthetic support modules
+are under `helpers/`. Family letters and Claude/Grok attribution remain in their intent
+workbooks, whose generator selects exact files across subsystem folders. Family D's 11
+semantic-grounding cases intentionally join the existing `tests/semantics/` CI floor.
+The manual MT5 script stays opt-in at `tests/manual/live_smoke.py`: it requires a real
+terminal, is not named for default pytest discovery, and is not an offline CI test.
 
 ## Running
 
@@ -60,5 +64,23 @@ skips it unless you pass `--run-measurement` or `-m measurement` (those tests re
 
 ## Tests outside this folder
 
-Dashboard JavaScript tests live with the frontend: `ui_kits/crt_dashboard/tests/` and
-`ui_kits/shared/appearance.test.cjs`.
+The active standalone research SSOT prototype's 34 cases now live in
+`tests/harness/test_research_ssot_framework.py`. They import the original experiment
+source and examples under `researcharctitecuredocs/`; its CLI and package stay separate
+from the trading runtime. These cases intentionally join the whole-folder harness CI floor.
+
+The former `src/bitnet/_smoke_test.py` now has six supported runtime checks in
+`tests/bitnet/test_smoke.py`. Its original training-API check is preserved separately
+in `tests/manual/bitnet_training_legacy_smoke.py`: it still fails because the old
+root training file/API is absent. That diagnostic remains explicit opt-in, as it was
+outside default discovery before; it has no skip/xfail marker and is not counted as passing.
+
+The four synthetic study suites for CRT range, unused-FM scanning, London opening range,
+and trend following now live in `tests/research/test_crt_range.py`, `test_fm_scan.py`,
+`test_orb.py`, and `test_trend.py`. Their research implementations remain under
+`userinvestigation/`; the tests import those originals. They now join default discovery
+and inherit the shared safety-state isolation and test clock fixtures.
+
+Dashboard and shared-appearance JavaScript tests now live under `tests/frontend/`.
+Run `node tests/frontend/run.cjs` for the seven offline Node files; the three browser
+smokes stay opt-in. See [frontend/README.md](frontend/README.md) for commands and scope.

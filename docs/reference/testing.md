@@ -1,8 +1,8 @@
 # TESTING.md
 
-> pytest-based test suite for Tradelatest. 1,208 test module files (`test_*.py` / `*_test.py`,
-> excluding `__pycache__`), 324 of them directly in `tests/` (counted 2026-11-18 on the working
-> tree, after the P2 reorganization batch; module files, not collected test cases).
+> pytest-based test suite for Tradelatest. 1,215 test module files (`test_*.py` / `*_test.py`,
+> excluding `__pycache__`), 318 of them directly in `tests/` (counted 2026-11-18 on the working
+> tree, after the P2 follow-up and P3 Claude migration/selector checks; module files, not collected test cases).
 > CORRECTED 2026-11-17: the earlier "411 `.py` files across 25 directories" (counted 2026-08-07)
 > had drifted. Placement rules and folder map: [`tests/README.md`](../../tests/README.md).
 

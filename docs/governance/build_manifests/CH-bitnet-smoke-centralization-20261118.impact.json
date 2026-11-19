@@ -1,0 +1,60 @@
+{
+  "change_id": "CH-bitnet-smoke-centralization-20261118",
+  "objective": "Remove test-only BitNet self-test from production source. Centralize six supported runtime checks and repair only an obsolete module import. Preserve the unavailable run_bitnet_search training-contract check as an explicit opt-in legacy diagnostic, with its failure visible.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "src/bitnet/_smoke_test.py",
+    "tests/bitnet/test_smoke.py",
+    "tests/manual/bitnet_training_legacy_smoke.py",
+    "tests/README.md",
+    "docs/reference/config-reference.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/governance/build_manifests/CH-bitnet-smoke-centralization-20261118.impact.json",
+    "docs/governance/build_manifests/CH-bitnet-smoke-centralization-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "src/bitnet/_smoke_test.py",
+    "src/bitnet/__init__.py",
+    "src/engines/live_engine.py",
+    "src/training/train_pipeline.py",
+    "scripts/training/train_pipeline.py",
+    "tests/conftest.py",
+    "pyproject.toml",
+    "scripts/analysis/behavior_census.py",
+    "docs/reference/config-reference.md",
+    "docs/governance/change_contracts.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "Original seven cases preserved across active/legacy paths",
+    "Five previously passing cases remain passing; zone-gate import corrected; unsupported training check still fails without being counted as passing",
+    "Original assertion ASTs preserved except supported engine import",
+    "Review inherited shared safety/clock fixture additions",
+    "Default discovery includes six supported cases and excludes one retired-contract diagnostic",
+    "coverage inventory removes only old source-embedded test file",
+    "source/config/index stability; no broker/training execution"
+  ],
+  "unknowns": [],
+  "classification_gap": "No test-relocation class exists; closest class CI_COVERAGE_CHANGE. The only src deletion is a self-test with no runtime caller, not a business implementation.",
+  "baseline": "Five passed, two failed: missing live_engine root import and missing train_pipeline.py/run_bitnet_search contract. Measured against dirty tree with stable inputs.",
+  "legacy_decision": "The seventh test remains opt-in as it was outside default pytest before. Do not replace its removed API assertion with a different training API merely to obtain a pass. No xfail/skip marker is added.",
+  "source_scope_decision": "Old source-only self-test leaves configured coverage inventory (1440 to expected 1439 files); separate this scope correction from production coverage improvement.",
+  "rollback_boundary": "Restore exact old self-test and remove two new test paths; revert exact navigation rows. Preserve unrelated src/config/session work.",
+  "reviewed_source_deletions": [
+    "src/bitnet/_smoke_test.py"
+  ],
+  "source_deletion_evidence": {
+    "original_sha256": "16db6065b77fc57c03e57a83d176ad25a9763ccb3ebc2a958b24ade58cfbdf5e",
+    "destination": "tests/bitnet/test_smoke.py",
+    "legacy_destination": "tests/manual/bitnet_training_legacy_smoke.py",
+    "reason": "All seven assertion bodies preserved under tests; deleted source file was self-test only."
+  }
+}

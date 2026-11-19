@@ -736,7 +736,7 @@ SQLite-like trade store for live mode: `path`, `wal_mode`, `timeout`.
 | ------ | ------------- | ----- |
 | `src/core/feature_store.py` | Reusable feature-store component | No import found in spine modules. May be future-use scaffolding. |
 | `src/core/ultron_risk_gate_wrapper.py` | Regime pre-scaler for UltronRiskGate | Wraps `UltronRiskGate.evaluate()` with regime-based risk scaling. Not wired in `live_engine_hook.py` or `engine_runner.py`. |
-| `src/bitnet/_smoke_test.py` | BitNet quality test | Utility/test file, no runtime dependency. |
+| `tests/bitnet/test_smoke.py` | BitNet runtime smoke tests | Relocated from source on 2026-11-18; six supported cases, no runtime dependency. The unavailable training contract is preserved in `tests/manual/bitnet_training_legacy_smoke.py` as an opt-in failing diagnostic. |
 | `src/bitnet/quality_check.py` | BitNet quality check | Utility file, no runtime dependency. |
 | `src/bitnet/bitnet_tools.py` | BitNet utilities | Utility file, no runtime dependency. |
 | `src/bitnet/benchmark.py` | BitNet benchmark | Utility file, no runtime dependency. |

@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-duckdb-mcp-validation-20261118",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE"
+  ],
+  "declared_files": [
+    ".github/coverage/validation.py",
+    "tests/harness/test_coverage_validation.py",
+    "tests/Claude/test_K_smc_identity.py",
+    "tests/Grok/test_A_crt_journeys.py",
+    "tests/Grok/test_B_provenance.py",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.completion.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.completion.json",
+    "tests/Claude/test_M_reachability_vs_certification.py",
+    "docs/governance/build_manifests/CH-test-intent-source-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-intent-source-20261118.completion.json",
+    "tests/utils/test_duckdb_mcp.py",
+    "tests/utils/test_duckdb_query.py",
+    "docs/governance/build_manifests/CH-duckdb-mcp-validation-20261118.impact.json",
+    "docs/governance/build_manifests/CH-duckdb-mcp-validation-20261118.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/utils/test_duckdb_mcp.py",
+    "tests/utils/test_duckdb_query.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implemented": "Added real temporary-database and stdio server tests plus optional dependency, input and corpus-lineage checks. Runtime source unchanged.",
+  "integration_boundary": "Pre-existing unrelated source/config/test changes are preserved. Global completion remains subject to declared-versus-actual validation; no staging or commit."
+}

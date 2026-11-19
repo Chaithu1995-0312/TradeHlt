@@ -1,0 +1,24 @@
+{
+  "change_id": "CH-test-validation-evidence-20261118",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "declared_files": [
+    ".github/coverage/validation.py",
+    "tests/harness/test_coverage_validation.py",
+    "tests/Claude/test_K_smc_identity.py",
+    "tests/Grok/test_A_crt_journeys.py",
+    "tests/Grok/test_B_provenance.py",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-validation-evidence-20261118.completion.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.completion.json"
+  ],
+  "checks_executed": ["tests/harness/test_coverage_validation.py", "tests/test_construction_protocol.py", "tests/Claude", "tests/Grok", "tests/research/test_walk_ledger.py", "tests/utils/test_duckdb_query.py", "tests/utils/test_parquet_store.py", "tests/analysis/test_query_trace.py", "tests/maintenance/test_jsonl_to_parquet_family.py", "tests/harness", "tests/research/test_story_library_golden.py", "tests/research/test_story_ontology.py", "tests/research/test_stop_policy.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implemented": "Exact coverage, JUnit outcome, snapshot-drift and node-ID reconciliation checks; portable runner integration; auto-reloading external HTML progress report with file-level coverage.",
+  "targeted_results": "39 adversarial evidence tests pass. .github/coverage/validation.py: 93/93 statements, 44/44 branches, zero exclusions.",
+  "combined_results": "427 passed, 1 slow case deselected, 124 warnings. Coverage export and before/after fingerprints recorded in the Codex output bundle; no whole-repository coverage-completion claim.",
+  "external_report": "C:/Users/Hi/Documents/Codex/2026-11-18/chec/outputs/test-validation-plan/progress.html",
+  "integration_boundary": "This declaration includes both explicitly owned batches. Pre-existing changes in src/, configs/, scripts/ and unrelated tests are not claimed. Global completion must remain BLOCKED if the validator identifies them.",
+  "remaining_work": "Test relocation, complete source/instruction inventory, full-population ledger parity, whole-scope 100% coverage and final integration remain open. No Git staging or commit."
+}

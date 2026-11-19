@@ -59,9 +59,9 @@ def test_every_grok_test_module_appears(tmp_path: Path):
     files = {r["File"] for r in data}
     disk = {
         str(p.relative_to(_REPO)).replace("\\", "/")
-        for p in (_REPO / "tests" / "Grok").glob("test_*.py")
+        for p in (_REPO / "tests").rglob("test_[ABCDEFGHI]_*.py")
     }
-    assert disk <= files
+    assert disk == files
 
 
 def test_section9_goldens(tmp_path: Path):

@@ -1,7 +1,7 @@
 # Test organization implementation plan
 
 Date: 2026-11-17
-Status: IN PROGRESS — P0 static baseline, P1 pilot (6 modules → `tests/research/`) and P4 navigation (`tests/README.md`, `docs/reference/testing.md`) done 2026-11-17; P2/P3/P5 not started. Record: [`test-organization-migration-record.md`](test-organization-migration-record.md).
+Status: IN PROGRESS — P0 static baseline, P1 pilot and P4 navigation done. P2 first pass moved 232 modules; its six-module follow-up leaves 318 root modules. P3 author/manual review is complete locally: all A–M audit families moved by subsystem and the manual MT5 script retained opt-in. Full P2 reconciliation, the user's external/frontend extension and P5 closure remain pending. Record: [`test-organization-migration-record.md`](test-organization-migration-record.md).
 Task classification: OBSERVATION_ONLY for this document.
 Scope: Organize existing test cases so developers can find, maintain and run them by subsystem without changing their assertions or application behavior.
 
@@ -9,7 +9,7 @@ Scope: Organize existing test cases so developers can find, maintain and run the
 
 Use subsystem folders as the primary organization and pytest markers as the secondary execution classification. Preserve established domain folders and migrate the loose root tests in small batches.
 
-This request produces this implementation document only. Moving tests, changing fixtures, updating CI, fixing existing failures, adding tests and introducing tooling are future implementation tasks. Production logic, financial formulas, account restrictions and configuration are outside this plan.
+The initial request produced this implementation document only. The user subsequently authorized implementation; completed batches and their evidence are recorded in the linked migration record. Production logic, financial formulas, account restrictions and configuration are outside the relocation scope.
 
 ## 2. Verified current state
 
@@ -139,7 +139,7 @@ Do not introduce strict marker mode, bulk-mark everything as unit, broaden defau
 | P4: Navigation | Add tests README, update testing reference and maintained command examples. Document domain runs, environment requirements and established CI entry points. | Examples resolve and documentation agrees with current configuration. |
 | P5: Closure | Verify complete inventory reconciliation, reference updates, required floors and rollback record. | All acceptance criteria met; unresolved baseline failures remain visible. |
 
-These phases describe future work; none has been executed by creating this document.
+These phases were proposed by the initial document. Consult the current status and migration record for execution evidence; creating the plan itself did not execute them.
 
 ## 7. Relocation hazards and handling
 
@@ -216,4 +216,4 @@ Topic: Test organization implementation document.
 Decision/Output: Proposed domain-first organization, migration batches, fixture/path safeguards, validation criteria and rollback.
 Belief Update / ROI / Goal: Goal: make tests discoverable and maintainable. Evidence: root concentration and existing domain structure support an incremental migration. Action: inventory and pilot before bulk moves.
 Open Questions: Exhaustive ownership and measured collection/outcome baseline remain implementation prerequisites.
-Next Step: Execute P0 only when implementation is requested.
+Original next step: execute P0 when implementation is requested. Implementation was subsequently authorized; current batch status is recorded above.

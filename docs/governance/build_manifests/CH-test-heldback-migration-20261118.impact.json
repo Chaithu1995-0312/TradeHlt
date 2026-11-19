@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-test-heldback-migration-20261118",
+  "objective": "Relocate the six clean P2-held-back modules into their reviewed subsystem folders, preserving collected cases, parametrization, fixtures and assertions. Update live navigation and record exact before/after evidence. No production behavior changes.",
+  "change_classes": ["CI_COVERAGE_CHANGE", "DOCUMENTATION_ONLY"],
+  "class_gap": "The registry has no dedicated test-relocation class. Existing coverage/evidence and documentation obligations are applied to this test-only migration; no src/config/model file is changed by this batch.",
+  "affected_files": [
+    "tests/test_gen_call_flows.py", "tests/analysis/test_gen_call_flows.py",
+    "tests/test_crt_canonical_ema.py", "tests/config_layer/test_crt_canonical_ema.py",
+    "tests/test_crt_transition_timing.py", "tests/config_layer/test_crt_transition_timing.py",
+    "tests/test_firm_rules_reward_share.py", "tests/core/test_firm_rules_reward_share.py",
+    "tests/test_gross_r_equation.py", "tests/runtime/test_gross_r_equation.py",
+    "tests/test_ledger_reward_split.py", "tests/core/test_ledger_reward_split.py",
+    "tests/README.md",
+    "docs/reference/testing.md",
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/implementation_plan/follow-wave-design-and-memoized-wozniak.md",
+    "docs/governance/build_manifests/CH-test-heldback-migration-20261118.impact.json",
+    "docs/governance/build_manifests/CH-test-heldback-migration-20261118.completion.json"
+  ],
+  "authorities_inspected": ["pyproject.toml", "tests/conftest.py", "docs/implementation_plan/test-organization-migration-record.md", "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md", "docs/governance/change_contracts.json", ".github/coverage/validation.py"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "additional_checks": ["before/after node-ID multiset and fixture-definition identity", "before/after outcomes for all six modules", "AST equivalence except repository-root parents[1] to parents[2]", "destination-folder combined collection", "no duplicate test basenames"],
+  "unknowns": [],
+  "workspace_boundary": "All six source test files and destination paths were checked for clean source/no destination collision. Preserve the pre-existing dirty tree, historical provenance and manifests. No staging or commit; global completion may reject unrelated governed changes.",
+  "documentation_decision": "Update current plan/navigation references only. Old build manifests, archives and dated evidence remain historical. Regenerate only the disposable findings export through its compiler if needed.",
+  "rollback_boundary": "Move these six modules back and undo only their three repository-root adjustments plus exact live-document hunks; preserve all other working-tree changes."
+}

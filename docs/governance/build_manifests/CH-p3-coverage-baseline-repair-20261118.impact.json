@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-p3-coverage-baseline-repair-20261118",
+  "objective": "Repair four stale test setup/contract expectations so the existing P3 author suites can establish a meaningful coverage baseline. Preserve their semantic assertions and all runtime behavior: explicitly compute/pass the required risk policy in the three successful trade controls; pin the current documented schema identity and renamed ATR slot in the schema contract.",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "affected_files": [
+    "tests/Grok/test_A_crt_journeys.py",
+    "tests/Grok/test_B_provenance.py",
+    "tests/Claude/test_K_smc_identity.py",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.impact.json",
+    "docs/governance/build_manifests/CH-p3-coverage-baseline-repair-20261118.completion.json"
+  ],
+  "authorities_inspected": ["src/config_layer/crt_engine_v2.py ExecutionEngine.build_trade and UltronRiskEngine.compute_score", "src/features/feature_schema.py SCHEMA_VERSION and SCHEMA_V12_ALIASES", "tests/Grok/_fixtures.py", "tests/helpers/crt_config.py", ".github/coverage/coverage.ini", ".github/workflows/python-coverage.yml", "pyproject.toml"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "additional_checks": ["tests/Claude", "tests/Grok"],
+  "unknowns": [],
+  "baseline_evidence": "Codex outputs p3-test-results: 202 passed/4 failed; independent p3-diagnosis.json reproduces RISK_SCORE_OR_POLICY_UNAVAILABLE for control/large-ATR/wide-buffer. Schema source declares 13.0 with unchanged 79-slot dimension and atr -> atr_relative rename.",
+  "scope_note": "This is test maintenance for trustworthy coverage measurement, not test relocation or application behavior change. No marker, skip, xfail, runtime, production config or shared helper edits.",
+  "concurrent_workspace_boundary": "Other sessions' source and shared-helper edits are pre-existing and excluded from this batch. Global completion may be blocked by them.",
+  "rollback_boundary": "Revert this batch's three test-only hunks and remove its two manifests; preserve every other session's changes."
+}

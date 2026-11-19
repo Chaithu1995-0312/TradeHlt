@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-duckdb-mcp-validation-20261118",
+  "objective": "Add real temporary-database, optional-dependency, lineage and stdio protocol checks for the settled DuckDB query harness and measure statement and branch coverage. Preserve implementation behavior, trading calculations and source datasets.",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "affected_files": [
+    "tests/utils/test_duckdb_mcp.py",
+    "tests/utils/test_duckdb_query.py",
+    "docs/governance/build_manifests/CH-duckdb-mcp-validation-20261118.impact.json",
+    "docs/governance/build_manifests/CH-duckdb-mcp-validation-20261118.completion.json"
+  ],
+  "authorities_inspected": ["tools/duckdb_mcp/server.py", "src/utils/duckdb_query.py", "tests/utils/test_duckdb_query.py", ".github/coverage/coverage.ini", "docs/governance/change_contracts.json"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "additional_checks": ["tests/utils/test_duckdb_mcp.py", "tests/utils/test_duckdb_query.py", "tests/utils/test_parquet_store.py", "tests/analysis/test_query_trace.py", "tests/maintenance/test_jsonl_to_parquet_family.py", "exact statement and branch coverage for tools/duckdb_mcp/server.py"],
+  "unknowns": [],
+  "concurrent_workspace_boundary": "Keep the complete existing dirty tree. No staging or commit. Completion must disclose undeclared governed changes rather than claiming whole-tree completion.",
+  "documentation_decision": "Update the user-requested external HTML tracker and plan. No trading behavior or architecture documentation change is intended.",
+  "rollback_boundary": "Revert only this batch's exact protocol edits and new test/manifests; preserve pre-existing server implementation and other settled dirty-tree work."
+}

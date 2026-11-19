@@ -1,0 +1,44 @@
+{
+  "change_id": "CH-framework-boundary-coverage-20261118",
+  "objective": "Add adversarial manifest-schema and static-inventory tests without changing standalone framework implementations.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "tests/harness/test_research_ssot_boundaries.py",
+    "docs/governance/build_manifests/CH-framework-boundary-coverage-20261118.impact.json",
+    "docs/governance/build_manifests/CH-framework-boundary-coverage-20261118.completion.json"
+  ],
+  "authorities_inspected": [
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/tests/test_core.py",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/README.md",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/pyproject.toml",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/src/research_ssot/core.py",
+    "researcharctitecuredocs/research_ssot_framework_v0.1/research_ssot_framework/src/research_ssot/cli.py",
+    "tests/conftest.py",
+    "pyproject.toml",
+    ".github/workflows/erp-test-harness.yml",
+    ".github/workflows/python-coverage.yml",
+    "docs/governance/change_contracts.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "additional_checks": [
+    "Original 34 framework cases remain unchanged and passing",
+    "New invalid manifests produce expected structured errors and planning refuses them",
+    "Inventory parses without executing inspected scripts",
+    "Separate three-module branch coverage; no exclusions",
+    "Full affected harness floor passes",
+    "Git index, HEAD and monitored implementations remain stable"
+  ],
+  "unknowns": [],
+  "classification_gap": "No test-relocation class exists; closest is CI_COVERAGE_CHANGE. No registered script path or package implementation change.",
+  "ci_decision": "Existing whole-folder harness selection intentionally expands by the new collected cases. Reconcile against prior 91 members.",
+  "coverage_decision": "Prototype source is outside six configured Python roots. Report its three source modules separately; do not claim whole-repository coverage from this isolated scope.",
+  "rollback_boundary": "Remove only the new boundary test and its own manifests; preserve earlier migrations and unrelated edits."
+}
