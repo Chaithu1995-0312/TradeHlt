@@ -14,7 +14,9 @@ would be new policy; Phase 5 consumes the full description instead).
 
 CONTRACT (same discipline as feature_states.py — no defaults, no fallbacks)
 ---------------------------------------------------------------------------
-- Input state keys must ALL be declared stateful identities; an unknown key RAISES.
+- Input state keys must be current canonical transport bindings or non-colliding optional
+  identity names; an unknown key RAISES. A transport key selects its declared current identity,
+  never the retired identity that happened to share the same spelling.
 - Every vector-bound stateful feature is REQUIRED; missing ones RAISE, listed in full.
   Non-vector stateful identities (rsi_state, displacement_flag, retest_flag, magnitude twins)
   are ALLOWED when the caller computed them — the required set and the allowed set are both
@@ -234,14 +236,20 @@ class MarketContextBuilder:
 
         # category -> feature names, in vocabulary order; features alphabetical within.
         by_category: dict[str, list[str]] = {}
+        self._input_specs = {}
+        vector_keys = set(self._encoder.vector_bound_features)
         for name in self._encoder.stateful_features:
             sf = self._encoder.spec(name)
+            key = sf.vector_key if sf.vector_index is not None else name
             if sf.category not in vocabulary:
                 raise ValueError(
                     f"stateful feature {name!r} declares category {sf.category!r} "
                     "outside spec_schema.category_vocabulary — cannot be ordered"
                 )
-            by_category.setdefault(sf.category, []).append(name)
+            if sf.vector_index is None and key in vector_keys:
+                continue  # legacy identity name collides with a current transport binding
+            self._input_specs[key] = sf
+            by_category.setdefault(sf.category, []).append(key)
         self._dimension_order: tuple[str, ...] = tuple(
             c for c in vocabulary if c in by_category
         )
@@ -249,7 +257,7 @@ class MarketContextBuilder:
             c: tuple(sorted(by_category[c])) for c in self._dimension_order
         }
         self._required = set(self._encoder.vector_bound_features)
-        self._allowed = set(self._encoder.stateful_features)
+        self._allowed = set(self._input_specs)
         # Continuous remainder is declared gap material — never banded here.
         self._unresolved_continuous: tuple[str, ...] = tuple(self._encoder.continuous_features)
 
@@ -309,18 +317,18 @@ class MarketContextBuilder:
         for category in self._dimension_order:
             expected_vb = tuple(
                 n for n in self._by_category[category]
-                if self._encoder.spec(n).vector_index is not None
+                if self._input_specs[n].vector_index is not None
             )
             optional_names = tuple(
                 n for n in self._by_category[category]
-                if self._encoder.spec(n).vector_index is None
+                if self._input_specs[n].vector_index is None
             )
             feats_rec: dict[str, DimensionFeatureState] = {}
             for name in self._by_category[category]:
                 if name not in states:
                     continue  # allowed-but-absent non-vector identity: not invented
                 state = states[name]
-                sf = self._encoder.spec(name)
+                sf = self._input_specs[name]
                 is_x = state.startswith(X_PREFIX)
                 if is_x:
                     x_markers.append(f"{name}={state}")

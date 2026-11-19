@@ -290,7 +290,7 @@ class ExecutionPlannerV1_2:
 
         if not gate_result["approved"]:
             logger.info(
-                "ExecutionPlanner: gate_reject | score=%.4f | %s",
+                "ExecutionPlanner: gate_reject | score=%s | %s",
                 gate_result["final_score"],
                 gate_result["reason"],
             )
@@ -399,15 +399,12 @@ class ExecutionPlannerV1_2:
         label, not an absent pattern. Splitting the test gives with-trend entries their own label and
         leaves UNKNOWN meaning what its reason string says.
 
-        This is a CLASSIFIER change only, by explicit user decision. GateIntelligence._intent_score
-        has no CONTINUATION branch and scores it 0.0 (its "unrecognised" fallthrough). On the XAUUSD
-        M15 corpus that MEASURED 0.0% gate approval over a 3,000-bar sample per direction, so these
-        entries are still rejected there -- now as `reject_gate` with an honest label instead of
-        `reject_unknown_intent`. That is a measurement, NOT a structural guarantee: with the intent
-        component at 0.0 the other three weights still sum to 0.65, above the 0.55 threshold, so a
-        CONTINUATION can be approved when vol/liquidity/structure are all strong. On production
-        features `volume_ma20` is never emitted (F-065 H7), which plausibly holds approval down;
-        supplying it would change that. Giving CONTINUATION a gate score is a separate,
+        This is a CLASSIFIER change only, by explicit user decision. GateIntelligence.decide
+        rejects CONTINUATION as UNSUPPORTED_INTENT_OR_DIRECTION before scoring. Its private
+        _intent_score helper returns 0.0, but that does not grant admission: even strong other
+        components or a zero threshold cannot approve an unsupported intent. Earlier descriptions
+        of possible approval from the remaining weights describe the superseded gate path.
+        Giving CONTINUATION eligibility and a gate score is a separate,
         evidence-gated decision: REVERSAL's formula `1 - min(1, |momentum_score|)` would inherit
         F-061's magnitude saturation (~0 on nearly every bar), and a sign-only confirmation would
         approve ~37%.

@@ -2132,7 +2132,8 @@ class CRTStateResolver:
     def _atr_abs(self, raw: Mapping[str, float]) -> Optional[float]:
         """Resolve absolute ATR from the feature vector.
 
-        Canonical ``atr`` is typically relative (atr/close). Engine gates use
+        Canonical ``atr_relative`` is ATR/close (FM-041); bare ``atr`` is price-unit ATR
+        since schema 13.0. Engine gates use
         atr_abs in price units. When ``expansion_atr_is_relative`` is true
         (default), multiply by close.
         """

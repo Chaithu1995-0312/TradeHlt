@@ -352,6 +352,29 @@ def _regime_governor_legacy(regime: str, dual_results: dict, cfg: dict) -> dict:
     }
 
 
+def _regime_vote_record(gate_result: dict, selected: dict, thesis_direction: int) -> dict:
+    """The dual-engine regime vote as INFORMATION next to the thesis trade it no longer vetoes.
+
+    status: AGREES / DISAGREES (a direction was voted) / NO_DIRECTION (engine could not pick a
+    side) / REFUSED (the governor blocked for another reason, e.g. neutral low confidence).
+    """
+    allow = bool(gate_result.get("allow", False))
+    reason = str(gate_result.get("reason", ""))
+    vote_dir = int(_safe_float(selected.get("direction"), 0.0)) if selected else 0
+    if allow and vote_dir == thesis_direction:
+        status = "AGREES"
+    elif allow:
+        status = "DISAGREES"
+    elif reason.endswith("_no_direction"):
+        status = "NO_DIRECTION"
+    else:
+        status = "REFUSED"
+    return {"status": status, "allow": allow, "reason": reason,
+            "regime": gate_result.get("regime"), "engine": selected.get("engine") if selected else None,
+            "vote_direction": vote_dir, "thesis_direction": int(thesis_direction),
+            "vote_score": _safe_float(selected.get("score"), 0.0) if selected else 0.0}
+
+
 class EngineRunner:
 
     def __init__(self, config: dict):
@@ -1020,18 +1043,8 @@ class EngineRunner:
             )
             gate_result["regime"] = regime
 
-            if not gate_result.get("allow", False):
-                reason = f"ultron_gate:{gate_result.get('reason', 'blocked')}"
-                return self._reject(
-                    reason,
-                    input_data=input_data,
-                    actual_pnl=actual_pnl,
-                    adapter_result=adapter_result,
-                    engine_results=engine_results,
-                    fusion_result=fusion_result,
-                    dual_results=dual_results,
-                    gate_result=gate_result,
-                )
+            # The regime vote is INFORMATION, not a veto (owner decision 2026-11-18): CRT-thesis
+            # trades are approved on the thesis; the vote is recorded on the decision below.
         else:
             # Training / backtest pass-through — no quota cap, no percentile gate.
             # Still respects regime-aware selection and low-confidence neutral rejection
@@ -1039,25 +1052,15 @@ class EngineRunner:
             gate_result = _regime_governor_legacy(regime, dual_results, self.dual_cfg)
             gate_result["regime"] = regime
 
-            if not gate_result.get("allow", False):
-                reason = f"ultron_gate:{gate_result.get('reason', 'blocked')}"
-                return self._reject(
-                    reason,
-                    input_data=input_data,
-                    actual_pnl=actual_pnl,
-                    adapter_result=adapter_result,
-                    engine_results=engine_results,
-                    fusion_result=fusion_result,
-                    dual_results=dual_results,
-                    gate_result=gate_result,
-                )
+            # The regime vote is INFORMATION, not a veto (owner decision 2026-11-18): CRT-thesis
+            # trades are approved on the thesis; the vote is recorded on the decision below.
 
         # ------------------------------------------------------------------ #
         # Step 7: DecisionEngine — FINAL authority (Issue 5 fix)             #
         # DecisionEngine.evaluate() is the ONLY place that emits             #
         # "execute" or "reject". EngineRunner NEVER returns "Approved".      #
         # ------------------------------------------------------------------ #
-        selected = gate_result.get("selected", {})
+        selected = gate_result.get("selected") or {}   # a refused vote carries no selection
         p_win = _safe_float(
             engine_results.get("ema_momentum_kernel", {}).get("score"), neutral_score()
         )
@@ -1100,7 +1103,10 @@ class EngineRunner:
         # Attach routing metadata (read-only — does NOT change the decision)
         decision_result["regime"] = regime
         decision_result["selected_engine"] = selected.get("engine")
-        decision_result["selected_direction"] = selected.get("direction", 0)
+        # Direction is the candidate's (CRT thesis) direction; the vote's own is information only.
+        decision_result["selected_direction"] = _dir_raw
+        decision_result["regime_vote"] = _regime_vote_record(gate_result, selected, _dir_raw)
+        decision_result["approved_by"] = "crt_thesis"
         decision_result["dual_score"] = _safe_float(selected.get("score"), 0.0)
         decision_result["gate_reason"] = gate_result.get("reason", "")
         decision_result["final_score"] = final_score
@@ -1118,6 +1124,7 @@ class EngineRunner:
             "dual_engines": dual_results,
             "gate": gate_result,
             "final_score": final_score,
+            "regime_vote": decision_result["regime_vote"],
             "decision": decision_result.get("decision", "UNKNOWN"),
             "reason": decision_result.get("reason", ""),
             "reject_stage": decision_result.get("reject_stage", "none"),

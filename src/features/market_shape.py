@@ -92,11 +92,12 @@ class MarketShapeClassifier:
             )
         self._projection: tuple[str, ...] = tuple(projection)
 
-        # Features whose category is inside the projection — the only legal predicate targets.
+        # Predicate keys are the context's canonical transports. Resolve each through its
+        # declared binding, not an older ontology identity with the same spelling.
         enc = self._builder._encoder  # same package; the builder owns the encoder
         projected_features = {
             f for dim in self._projection for f in self._builder.features_of(dim)
-            if enc.spec(f).vector_index is not None
+            if enc.input_spec(f).vector_index is not None
         }
 
         # ── shapes: strict validation, order = precedence ────────────────────
@@ -117,7 +118,7 @@ class MarketShapeClassifier:
                         f"market_shapes.yaml: shape {name!r} references {feat!r}, which is not a "
                         f"vector-bound stateful feature inside the projection {self._projection}"
                     )
-                declared = set(enc.spec(feat).value_to_state.values())
+                declared = set(enc.input_spec(feat).value_to_state.values())
                 bad = [s for s in allowed if s not in declared]
                 if bad:
                     raise ValueError(

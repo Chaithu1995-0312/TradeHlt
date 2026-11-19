@@ -273,6 +273,21 @@ OVERLAYS: list[dict[str, Any]] = [
         "task_refs": ["F-069", "SITS"],
         "notes": "wontfix:reason=research economic comparison, no promotion authority, n expected tiny",
     },
+    {
+        "path": "scripts/research/run_candidate_comparison.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "ttl_days": 90,
+        "purpose": (
+            "Thin CLI over research.candidate_comparison.run: prices every-bar, structural and "
+            "soft-confirmation candidates at a fixed 1xATR stop / 2xATR target (FM-074 "
+            "atr_14_raw, 40-bar horizon, same-bar touches ambiguous) and walks the engine's own "
+            "CRT exit policy. Gross R, diagnostic only, no promotion authority."
+        ),
+        "task_refs": ["SITS"],
+        "notes": "wontfix:reason=research comparison, no promotion authority",
+    },
     # EPIC-84 F2: census of every silent default / fallback in src/ (no-defaults rule 2026-09-28).
     {
         "path": "scripts/analysis/config_fallback_census.py",
