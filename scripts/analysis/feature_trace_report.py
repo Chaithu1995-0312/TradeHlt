@@ -330,7 +330,7 @@ def _normalization_method(name: str, cfg: dict) -> str:
         return "EXPONENTIAL_DECAY of ATR-normalized distance, bounded [0, 1]"
     if name == "body_ratio":
         return "BOUNDED_RATIO_NO_SCALING (body_size/candle_range, structurally in [0, 1])"
-    if name == "atr":
+    if name == "atr_relative":                      # schema 13.0 name of the former `atr` slot
         return "CLOSE_RELATIVE_RATIO (atr_14_raw/close), no further scaling"
     if name == "rsi_14":
         return "BOUNDED_OSCILLATOR_NO_SCALING (formula bounds to [0, 100])"
@@ -1013,10 +1013,10 @@ def main() -> int:
     window_snaps = []
     for stage in PIPELINE_STAGES:
         getattr(pipe, stage)()
-        if stage == "compute_volume_features":
-            snap_vol_seed = pipe.df["volume_spike"].iloc[:args.end_bar].copy()
-        elif stage == "compute_trend_features":
-            snap_pre_norm_trend = pipe.df["ma_slope_z"].iloc[:args.end_bar].copy()
+        # volume_spike has no earlier seed any more: promote_volume_spike is its sole producer (the fixed-rule
+        # seed was removed), so snap_vol_seed stays None and the seed field is omitted from the record.
+        if stage == "compute_trend_features":
+            snap_pre_norm_trend = pipe.df["ma_slope_raw"].iloc[:args.end_bar].copy()  # raw slope the z-score is taken over (schema 13.0: ma_slope_z is produced later)
         col_sets.append(set(pipe.df.columns))
         window_snaps.append(pipe.df.iloc[:args.end_bar].copy())
 
