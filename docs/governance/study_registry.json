@@ -22,7 +22,7 @@
   "W10": 53,
   "W2": 27,
   "W3": 17,
-  "W4": 63,
+  "W4": 64,
   "W5": 58,
   "W6": 22,
   "W7": 6,
@@ -4793,6 +4793,42 @@
    "envelope": "LEGACY",
    "lines": 88,
    "data_loading": [],
+   "engine": [],
+   "uses_ast": false,
+   "reads_results": false,
+   "reads_logs": false,
+   "reads_source": true,
+   "has_main": true,
+   "status": "ACTIVE",
+   "workflow_override": null,
+   "notes": "",
+   "effective_workflow": "W4"
+  },
+  {
+   "path": "scripts/research/timeframe_stack.py",
+   "scr_id": null,
+   "workflow": "W4",
+   "family": "bar_pipeline",
+   "stages": [
+    "BACKTEST",
+    "COST",
+    "FEATURES",
+    "LOAD",
+    "STATE"
+   ],
+   "research_packages": [
+    "adapters",
+    "bar_pipeline",
+    "provenance",
+    "resample",
+    "study"
+   ],
+   "sibling_scripts": [],
+   "envelope": "ENVELOPE",
+   "lines": 56,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": false,
