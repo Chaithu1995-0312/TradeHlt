@@ -60,12 +60,14 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
 
 _LOG = logging.getLogger("TrainingTrigger")
+_SCAN_BLOCK = 32 * 1024 * 1024   # bytes read per block when scanning the integrity log
 
 _TRIGGER_KEYS = (
     "min_new_samples",
@@ -200,27 +202,65 @@ class TrainingTrigger:
         # kind names verbatim, so other lines skip json.loads. Kinds needing JSON escaping disable it.
         needles = tuple(kinds) if kinds and all(k.isascii() and k.isprintable() and '"' not in k and chr(92) not in k for k in kinds) else ()
         try:
-            with log_path.open("r", encoding="utf-8") as fh:
-                for line in fh:
-                    if needles and not any(n in line for n in needles):
-                        continue
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    if rec.get("event") not in kinds:
-                        continue
-                    ts_str = rec.get("ts", "")
-                    if not self._ts_within_window(ts_str, cutoff):
-                        continue
-                    count += 1
+            for line in self._candidate_lines(log_path, needles):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if rec.get("event") not in kinds:
+                    continue
+                ts_str = rec.get("ts", "")
+                if not self._ts_within_window(ts_str, cutoff):
+                    continue
+                count += 1
         except OSError as exc:
             _LOG.debug("_drift_gate_open: read failed — %s", exc)
             return False, 0
         return count >= self.cfg.drift_event_threshold, count
+
+    @staticmethod
+    def _candidate_lines(path: Path, needles: tuple[str, ...]) -> Iterable[str]:
+        """Yield the log's lines (text-mode line rules) that could match. With needles, only lines
+        containing one of them are decoded; the file is scanned in binary blocks with one compiled
+        regex. Speed-up only: the same lines, in order, that a full read would have kept."""
+        if not needles:
+            with path.open("r", encoding="utf-8") as fh:
+                yield from fh
+            return
+        needle_bytes = [n.encode("ascii") for n in needles]
+        split = re.compile(r"\r\n|\r|\n")
+        carry = b""
+        with path.open("rb") as fh:
+            while True:
+                chunk = fh.read(_SCAN_BLOCK)
+                block = carry + chunk
+                if chunk:
+                    cut = block.rfind(b"\n") + 1      # keep a trailing partial line for the next block
+                    carry, block = block[cut:], block[:cut]
+                else:
+                    carry = b""
+                last_end = 0
+                hits = []
+                for nb in needle_bytes:                # bytes.find runs at memory speed
+                    pos = block.find(nb)
+                    while pos >= 0:
+                        hits.append(pos)
+                        pos = block.find(nb, pos + 1)
+                for hit in sorted(hits):
+                    if hit < last_end:
+                        continue                       # same line as an earlier hit
+                    start = block.rfind(b"\n", 0, hit) + 1
+                    end = block.find(b"\n", hit)
+                    end = len(block) if end < 0 else end
+                    last_end = end
+                    for part in split.split(block[start:end].decode("utf-8")):
+                        if part and any(n in part for n in needles):
+                            yield part
+                if not chunk:
+                    return
 
     def _cooldown_elapsed(self, hours: float) -> bool:
         """First-run case (no marker) returns True. Marker present returns
