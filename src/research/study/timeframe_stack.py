@@ -40,6 +40,11 @@ FEATURE_WINDOWS: dict[str, dict[str, Any]] = {
 # value of candles_since_sweep undefined, so these frames start at their first sweep row).
 THROUGH_FIRST_SWEEP = frozenset({"D1", "W1"})
 M15_MINUTES = 15
+# History BEFORE the study window that W1 needs (owner ruling 2026-11-21): a 3-month window holds about 13
+# weekly candles and often no sweep, so W1 features cannot clear their warmup inside it. The W1 bars are
+# built from this many weeks of earlier M15 history plus the window (point-in-time: nothing after the
+# window end). The study period stays the window; this is warmup lead-in only, and is recorded.
+W1_LEAD_IN_WEEKS = 26
 
 
 class StackError(RuntimeError):
@@ -80,9 +85,39 @@ def _m15_frame(candles: list, calendar) -> tuple[pd.DataFrame, dict]:
     return out, {"rule": "M15", "candles": len(out)}
 
 
-def build_stack(candles: list, calendar) -> tuple[dict, dict]:
+def lead_in_candles(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
+    """M15 candles from `weeks` before the window start to the window end, cut by the one window
+    authority (`derive_window`) into the run folder; None for a non-corpus (synthetic) source."""
+    from datetime import datetime, timedelta
+
+    if data.identity.get("kind") != "CORPUS":
+        return None
+    from data_ingestion.corpus_store import load
+    from data_ingestion.corpus_window import WindowError, derive_window
+    from research.study.sources import StudySourceError
+
+    parent = load(data.identity["path"], data.instrument, data.timeframe, sequence_check=False)
+    win = data.identity["window"]
+    start = datetime.fromisoformat(win["start"]) - timedelta(weeks=weeks)
+    try:
+        cut = derive_window(
+            parent, data.instrument, start, datetime.fromisoformat(win["end"]),
+            warmup_bars=int(cfg.warmup_candles), htf_bars=int(cfg.htf_candles_per_range),
+            htf_clock_basis=str(cfg.htf_clock_basis), out_dir=run.dir / "inputs" / "w1_lead_in",
+            selection_rule=f"study {run.spec.study_id} W1 lead-in: {weeks} weeks before the window start (warmup only)")
+    except WindowError as exc:
+        raise StudySourceError(f"W1 lead-in: {exc}") from exc
+    from pathlib import Path as _P
+    for p in (_P(cut["path"]), _P(cut["path"]).with_suffix(".parent.json")):
+        run.path(p.resolve().relative_to(run.dir.resolve()).as_posix())
+    from runtime.backtest_v2 import CandleLoader
+    return list(CandleLoader(cut["path"], data.instrument).stream())
+
+
+def build_stack(candles: list, calendar, *, w1_candles: list | None = None) -> tuple[dict, dict]:
     """({tf: frame}, {tf: stats}) for every timeframe in STACK. Raises StackError if any is missing
-    or carries no feature row."""
+    or carries no feature row. `w1_candles` (M15, longer history ending at the same last bar) feeds W1
+    only; see W1_LEAD_IN_WEEKS."""
     from features.feature_pipeline import required_warmup_rows
     from research.bar_pipeline.htf import build_htf_frame
 
@@ -95,7 +130,8 @@ def build_stack(candles: list, calendar) -> tuple[dict, dict]:
             if tf == "M15":
                 frames[tf], st = _m15_frame(candles, calendar)
             else:
-                frames[tf], st = build_htf_frame(candles, tf, calendar, cfg=feature_cfg(tf),
+                frames[tf], st = build_htf_frame(w1_candles if (tf == "W1" and w1_candles) else candles, tf, calendar,
+                                              cfg=feature_cfg(tf),
                                               through_first_sweep=tf in THROUGH_FIRST_SWEEP)
         except StackError:
             raise
@@ -112,6 +148,7 @@ def build_stack(candles: list, calendar) -> tuple[dict, dict]:
         st.update({"candles": len(frame), "rows_with_features": with_features,
                    "derived_warmup_rows": required_warmup_rows(feature_cfg(tf)),
                    "window_identity": window_identity(tf), "through_first_sweep": tf in THROUGH_FIRST_SWEEP,
+                   "lead_in_weeks": W1_LEAD_IN_WEEKS if (tf == "W1" and w1_candles) else 0,
                    "first": str(frame["timestamp"].iloc[0]), "last": str(frame["timestamp"].iloc[-1])})
         stats[tf] = st
     return frames, stats

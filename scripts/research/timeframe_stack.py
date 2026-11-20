@@ -29,7 +29,7 @@ def main(argv=None) -> int:
 
     def body(run: StudyRun, data: StudyData, args) -> dict:
         from research.study.backtest import backtest_window, default_window_cfg
-        from research.study.timeframe_stack import build_stack, write_stack
+        from research.study.timeframe_stack import build_stack, lead_in_candles, write_stack
         from runtime.backtest_v2 import CandleLoader
 
         instrument = (args.instrument or data.instrument).upper()
@@ -37,7 +37,8 @@ def main(argv=None) -> int:
         candles = list(CandleLoader(window["path"], instrument).stream())
         print(f"[stack] {instrument}: window {window['first_utc']} .. {window['last_utc']} "
               f"({window['rows']} rows incl. {window['warmup_bars']} warmup)", flush=True)
-        frames, stats = build_stack(candles, data.calendar)
+        w1_candles = lead_in_candles(run, data, default_window_cfg(instrument))
+        frames, stats = build_stack(candles, data.calendar, w1_candles=w1_candles)
         for rel in write_stack(run.dir, frames, stats):
             run.path(rel)
         for tf, st in stats.items():
@@ -45,7 +46,7 @@ def main(argv=None) -> int:
                   f"warmup {st['derived_warmup_rows']:>3}  {st['window_identity']['id']}", flush=True)
         return {"instrument": instrument, "window": {k: window[k] for k in ("first_utc", "last_utc", "rows", "sha256")},
                 "timeframes": {tf: {k: st[k] for k in ("candles", "rows_with_features", "derived_warmup_rows",
-                                                       "through_first_sweep", "first", "last")}
+                                                       "through_first_sweep", "lead_in_weeks", "first", "last")}
                                for tf, st in stats.items()}}
 
     return run_study(SPEC, body, argv, parser)

@@ -74,3 +74,30 @@ class TestStack:
         candles, cal = synth
         _, st = build_htf_frame(candles, "D1", cal, cfg=ts.feature_cfg("D1"))
         assert str(st["features"]).startswith("FEATURES_UNAVAILABLE")
+
+
+class TestW1LeadIn:
+    def test_a_synthetic_source_has_no_lead_in(self, synth):
+        from research.study.sources import StudyData
+        from research.study.envelope import StudyRun, StudySpec
+        candles, cal = synth
+        s = synthetic_bars(seed=3, bars=50)
+        run = StudyRun(StudySpec("t", workflow="W4", title="t"), __import__("pathlib").Path("unused"), "r")
+        assert ts.lead_in_candles(run, s, object()) is None
+
+    def test_w1_reads_the_longer_history_when_given(self, synth, monkeypatch):
+        """W1 is built from w1_candles (not the window candles) and records its lead-in weeks."""
+        candles, cal = synth
+        seen = {}
+        import research.bar_pipeline.htf as htf
+        real = htf.build_htf_frame
+
+        def spy(c, tf, calendar, **kw):
+            seen[tf] = len(c)
+            return real(c, tf, calendar, **kw)
+
+        monkeypatch.setattr(htf, "build_htf_frame", spy)
+        monkeypatch.setattr(ts, "STACK", ("W1",))
+        with pytest.raises(ts.StackError):                 # synthetic W1 still has no sweep; only the input is checked
+            ts.build_stack(candles[:2000], cal, w1_candles=candles)
+        assert seen["W1"] == len(candles)
