@@ -127,3 +127,13 @@ Not decided and not built: the actual window values (to be derived, not guessed)
 **Not built:** the study script `scripts/research/timeframe_stack.py`, the per-timeframe engine clones (M15/H1/H4/D1/W1), the entry walk, the new contract id. No real XAUUSD run was made.
 
 **Decision needed (Q7):** how D1/W1 handle pre-sweep `candles_since_sweep`. Options: (a) fix the feature itself (pre-sweep value becomes a defined sentinel plus the existing `candles_since_sweep_valid` flag, which already exists at `feature_pipeline.py:1273`; a governed feature-identity change); (b) D1/W1 clones declare a warmup that is the data-dependent first-sweep row (not a fixed number; fails closed if no sweep occurs); (c) D1/W1 exclude `candles_since_sweep` from their canonical set (a per-timeframe feature set, larger change).
+
+## 12. Q7 decided 2026-11-20: option (b), data-dependent warmup (F-131 kept intact)
+
+Owner first chose (a) (define the pre-sweep value), then, shown the F-131 conflict (2026-11-16: pre-sweep `candles_since_sweep` stays PENDING, neither batch NaN nor live 0.0 to change), chose **(b)**.
+
+**Built:** `FeaturePipeline(..., warmup_through_first_sweep=False)` (opt-in, default off, every production caller unchanged). When on, `finalize()` extends the warmup to the first row where `candles_since_sweep_valid` is true; a frame with no sweep raises. The pre-sweep value is not defined anywhere. `timeframe_stack.THROUGH_FIRST_SWEEP = {D1, W1}`; M15/H1/H4 unchanged.
+
+**Measured on synthetic bars (not real data):** D1 on 67 candles gives 44 feature rows (derived warmup 18), on 208 gives 185. W1 on 9 candles has no sweep and the stack fails closed naming W1; on 29 candles W1 gives 12 rows. So a real 3-month window (about 13 W1 bars) may fail the full stack on W1 when no sweep occurs; that is a fail-closed result, not a defect. Tests: 8 in `tests/research/test_timeframe_stack.py` pass; `tests/test_feature_pipeline.py::test_disp_strength_nonzero_without_bos` fails with and without this change (pre-existing).
+
+**Next (not started):** study script `scripts/research/timeframe_stack.py`, engine clones per timeframe (L2), entry walk and new contract id (L3), real XAUUSD run.

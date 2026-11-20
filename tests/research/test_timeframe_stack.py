@@ -52,9 +52,25 @@ class TestStack:
         h1 = frames["H1"]
         assert (h1["available_at"].dt.tz_localize(None) > h1["timestamp"].dt.tz_localize(None)).all()
 
-    def test_a_timeframe_without_a_feature_row_fails_the_whole_stack(self, synth):
-        """No partial stack: today D1/W1 have no feature row on a 3-month window (pre-sweep
-        candles_since_sweep is not finite), so the full stack raises and names the timeframe."""
+    def test_d1_starts_at_its_first_sweep_row(self, synth, monkeypatch):
+        """F-131 kept: pre-sweep candles_since_sweep stays undefined, D1 warmup runs through the first sweep."""
         candles, cal = synth
-        with pytest.raises(ts.StackError, match=r"(W1|D1)"):
+        monkeypatch.setattr(ts, "STACK", ("D1",))
+        frames, stats = ts.build_stack(candles, cal)
+        st = stats["D1"]
+        assert st["through_first_sweep"] and st["rows_with_features"] > 0
+        assert st["rows_with_features"] <= st["candles"] - st["derived_warmup_rows"]
+
+    def test_a_timeframe_without_a_feature_row_fails_the_whole_stack(self, synth):
+        """No partial stack: this synthetic window (about 9 W1 bars) has no sweep on W1, so W1 has no
+        feature row and the full stack raises naming it."""
+        candles, cal = synth
+        with pytest.raises(ts.StackError, match=r"W1"):
             ts.build_stack(candles, cal)
+
+    def test_the_default_pipeline_still_refuses_a_pre_sweep_frame(self, synth):
+        """warmup_through_first_sweep is opt-in: without it D1 keeps the pre-sweep refusal."""
+        from research.bar_pipeline.htf import build_htf_frame
+        candles, cal = synth
+        _, st = build_htf_frame(candles, "D1", cal, cfg=ts.feature_cfg("D1"))
+        assert str(st["features"]).startswith("FEATURES_UNAVAILABLE")

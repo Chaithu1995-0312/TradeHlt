@@ -470,7 +470,14 @@ class FeaturePipeline:
         cfg: Optional[dict] = None,
         calendar=None,
         timeframe: str = "M15",
+        warmup_through_first_sweep: bool = False,
     ):
+        # `warmup_through_first_sweep` (2026-11-20, owner ruling F-131 kept intact): candles_since_sweep has
+        # no value before the first sweep and that pre-sweep value is NOT defined here (F-131: pending).
+        # False (default, every production caller) = the derived warmup only. True = the warmup also
+        # runs through the first sweep, a DATA-DEPENDENT row; finalize() raises when the frame has no
+        # sweep at all. Used by the W4 timeframe-stack study for D1/W1, where a 3-month window is short.
+        self._warmup_through_first_sweep = bool(warmup_through_first_sweep)
         # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
         # and indicator features describe ONE bar of the frame given. The declared timeframe must
         # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
@@ -1563,6 +1570,13 @@ class FeaturePipeline:
         if missing:
             raise ValueError(f"finalize: missing canonical feature columns: {missing}")
         warmup = min(required_warmup_rows(self._fp_cfg), n_before)
+        if self._warmup_through_first_sweep:
+            valid = self.df["candles_since_sweep_valid"].to_numpy(dtype=bool)
+            if not valid.any():
+                raise ValueError(
+                    f"finalize: warmup_through_first_sweep but the frame ({n_before} rows) has no sweep; "
+                    "candles_since_sweep has no value anywhere (F-131: its pre-sweep value is not defined)")
+            warmup = max(warmup, int(np.argmax(valid)))
         df = self.df.iloc[warmup:].copy()
         values = df[list(CANONICAL_FEATURES)].to_numpy(dtype=float)
         invalid = ~np.isfinite(values)

@@ -36,6 +36,9 @@ FEATURE_WINDOWS: dict[str, dict[str, Any]] = {
     "W1": {"ma_periods": [3, 5, 8], "trend_strength_window": 3, "zscore_window": 4,
            "atr_period": 4, "rsi_period": 4, "volume_ma_window": 4, "volume_spike_min_samples": 2},
 }
+# Timeframes whose warmup also runs through the first sweep (data-dependent; F-131 keeps the pre-sweep
+# value of candles_since_sweep undefined, so these frames start at their first sweep row).
+THROUGH_FIRST_SWEEP = frozenset({"D1", "W1"})
 M15_MINUTES = 15
 
 
@@ -92,7 +95,8 @@ def build_stack(candles: list, calendar) -> tuple[dict, dict]:
             if tf == "M15":
                 frames[tf], st = _m15_frame(candles, calendar)
             else:
-                frames[tf], st = build_htf_frame(candles, tf, calendar, cfg=feature_cfg(tf))
+                frames[tf], st = build_htf_frame(candles, tf, calendar, cfg=feature_cfg(tf),
+                                              through_first_sweep=tf in THROUGH_FIRST_SWEEP)
         except StackError:
             raise
         except Exception as exc:                                  # noqa: BLE001 — re-raised with the timeframe named
@@ -107,7 +111,7 @@ def build_stack(candles: list, calendar) -> tuple[dict, dict]:
                 f"(status {st.get('features', 'n/a')}); declared warmup {required_warmup_rows(feature_cfg(tf))}")
         st.update({"candles": len(frame), "rows_with_features": with_features,
                    "derived_warmup_rows": required_warmup_rows(feature_cfg(tf)),
-                   "window_identity": window_identity(tf),
+                   "window_identity": window_identity(tf), "through_first_sweep": tf in THROUGH_FIRST_SWEEP,
                    "first": str(frame["timestamp"].iloc[0]), "last": str(frame["timestamp"].iloc[-1])})
         stats[tf] = st
     return frames, stats
