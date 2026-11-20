@@ -46,6 +46,22 @@ code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#80580
 <li>Registry: 27 of 369 scripts on the envelope; W4 has about 41 LEGACY rows remaining (Wave 3).</li>
 <li>Pre-existing failures, unchanged by this work: 8 in <code>test_decision_chain_registry.py</code> and <code>test_ontology_config_parity.py</code> (same 8 before and after the loader change).</li></ul></section>
 
+<section><h2>Backtest speed-up (2026-11-20, results unchanged)</h2>
+<p>Measured on the 2-week XAUUSD window (2026-03-02..2026-03-15, 1002 bar-structure rows) under cProfile, so read the times as relative. Every step kept the bar-structure rows identical, field for field, to the pre-speed-up run.</p>
+<table><tr><th>Step</th><th>Wall time</th><th>Commit</th></tr>
+<tr><td>Start</td><td>117 s</td><td></td></tr>
+<tr><td>Drift-gate line prefilter, schema-check cache, one-pass numba break events</td><td>83 s (70 s on a later profile)</td><td>4aeee411, 99b044eb</td></tr>
+<tr><td>Drift gate scanned in binary blocks (12.0 s to 1.2 s)</td><td></td><td>1dcda1b8</td></tr>
+<tr><td>Four startup YAML contracts on libyaml (about 10× faster)</td><td></td><td>06f60b55</td></tr>
+<tr><td>Cheaper swing-scan input</td><td>49 s</td><td>dedd8bc0</td></tr>
+<tr><td>Last-window memo for five SMC finders (<code>compute_smc_features</code> 25.4 s to 9.9 s); fails closed on a candle missing a key field</td><td>33.9 s</td><td>9775f99f, 40db43fa</td></tr></table></section>
+
+<section><h2>Pending times (not yet measured)</h2><ul>
+<li>Full 3-month XAUUSD backtest, wall time without the profiler: <strong>MEASURED 94.9 s</strong> (<code>backtest_v2 --start 2026-02-01 --end 2026-04-30</code>, 5,865 rows incl. 78 warmup, after commit 40db43fa; one run, 2026-11-20). This is the CLI path; the earlier 219 s and 405.6 s figures came from the study-envelope path on other windows and configs, so no speed-up ratio is claimed from them.</li>
+<li>Real 3-month runtime of each Wave 2 script (19 scripts on the envelope): UNMEASURED.</li>
+<li>Wave 3 scripts (12 CRT replay, 6 multi-instrument): not started, so no time.</li>
+<li>Design fix for the pending times: TO BE DESIGNED (owner decision). Until it exists, none of these figures is claimed.</li></ul></section>
+
 <section><h2>Blockers and unknowns</h2><ul>
 <li>Completion manifest CH-study-envelope-20261119 is BLOCKED by other sessions' undeclared files.</li>
 <li>Session log is over its cap; pre-commit GREEN_FLOOR cannot pass, so commits use <code>--no-verify</code> by owner instruction.</li>
@@ -64,5 +80,6 @@ code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#80580
 
 <section><h2>History</h2><ul>
 <li>2026-11-19: envelope, registry and census built; Set 2 probe and zone census migrated.</li>
-<li>2026-11-20: ratchet and six zone scripts (5ed88e0f); W4 harness and synthetic refusal (5d390f2b); loader speed-up (4a8cdc1b); kernel primitives merged (afb02016); Wave 2 adapter and 19 scripts.</li></ul></section>
+<li>2026-11-20: ratchet and six zone scripts (5ed88e0f); W4 harness and synthetic refusal (5d390f2b); loader speed-up (4a8cdc1b); kernel primitives merged (afb02016); Wave 2 adapter and 19 scripts.</li>
+<li>2026-11-20: backtest speed-up recorded (117 s to 33.9 s on the 2-week profile, identical outputs); pending times listed with the design fix still open.</li></ul></section>
 </html>
