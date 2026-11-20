@@ -271,8 +271,9 @@ def memo_last_window(*fields: str):
     about the same window several times per bar; the answer depends only on the candle fields the
     finder reads, so those fields (and the other arguments) are the key: an equal key returns the
     stored result, anything else recomputes. Keyed on content, never identity, so a changed candle
-    can't return a stale result. Results are immutable (frozen Zone/SwingPoint, tuples, None). If a
-    candle lacks a field the call runs uncached, exactly as before."""
+    can't return a stale result. Results are immutable (frozen Zone/SwingPoint, tuples, None).
+    FAILS CLOSED: a window that is not a list/tuple, or a candle lacking one of `fields`, raises
+    (no uncached fallback, no defaulted field)."""
     getter = _attrgetter(*fields)
 
     def _wrap(fn):
@@ -280,16 +281,17 @@ def memo_last_window(*fields: str):
 
         @_functools.wraps(fn)
         def wrapper(window, *args, **kwargs):
-            if not isinstance(window, (list, tuple)):   # a one-shot iterable must reach fn untouched
-                return fn(window, *args, **kwargs)
+            if not isinstance(window, (list, tuple)):
+                raise TypeError(f"{fn.__name__}: window must be a list or tuple of candles, got {type(window).__name__}")
             try:
-                key = (
-                    tuple(map(getter, window)),
-                    tuple(tuple(a) if isinstance(a, list) else a for a in args),
-                    tuple(sorted(kwargs.items())),
-                )
-            except (AttributeError, TypeError):
-                return fn(window, *args, **kwargs)
+                window_key = tuple(map(getter, window))
+            except AttributeError as exc:
+                raise AttributeError(f"{fn.__name__}: a candle in the window lacks a required field {fields}: {exc}") from exc
+            key = (
+                window_key,
+                tuple(tuple(a) if isinstance(a, list) else a for a in args),
+                tuple(sorted(kwargs.items())),
+            )
             hit = slot[0]
             if hit is not None and hit[0] == key:
                 return hit[1]
