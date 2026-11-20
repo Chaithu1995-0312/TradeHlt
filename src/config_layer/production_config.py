@@ -31,12 +31,14 @@ Usage:
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import hashlib
 import json
 import warnings
 from datetime import time as dt_time
 from pathlib import Path
-from typing import Optional
+from typing import Any, Mapping, Optional
 
 import logging as _logging
 
@@ -112,6 +114,50 @@ def _verify_config_hash(params: dict, stored_hash: str) -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 # INTERNAL HELPERS
 # ─────────────────────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────────────────────────────────────
+# RUN-SCOPED IN-MEMORY OVERRIDES (research arms; no governed file is written)
+# ─────────────────────────────────────────────────────────────────────────────
+# A research arm that differs from a production version by one value (BitNet on, the legacy
+# normalization basis) runs the SAME version with that value replaced for the duration of one
+# `with config_overrides(...)` block. Owner ruling 2026-11-21 (P9): in-memory, not shadow version
+# files. Scope: this module's three loaders (get_prod_section, get_full_config_dict,
+# load_prod_config_from_registry); modules that open a registry file themselves do not see it.
+# `params` (hash-covered) is never overridable; every path must already exist in the version.
+_CONFIG_OVERRIDES: contextvars.ContextVar = contextvars.ContextVar("prod_config_overrides", default=None)
+
+
+@contextlib.contextmanager
+def config_overrides(version: str, overrides: Mapping[str, Any]):
+    """Replace `overrides` ({"section.key[.sub]": value}) in `version`'s config inside the block."""
+    if not overrides:
+        raise ValueError("config_overrides: no overrides given (an arm with no change is the version itself)")
+    for path in overrides:
+        if not isinstance(path, str) or path.count(".") < 1 or path.split(".")[0] == "params":
+            raise ValueError(f"config_overrides: {path!r} must be 'section.key' and may not touch 'params'")
+    token = _CONFIG_OVERRIDES.set((str(version), dict(overrides)))
+    try:
+        yield
+    finally:
+        _CONFIG_OVERRIDES.reset(token)
+
+
+def _apply_config_overrides(version: str, data: dict) -> dict:
+    cur = _CONFIG_OVERRIDES.get()
+    if cur is None or cur[0] != version:
+        return data
+    for path, value in cur[1].items():
+        parts = path.split(".")
+        node: Any = data
+        for part in parts[:-1]:
+            if not isinstance(node, dict) or part not in node:
+                raise RuntimeError(f"config_overrides: {path!r} is not present in version {version!r} (no key is added)")
+            node = node[part]
+        if not isinstance(node, dict) or parts[-1] not in node:
+            raise RuntimeError(f"config_overrides: {path!r} is not present in version {version!r} (no key is added)")
+        node[parts[-1]] = value
+    return data
+
 
 def _get_registry_path(version: str, registry_dir: str = PRODUCTION_REGISTRY_DIR) -> Path:
     return Path(registry_dir) / f"{version}.json"
@@ -371,7 +417,7 @@ def load_prod_config_from_registry(
     _assert_registry_exists(registry_path)
 
     with open(registry_path, encoding="utf-8") as f:
-        data = json.load(f)
+        data = _apply_config_overrides(version, json.load(f))
 
     if "params" not in data:
         raise ConfigKeyMissingError(
@@ -516,7 +562,7 @@ def get_prod_section(section: str, version: Optional[str] = None) -> dict:
     registry_path = _get_registry_path(v)
     _assert_registry_exists(registry_path)
     with open(registry_path, encoding="utf-8") as f:
-        data = json.load(f)
+        data = _apply_config_overrides(v, json.load(f))
     if section not in data:
         raise RuntimeError(
             f"Section '{section}' not found in production config {registry_path}.\n"
@@ -552,7 +598,7 @@ def get_full_config_dict(version: Optional[str] = None) -> dict:
     registry_path = _get_registry_path(v)
     _assert_registry_exists(registry_path)
     with open(registry_path, encoding="utf-8") as f:
-        return json.load(f)
+        return _apply_config_overrides(v, json.load(f))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

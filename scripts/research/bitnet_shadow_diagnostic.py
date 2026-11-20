@@ -39,8 +39,8 @@ sys.path.insert(0, str(_ROOT / "src"))
 
 from research.adapters.spine_signal_source import ProductionSpineSource, SpineEntry
 
-OFF_CONFIG = "configs/research/research_config_spine_majors.json"          # use_bitnet=false
-ON_CONFIG = "configs/research/research_config_spine_bitnet_shadow.json"    # use_bitnet=true
+OFF_CONFIG = "configs/research/research_config_spine_active.json"           # the active version, use_bitnet unchanged (false)
+ON_CONFIG = "configs/research/research_config_spine_active_bitnet_shadow.json"  # the active version with use_bitnet=true (in memory)
 DEFAULT_INSTRUMENTS = ["BNBUSDT", "ETHUSDT", "BTCUSDT", "SOLUSDT"]
 
 

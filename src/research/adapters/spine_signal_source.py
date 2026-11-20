@@ -152,11 +152,36 @@ class ProductionSpineSource:
         return require_section(self._cfg(), "spine", consumer=_CONSUMER)
 
     def _resolve_version(self) -> str:
-        """The production registry version to measure (spine.prod_version)."""
-        return str(require(
+        """The production registry version to measure (spine.prod_version).
+
+        The explicit value "ACTIVE" means the version `configs/production/ACTIVE_VERSION` names at run
+        time (owner ruling 2026-11-21: research follows the latest version); it is resolved here, once,
+        and the resolved name is what the run records. Any other value is a pinned version name."""
+        v = str(require(
             self._spine_block(), "prod_version",
             section_name="spine", consumer=_CONSUMER,
         ))
+        if v == "ACTIVE":
+            from config_layer.production_config import get_active_version
+            return get_active_version()
+        return v
+
+    def _config_overrides(self) -> dict:
+        """spine.config_overrides: {"section.key": value} replaced in the measured version, in memory,
+        for this arm only (config_layer.production_config.config_overrides). Absent = none."""
+        ov = self._spine_block().get("config_overrides")
+        if ov is None:
+            return {}
+        if not isinstance(ov, dict) or not ov:
+            raise ValueError(f"{_CONSUMER}: spine.config_overrides must be a non-empty object or absent")
+        return {str(k): v for k, v in ov.items()}
+
+    def _override_tag(self) -> str:
+        ov = self._config_overrides()
+        if not ov:
+            return ""
+        import hashlib
+        return "__ov" + hashlib.sha256(json.dumps(ov, sort_keys=True).encode()).hexdigest()[:8]
 
     def _resolve_csv(self, instrument: str) -> str:
         pins = _CSV_PINS.get()
@@ -185,9 +210,9 @@ class ProductionSpineSource:
 
     # -- public ---------------------------------------------------------------
     def entries(self, instrument: str) -> dict[int, SpineEntry]:
-        key = (instrument, self._resolve_version())
+        key = (instrument, self._resolve_version() + self._override_tag())
         if key not in self._cache:
-            self._cache[key] = self._compute_entries(instrument, key[1])
+            self._cache[key] = self._compute_entries(instrument, self._resolve_version())
         return self._cache[key]
 
     # -- the spine run (local-scope imports: the only research→spine coupling) -
@@ -199,9 +224,10 @@ class ProductionSpineSource:
 
         spine_block = self._spine_block()
         csv_path = self._resolve_csv(instrument)
-        out_dir = self._out_root / f"{instrument}__{_safe_name(version)}"
+        _vtag = _safe_name(version) + self._override_tag()
+        out_dir = self._out_root / f"{instrument}__{_vtag}"
         if _CSV_PINS.get() is not None:            # a window run must never overwrite a full-corpus entry cache
-            out_dir = self._out_root / f"{instrument}__{_safe_name(version)}__{_safe_name(Path(csv_path).stem)}"
+            out_dir = self._out_root / f"{instrument}__{_vtag}__{_safe_name(Path(csv_path).stem)}"
         out_dir.mkdir(parents=True, exist_ok=True)
 
         # Measure the REQUESTED registry version without touching the governance pointer
@@ -212,6 +238,10 @@ class ProductionSpineSource:
         _crt = logging.getLogger("CRT")
         _crt_prev = _crt.level
         _crt.setLevel(logging.ERROR)   # spine is deterministic (invariant #1); silence its noise
+        _ov = self._config_overrides()
+        _stack = contextlib.ExitStack()
+        if _ov:
+            _stack.enter_context(_pc.config_overrides(version, _ov))
         try:
             _pc.PROD_VERSION = version
             _bt.PROD_VERSION = version
@@ -242,6 +272,7 @@ class ProductionSpineSource:
             runner = _bt.BacktestRunner(cfg, csv_path=csv_path, overrides={"_spine_adapter": "1"})
             runner.run(loader.stream(), loader.count(), str(out_dir))
         finally:
+            _stack.close()
             _pc.PROD_VERSION = _pc_prev
             _bt.PROD_VERSION = _bt_prev
             _crt.setLevel(_crt_prev)

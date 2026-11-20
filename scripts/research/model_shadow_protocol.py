@@ -28,8 +28,8 @@ USAGE
 -----
     python scripts/research/model_shadow_protocol.py \\
         --label bitnet_gate \\
-        --off-config configs/research/research_config_spine_majors.json \\
-        --on-config configs/research/research_config_spine_bitnet_shadow.json \\
+        --off-config configs/research/research_config_spine_active.json \\
+        --on-config configs/research/research_config_spine_active_bitnet_shadow.json \\
         --instruments BNBUSDT ETHUSDT BTCUSDT SOLUSDT
 """
 

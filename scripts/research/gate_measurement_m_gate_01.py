@@ -46,7 +46,7 @@ SRC = REPO_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-SPINE_CONFIG = "configs/research/research_config_spine_majors.json"
+SPINE_CONFIG = "configs/research/research_config_spine_active.json"
 INSTRUMENTS = ["BNBUSDT", "ETHUSDT", "BTCUSDT", "SOLUSDT"]
 OUT_DIR = REPO_ROOT / "results" / "research" / "gate_measurement_2026_08_06"
 
@@ -57,6 +57,12 @@ F037_RECORDED_GATE_OFF = {"BNBUSDT": 13, "SOLUSDT": 7}
 
 log = logging.getLogger("research.gate_measurement_m_gate_01")
 logging.basicConfig(level=logging.WARNING)
+
+
+def _measured_version() -> str:
+    """The registry version the spine config measures, resolved (ACTIVE -> the version name)."""
+    from research.adapters.spine_signal_source import ProductionSpineSource
+    return ProductionSpineSource(config_path=SPINE_CONFIG)._resolve_version()
 
 
 def _run_arm(instrument: str, *, env_override: str | None, arm_name: str, out_dir: Path = OUT_DIR) -> dict:
@@ -189,7 +195,7 @@ def main(argv=None) -> int:
         ),
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "spine_config": SPINE_CONFIG,
-        "prod_version_measured": "v2_multi_2026_04",
+        "prod_version_measured": _measured_version(),
         "instruments": instruments,
         "non_vacuity_guard_passed": not hard_stops,
         "non_vacuity_guard_failures": hard_stops,

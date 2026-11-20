@@ -93,8 +93,8 @@ def _utcnow() -> str:
     """ISO-Z timestamp in the same format the event envelope stamps."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-LEGACY_CONFIG = "configs/research/research_config_spine_majors.json"         # atr_relative
-CORRECTED_CONFIG = "configs/research/research_config_spine_dimfix_shadow.json"  # atr_absolute
+LEGACY_CONFIG = "configs/research/research_config_spine_active_dimfix_legacy.json"  # active version, normalization_basis=atr_relative (in memory)
+CORRECTED_CONFIG = "configs/research/research_config_spine_active.json"  # active version unchanged (atr_absolute)
 # Single-coin default (2026-07-22). The question this driver answers is MECHANISM — does the
 # config-gated identity execute, and does it move the decision surface — not economics. Per-instrument
 # spine throughput is 5-13 entries, far below MIN_SAMPLES, so additional instruments buy no economic
