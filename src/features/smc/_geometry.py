@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from operator import attrgetter as _attrgetter
 from typing import TYPE_CHECKING, Optional, Sequence
 
 if TYPE_CHECKING:
@@ -145,6 +146,8 @@ def break_events_fast(bars, k):
 
 
 _CHUNKS = (48, 160, 480)   # tail sizes tried before the whole window
+_HIGH = _attrgetter("high")
+_LOW = _attrgetter("low")
 
 
 def _tail_scan(bars, k, is_high, max_count):
@@ -152,15 +155,15 @@ def _tail_scan(bars, k, is_high, max_count):
     newest bars first. A swing's verdict only needs its own [j-k, j+k] neighbourhood, so a tail
     scan yields exactly the newest swings of the full window; widen only if too few were found."""
     n = len(bars)
-    attr = "high" if is_high else "low"
+    getter = _HIGH if is_high else _LOW
     for c in _CHUNKS:
-        if c >= n:
+        if 2 * c > n:        # a chunk over half the window saves nothing: go straight to the full scan
             break
         base = n - c
-        found = _swing_scan(_np.array([getattr(b, attr) for b in bars[base:]], dtype=_np.float64), k, is_high, max_count)
+        found = _swing_scan(_np.fromiter(map(getter, bars[base:]), dtype=_np.float64, count=c), k, is_high, max_count)
         if len(found) >= max_count:
             return [base + j for j in found]
-    return list(_swing_scan(_np.array([getattr(b, attr) for b in bars], dtype=_np.float64), k, is_high, max_count))
+    return list(_swing_scan(_np.fromiter(map(getter, bars), dtype=_np.float64, count=n), k, is_high, max_count))
 
 
 def _detect_causal_swings_py(window: "Sequence[Candle]", k: int) -> tuple[Optional[SwingPoint], Optional[SwingPoint]]:
