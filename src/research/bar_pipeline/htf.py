@@ -31,11 +31,11 @@ HTF_FEATURE_COLUMNS = (
 )
 
 
-def _htf_features(frame: pd.DataFrame, rule: str, calendar) -> tuple[pd.DataFrame | None, str]:
+def _htf_features(frame: pd.DataFrame, rule: str, calendar, cfg: dict | None = None) -> tuple[pd.DataFrame | None, str]:
     from features.feature_pipeline import FeaturePipeline
 
     try:
-        enriched, _ = FeaturePipeline(frame.copy(), calendar=calendar, timeframe=rule).run()
+        enriched, _ = FeaturePipeline(frame.copy(), calendar=calendar, timeframe=rule, cfg=cfg).run()
     except Exception as exc:  # noqa: BLE001 — reported as a status, never swallowed silently
         return None, f"FEATURES_UNAVAILABLE: {type(exc).__name__}: {str(exc).splitlines()[0][:200]}"
     if enriched.empty:
@@ -46,8 +46,12 @@ def _htf_features(frame: pd.DataFrame, rule: str, calendar) -> tuple[pd.DataFram
     return enriched[["timestamp", *keep]], status
 
 
-def build_htf_frame(candles: list, rule: str, calendar, *, base_timeframe: str = "M15") -> tuple[pd.DataFrame, dict]:
-    """One HTF frame: label, OHLCV, `available_at`, n_children and that frame's features."""
+def build_htf_frame(candles: list, rule: str, calendar, *, base_timeframe: str = "M15",
+                    cfg: dict | None = None) -> tuple[pd.DataFrame, dict]:
+    """One HTF frame: label, OHLCV, `available_at`, n_children and that frame's features.
+
+    `cfg` is a complete feature_pipeline section for THIS timeframe (None = the active one); the
+    timeframe-stack study passes a declared per-timeframe window set for D1 / W1."""
     step = timedelta(minutes=BAR_MINUTES[base_timeframe])
     htf = resample(candles, rule, calendar)
     last_child: dict = {}
@@ -72,7 +76,7 @@ def build_htf_frame(candles: list, rule: str, calendar, *, base_timeframe: str =
     if frame.empty:
         stats["features"] = "FEATURES_UNAVAILABLE: no candles"
         return frame, stats
-    feats, status = _htf_features(frame[["timestamp", "open", "high", "low", "close", "volume"]], rule, calendar)
+    feats, status = _htf_features(frame[["timestamp", "open", "high", "low", "close", "volume"]], rule, calendar, cfg)
     stats["features"] = status
     if feats is not None:
         frame = frame.merge(feats, on="timestamp", how="left", validate="one_to_one")

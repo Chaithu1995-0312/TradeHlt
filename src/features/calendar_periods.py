@@ -63,7 +63,11 @@ HOUR_GRID_HOURS = {"H1": 1, "H4": 4, "D1": 24}
 # CH-timeframe-ssot-v1: the ONE bar-size table. Minute-width bars are literal; the hour-grid bars are
 # derived from HOUR_GRID_HOURS so the two tables cannot drift. FeaturePipeline, the backtest guards and
 # the live rail compare a DECLARED timeframe against `modal_bar_minutes(...)` of the data actually loaded.
-BAR_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, **{k: 60 * h for k, h in HOUR_GRID_HOURS.items()}}
+# W1 (2026-11-20, owner-approved W4 timeframe stack): a weekly bar's measured modal gap is 7 days. It is
+# a CALENDAR-rule bar (see CALENDAR_RULES), so it is listed beside the fixed-width bars only so the declared
+# timeframe can be checked against the measured one; the bucket rule stays `aggregate_calendar`.
+BAR_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, **{k: 60 * h for k, h in HOUR_GRID_HOURS.items()},
+               "W1": 7 * 24 * 60}
 
 CALENDAR_RULES = ("W1", "MN1")
 

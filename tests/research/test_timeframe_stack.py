@@ -1,0 +1,60 @@
+"""research.study.timeframe_stack: the five-timeframe set of one window (synthetic data only).
+
+Invariants: M15/H1/H4 use the ACTIVE feature windows; D1/W1 declare their own identity; the
+stack is all-or-nothing (a timeframe without a feature row raises StackError naming it)."""
+from __future__ import annotations
+
+import warnings
+
+import pytest
+
+from config_layer.crt_engine_v2 import Candle
+from research.study import synthetic_bars
+from research.study import timeframe_stack as ts
+
+warnings.filterwarnings("ignore")
+
+
+@pytest.fixture(scope="module")
+def synth():
+    s = synthetic_bars(seed=3, bars=6500, start="2026-01-05")
+    candles = [Candle(timestamp=r.timestamp.to_pydatetime(), open=r.open, high=r.high, low=r.low,
+                      close=r.close, volume=float(r.volume), index=i) for i, r in enumerate(s.frame.itertuples())]
+    return candles, s.calendar
+
+
+class TestWindowIdentity:
+    def test_active_timeframes_carry_no_override(self):
+        for tf in ("M15", "H1", "H4"):
+            ident = ts.window_identity(tf)
+            assert ident["overrides"] == {} and ident["id"] == f"FW-{tf}-ACTIVE"
+
+    def test_d1_w1_declare_their_own_identity_and_a_smaller_derived_warmup(self):
+        from features.feature_pipeline import required_warmup_rows
+        active = required_warmup_rows(ts.feature_cfg("M15"))
+        for tf in ("D1", "W1"):
+            assert ts.window_identity(tf)["id"] == f"FW-{tf}-V1"
+            assert required_warmup_rows(ts.feature_cfg(tf)) < active
+        assert ts.window_identity("D1")["sha256"] != ts.window_identity("W1")["sha256"]
+
+
+@pytest.mark.slow          # ~28 s measured 2026-11-20 (three FeaturePipeline runs)
+class TestStack:
+    def test_the_stack_order_is_the_owner_order(self):
+        assert ts.STACK == ("W1", "D1", "H4", "H1", "M15")
+
+    def test_m15_h1_h4_build_with_features(self, synth, monkeypatch):
+        candles, cal = synth
+        monkeypatch.setattr(ts, "STACK", ("H4", "H1", "M15"))
+        frames, stats = ts.build_stack(candles, cal)
+        assert set(frames) == {"H4", "H1", "M15"}
+        assert all(stats[tf]["rows_with_features"] > 0 and stats[tf]["derived_warmup_rows"] == 78 for tf in frames)
+        h1 = frames["H1"]
+        assert (h1["available_at"].dt.tz_localize(None) > h1["timestamp"].dt.tz_localize(None)).all()
+
+    def test_a_timeframe_without_a_feature_row_fails_the_whole_stack(self, synth):
+        """No partial stack: today D1/W1 have no feature row on a 3-month window (pre-sweep
+        candles_since_sweep is not finite), so the full stack raises and names the timeframe."""
+        candles, cal = synth
+        with pytest.raises(ts.StackError, match=r"(W1|D1)"):
+            ts.build_stack(candles, cal)

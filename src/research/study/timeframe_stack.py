@@ -1,0 +1,126 @@
+"""timeframe_stack: the five-timeframe bar and feature set of ONE study window (W1 D1 H4 H1 M15).
+
+Owner rulings 2026-11-20 (docs/implementation_plan/w4-timeframe-stack-linked-design-2026-11-20.md):
+a study run covers ALL five timeframes, mandatory, no partial runs. A timeframe that cannot be
+built, or that has no feature row, raises `StackError` naming it; there is no flag to skip one.
+
+Bars: M15 is the window itself; H1/H4/D1/W1 come from `research.resample` (the one merging
+authority) through `bar_pipeline.htf.build_htf_frame`, each row carrying `available_at` (when the
+candle was complete). Features: `FeaturePipeline` per timeframe.
+
+Per-timeframe feature windows (owner ruling Q6): M15/H1/H4 use the ACTIVE feature_pipeline section
+unchanged. D1 and W1 declare their own window set (`FEATURE_WINDOWS`): the canonical warmup is
+DERIVED from those windows (`required_warmup_rows`), and a 3-month window holds about 64 D1 and
+about 13 W1 bars, far under the active 78. The declared sets carry their own identity ids and are
+recorded in the manifest with the derived warmup, so the M15 slot names are never silently reused
+for different windows. LAYER L0 / L1 ONLY: the engine run per timeframe (L2) and entries (L3) are
+later slices.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+STACK = ("W1", "D1", "H4", "H1", "M15")                    # coarse -> fine (the owner's order)
+# Window overrides on the active feature_pipeline section. {} = the active windows, unchanged.
+# Values follow one rule: the derived warmup must leave rows to use in a 3-month window
+# (warmup <= ~30% of the bars it supplies). They are PROPOSED, not sealed: owner to confirm.
+FEATURE_WINDOWS: dict[str, dict[str, Any]] = {
+    "M15": {}, "H1": {}, "H4": {},
+    "D1": {"ma_periods": [5, 10, 20], "trend_strength_window": 5, "zscore_window": 10,
+           "atr_period": 10, "rsi_period": 10, "volume_ma_window": 10, "volume_spike_min_samples": 5},
+    "W1": {"ma_periods": [3, 5, 8], "trend_strength_window": 3, "zscore_window": 4,
+           "atr_period": 4, "rsi_period": 4, "volume_ma_window": 4, "volume_spike_min_samples": 2},
+}
+M15_MINUTES = 15
+
+
+class StackError(RuntimeError):
+    """The five-timeframe stack could not be built; a partial stack is never returned."""
+
+
+def window_identity(tf: str) -> dict:
+    """Name + sha of a timeframe's declared window overrides (empty set = the active windows)."""
+    over = FEATURE_WINDOWS[tf]
+    blob = json.dumps(over, sort_keys=True)
+    return {"timeframe": tf, "id": f"FW-{tf}-" + ("ACTIVE" if not over else "V1"),
+            "overrides": over, "sha256": hashlib.sha256(blob.encode()).hexdigest()}
+
+
+def feature_cfg(tf: str) -> dict:
+    """Complete feature_pipeline section for `tf`: the active section with the declared overrides."""
+    from config_layer.production_config import get_prod_section
+    cfg = dict(get_prod_section("feature_pipeline"))
+    cfg.update(FEATURE_WINDOWS[tf])
+    return cfg
+
+
+def _m15_frame(candles: list, calendar) -> tuple[pd.DataFrame, dict]:
+    from datetime import timedelta
+
+    from features.feature_pipeline import FeaturePipeline
+    from research.bar_pipeline.htf import HTF_FEATURE_COLUMNS
+
+    frame = pd.DataFrame({"timestamp": [c.timestamp for c in candles], "open": [c.open for c in candles],
+                          "high": [c.high for c in candles], "low": [c.low for c in candles],
+                          "close": [c.close for c in candles], "volume": [c.volume for c in candles]})
+    out = frame.copy()
+    out["available_at"] = out["timestamp"] + timedelta(minutes=M15_MINUTES)
+    out["n_children"] = 1
+    enriched, _ = FeaturePipeline(frame.copy(), calendar=calendar, timeframe="M15", cfg=feature_cfg("M15")).run()
+    keep = [c for c in HTF_FEATURE_COLUMNS if c in enriched.columns]
+    out = out.merge(enriched[["timestamp", *keep]], on="timestamp", how="left", validate="one_to_one")
+    return out, {"rule": "M15", "candles": len(out)}
+
+
+def build_stack(candles: list, calendar) -> tuple[dict, dict]:
+    """({tf: frame}, {tf: stats}) for every timeframe in STACK. Raises StackError if any is missing
+    or carries no feature row."""
+    from features.feature_pipeline import required_warmup_rows
+    from research.bar_pipeline.htf import build_htf_frame
+
+    if not candles:
+        raise StackError("timeframe_stack: no candles")
+    frames: dict[str, pd.DataFrame] = {}
+    stats: dict[str, dict] = {}
+    for tf in STACK:
+        try:
+            if tf == "M15":
+                frames[tf], st = _m15_frame(candles, calendar)
+            else:
+                frames[tf], st = build_htf_frame(candles, tf, calendar, cfg=feature_cfg(tf))
+        except StackError:
+            raise
+        except Exception as exc:                                  # noqa: BLE001 — re-raised with the timeframe named
+            raise StackError(f"timeframe_stack: {tf} could not be built: {type(exc).__name__}: {exc}") from exc
+        frame = frames[tf]
+        if frame.empty:
+            raise StackError(f"timeframe_stack: {tf} has no candles in this window")
+        with_features = int(frame["atr_14_raw"].notna().sum()) if "atr_14_raw" in frame else 0
+        if with_features == 0:
+            raise StackError(
+                f"timeframe_stack: {tf} has {len(frame)} candles but no feature row "
+                f"(status {st.get('features', 'n/a')}); declared warmup {required_warmup_rows(feature_cfg(tf))}")
+        st.update({"candles": len(frame), "rows_with_features": with_features,
+                   "derived_warmup_rows": required_warmup_rows(feature_cfg(tf)),
+                   "window_identity": window_identity(tf),
+                   "first": str(frame["timestamp"].iloc[0]), "last": str(frame["timestamp"].iloc[-1])})
+        stats[tf] = st
+    return frames, stats
+
+
+def write_stack(run_dir: Path, frames: dict, stats: dict) -> list[str]:
+    """Write `<TF>/bars_features.csv` per timeframe and `stack_summary.json`; return the relative paths."""
+    rels: list[str] = []
+    for tf, frame in frames.items():
+        rel = f"{tf}/bars_features.csv"
+        (run_dir / tf).mkdir(parents=True, exist_ok=True)
+        frame.to_csv(run_dir / rel, index=False)
+        rels.append(rel)
+    (run_dir / "stack_summary.json").write_text(json.dumps(stats, indent=2, default=str), encoding="utf-8")
+    rels.append("stack_summary.json")
+    return rels

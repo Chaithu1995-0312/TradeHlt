@@ -113,3 +113,17 @@ Recorded. D1 and W1 clones carry their own declared feature-window set (`ma_peri
 - sized so the derived warmup is below the bars a 3-month window supplies (about 65 D1, about 13 W1; arithmetic, not measured).
 
 Not decided and not built: the actual window values (to be derived, not guessed), whether H1/H4/M15 keep the active windows unchanged (my default: yes), and the registration route for the new identity. Still open from §7: Q2 (W1 in the bar-size table), Q3 (parent chain), Q4 (existing four scripts), Q5 (new contract id).
+
+## 11. Build status 2026-11-20 (defaults for Q2 to Q4 confirmed by the owner)
+
+**Built (L0 bars and L1 features only; engine L2 and entries L3 not started):**
+- `W1` added to the bar-size table `features.calendar_periods.BAR_MINUTES` (7 days; `resample` already builds W1 through `aggregate_calendar`). Q2 done. 31 existing timeframe-guard and calendar tests pass.
+- `build_htf_frame` / `_htf_features` take an optional per-timeframe `cfg` (`research/bar_pipeline/htf.py`).
+- New `src/research/study/timeframe_stack.py`: `STACK = (W1, D1, H4, H1, M15)`, `FEATURE_WINDOWS` (D1 and W1 declare their own window sets with identity ids `FW-D1-V1`, `FW-W1-V1`; M15/H1/H4 use the active windows, ids `FW-*-ACTIVE`), `build_stack` (all-or-nothing, raises `StackError` naming the timeframe), `write_stack`.
+- New `tests/research/test_timeframe_stack.py`: 5 tests pass (synthetic data only; the slow class is about 28 s).
+
+**BLOCKER found (measured on synthetic bars, not yet on the real corpus):** D1 and W1 get **no feature row** even with the shorter declared windows (derived warmup 18 and 8). `FeaturePipeline.finalize()` rejects non-finite canonical values after warmup, and `candles_since_sweep` is not finite until the first sweep. On M15/H1/H4 the first sweep arrives inside the 78-row warmup, so they pass. On D1 the NaN positions were rows 18 to 22 (67 candles); on W1 rows 8 to 16 (29 candles, so a real 13-bar W1 window cannot clear it). The first-sweep position is data-dependent, so a smaller warmup number cannot fix it. This is the already-recorded pending item "candles_since_sweep pre-sweep NaN" (memory: live continuation of backtest), now blocking the D1/W1 legs of a full-stack run.
+
+**Not built:** the study script `scripts/research/timeframe_stack.py`, the per-timeframe engine clones (M15/H1/H4/D1/W1), the entry walk, the new contract id. No real XAUUSD run was made.
+
+**Decision needed (Q7):** how D1/W1 handle pre-sweep `candles_since_sweep`. Options: (a) fix the feature itself (pre-sweep value becomes a defined sentinel plus the existing `candles_since_sweep_valid` flag, which already exists at `feature_pipeline.py:1273`; a governed feature-identity change); (b) D1/W1 clones declare a warmup that is the data-dependent first-sweep row (not a fixed number; fails closed if no sweep occurs); (c) D1/W1 exclude `candles_since_sweep` from their canonical set (a per-timeframe feature set, larger change).
