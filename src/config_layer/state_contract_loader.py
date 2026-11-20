@@ -60,7 +60,7 @@ def _load_yaml(path: Path) -> dict:
         ) from exc
     if not path.exists():
         raise StateContractError(f"active_models path not found: {path}")
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = yaml.load(path.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))  # libyaml when present: same data, faster
     if not isinstance(data, dict):
         raise StateContractError(f"{path}: root must be a mapping")
     return data

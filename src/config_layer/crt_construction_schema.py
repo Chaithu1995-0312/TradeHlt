@@ -484,7 +484,7 @@ def validate_construction_policy(
 
 def _policy_from_yaml(path: Path) -> dict:
     with open(path, "r", encoding="utf-8") as fh:
-        doc = yaml.safe_load(fh)
+        doc = yaml.load(fh, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))  # libyaml when present: same data, faster
     if not isinstance(doc, dict) or "construction_policy" not in doc:
         raise ConstructionPolicyError(f"{path}: no construction_policy block")
     return doc["construction_policy"]

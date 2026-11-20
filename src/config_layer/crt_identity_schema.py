@@ -941,7 +941,7 @@ def load_crt_identity_yaml(path: Path | str = DEFAULT_IDENTITY_PATH) -> Mapping[
     """Read + parse (not validate) the identity YAML. utf-8, matching the generator's own
     encoding discipline (`gen_crt_state_identity.py:_load_runtime`)."""
     with io.open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        return yaml.load(fh, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))  # libyaml when present: same data, faster
 
 
 def validate_crt_identity_file(path: Path | str = DEFAULT_IDENTITY_PATH) -> Mapping[str, Any]:

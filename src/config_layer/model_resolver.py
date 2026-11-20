@@ -107,7 +107,7 @@ def _load_identity_doc(repo_root: Path) -> dict:
         import yaml  # local — tests already depend on PyYAML via active_models
     except ImportError as exc:
         raise ModelResolveError("PyYAML required to load active_models.yaml identity") from exc
-    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc = yaml.load(path.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))  # libyaml when present: same data, faster
     return doc if isinstance(doc, dict) else {}
 
 
