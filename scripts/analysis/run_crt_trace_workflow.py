@@ -197,6 +197,13 @@ def summarize_prove(d: Path) -> dict[str, Any]:
 # INDEX
 # ─────────────────────────────────────────────────────────────────────────────
 def write_index(out_dir: Path, info: dict, stages: dict, summ: dict) -> None:
+    def _maybe(stage: str, name: str) -> str:
+        """Link an artifact a stage writes only when it has something to record (events, operands);
+        say so when it wrote none, instead of a dead link."""
+        if (out_dir / stages[stage] / name).exists():
+            return f"[`{name}`]({stages[stage]}/{name})"
+        return f"`{name}` (not written: nothing to record)"
+
     L = [f"# CRT trace workflow — {info['instrument']}", ""]
     L.append(f"Generated {datetime.now(timezone.utc).isoformat()} · "
              f"active config `{info['active_version']}` · read-only")
@@ -249,7 +256,7 @@ def write_index(out_dir: Path, info: dict, stages: dict, summ: dict) -> None:
     L.append(f"Artifacts: [`funnel.csv`]({stages['locate']}/funnel.csv) · "
              f"[`rejections.csv`]({stages['locate']}/rejections.csv) · "
              f"[`hour_profile.csv`]({stages['locate']}/hour_profile.csv) · "
-             f"[`events.csv`]({stages['locate']}/events.csv) · "
+             f"{_maybe('locate', 'events.csv')} · "
              f"[`summary.md`]({stages['locate']}/summary.md)")
     L.append("")
 
@@ -274,7 +281,7 @@ def write_index(out_dir: Path, info: dict, stages: dict, summ: dict) -> None:
                          f"{r['sl_trace']:.7f} | {r['delta_sl']:.3e} | **{r['verdict']}** |")
             L.append("")
     L.append(f"Artifacts: [`journeys.md`]({stages['prove']}/journeys.md) · "
-             f"[`operands.csv`]({stages['prove']}/operands.csv) · "
+             f"{_maybe('prove', 'operands.csv')} · "
              f"[`bars.csv`]({stages['prove']}/bars.csv) · "
              f"[`episodes.json`]({stages['prove']}/episodes.json)")
     L.append("")
@@ -309,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--instrument", default=DEFAULT_INSTRUMENT)
     ap.add_argument("--corpus", type=Path, default=None,
                     help="CSV or XLSX; defaults to data/mt5/<INSTRUMENT>_M15.csv")
-    ap.add_argument("--arms", default="A0,A1,A2,A3")
+    ap.add_argument("--arms", default="A0,A2,A3", help="comma-separated arm ids (A1 is retired)")
     ap.add_argument("--prove-arms", default="A0,A3",
                     help="arms to render episode proofs for (a subset of --arms)")
     ap.add_argument("--overlay", choices=("all", "events", "none"), default="events")

@@ -122,6 +122,7 @@ PIPELINE_STAGES = [
     "compute_canonical_ema_features", "compute_canonical_trend_features",
     "compute_canonical_structure_features", "compute_canonical_temporal_features",
     "compute_liquidity_distance", "promote_volume_spike", "compute_canonical_session",
+    "compute_smc_features", "compute_candle_patterns",
 ]
 _STAGES_EXCLUDED_FROM_TRACE = {
     "finalize", "log_critical_feature_health", "build_feature_vector",
@@ -200,7 +201,11 @@ def load_from_xlsx(path: Path) -> tuple[list[Candle], dict[str, Any]]:
 
 
 def load_from_csv(path: Path) -> tuple[list[Candle], dict[str, Any]]:
-    df = pd.read_csv(path)
+    # CH-corpus-ssot / CH-corpus-clock-contract-v1: read through the corpus store, which returns
+    # canonical-UTC timestamps. A raw read_csv gives the file's own (broker-clock) text, which the
+    # pipeline's session and D1 features would then misread as UTC.
+    from data_ingestion.corpus_store import load as _corpus_load
+    df = _corpus_load(path, sequence_check=False).frame()
     rows = list(
         df[["timestamp", "open", "high", "low", "close", "volume"]].itertuples(
             index=False, name=None
@@ -221,7 +226,9 @@ def _snapshot_feature_cfg(pipe: FeaturePipeline) -> dict[str, Any]:
     return snap
 
 
-def build_feature_frame(candles: list[Candle]) -> tuple[pd.DataFrame, dict[str, Any]]:
+def build_feature_frame(candles: list[Candle], instrument: str) -> tuple[pd.DataFrame, dict[str, Any]]:
+    from features.market_calendar import calendar_for_instrument
+
     df = pd.DataFrame(
         {
             "timestamp": [c.timestamp for c in candles],
@@ -232,7 +239,7 @@ def build_feature_frame(candles: list[Candle]) -> tuple[pd.DataFrame, dict[str, 
             "volume": [c.volume for c in candles],
         }
     )
-    pipe = FeaturePipeline(df)
+    pipe = FeaturePipeline(df, calendar=calendar_for_instrument(instrument))
     for stage in PIPELINE_STAGES:
         getattr(pipe, stage)()
 
@@ -289,7 +296,8 @@ def replay_crt(
 
     records: list[dict[str, Any]] = []
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_candles(candles)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_candles(candles, calendar=calendar_for_instrument(instrument))
     for candle in candles:
         current_index["i"] = candle.index
         completed = htf.push(candle)
@@ -342,8 +350,10 @@ def _bar_record(
         "direction": st.direction.name if st.direction is not None else None,
         "risk_score": float(rs.final) if rs is not None else None,
         "crt_atr_abs": float(st.atr_abs),
-        "ema_fast_val": float(st.ema_fast_val),
-        "ema_slow_val": float(st.ema_slow_val),
+        # The engine copies the bar's canonical EMAs (bind_canonical_emas) and keeps None where it has
+        # none (bars before initialisation, EMA warmup): recorded as null, never filled.
+        "ema_fast_val": None if st.ema_fast_val is None else float(st.ema_fast_val),
+        "ema_slow_val": None if st.ema_slow_val is None else float(st.ema_slow_val),
         "range_session": rng.session if rng else None,
         "event": ";".join(e["event"] for e in events) or None,
         "reject_reason": ";".join(
@@ -754,7 +764,9 @@ def run_gate_overlay(
         return blanks
 
     prod = get_prod_metadata()
-    runner = EngineRunner(_merge_engine_config(prod))
+    engine_cfg = _merge_engine_config(prod)
+    engine_cfg["instrument"] = instrument   # EmaMomentumKernel substitutes no default instrument (T-11)
+    runner = EngineRunner(engine_cfg)
     feat_cols = [c for c in CANONICAL_FEATURES if c in feat_df.columns]
 
     evaluated = 0
@@ -776,11 +788,11 @@ def run_gate_overlay(
         input_data["direction"] = d_int
         input_data["signal_dir"] = d_int
         input_data["trade_direction"] = d_int
-        # FeaturePipeline's `atr` slot is close-relative; engines want price units (FM-074).
-        atr_rel = float(input_data.get("atr") or 0.0)
+        # Schema 13.0: the close-relative slot is `atr_relative` (already in input_data); engines want the
+        # price-unit ATR as bare `atr`, recovered as atr_relative * close (FM-074). A NaN (warmup) stays unset.
+        atr_rel = float(input_data["atr_relative"])
         close = float(input_data["close"])
         if 0 < atr_rel < 1.0 and close > 0:
-            input_data["atr_relative"] = atr_rel
             input_data["atr"] = atr_rel * close
 
         context = {
@@ -1051,7 +1063,7 @@ def main(argv: list[str] | None = None) -> int:
         candles, source_info = load_from_csv(source)
     logger.info("loaded %d candles from %s", len(candles), source)
 
-    feat_df, fp_cfg_used = build_feature_frame(candles)
+    feat_df, fp_cfg_used = build_feature_frame(candles, instrument)
     logger.info(
         "features: %d/%d bars warmup-complete", int(feat_df["warmup_complete"].sum()), len(feat_df)
     )

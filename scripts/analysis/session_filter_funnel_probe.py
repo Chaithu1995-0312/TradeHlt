@@ -256,7 +256,8 @@ def replay_arm(candles: list[Candle], arm: Arm, instrument: str) -> dict[str, An
 
     counts: Counter[str] = Counter()
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_candles(candles)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_candles(candles, calendar=calendar_for_instrument(instrument))
     for candle in candles:
         completed = htf.push(candle)
         if not initialized:
@@ -488,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="instrument symbol; picks the default corpus data/mt5/<INST>_M15.csv")
     ap.add_argument("--csv", type=Path, default=None, help="corpus CSV (overrides --instrument default)")
     ap.add_argument("--xlsx", type=Path, default=None, help="Excel corpus alternative")
-    ap.add_argument("--arms", default="A0,A1,A2,A3", help="comma-separated arm ids")
+    ap.add_argument("--arms", default="A0,A2,A3", help="comma-separated arm ids (A1 is retired)")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     args = ap.parse_args(argv or sys.argv[1:])
 

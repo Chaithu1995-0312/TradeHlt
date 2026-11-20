@@ -84,7 +84,9 @@ def _build_input(row, body_ratio, wick_size):
     inp["wick_size"] = float(wick_size)
     inp["close"] = float(row["close"]); inp["high"] = float(row["high"])
     inp["low"] = float(row["low"]); inp["open"] = float(row["open"])
-    inp["volume"] = float(row["volume"]); inp["atr"] = float(row["atr"])
+    # Schema 13.0: the close-relative slot is `atr_relative` (already in `inp` above); bare `atr` is the
+    # PRICE-unit ATR, recovered as atr_relative * close (BaseStrategy._atr_price, FM-074).
+    inp["volume"] = float(row["volume"]); inp["atr"] = float(row["atr_relative"]) * float(row["close"])
     inp["timestamp"] = str(row.get("timestamp", ""))
     inp["session"] = _PIPE_SESSION_STR.get(int(row.get("session", -1)), "london")  # STRING (see note above)
     inp["_data_integrity"] = "real"
@@ -155,6 +157,7 @@ def run_probe(symbol: str, limit: int, csv: "Path | None" = None) -> dict:
 
     _install_zone_bypass()             # zone gate is orthogonal to body_ratio; bypass like backtest
     cfg = _merged_config()
+    cfg["instrument"] = symbol         # EmaMomentumKernel substitutes no default instrument (T-11)
     runner_ref = EngineRunner(cfg)     # ADAPTIVE: advances along canonical (Branch B)
     runner_init = EngineRunner(cfg)    # FROZEN: never advanced (deepcopied per candle)
     ctx = {"instrument": symbol, "timeframe": "M15"}

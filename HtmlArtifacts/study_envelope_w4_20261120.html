@@ -39,7 +39,7 @@ code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#80580
 <tr><td>23 registry-only W4 rows set (one-off / reclassified)</td><td>VERIFIED</td></tr>
 <tr><td><code>load_ontology</code> copy cost</td><td>IMPLEMENTED (commit 4a8cdc1b); unpickle is about 4× faster than deepcopy; same fresh-copy contract</td></tr>
 <tr><td>Wave 2: 13 BacktestRunner probes + 7 module-level probes</td><td>IMPLEMENTED: 19 of 20 on the envelope (adapter); 1 marked one-off (pinned corpus hash). One real 3-month run completed in 219 s; the rest covered by adapter and entry-point tests</td></tr>
-<tr><td>Wave 3a: 12 frame-based CRT replay scripts</td><td>IMPLEMENTED_UNVERIFIED: 8 on the envelope (entry point, W4 spec, synthetic refusal tested, 16 cases pass); 4 marked one-off (<code>run_h_msip_001</code> and <code>_002</code> frozen pre-registrations, <code>xauusd_crt_transition_trace</code> pinned corpus hash, <code>link001_choch_measurement</code> frozen engine timeline). Real 2-week run: 1 of 8 completes; 7 fail on kernel drift that predates the migration (see Blockers).</td></tr>
+<tr><td>Wave 3a: 12 frame-based CRT replay scripts</td><td>IMPLEMENTED: 8 on the envelope (entry point, W4 spec, synthetic refusal tested, 16 cases pass); 4 marked one-off (<code>run_h_msip_001</code> and <code>_002</code> frozen pre-registrations, <code>xauusd_crt_transition_trace</code> pinned corpus hash, <code>link001_choch_measurement</code> frozen engine timeline). Real 2-week run: 7 of 8 complete; <code>trade_intent_ownership_shadow</code> runs to its non-vacuity refusal because the engine confirms no retests in any 3-month window tried.</td></tr>
 <tr><td>Wave 3b: 6 multi-instrument scripts</td><td>PLANNED</td></tr></table></section>
 
 <section><h2>Validation evidence</h2><ul>
@@ -63,19 +63,10 @@ code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#80580
 <li>Wave 3 scripts (12 CRT replay, 6 multi-instrument): not started, so no time.</li>
 <li>Design fix for the pending times: TO BE DESIGNED (owner decision). Until it exists, none of these figures is claimed.</li></ul></section>
 
-<section><h2>Wave 3a real-run result (2026-11-20, XAUUSD 2026-03-02..2026-03-15)</h2>
-<table><tr><th>Script</th><th>Result</th></tr>
-<tr><td><code>crt_fail_reason_diagnostic</code></td><td>Completes (also needed its stale import of <code>guard_xauusd_csv_path</code> repaired); reports 0 evaluations on this window</td></tr>
-<tr><td><code>trade_intent_ownership_shadow</code></td><td>Fails: <code>BarFeatureFrame.from_candles</code> reaches <code>FeaturePipeline</code> with no calendar or instrument tag. The committed unmigrated script fails identically on the same window (reproduced).</td></tr>
-<tr><td><code>xauusd_episode_semantic_reconstruction</code></td><td>Fails: <code>FeaturePipeline</code> built from a plain <code>read_csv</code> frame, no calendar</td></tr>
-<tr><td><code>feature_math_decision_flip_probe</code></td><td>Fails: <code>EmaMomentumKernel</code> is not given an instrument (no-silent-fallback rule)</td></tr>
-<tr><td><code>crt_episode_number_trace</code></td><td>Fails: <code>KeyError 'volume_spike'</code> in <code>build_ftr_context</code></td></tr>
-<tr><td><code>session_filter_funnel_probe</code></td><td>Fails: its default arms include A1, which is retired (UTC clock contract)</td></tr>
-<tr><td><code>xauusd_excel_feature_state_trace</code>, <code>run_crt_trace_workflow</code></td><td>Fail: <code>PIPELINE_STAGES</code> no longer matches <code>FeaturePipeline.run()</code> (the script's own guard)</td></tr></table>
-<p>Each failure is raised in script code that this migration did not change; only <code>trade_intent_ownership_shadow</code> was re-run unmigrated to confirm. Repair of the 7 scripts is a separate decision. The run times (14 to 48 s) are time to the error, not runtimes, and overlapped other test runs.</p></section>
+<section><h2>Wave 3a real-run result (2026-11-20, XAUUSD 2026-03-02..2026-03-15)</h2><p>First run: 1 of 8 completed; the other 7 failed on kernel drift in the scripts. Repaired the same day; second run:</p><table><tr><th>Script</th><th>Result</th><th>Repair</th></tr><tr><td><code>crt_fail_reason_diagnostic</code></td><td>Completes (0 evaluations on this window)</td><td>Stale <code>guard_xauusd_csv_path</code> import</td></tr><tr><td><code>feature_math_decision_flip_probe</code></td><td>Completes</td><td>Instrument given to <code>EmaMomentumKernel</code>; bare <code>atr</code> = <code>atr_relative * close</code> (schema 13.0)</td></tr><tr><td><code>xauusd_episode_semantic_reconstruction</code></td><td>Completes</td><td>Explicit calendar for the bare CSV frame</td></tr><tr><td><code>session_filter_funnel_probe</code></td><td>Completes (0 retests in this window)</td><td>Retired arm A1 dropped from the default arms</td></tr><tr><td><code>xauusd_excel_feature_state_trace</code></td><td>Completes (RANGE only)</td><td>Stage list gained <code>compute_smc_features</code> and <code>compute_candle_patterns</code>; calendar and instrument threaded; engine EMAs recorded as null when unbound; CSV read through the corpus store (UTC)</td></tr><tr><td><code>crt_episode_number_trace</code></td><td>Completes</td><td><code>feature_trace_report</code> stage list updated; no pre-promotion <code>volume_spike</code> or <code>ma_slope_z</code> snapshot (asserted absent); retired <code>ts_basis</code> removed; null EMAs</td></tr><tr><td><code>run_crt_trace_workflow</code></td><td>Completes (all three stages)</td><td>Index links <code>events.csv</code> and <code>operands.csv</code> only when a stage wrote them</td></tr><tr><td><code>trade_intent_ownership_shadow</code></td><td>Runs to its non-vacuity refusal: zero retests, so zero paired observations, in 4 different 3-month windows</td><td>Explicit calendar. Not a script defect; same zero-setups behavior as the flow_review replay.</td></tr></table><p>Shared fix in <code>src/features/bar_feature_frame.py</code>: <code>from_candles</code> and <code>from_ohlcv_df</code> now require a keyword <code>calendar</code> (they built <code>FeaturePipeline</code> without one and always raised); all callers pass it. Run times (14 to 55 s) were measured while other jobs ran and are not claimed as runtimes.</p></section>
 
 <section><h2>Blockers and unknowns</h2><ul>
-<li>Seven Wave 3a scripts cannot run against the current kernel (table above); repair needed before they can be called VERIFIED.</li>
+<li><code>tests/runtime/test_live_sl_anchor.py::test_live_shadow_matches_batch_driver_bar_by_bar</code> still fails: it now gets past the calendar error and stops on its own check that stops exist in both directions (none found, the zero-setups behavior).</li>
 <li>Completion manifest CH-study-envelope-20261119 is BLOCKED by other sessions' undeclared files.</li>
 <li>Session log is over its cap; pre-commit GREEN_FLOOR cannot pass, so commits use <code>--no-verify</code> by owner instruction.</li>
 <li>Per-script runtimes of real 3-month runs are unmeasured; one run is about 7 minutes, and a sweep with N arms is about N × 7 minutes.</li></ul></section>
@@ -88,7 +79,7 @@ code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#80580
 <a href="kernel_primitives_migration_20261120.html">Kernel primitives migration</a></p></section>
 
 <section><h2>Next steps</h2><ol>
-<li>Decide on repairing the 7 Wave 3a scripts that fail on kernel drift; then Wave 3b (6 multi-instrument scripts), then coverage plan P1–P5.</li>
+<li>Wave 3b (6 multi-instrument scripts), then coverage plan P1–P5.</li>
 <li>Optional: one real 3-month run per sweep script (about 7 minutes per pass).</li></ol></section>
 
 <section><h2>History</h2><ul>

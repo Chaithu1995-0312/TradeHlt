@@ -79,6 +79,7 @@ PIPELINE_STAGES = [
     "compute_canonical_ema_features", "compute_canonical_trend_features",
     "compute_canonical_structure_features", "compute_canonical_temporal_features",
     "compute_liquidity_distance", "promote_volume_spike", "compute_canonical_session",
+    "compute_smc_features", "compute_candle_patterns",
 ]
 
 _RUN_STAGE_RE = re.compile(r"self\.(compute_\w+|promote_\w+)\(\)")

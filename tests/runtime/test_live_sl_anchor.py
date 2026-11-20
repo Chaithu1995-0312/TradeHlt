@@ -141,7 +141,8 @@ def test_live_shadow_matches_batch_driver_bar_by_bar() -> None:
 
     candles = list(islice(CandleLoader(str(_CORPUS), "XAUUSD").stream(), 0, 200))
     assert len(candles) == 200
-    batch = BarFeatureFrame.from_candles(candles)
+    from features.market_calendar import calendar_for_instrument
+    batch = BarFeatureFrame.from_candles(candles, calendar=calendar_for_instrument("XAUUSD"))
     ref = CRTShadowEngine.from_prod_config("XAUUSD")
     live = CRTShadowEngine.from_prod_config("XAUUSD")
     feeder = LiveRailFeeder(symbol="XAUUSD", timeframe="M15", crt_shadow=live)

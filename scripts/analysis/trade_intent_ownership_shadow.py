@@ -182,7 +182,8 @@ def run(csv_path: Path, out_path: Path) -> dict[str, Any]:
     prev_cache_id: int | None = None
 
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_candles(candles)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_candles(candles, calendar=calendar_for_instrument(INSTRUMENT))
     for candle in candles:
         completed = htf.push(candle)
         if not initialized:

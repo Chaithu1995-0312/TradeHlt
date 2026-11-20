@@ -66,9 +66,11 @@ class BarFeatureFrame:
         return cls.from_enriched(enriched_df, vectors)
 
     @classmethod
-    def from_ohlcv_df(cls, df) -> "BarFeatureFrame":
+    def from_ohlcv_df(cls, df, *, calendar) -> "BarFeatureFrame":
         """Build the frame from an OHLCV DataFrame the caller already loaded (columns
-        timestamp/open/high/low/close/volume, any case). Same FeaturePipeline as every path."""
+        timestamp/open/high/low/close/volume, any case). Same FeaturePipeline as every path.
+        `calendar` is required (a features.market_calendar.CalendarSpec): a bare frame carries no
+        instrument tag, and the pipeline refuses to guess the D1 grid."""
         import pandas as pd
 
         from features.feature_pipeline import FeaturePipeline
@@ -76,13 +78,14 @@ class BarFeatureFrame:
         raw = df.copy()
         raw.columns = [str(c).strip().lower() for c in raw.columns]
         raw["timestamp"] = pd.to_datetime(raw["timestamp"]).dt.strftime(_TS_FMT)
-        enriched_df, vectors = FeaturePipeline(raw).run()
+        enriched_df, vectors = FeaturePipeline(raw, calendar=calendar).run()
         return cls.from_enriched(enriched_df, vectors)
 
     @classmethod
-    def from_candles(cls, candles) -> "BarFeatureFrame":
+    def from_candles(cls, candles, *, calendar) -> "BarFeatureFrame":
         """Build the frame from the SAME candle sequence a caller feeds the engine (scripts that
-        hold a candle list rather than a CSV path). Same FeaturePipeline as every other path."""
+        hold a candle list rather than a CSV path). Same FeaturePipeline as every other path.
+        `calendar` is required (a features.market_calendar.CalendarSpec), as for from_ohlcv_df."""
         import pandas as pd
 
         from features.feature_pipeline import FeaturePipeline
@@ -94,7 +97,7 @@ class BarFeatureFrame:
         ]
         if not rows:
             raise ValueError("BarFeatureFrame.from_candles needs at least one candle")
-        enriched_df, vectors = FeaturePipeline(pd.DataFrame(rows)).run()
+        enriched_df, vectors = FeaturePipeline(pd.DataFrame(rows), calendar=calendar).run()
         return cls.from_enriched(enriched_df, vectors)
 
     def for_timestamp(self, ts) -> Optional[dict]:

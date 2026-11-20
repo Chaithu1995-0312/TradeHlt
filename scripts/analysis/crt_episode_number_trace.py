@@ -191,9 +191,15 @@ def build_ftr_context(csv_path: Path, n_bars: int) -> dict[str, Any]:
     for stage in FTR.PIPELINE_STAGES:
         getattr(pipe, stage)()
         if stage == "compute_volume_features":
-            snap_vol_seed = pipe.df["volume_spike"].iloc[:n_bars].copy()
+            # promote_volume_spike is now the SOLE producer of volume_spike (no earlier fixed-rule
+            # seed), so there is no pre-promotion seed to snapshot; a column here would be a contract change.
+            assert "volume_spike" not in pipe.df.columns, "volume_spike produced before promote_volume_spike"
+            snap_vol_seed = None
         elif stage == "compute_trend_features":
-            snap_pre_norm_trend = pipe.df["ma_slope_z"].iloc[:n_bars].copy()
+            # ma_slope_z is now first produced by compute_normalization, so there is no pre-normalization
+            # raw value to snapshot here; a column at this stage would be a contract change.
+            assert "ma_slope_z" not in pipe.df.columns, "ma_slope_z produced before compute_normalization"
+            snap_pre_norm_trend = None
         col_sets.append(set(pipe.df.columns))
         window_snaps.append(pipe.df.iloc[:n_bars].copy())
 
@@ -264,8 +270,10 @@ def state_snapshot(engine: CRTEngine) -> dict[str, Any]:
         "current_state": st.current_state.name,
         "direction": st.direction.name if st.direction is not None else None,
         "atr_abs": float(st.atr_abs),
-        "ema_fast_val": float(st.ema_fast_val),
-        "ema_slow_val": float(st.ema_slow_val),
+        # The engine copies the bar's canonical EMAs and keeps None where it has none (bars before
+        # initialisation, EMA warmup): recorded as null, never filled.
+        "ema_fast_val": None if st.ema_fast_val is None else float(st.ema_fast_val),
+        "ema_slow_val": None if st.ema_slow_val is None else float(st.ema_slow_val),
         "soft_conf_candles": getattr(st, "soft_conf_candles", None),
         "evaluating_soft_conf": getattr(st, "evaluating_soft_conf", None),
         "came_from_shadow": getattr(st, "_came_from_shadow", None),
@@ -313,7 +321,8 @@ def replay(candles: list[Candle], arm, instrument: str) -> tuple[list[dict[str, 
     cfg = dataclasses.replace(base, **over) if over else base
 
     engine = CRTEngine.from_production(cfg)
-    engine._session_ts_basis = arm.ts_basis
+    # (arm.ts_basis / engine._session_ts_basis, the A1 clock switch, is retired: timestamps are
+    # canonical UTC, CH-corpus-clock-contract-v1.)
     htf = HTFBuilder(4, instrument)
     initialized = False
 
@@ -388,7 +397,8 @@ def replay(candles: list[Candle], arm, instrument: str) -> tuple[list[dict[str, 
 
     bars: list[dict[str, Any]] = []
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_candles(candles)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_candles(candles, calendar=calendar_for_instrument(instrument))
     for candle in candles:
         completed = htf.push(candle)
         if not initialized:

@@ -62,9 +62,15 @@ def _load_csv(path: Path) -> pd.DataFrame:
     return df.dropna(subset=["open", "high", "low", "close"]).reset_index(drop=True)
 
 
+INSTRUMENT = "XAUUSD"   # this script's corpus; the frame read here is a plain CSV with no instrument tag
+
+
 def _pipeline_frame(df: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray, dict[str, int]]:
+    from features.market_calendar import calendar_for_instrument
+
     pipe = FeaturePipeline(
-        df[["timestamp", "open", "high", "low", "close", "volume"]].copy()
+        df[["timestamp", "open", "high", "low", "close", "volume"]].copy(),
+        calendar=calendar_for_instrument(INSTRUMENT),
     )
     enriched, vectors = pipe.run()
     arr = np.asarray(vectors, dtype=np.float64)
@@ -100,7 +106,8 @@ def _run_crt(df: pd.DataFrame) -> tuple[list[dict], list[str], dict[int, dict]]:
     action_by_idx: dict[int, dict] = {}
 
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_ohlcv_df(df)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_ohlcv_df(df, calendar=calendar_for_instrument(INSTRUMENT))
     for i, row in df.iterrows():
         candle = Candle(
             timestamp=row["timestamp"].to_pydatetime()

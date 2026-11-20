@@ -212,7 +212,8 @@ def build_panel() -> tuple[list[BarRec], dict[str, Any], dict[str, Any]]:
     cur_ep: int | None = None
 
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_ohlcv_df(df)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_ohlcv_df(df, calendar=calendar_for_instrument(df.attrs["instrument"]))
     for i in range(n_raw):
         ts = timestamps[i]
         try:

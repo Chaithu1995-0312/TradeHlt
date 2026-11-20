@@ -140,7 +140,8 @@ def main() -> int:
     runner_for_session = BacktestRunner(bt_cfg, csv_path=str(CSV))
 
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]
-    _bar_frame = BarFeatureFrame.from_candles(candles)
+    from features.market_calendar import calendar_for_instrument
+    _bar_frame = BarFeatureFrame.from_candles(candles, calendar=calendar_for_instrument(INSTRUMENT))
     for candle in candles:
         candle_idx += 1
         htf.push(candle)
