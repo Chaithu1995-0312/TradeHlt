@@ -104,3 +104,12 @@ Recorded. The finding below was read in source before writing this section and *
 - That is a meaning change for the feature slots on those timeframes. Standing ruling (schema 11/12): a slot name carries one common meaning. A D1 `ma_slope_z` with a 5-bar z-score is not the same measurement as an M15 one.
 
 **Needs your confirmation before any build (new Q6):** do the D1/W1 clones carry their own declared feature-window set (named per timeframe, recorded in the manifest, never reusing the M15 slot names for different windows), or should the D1/W1 engine runs use only features whose windows already fit? I recommend the first, as a per-timeframe feature configuration declared in the clone and registered as a new governed identity. Nothing is implemented; the W1 bar-size table change (Q2) is still open.
+
+## 10. Owner decision on Q6 (2026-11-20): per-timeframe feature windows
+
+Recorded. D1 and W1 clones carry their own declared feature-window set (`ma_periods[0]`, `trend_strength_window`, `zscore_window` and any other window the derived warmup depends on). Each set is:
+- named per timeframe and registered as a new governed identity, so the M15 slot names are never reused for different windows;
+- recorded in the run manifest with the derived `required_warmup_rows()` for that timeframe;
+- sized so the derived warmup is below the bars a 3-month window supplies (about 65 D1, about 13 W1; arithmetic, not measured).
+
+Not decided and not built: the actual window values (to be derived, not guessed), whether H1/H4/M15 keep the active windows unchanged (my default: yes), and the registration route for the new identity. Still open from §7: Q2 (W1 in the bar-size table), Q3 (parent chain), Q4 (existing four scripts), Q5 (new contract id).
