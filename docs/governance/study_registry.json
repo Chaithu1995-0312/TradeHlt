@@ -4208,14 +4208,20 @@
     "WALK"
    ],
    "research_packages": [
+    "adapters",
     "bar_pipeline",
     "oracle",
-    "resample"
+    "provenance",
+    "resample",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 62,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 69,
+   "data_loading": [
+    "corpus_store",
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": true,
@@ -4242,17 +4248,23 @@
     "WALK"
    ],
    "research_packages": [
+    "adapters",
     "bar_pipeline",
     "candidate_comparison",
     "measurement",
     "oracle",
+    "provenance",
     "resample",
-    "state_entry"
+    "state_entry",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 41,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 48,
+   "data_loading": [
+    "corpus_store",
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": false,

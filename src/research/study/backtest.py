@@ -34,12 +34,22 @@ def _register(run: StudyRun, path: Path) -> None:
     run.path(path.resolve().relative_to(run.dir.resolve()).as_posix())
 
 
-def backtest_window(run: StudyRun, data: StudyData, cfg: Any) -> dict:
+STRICT_WINDOW_ROOT = Path(__file__).resolve().parents[3] / "data" / "study_windows"
+
+
+def backtest_window(run: StudyRun, data: StudyData, cfg: Any, *, strict_corpus: bool = False) -> dict:
     """Write the corpus file BacktestRunner reads for `data`; return what was written.
 
     `cfg` is the run's BacktestConfig: its warmup / HTF fields decide the lead-in, so the window
-    always matches the runner that consumes it."""
+    always matches the runner that consumes it.
+
+    `strict_corpus=True` is for scripts that load the window through `corpus_store.load` (full corpus
+    admission: the file must sit under a `data/` root and be named `{SYMBOL}_{TF}.csv`). The window is
+    then written to `data/study_windows/<study>/<run>/<SYMBOL>_<TF>.csv` (gitignored) with its
+    `.parent.json` sidecar; the run folder records its path and sha256 instead of copying it."""
     out_dir = run.dir / INPUTS_DIR
+    if strict_corpus:
+        out_dir = Path(STRICT_WINDOW_ROOT) / run.spec.study_id / run.run_id
     kind = data.identity.get("kind")
     if kind == "CORPUS":
         from data_ingestion.corpus_store import load
@@ -58,8 +68,15 @@ def backtest_window(run: StudyRun, data: StudyData, cfg: Any) -> dict:
         except WindowError as exc:
             raise StudySourceError(str(exc)) from exc
         path = Path(cut["path"])
-        _register(run, path)
-        _register(run, path.with_suffix(".parent.json"))
+        if strict_corpus:
+            named = path.with_name(f"{data.instrument}_{data.timeframe}.csv")
+            side, named_side = path.with_suffix(".parent.json"), named.with_suffix(".parent.json")
+            path.replace(named)
+            side.replace(named_side)
+            path = named
+        else:
+            _register(run, path)
+            _register(run, path.with_suffix(".parent.json"))
         return {"kind": "CORPUS", "path": str(path), "sha256": cut["sha256"], "rows": cut["rows"],
                 "warmup_bars": cut["warmup_bars"], "first_utc": cut["first_utc"], "last_utc": cut["last_utc"],
                 "parent_sha256": parent.sha256, "parent_path": data.identity["path"]}
@@ -127,7 +144,8 @@ def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrume
                                output_flag: Optional[str] = None, run_dir_flag: str = "--out",
                                description: Optional[str] = None, pin_spine: bool = False,
                                instruments_flag: Optional[str] = None, output_name: Optional[str] = None,
-                               months_flag: Optional[str] = None, parent_flag: Optional[str] = None) -> int:
+                               months_flag: Optional[str] = None, parent_flag: Optional[str] = None,
+                               strict_corpus: bool = False) -> int:
     """Put a script that builds its own BacktestRunner(s) on the study envelope.
 
     The envelope owns the data: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` is cut into one
@@ -144,7 +162,8 @@ def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrume
     directory; `months_flag` passes the source window's length in months (e.g. model_shadow_protocol
     `--months`), so a script that took an observation window now takes the study's. `parent_flag`
     passes the admitted parent corpus path to a script that gates its input itself (the L3
-    pre-flight only accepts files under data/, which a run-folder window is not).
+    pre-flight only accepts files under data/, which a run-folder window is not). `strict_corpus`
+    is for scripts that admit the window through `corpus_store.load`: see `backtest_window`.
     """
     import argparse
 
@@ -171,7 +190,7 @@ def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrume
 
     def body(run: StudyRun, data: StudyData, a) -> dict:
         instrument = (a.instrument or data.instrument).upper()
-        window = backtest_window(run, data, default_window_cfg(instrument))
+        window = backtest_window(run, data, default_window_cfg(instrument), strict_corpus=strict_corpus)
         legacy_argv = list(rest)
         if csv_flag:
             legacy_argv += [csv_flag, window["path"]]

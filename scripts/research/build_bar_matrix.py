@@ -423,7 +423,7 @@ def build_bar_matrix(
     feature_cols = list(enriched.columns)
 
     # ── B. absolute ATR (FM-074). Canonical `atr` is close-relative (FM-041). ─────
-    enriched["atr_abs"] = enriched["atr"] * enriched["close"]
+    enriched["atr_abs"] = enriched["atr_relative"] * enriched["close"]   # schema 13.0: the close-relative slot is atr_relative
 
     # ── C. declared discrete state families ──────────────────────────────────────
     fse = FeatureStateEncoder()
@@ -434,7 +434,7 @@ def build_bar_matrix(
 
     # TRAILING window only — see the module docstring. Ranking against the whole corpus
     # would make every magnitude state a function of its own future.
-    atr_series = enriched["atr"].tolist()
+    atr_series = enriched["atr_relative"].tolist()
     mom_series = enriched["momentum_score"].tolist()
     magnitude_states = []
     for i, r in enumerate(rows):

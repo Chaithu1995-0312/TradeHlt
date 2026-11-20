@@ -37,4 +37,11 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into one
+    # window under data/study_windows/ (admitted through corpus_store.load, which needs a data/ path) and
+    # main() runs on it through --csv; the comparison output goes under the run folder.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("run_candidate_comparison", workflow="W4", title="Candidate comparison on one window")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, output_flag="--out-root", strict_corpus=True))

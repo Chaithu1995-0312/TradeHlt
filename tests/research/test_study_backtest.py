@@ -185,3 +185,22 @@ class TestRunBacktestOnSynthetic:
         assert m["status"] == "COMPLETED" and m["summary"] == {"rows": 900, "has_metrics": True}
         bt = m["notes"]["backtests"][0]
         assert bt["instrument"] == "XAUUSD" and bt["pinned"] is False and bt["config_version"] == bt["active_version"]
+
+
+class TestStrictCorpusWindow:
+    """strict_corpus=True: the window sits under a data/ root with a {SYMBOL}_{TF}.csv name (corpus_store.load admission)."""
+
+    def test_window_is_written_under_data_with_a_conforming_name(self, tmp_path, monkeypatch):
+        import research.study.backtest as bt
+
+        monkeypatch.setattr(bt, "STRICT_WINDOW_ROOT", tmp_path / "data" / "study_windows")
+        data = _corpus_data(tmp_path, "2026-01-10", "2026-01-20")
+        run = StudyRun(SPEC, tmp_path / "run", "r9")
+        win = backtest_window(run, data, _Cfg(warmup=40, htf=16, basis="count"), strict_corpus=True)
+        path = Path(win["path"])
+        assert path == tmp_path / "data" / "study_windows" / SPEC.study_id / "r9" / "XAUUSD_M15.csv"
+        assert path.exists() and path.with_suffix(".parent.json").exists()
+        assert "data" in {p.lower() for p in path.parts}
+        assert not (tmp_path / "run" / "inputs").exists() or not list((tmp_path / "run" / "inputs").glob("*.csv"))
+        meta = json.loads(path.with_suffix(".parent.json").read_text(encoding="utf-8"))
+        assert meta["derived_corpus_sha256"] == win["sha256"]
