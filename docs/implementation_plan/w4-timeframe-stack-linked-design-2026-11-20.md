@@ -1,0 +1,95 @@
+# W4 timeframe-stack study — linked design (bar_pipeline, candidate_comparison, state_entry_walk, timeframe_ladder)
+
+| Field | Value |
+|---|---|
+| Status | **DESIGN — nothing built, nothing run.** Code only after the owner confirms §7. |
+| Date | 2026-11-20 |
+| Ordered by | Owner, 2026-11-20 (three rulings, §1) |
+| Authority | Research only. No production authority, no active-config edit (CLAUDE.md §6.5). |
+| Parent plan | [w4-backtest-envelope-migration-plan-2026-11-20.md](w4-backtest-envelope-migration-plan-2026-11-20.md) |
+| Tracker | `HtmlArtifacts/study_envelope_w4_20261120.html` (P11) |
+| Prior program | [Program 12 timeframe ladder](../research/preregistration-program-12-timeframe-ladder.md), [multi-timeframe number validation](../research/multi_timeframe_number_validation_design.md) |
+
+## 1. Owner rulings this design follows
+
+1. **The time-bar stack is W1, D1, H4, H1, M15.** A study run covers **all five, mandatory. No partial studies.**
+2. **The engine runs on all five** (not only as context layers).
+3. **`state_entry_walk` is re-registered under a NEW measurement-contract id.** The old id `MC-STATEENTRY-XAUUSD-M15-V1` stays tied to its original corpus.
+4. `timeframe_ladder` is **incorporated**, not marked one-off. Its sealed one-month slice-2 result stays history.
+
+Carried over: research uses at most a 3-month corpus window (study envelope); synthetic data only inside tests; BNBUSDT is skipped for now (XAUUSD only).
+
+## 2. What each script does today (verified by reading the scripts)
+
+| Script | Timeframes it touches | Engine run | Output |
+|---|---|---|---|
+| `run_bar_pipeline` | M15 base + H1/H4/D1 resampled layer | optional M15 engine trace | `results/bar_pipeline/…`: bar matrix, fixed-RR oracle |
+| `run_candidate_comparison` | M15 base + H4 layer | M15 engine trace | three candidate populations, two exit bases |
+| `state_entry_walk` | M15 only | one M15 `BacktestRunner` | engine events walked as entries (`multi_tp_walk`, cost model, train/holdout) |
+| `timeframe_ladder` | H1, H4 projected from a sealed one-month M15 parent | `BacktestRunner` at H1 and at H4 through config clones | funnel (`funnel.json`, a docs page) |
+
+None of the four covers the five-timeframe stack, so under ruling 1 **none is a valid study as written**.
+
+## 3. How they link
+
+Shared pieces: `research.resample` (the one H1/H4/D1 bar source, with `available_at` = when the candle was complete), `multi_tp_walk` (the production trade object), `xau_measured_cost_model`, and the study envelope (window, clock, run folder, manifest).
+
+```
+study envelope: --source corpus:<M15 parent>@start..end      (one window, clock inherited)
+   │
+   ├─ L0 BARS      M15 (window) → H1 → H4 → D1 → W1   via research.resample, on the corpus calendar
+   │                 each higher bar carries available_at
+   ├─ L1 FEATURES  FeaturePipeline per timeframe (calendar passed explicitly)      [bar_pipeline]
+   ├─ L2 ENGINE    BacktestRunner per timeframe, config clone per timeframe        [timeframe_ladder clones]
+   │                 events.jsonl per timeframe
+   ├─ L3 ENTRIES   engine events → entries → multi_tp_walk + cost model            [state_entry_walk, new contract id]
+   │                 fixed-RR oracle + candidate populations on the same bars      [bar_pipeline, candidate_comparison]
+   └─ L4 RECORD    one run folder, five timeframe sections + one cross-timeframe funnel
+```
+
+One run = one window = one run folder. Every layer reads the same five bar sets, so the four scripts' numbers become comparable on the same bytes.
+
+## 4. Gaps found (each verified in source; owner decisions in §7)
+
+| # | Gap | Evidence |
+|---|---|---|
+| G1 | **No W1 bar size in the engine's bar-size table.** `calendar_periods.BAR_MINUTES` has M1..M30 and the hour grid (H1, H4, D1). `W1` exists only as a calendar rule (`CALENDAR_RULES = ("W1", "MN1")`). The study envelope's `corpus_timeframes` is M1, M5, M15, M30, H1, H4, D1: no W1. | `src/features/calendar_periods.py:61-68`, `configs/research/study_envelope.json:5` |
+| G2 | **A 3-month window is too short for the engine on D1 and W1.** Active `backtest.warmup_candles` = 78. A 3-month window holds about 65 D1 bars and about 13 W1 bars, both under 78. (Counts are my arithmetic, not measured on the corpus.) | active config `backtest` section |
+| G3 | **No D1 or W1 config clone.** The ladder's `knob_specs` handles H1 and H4 only and raises for anything else; its docstring says "No D1 file". The H1 clone's parent timeframe is H4; the H4 clone's is D1. D1 would need a parent, and W1 has none. | `src/research/timeframe_ladder/config_clone.py:43-63` |
+| G4 | **Ladder is pinned to one sealed month**: path, n=2116, sha asserted, and it declares its own clock in-process. | `scripts/research/timeframe_ladder.py`, `research/timeframe_ladder/run.py` |
+| G5 | **Historical registries lack `backtest.timeframe`** (tracker P9). A clone sets it explicitly, so the clone route avoids G5 for the five timeframes. | tracker P9 |
+| G6 | **Zero trades on H1/H4** in the slice-2 run: no EXPANSION, RETEST or TRADE_OPENED in either events file. A linked run will show empty funnels until this is understood. Cause not re-checked here. | `docs/research/program12-slice2-zero-trade-trace.md` |
+| G7 | **`state_entry_walk` uses a fixed output folder** and a contract population tied to its original corpus. | script |
+
+## 5. Proposed shape
+
+1. **One new study, `timeframe_stack`** (workflow W4), on the study envelope. It takes `--source corpus:…@start..end`, builds the five bar sets, and runs L1 to L4 for every timeframe. A run that cannot produce all five fails closed with the missing timeframe named; there is no partial output mode and no flag to skip a timeframe.
+2. **Reuse, do not copy:** `research.resample`, the ladder's clone mechanism (extended to M15, D1, W1), `bar_pipeline` features and fixed-RR labels, the candidate-comparison populations, `state_entry` extraction and walk. The four existing scripts become thin entry points to the same code, or are retired in the registry once the new study covers them (owner choice, §7 Q4).
+3. **New measurement-contract id** for the entry walk (ruling 3). Draft only; sealing is the owner's step.
+4. **Run folder** `results/studies/timeframe_stack/<run_id>/`: `inputs/` (window and sidecar), `W1/ D1/ H4/ H1/ M15/` (bars, features, engine events, entries), `funnel.json` (one cross-timeframe funnel), `study_manifest.json` (corpus sha, active version, clone sha per timeframe).
+5. **Tests** synthetic only; time each class.
+
+## 6. Order of work (after confirmation)
+
+1. Resolve G1/G2/G3 (needs §7 Q1 to Q3).
+2. Extend the clone mechanism to M15, D1, W1; add W1 to the bar-size table if the owner agrees.
+3. Build the five-timeframe bar set on the envelope window.
+4. Wire L1 to L4 per timeframe; one real XAUUSD 3-month run.
+5. Re-register the entry walk under the new contract id; update the registry rows and tracker.
+
+## 7. Decisions needed from the owner
+
+| # | Decision | Why it matters | My recommendation |
+|---|---|---|---|
+| Q1 | **Engine on W1/D1 needs more bars than a 3-month window gives (G2).** Options: (a) allow a longer window for this one study; (b) keep 3 months and lower warmup for D1/W1 clones (a governed config change on a clone only); (c) accept D1/W1 runs that report "insufficient bars" and treat that as the finding. | Ruling "no partial studies" and ruling "3-month window" conflict here. | (b) with the clone carrying its own warmup, recorded in the manifest; (c) otherwise fails the no-partial rule. This is a real conflict: please decide. |
+| Q2 | **Add W1 to the bar-size table (CH-timeframe-ssot-v1) and to `corpus_timeframes`?** It is a governed table. | Engine on W1 is impossible without it (G1). | Yes, as its own reviewed change. |
+| Q3 | **Parent timeframe for each clone.** H1→H4 and H4→D1 exist. Proposed: M15→H1, D1→W1, W1→none (or W1 itself). | The engine's parent-CRT gate needs a parent. | Confirm the chain. |
+| Q4 | **Existing four scripts:** keep as thin entry points, or retire once `timeframe_stack` covers them? | Registry counts and `--check`. | Keep as entry points for now. |
+| Q5 | **New contract id** name and the sealing step. | Ruling 3. | I draft; you seal. |
+
+## 8. Not verified
+
+- W1 and D1 bar counts in §4 are arithmetic from a 3-month span, not measured on the corpus.
+- I read the four scripts and the entry points of the modules they call, not the modules in full.
+- G6's cause is not investigated.
+- The multi-timeframe number-validation design (2026-10-14) overlaps (W1 to M1 down to the RR layer); I have not reconciled the two. It is the likely owner of the M5/M1 extension.
