@@ -93,3 +93,14 @@ One run = one window = one run folder. Every layer reads the same five bar sets,
 - I read the four scripts and the entry points of the modules they call, not the modules in full.
 - G6's cause is not investigated.
 - The multi-timeframe number-validation design (2026-10-14) overlaps (W1 to M1 down to the RR layer); I have not reconciled the two. It is the likely owner of the M5/M1 extension.
+
+## 9. Owner decision on Q1 (2026-11-20): option (b), shorter warmup on the D1/W1 clones
+
+Recorded. The finding below was read in source before writing this section and **changes what (b) means**.
+
+- `backtest.warmup_candles` is not a free number. The canonical feature warmup is derived: `required_warmup_rows()` = `ma_periods[0] + (trend_strength_window - 1) + (zscore_window - 1)`, which is 20 + 9 + 49 = **78** on the active config (`src/features/feature_pipeline.py:295`).
+- `BacktestRunner` **refuses to start** when its configured warmup is shorter than that value (T-16, 2026-07-23), and `config_validator` rejects such a config (`src/config_layer/config_validator.py:378`).
+- So a clone cannot simply set a smaller `warmup_candles`. To honour (b) the D1/W1 clones must **also shrink the feature windows** (`ma_periods[0]`, `trend_strength_window`, `zscore_window`), so the derived warmup falls under the bars the window can supply (about 65 D1, about 13 W1; my arithmetic, not measured).
+- That is a meaning change for the feature slots on those timeframes. Standing ruling (schema 11/12): a slot name carries one common meaning. A D1 `ma_slope_z` with a 5-bar z-score is not the same measurement as an M15 one.
+
+**Needs your confirmation before any build (new Q6):** do the D1/W1 clones carry their own declared feature-window set (named per timeframe, recorded in the manifest, never reusing the M15 slot names for different windows), or should the D1/W1 engine runs use only features whose windows already fit? I recommend the first, as a per-timeframe feature configuration declared in the clone and registered as a new governed identity. Nothing is implemented; the W1 bar-size table change (Q2) is still open.
