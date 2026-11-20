@@ -123,9 +123,11 @@ def default_window_cfg(instrument: str):
 
 
 def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrument: Optional[str] = None,
-                               csv_flag: str = "--csv", instrument_flag: Optional[str] = "--instrument",
+                               csv_flag: Optional[str] = "--csv", instrument_flag: Optional[str] = "--instrument",
                                output_flag: Optional[str] = None, run_dir_flag: str = "--out",
-                               description: Optional[str] = None) -> int:
+                               description: Optional[str] = None, pin_spine: bool = False,
+                               instruments_flag: Optional[str] = None, output_name: Optional[str] = None,
+                               months_flag: Optional[str] = None, parent_flag: Optional[str] = None) -> int:
     """Put a script that builds its own BacktestRunner(s) on the study envelope.
 
     The envelope owns the data: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` is cut into one
@@ -134,6 +136,15 @@ def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrume
     `output_flag` redirects the script's output directory into the run folder; its files are
     recorded in the manifest. `run_dir_flag` renames the envelope's `--out` when the script has its
     own `--out`.
+
+    Scripts that read their data through `ProductionSpineSource` (no CSV flag) set `csv_flag=None`
+    and `pin_spine=True`: the window is pinned as that instrument's corpus for the whole call, and
+    the instrument goes to the script's `instruments_flag` (one source per run, no universe
+    fallback). `output_name` makes `output_flag` a FILE inside the run folder instead of a
+    directory; `months_flag` passes the source window's length in months (e.g. model_shadow_protocol
+    `--months`), so a script that took an observation window now takes the study's. `parent_flag`
+    passes the admitted parent corpus path to a script that gates its input itself (the L3
+    pre-flight only accepts files under data/, which a run-folder window is not).
     """
     import argparse
 
@@ -161,17 +172,32 @@ def run_legacy_backtest_script(spec, legacy_main, argv=None, *, default_instrume
     def body(run: StudyRun, data: StudyData, a) -> dict:
         instrument = (a.instrument or data.instrument).upper()
         window = backtest_window(run, data, default_window_cfg(instrument))
-        legacy_argv = list(rest) + [csv_flag, window["path"]]
+        legacy_argv = list(rest)
+        if csv_flag:
+            legacy_argv += [csv_flag, window["path"]]
         if instrument_flag:
             legacy_argv += [instrument_flag, instrument]
+        if instruments_flag:
+            legacy_argv += [instruments_flag, instrument]
+        if parent_flag and window.get("parent_path"):
+            legacy_argv += [parent_flag, window["parent_path"]]
         if output_flag:
             out_dir = run.dir / BACKTEST_DIR
             out_dir.mkdir(parents=True, exist_ok=True)
-            legacy_argv += [output_flag, str(out_dir)]
+            legacy_argv += [output_flag, str(out_dir / output_name) if output_name else str(out_dir)]
+        if months_flag:
+            win = data.identity["window"]
+            span_days = (datetime.fromisoformat(win["end"]) - datetime.fromisoformat(win["start"])).days + 1
+            legacy_argv += [months_flag, f"{span_days / 30.4375:.4f}"]
         print(f"[study] {spec.study_id}: window {window['first_utc']} .. {window['last_utc']} "
               f"({window['rows']} rows, {window['warmup_bars']} warmup) -> {window['path']}", flush=True)
         try:
-            rc = legacy_main(legacy_argv)
+            if pin_spine:
+                from research.adapters.spine_signal_source import pinned_spine_csv
+                with pinned_spine_csv({instrument: window["path"]}):
+                    rc = legacy_main(legacy_argv)
+            else:
+                rc = legacy_main(legacy_argv)
         except SystemExit as exc:                                   # a script's own sys.exit
             rc = exc.code if isinstance(exc.code, int) else (0 if exc.code in (None, 0) else 1)
             if rc != 0:

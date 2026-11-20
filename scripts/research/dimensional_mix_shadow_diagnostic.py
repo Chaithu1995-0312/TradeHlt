@@ -333,4 +333,16 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months; one instrument per
+    # run, e.g. XAUUSD or BNBUSDT) is cut into the run folder and pinned as that instrument's corpus for
+    # the legacy/corrected spine runs. The script's own --out is the report JSON, so the envelope's flag
+    # is --run-dir.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("dimensional_mix_shadow_diagnostic", workflow="W4",
+                     title="FM-030/031 dimensional-mix shadow diagnostic (corrected vs legacy basis)")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, csv_flag=None, instrument_flag=None, pin_spine=True,
+                                                instruments_flag="--instruments", output_flag="--out",
+                                                output_name="dimensional_mix_shadow_diagnostic.json",
+                                                run_dir_flag="--run-dir"))

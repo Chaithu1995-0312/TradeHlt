@@ -41,13 +41,15 @@ adapter only supplies the spine's ENTRY geometry (entry, SL, TP, direction).
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import csv
 import json
 import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Mapping, Optional, Protocol, runtime_checkable
 
 from config_layer.strict_config import (
     ConfigKeyMissingError,
@@ -98,6 +100,24 @@ def _normalize_direction(raw: str) -> str | None:
     return None
 
 
+_CSV_PINS: "contextvars.ContextVar[Optional[Mapping[str, str]]]" = contextvars.ContextVar("spine_csv_pins", default=None)
+
+
+@contextlib.contextmanager
+def pinned_spine_csv(pins: Mapping[str, str]):
+    """Pin the corpus file each instrument's spine run reads, for the duration of the block.
+
+    Study-envelope use: the envelope cuts one dated window of an admitted corpus; inside this block
+    `ProductionSpineSource` reads that window instead of resolving `universe.data_dir/pattern`. The
+    pin FAILS CLOSED: asking for an instrument that is not pinned raises (a run has one source per
+    instrument), it never falls back to the universe glob. Outside the block nothing changes."""
+    token = _CSV_PINS.set(dict(pins))
+    try:
+        yield
+    finally:
+        _CSV_PINS.reset(token)
+
+
 class ProductionSpineSource:
     """Runs the real BacktestRunner per instrument and caches its entries.
 
@@ -139,6 +159,13 @@ class ProductionSpineSource:
         ))
 
     def _resolve_csv(self, instrument: str) -> str:
+        pins = _CSV_PINS.get()
+        if pins is not None:                       # envelope run: the pinned window or nothing
+            if instrument not in pins:
+                raise KeyError(
+                    f"ProductionSpineSource: no pinned window for {instrument!r}; this run's source covers "
+                    f"{sorted(pins)}. A study run has one source per instrument (no universe fallback).")
+            return str(pins[instrument])
         uni = require_all(
             require_section(self._cfg(), "universe", consumer=_CONSUMER),
             ["data_dir", "pattern"],
@@ -173,6 +200,8 @@ class ProductionSpineSource:
         spine_block = self._spine_block()
         csv_path = self._resolve_csv(instrument)
         out_dir = self._out_root / f"{instrument}__{_safe_name(version)}"
+        if _CSV_PINS.get() is not None:            # a window run must never overwrite a full-corpus entry cache
+            out_dir = self._out_root / f"{instrument}__{_safe_name(version)}__{_safe_name(Path(csv_path).stem)}"
         out_dir.mkdir(parents=True, exist_ok=True)
 
         # Measure the REQUESTED registry version without touching the governance pointer

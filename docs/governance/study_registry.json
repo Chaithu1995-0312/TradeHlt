@@ -21,8 +21,8 @@
   "W1": 57,
   "W10": 53,
   "W2": 27,
-  "W3": 16,
-  "W4": 64,
+  "W3": 17,
+  "W4": 63,
   "W5": 58,
   "W6": 22,
   "W7": 6,
@@ -437,15 +437,21 @@
    "workflow": "W4",
    "family": "bitnet_shadow",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
    "research_packages": [
-    "adapters"
+    "adapters",
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 184,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 193,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": true,
@@ -1171,6 +1177,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -1573,15 +1580,21 @@
    "workflow": "W4",
    "family": "dimensional_mix",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
    "research_packages": [
-    "adapters"
+    "adapters",
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 337,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 349,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": false,
@@ -1782,6 +1795,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -1916,15 +1930,21 @@
    "family": "gate_measurement",
    "stages": [
     "BACKTEST",
+    "COST",
+    "LOAD",
     "SCORING"
    ],
    "research_packages": [
-    "adapters"
+    "adapters",
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 218,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 238,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": false,
@@ -2800,21 +2820,26 @@
   {
    "path": "scripts/research/model_shadow_protocol.py",
    "scr_id": "SCR-282",
-   "workflow": "W4",
+   "workflow": "W3",
    "family": "goal_alignment",
    "stages": [
     "BACKTEST",
     "CONTRACT",
+    "COST",
     "LOAD"
    ],
    "research_packages": [
     "adapters",
-    "goal_alignment"
+    "goal_alignment",
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 216,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 228,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": true,
@@ -2824,7 +2849,7 @@
    "status": "ACTIVE",
    "workflow_override": null,
    "notes": "",
-   "effective_workflow": "W4"
+   "effective_workflow": "W3"
   },
   {
    "path": "scripts/research/momentum_continuation_bnbusdt.py",
@@ -4385,7 +4410,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "LEGACY",
-   "lines": 1041,
+   "lines": 1042,
    "data_loading": [
     "corpus_store"
    ],
@@ -5541,6 +5566,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "episode_agreement",
     "episode_propositions",
     "provenance",
@@ -5548,7 +5574,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 962,
+   "lines": 969,
    "data_loading": [
     "study_envelope",
     "read_csv"
@@ -6755,6 +6781,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -6916,6 +6943,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -6925,7 +6953,7 @@
     "xauusd_excel_feature_state_trace.py"
    ],
    "envelope": "ENVELOPE",
-   "lines": 1207,
+   "lines": 1217,
    "data_loading": [
     "corpus_store",
     "study_envelope"
@@ -6954,6 +6982,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -6961,7 +6990,8 @@
    "envelope": "ENVELOPE",
    "lines": 134,
    "data_loading": [
-    "study_envelope"
+    "study_envelope",
+    "phase1_candidate"
    ],
    "engine": [],
    "uses_ast": false,
@@ -7028,13 +7058,21 @@
    "workflow": "W4",
    "family": "crt_guard",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "adapters",
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 403,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 416,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -7089,7 +7127,7 @@
    "research_packages": [],
    "sibling_scripts": [],
    "envelope": "LEGACY",
-   "lines": 426,
+   "lines": 427,
    "data_loading": [],
    "engine": [
     "BacktestRunner"
@@ -7164,6 +7202,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -7220,6 +7259,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -7298,6 +7338,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -7381,6 +7422,7 @@
     "SCORING"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -7519,12 +7561,13 @@
     "SCORING"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 343,
+   "lines": 346,
    "data_loading": [
     "corpus_store",
     "study_envelope"
@@ -7689,7 +7732,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "LEGACY",
-   "lines": 1073,
+   "lines": 1074,
    "data_loading": [
     "corpus_store"
    ],
@@ -8319,13 +8362,21 @@
    "workflow": "W4",
    "family": "model_evidence",
    "stages": [
-    "BACKTEST"
+    "BACKTEST",
+    "COST",
+    "LOAD"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "adapters",
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 157,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 169,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
     "BacktestRunner"
    ],
@@ -8455,6 +8506,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8489,6 +8541,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8523,6 +8576,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8580,6 +8634,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8614,6 +8669,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8648,6 +8704,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8682,6 +8739,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -8763,6 +8821,7 @@
     "STATS"
    ],
    "research_packages": [
+    "adapters",
     "mc_kit",
     "probes",
     "provenance",
@@ -8946,6 +9005,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -9413,6 +9473,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -9423,7 +9484,7 @@
     "xauusd_excel_feature_state_trace.py"
    ],
    "envelope": "ENVELOPE",
-   "lines": 376,
+   "lines": 383,
    "data_loading": [
     "study_envelope",
     "read_csv"
@@ -9725,6 +9786,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -9732,7 +9794,7 @@
     "xauusd_excel_feature_state_trace.py"
    ],
    "envelope": "ENVELOPE",
-   "lines": 575,
+   "lines": 576,
    "data_loading": [
     "study_envelope"
    ],
@@ -9780,6 +9842,7 @@
     "LOAD"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -9846,6 +9909,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -9880,6 +9944,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -10073,6 +10138,7 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
@@ -10080,7 +10146,7 @@
     "xauusd_excel_feature_state_trace.py"
    ],
    "envelope": "ENVELOPE",
-   "lines": 415,
+   "lines": 416,
    "data_loading": [
     "corpus_store",
     "study_envelope"
@@ -10326,15 +10392,16 @@
     "STATE"
    ],
    "research_packages": [
+    "adapters",
     "provenance",
     "study"
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 1306,
+   "lines": 1318,
    "data_loading": [
-    "study_envelope",
-    "read_csv"
+    "corpus_store",
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": true,

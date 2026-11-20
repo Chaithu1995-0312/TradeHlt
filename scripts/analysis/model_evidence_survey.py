@@ -29,13 +29,17 @@ sys.path.insert(0, str(_ROOT / "src"))
 from features.model_evidence import ModelEvidenceBuilder  # noqa: E402
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--csv", required=True)
     ap.add_argument("--instrument", default=None,
                     help="defaults to the CSV stem's leading symbol (e.g. XAUUSD from XAUUSD_M15)")
     ap.add_argument("--out", default=None, help="optional JSON dump of the survey")
-    args = ap.parse_args()
+    ap.add_argument("--preflight-path", default=None,
+                    help="corpus the L3 dataset pre-flight gates (default: --csv). The study envelope passes the "
+                         "admitted PARENT corpus: the pre-flight only accepts files under data/, and the window "
+                         "it cuts (--csv) is a verbatim slice of that parent.")
+    args = ap.parse_args(argv)
 
     csv_path = Path(args.csv)
     instr = args.instrument or csv_path.stem.split("_")[0].upper()
@@ -50,7 +54,7 @@ def main() -> int:
     cfg = BacktestConfig.from_prod_config(crt_config=crt_cfg, instrument=instr, pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(instr, 0.0001), scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
     cfg.instrument = instr
     cfg.pip_size = MultiInstrumentRunner.INSTRUMENT_PIP.get(cfg.instrument, 0.0001)
-    if not _preflight_dataset(str(csv_path), cfg.instrument, bt_log):
+    if not _preflight_dataset(str(args.preflight_path or csv_path), cfg.instrument, bt_log):
         print("dataset rejected by L3 pre-flight — aborting survey", file=sys.stderr)
         return 1
 
@@ -153,4 +157,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months; XAUUSD or any
+    # admitted instrument) is cut into the run folder and main() runs on that window through --csv.
+    # The script's own --out is the survey JSON, so the envelope's run-folder flag is --run-dir.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("model_evidence_survey", workflow="W4", title="Model-evidence survey over a BacktestRunner pass")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, output_flag="--out", output_name="model_evidence_survey.json",
+                                                run_dir_flag="--run-dir", parent_flag="--preflight-path"))

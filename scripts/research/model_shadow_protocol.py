@@ -212,4 +212,16 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months; one instrument per
+    # run, e.g. XAUUSD or BNBUSDT) is cut into the run folder and pinned as that instrument's corpus for
+    # the OFF/ON spine runs. `--months` is the source window's length (no guessed observation window);
+    # `--label`, `--off-config` and `--on-config` still come from the command line. The script's own
+    # --out is the report JSON, so the envelope's flag is --run-dir.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("model_shadow_protocol", workflow="W4", title="Generalized model-slot shadow A/B (off-config vs on-config)")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, csv_flag=None, instrument_flag=None, pin_spine=True,
+                                                instruments_flag="--instruments", output_flag="--out",
+                                                output_name="model_shadow_protocol.json", months_flag="--months",
+                                                run_dir_flag="--run-dir"))

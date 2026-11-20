@@ -59,7 +59,7 @@ log = logging.getLogger("research.gate_measurement_m_gate_01")
 logging.basicConfig(level=logging.WARNING)
 
 
-def _run_arm(instrument: str, *, env_override: str | None, arm_name: str) -> dict:
+def _run_arm(instrument: str, *, env_override: str | None, arm_name: str, out_dir: Path = OUT_DIR) -> dict:
     """Run one arm for one instrument via ProductionSpineSource; return a result dict.
 
     env_override: "0" to force gate OFF, None to leave BACKTEST_ENGINE_GATE unset (config governs).
@@ -86,7 +86,7 @@ def _run_arm(instrument: str, *, env_override: str | None, arm_name: str) -> dic
     try:
         src = ProductionSpineSource(
             config_path=SPINE_CONFIG,
-            out_root=str(OUT_DIR / arm_name),
+            out_root=str(out_dir / arm_name),
         )
         entries = src.entries(instrument)
     finally:
@@ -121,15 +121,26 @@ def _run_arm(instrument: str, *, env_override: str | None, arm_name: str) -> dic
     }
 
 
-def main() -> int:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def main(argv=None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--instruments", nargs="+", default=INSTRUMENTS)
+    ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument("--reconcile-f037", action="store_true",
+                    help="compare the trade counts with F-037's recorded full-corpus figures; only meaningful on "
+                         "the full corpus, so a study-envelope window run never passes it")
+    args = ap.parse_args(argv)
+    instruments = list(args.instruments)
+    out_dir = args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
     per_instrument: dict[str, dict] = {}
     hard_stops: list[str] = []
 
-    for instrument in INSTRUMENTS:
+    for instrument in instruments:
         log.warning("=== %s ===", instrument)
-        off = _run_arm(instrument, env_override="0", arm_name="off")
-        on = _run_arm(instrument, env_override=None, arm_name="on")
+        off = _run_arm(instrument, env_override="0", arm_name="off", out_dir=out_dir)
+        on = _run_arm(instrument, env_override=None, arm_name="on", out_dir=out_dir)
 
         # --- non-vacuity guard: hard stop, do not silently trust a zero-call ON arm ---
         if on["engine_runner_run_call_count"] == 0:
@@ -151,7 +162,7 @@ def main() -> int:
             "added_by_gate_indices": sorted(on_idx - off_idx),  # should be empty if veto-only
         }
 
-        if instrument in F037_RECORDED_GATE_ON:
+        if args.reconcile_f037 and instrument in F037_RECORDED_GATE_ON:
             expected_on = F037_RECORDED_GATE_ON[instrument]
             expected_off = F037_RECORDED_GATE_OFF[instrument]
             entry["f037_reconciliation"] = {
@@ -179,13 +190,13 @@ def main() -> int:
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "spine_config": SPINE_CONFIG,
         "prod_version_measured": "v2_multi_2026_04",
-        "instruments": INSTRUMENTS,
+        "instruments": instruments,
         "non_vacuity_guard_passed": not hard_stops,
         "non_vacuity_guard_failures": hard_stops,
         "per_instrument": per_instrument,
     }
 
-    out_path = OUT_DIR / "summary.json"
+    out_path = out_dir / "summary.json"
     out_path.write_text(json.dumps(summary, indent=2, sort_keys=False), encoding="utf-8")
     log.warning("wrote %s", out_path)
 
@@ -214,4 +225,13 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months; one instrument per
+    # run, e.g. XAUUSD or BNBUSDT) is cut into the run folder and pinned as that instrument's corpus for
+    # the gate-OFF and gate-ON spine runs. The F-037 reconciliation compares with full-corpus counts, so it
+    # is not run on a window.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("gate_measurement_m_gate_01", workflow="W4", title="M-GATE-01 fusion-gate identity-gap measurement")
+    sys.exit(run_legacy_backtest_script(SPEC, main, csv_flag=None, instrument_flag=None, pin_spine=True,
+                                        instruments_flag="--instruments", output_flag="--out-dir"))

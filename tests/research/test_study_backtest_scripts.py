@@ -47,6 +47,13 @@ SCRIPTS = [
     ("scripts/analysis/crt_fail_reason_diagnostic.py", "crt_fail_reason_diagnostic"),
     ("scripts/research/xauusd_episode_semantic_reconstruction.py", "xauusd_episode_semantic_reconstruction"),
     ("scripts/analysis/feature_math_decision_flip_probe.py", "feature_math_decision_flip_probe"),
+    # Wave 3b: multi-instrument scripts, one source (one instrument) per run
+    ("scripts/analysis/model_evidence_survey.py", "model_evidence_survey"),
+    ("scripts/analysis/crt_guard_ablation_run.py", "crt_guard_ablation_run"),
+    ("scripts/research/bitnet_shadow_diagnostic.py", "bitnet_shadow_diagnostic"),
+    ("scripts/research/dimensional_mix_shadow_diagnostic.py", "dimensional_mix_shadow_diagnostic"),
+    ("scripts/research/gate_measurement_m_gate_01.py", "gate_measurement_m_gate_01"),
+    ("scripts/research/model_shadow_protocol.py", "model_shadow_protocol"),
 ]
 
 
@@ -72,7 +79,11 @@ def test_command_line_reaches_envelope_and_refuses_synthetic(rel, study_id, tmp_
     run_dir_flag = {"f048_decision_probe.py": "--run-dir",
                     "phase1_resolver_replay_evidence.py": "--study-dir",
                     "trade_intent_ownership_shadow.py": "--run-dir",
-                    "xauusd_episode_semantic_reconstruction.py": "--run-dir"}.get(Path(rel).name, "--out")
+                    "xauusd_episode_semantic_reconstruction.py": "--run-dir",
+                    "model_evidence_survey.py": "--run-dir",
+                    "bitnet_shadow_diagnostic.py": "--run-dir",
+                    "dimensional_mix_shadow_diagnostic.py": "--run-dir",
+                    "model_shadow_protocol.py": "--run-dir"}.get(Path(rel).name, "--out")
     argv = ["--source", "synthetic:seed=1,bars=10", "--run-id", "t", run_dir_flag, str(tmp_path / "run")]
     if rel.endswith("equation_validation.py"):
         argv = ["run", *argv]

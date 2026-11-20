@@ -156,7 +156,13 @@ def run_arm(
 ) -> dict:
     os.environ["BACKTEST_ENGINE_GATE"] = "0"
     base = load_prod_config_from_registry("v2_multi_2026_04", instrument)
-    crt_cfg = replace(base, **overrides) if overrides else base
+    if overrides:
+        # An ablation arm is a deliberate A/B override of the production CRTConfig: `replace` drops the F-057
+        # provenance stamp, so the arm is marked EXPLICIT (the sanctioned stamp for an injected config).
+        from config_layer.crt_config_provenance import mark_explicit
+        crt_cfg = mark_explicit(replace(base, **overrides), instrument=instrument, note=f"guard ablation arm {arm_id}")
+    else:
+        crt_cfg = base
     bt_cfg = BacktestConfig.from_prod_config(crt_config=crt_cfg, instrument=instrument, pip_size=0.0001, scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
     bt_cfg.instrument = instrument
 
@@ -221,7 +227,7 @@ def run_arm(
     return rec
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--csv", type=Path, required=True)
     ap.add_argument("--instrument", required=True)
@@ -232,7 +238,7 @@ def main() -> int:
         default="",
         help="human note: trend/range/instrument characterization",
     )
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     csv = args.csv if args.csv.is_absolute() else ROOT / args.csv
     out_dir = args.out_dir if args.out_dir.is_absolute() else ROOT / args.out_dir
@@ -399,4 +405,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months; XAUUSD or any
+    # admitted instrument) is cut into the run folder and main() runs every ablation arm on that
+    # window through --csv. `--label` (and `--regime-note`) still come from the command line.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("crt_guard_ablation_run", workflow="W4", title="Parameterized CRT guard ablation on a window")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, output_flag="--out-dir"))

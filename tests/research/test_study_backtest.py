@@ -123,6 +123,52 @@ class TestLegacyBacktestScriptAdapter:
             run_legacy_backtest_script(SPEC, lambda argv: 0, ["--instrument", "XAUUSD"])
 
 
+class TestSpinePin:
+    """ProductionSpineSource reads the envelope's window while pinned, and fails closed otherwise."""
+
+    def test_pinned_window_is_used_and_other_instruments_fail_closed(self):
+        from research.adapters.spine_signal_source import ProductionSpineSource, pinned_spine_csv
+
+        src = ProductionSpineSource(config_path="not-read-while-pinned.json")
+        with pinned_spine_csv({"XAUUSD": "window.csv"}):
+            assert src._resolve_csv("XAUUSD") == "window.csv"
+            with pytest.raises(KeyError, match="no pinned window for 'BNBUSDT'"):
+                src._resolve_csv("BNBUSDT")
+
+    def test_pin_ends_with_the_block(self):
+        from research.adapters.spine_signal_source import ProductionSpineSource, pinned_spine_csv
+
+        src = ProductionSpineSource(config_path="not-read-while-pinned.json")
+        with pinned_spine_csv({"XAUUSD": "window.csv"}):
+            pass
+        with pytest.raises(FileNotFoundError):          # back to the config's universe resolution
+            src._resolve_csv("XAUUSD")
+
+    def test_adapter_pins_the_window_and_passes_instruments_and_output_file(self, tmp_path):
+        from research.adapters.spine_signal_source import ProductionSpineSource
+        from research.study.backtest import run_legacy_backtest_script
+
+        seen = {}
+
+        def legacy(argv):
+            seen["argv"] = list(argv)
+            seen["csv"] = ProductionSpineSource(config_path="x.json")._resolve_csv("XAUUSD")
+            Path(argv[argv.index("--out") + 1]).write_text("{}", encoding="utf-8")
+            return 0
+
+        argv = ["--source", "synthetic:seed=3,bars=120", "--run-dir", str(tmp_path / "run"), "--instrument", "XAUUSD",
+                "--label", "x"]
+        assert run_legacy_backtest_script(SPEC, legacy, argv, csv_flag=None, instrument_flag=None, pin_spine=True,
+                                          instruments_flag="--instruments", output_flag="--out",
+                                          output_name="report.json", run_dir_flag="--run-dir") == 0
+        a = seen["argv"]
+        assert a[:2] == ["--label", "x"] and a[a.index("--instruments") + 1] == "XAUUSD"
+        assert "--csv" not in a and Path(a[a.index("--out") + 1]) == tmp_path / "run" / "backtest" / "report.json"
+        assert Path(seen["csv"]).parent == tmp_path / "run" / "inputs"
+        man = json.loads((tmp_path / "run" / MANIFEST_NAME).read_text(encoding="utf-8"))
+        assert any(x["path"] == "backtest/report.json" and x["sha256"] for x in man["artifacts"])
+
+
 @pytest.mark.slow
 class TestRunBacktestOnSynthetic:
     def test_runner_completes_and_manifest_records_config(self, tmp_path):
