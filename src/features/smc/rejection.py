@@ -21,12 +21,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional, Sequence
 
 from features import candle_math as _cm
-from features.smc._geometry import Zone, signed_atr_distance
+from features.smc._geometry import Zone, memo_last_window, signed_atr_distance
 
 if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
 
 
+@memo_last_window("index", "open", "high", "low", "close")
 def find_live_rejection_blocks(
     window: "Sequence[Candle]", k: int,
 ) -> tuple[Optional[Zone], Optional[Zone]]:

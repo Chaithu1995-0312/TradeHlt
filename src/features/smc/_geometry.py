@@ -14,6 +14,7 @@ use (F-029/F-051 discussions) — a production feature must use the causal form.
 
 from __future__ import annotations
 
+import functools as _functools
 import math
 from dataclasses import dataclass
 from operator import attrgetter as _attrgetter
@@ -263,6 +264,42 @@ def collect_causal_swings(window: "Sequence[Candle]", k: int, kind: str, max_cou
     attr = "high" if is_high else "low"
     return [SwingPoint(index=bars[j].index, price=getattr(bars[j], attr), kind=attr)
             for j in _tail_scan(bars, k, is_high, max_count)]
+
+
+def memo_last_window(*fields: str):
+    """Remember the last call of a PURE window finder. `compute_smc_features` asks several finders
+    about the same window several times per bar; the answer depends only on the candle fields the
+    finder reads, so those fields (and the other arguments) are the key: an equal key returns the
+    stored result, anything else recomputes. Keyed on content, never identity, so a changed candle
+    can't return a stale result. Results are immutable (frozen Zone/SwingPoint, tuples, None). If a
+    candle lacks a field the call runs uncached, exactly as before."""
+    getter = _attrgetter(*fields)
+
+    def _wrap(fn):
+        slot = [None]
+
+        @_functools.wraps(fn)
+        def wrapper(window, *args, **kwargs):
+            if not isinstance(window, (list, tuple)):   # a one-shot iterable must reach fn untouched
+                return fn(window, *args, **kwargs)
+            try:
+                key = (
+                    tuple(map(getter, window)),
+                    tuple(tuple(a) if isinstance(a, list) else a for a in args),
+                    tuple(sorted(kwargs.items())),
+                )
+            except (AttributeError, TypeError):
+                return fn(window, *args, **kwargs)
+            hit = slot[0]
+            if hit is not None and hit[0] == key:
+                return hit[1]
+            result = fn(window, *args, **kwargs)
+            slot[0] = (key, result)
+            return result
+
+        return wrapper
+
+    return _wrap
 
 
 def signed_atr_distance(close: float, zone_edge: float, atr: float, *, favorable_sign: int) -> float:

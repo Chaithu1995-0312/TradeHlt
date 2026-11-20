@@ -15,13 +15,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Sequence
 
-from features.smc._geometry import Zone, is_mitigated, signed_atr_distance
+from features.smc._geometry import Zone, is_mitigated, memo_last_window, signed_atr_distance
 from features.smc.order_block import _find_break_events, _origin_candle
 
 if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
 
 
+@memo_last_window("index", "open", "high", "low", "close")
 def find_active_breaker(
     window: "Sequence[Candle]", k: int,
     break_events: Optional[list[tuple[int, bool]]] = None,

@@ -27,7 +27,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional, Sequence
 
 from features.smc._geometry import (
-    Zone, collect_causal_swings, detect_causal_swings, is_mitigated, signed_atr_distance,
+    Zone, collect_causal_swings, detect_causal_swings, is_mitigated, memo_last_window, signed_atr_distance,
 )
 from features.smc.order_block import _find_break_events
 
@@ -70,6 +70,7 @@ def _failure_swing_zone(bars: "Sequence[Candle]", break_pos: int, bullish: bool,
     return None
 
 
+@memo_last_window("index", "open", "high", "low", "close")
 def find_active_mitigation_block(
     window: "Sequence[Candle]", k: int,
     break_events: Optional[list[tuple[int, bool]]] = None,

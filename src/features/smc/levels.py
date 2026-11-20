@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Sequence
 
-from features.smc._geometry import SwingPoint, collect_causal_swings, signed_atr_distance
+from features.smc._geometry import SwingPoint, collect_causal_swings, memo_last_window, signed_atr_distance
 
 if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
@@ -52,6 +52,7 @@ def _nearest_equal_cluster(
     return None
 
 
+@memo_last_window("index", "high", "low")
 def find_equal_clusters(
     window: "Sequence[Candle]", k: int, atr: float, *, tolerance_atr: float = 0.1, max_swings: int = 8,
 ) -> tuple[Optional[SwingPoint], Optional[SwingPoint]]:

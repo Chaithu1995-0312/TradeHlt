@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Sequence
 
-from features.smc._geometry import Zone, is_mitigated, signed_atr_distance
+from features.smc._geometry import Zone, is_mitigated, memo_last_window, signed_atr_distance
 
 if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
@@ -37,6 +37,7 @@ def _find_fvg_events(bars: "Sequence[Candle]") -> list[Zone]:
     return zones
 
 
+@memo_last_window("index", "high", "low")
 def find_active_fvg(window: "Sequence[Candle]") -> Optional[Zone]:
     """The most recent UNFILLED FVG as of `window[-1]`. Pure; only inspects `window`."""
     bars = list(window)
