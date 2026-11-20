@@ -1296,4 +1296,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into the
+    # run folder and this script's own main() runs on that window through --csv.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("xauusd_excel_feature_state_trace", workflow="W4", title="Bar-by-bar OHLC to feature to CRT state trace")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, default_instrument="XAUUSD", output_flag="--output-dir"))

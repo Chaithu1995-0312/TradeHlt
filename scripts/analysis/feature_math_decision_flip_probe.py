@@ -143,8 +143,8 @@ def _decile(score, sorted_scores):
     return min(9, int(10 * rank / len(sorted_scores)))  # 0..9
 
 
-def run_probe(symbol: str, limit: int) -> dict:
-    csv = _ROOT / "data" / f"{symbol}_M15.csv"
+def run_probe(symbol: str, limit: int, csv: "Path | None" = None) -> dict:
+    csv = Path(csv) if csv is not None else _ROOT / "data" / f"{symbol}_M15.csv"
     if not csv.exists():
         raise FileNotFoundError(csv)
     from data_ingestion.corpus_store import load as _corpus_load  # CH-corpus-ssot: the corpus SSOT
@@ -308,14 +308,16 @@ def _to_md(r: dict) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Gate-2 Step 7c decision-flip probe (read-only).")
     ap.add_argument("--symbol", default="BNBUSDT")
     ap.add_argument("--limit", type=int, default=0, help="max raw candles (0 = all)")
-    args = ap.parse_args()
+    ap.add_argument("--csv", type=Path, default=None, help="corpus CSV (default data/<symbol>_M15.csv)")
+    ap.add_argument("--output-dir", type=Path, default=_ROOT / "reports")
+    args = ap.parse_args(argv)
 
-    rep = run_probe(args.symbol, args.limit)
-    out = _ROOT / "reports"
+    rep = run_probe(args.symbol, args.limit, args.csv)
+    out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
     (out / "feature-math-decision-flip-probe.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     (out / "feature-math-decision-flip-probe.md").write_text(_to_md(rep), encoding="utf-8")
@@ -330,4 +332,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into the
+    # run folder and main() runs on that window through --csv (the instrument goes to --symbol); the
+    # report is written into the run folder, not reports/.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("feature_math_decision_flip_probe", workflow="W4", title="Feature-math decision-flip probe (read-only)")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, instrument_flag="--symbol", output_flag="--output-dir"))

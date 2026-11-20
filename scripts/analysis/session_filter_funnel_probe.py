@@ -565,4 +565,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into the
+    # run folder and this script's own main() runs on that window through --csv.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("session_filter_funnel_probe", workflow="W4", title="Session-filter gate funnel with counterfactual arms")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, output_flag="--output-dir"))

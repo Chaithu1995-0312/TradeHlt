@@ -38,6 +38,15 @@ SCRIPTS = [
     ("scripts/analysis/p3c_zone_relax_diag.py", "p3c_zone_relax_diag"),
     ("scripts/analysis/p3c1_build_trade_audit.py", "p3c1_build_trade_audit"),
     ("scripts/analysis/p4_execution_intent_attribution.py", "p4_execution_intent_attribution"),
+    # Wave 3: frame-based CRT replay scripts (the script's own logic runs on the window CSV)
+    ("scripts/analysis/crt_episode_number_trace.py", "crt_episode_number_trace"),
+    ("scripts/analysis/session_filter_funnel_probe.py", "session_filter_funnel_probe"),
+    ("scripts/analysis/xauusd_excel_feature_state_trace.py", "xauusd_excel_feature_state_trace"),
+    ("scripts/analysis/run_crt_trace_workflow.py", "run_crt_trace_workflow"),
+    ("scripts/analysis/trade_intent_ownership_shadow.py", "trade_intent_ownership_shadow"),
+    ("scripts/analysis/crt_fail_reason_diagnostic.py", "crt_fail_reason_diagnostic"),
+    ("scripts/research/xauusd_episode_semantic_reconstruction.py", "xauusd_episode_semantic_reconstruction"),
+    ("scripts/analysis/feature_math_decision_flip_probe.py", "feature_math_decision_flip_probe"),
 ]
 
 
@@ -61,7 +70,9 @@ def test_declares_a_w4_study_spec(rel, study_id):
 def test_command_line_reaches_envelope_and_refuses_synthetic(rel, study_id, tmp_path):
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}
     run_dir_flag = {"f048_decision_probe.py": "--run-dir",
-                    "phase1_resolver_replay_evidence.py": "--study-dir"}.get(Path(rel).name, "--out")
+                    "phase1_resolver_replay_evidence.py": "--study-dir",
+                    "trade_intent_ownership_shadow.py": "--run-dir",
+                    "xauusd_episode_semantic_reconstruction.py": "--run-dir"}.get(Path(rel).name, "--out")
     argv = ["--source", "synthetic:seed=1,bars=10", "--run-id", "t", run_dir_flag, str(tmp_path / "run")]
     if rel.endswith("equation_validation.py"):
         argv = ["run", *argv]

@@ -395,4 +395,20 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into the
+    # run folder and this script runs on that window through --csv. Its own --out is a FILE, so the
+    # envelope's run-folder flag is --run-dir and the artifact is written inside the run folder
+    # instead of overwriting docs/governance/trade_intent_ownership_shadow.LATEST.json.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("trade_intent_ownership_shadow", workflow="W4", title="Trade-intent ownership shadow (planner intent arms)")
+
+    def _on_window(argv):
+        argv = list(argv)
+        i = argv.index("--out")
+        argv[i + 1] = str(Path(argv[i + 1]) / "trade_intent_ownership_shadow.json")
+        return main(argv)
+
+    raise SystemExit(run_legacy_backtest_script(SPEC, _on_window, default_instrument=INSTRUMENT, instrument_flag=None,
+                                                output_flag="--out", run_dir_flag="--run-dir"))

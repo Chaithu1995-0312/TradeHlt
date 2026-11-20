@@ -366,4 +366,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into the
+    # run folder and this driver runs its three stages on that window through --corpus.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("run_crt_trace_workflow", workflow="W4", title="CRT trace workflow: survey, locate, prove")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, csv_flag="--corpus", output_flag="--output-dir"))

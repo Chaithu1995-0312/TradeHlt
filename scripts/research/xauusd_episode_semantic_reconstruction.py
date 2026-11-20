@@ -667,7 +667,7 @@ def _compose_narrative(out: dict) -> dict[str, str]:
     }
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--csv", type=Path, default=ROOT / "data" / "mt5" / "XAUUSD_M15.csv")
     ap.add_argument(
@@ -675,7 +675,7 @@ def main() -> int:
         type=Path,
         default=ROOT / "results" / "research" / "xauusd_episode_semantic_reconstruction",
     )
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
     print("Loading corpus…", args.csv)
@@ -949,4 +949,13 @@ def _render_md(payload: dict) -> str:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Study envelope: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months) is cut into the
+    # run folder and main() runs on that window through --csv. The script's own --out is its output
+    # directory, so the envelope's run-folder flag is --run-dir.
+    from research.study import StudySpec
+    from research.study.backtest import run_legacy_backtest_script
+
+    SPEC = StudySpec("xauusd_episode_semantic_reconstruction", workflow="W4",
+                     title="XAUUSD episode semantic reconstruction (CRT runtime vs semantic layers)")
+    raise SystemExit(run_legacy_backtest_script(SPEC, main, default_instrument="XAUUSD", instrument_flag=None,
+                                                output_flag="--out", run_dir_flag="--run-dir"))

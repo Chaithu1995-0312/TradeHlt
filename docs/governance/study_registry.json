@@ -2625,9 +2625,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Joins the corpus to a frozen engine timeline (results/run_20260724_104845_XAUUSD events.jsonl and summary); a window breaks the bar-index join. One-off, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -4395,9 +4395,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Frozen pre-registered protocol on the full pinned corpus (sha256 recorded, protocol constants fixed before outcomes); a 3-month window would change the pre-registration. One-off, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -4427,9 +4427,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Frozen H-018 protocol reproducing H-017 frozen evidence on the full corpus (E0 reproduction tolerance fixed at run authorization); a 3-month window cannot reproduce it. One-off, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -5537,17 +5537,20 @@
     "BACKTEST",
     "COST",
     "FEATURES",
+    "LOAD",
     "STATE"
    ],
    "research_packages": [
     "episode_agreement",
     "episode_propositions",
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 953,
+   "envelope": "ENVELOPE",
+   "lines": 962,
    "data_loading": [
+    "study_envelope",
     "read_csv"
    ],
    "engine": [],
@@ -6913,17 +6916,19 @@
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [
     "feature_trace_report.py",
     "session_filter_funnel_probe.py",
     "xauusd_excel_feature_state_trace.py"
    ],
-   "envelope": "LEGACY",
-   "lines": 1201,
+   "envelope": "ENVELOPE",
+   "lines": 1207,
    "data_loading": [
-    "corpus_store"
+    "corpus_store",
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -6943,14 +6948,21 @@
    "family": "crt_fail",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
+    "LOAD",
     "STATE"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 116,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 134,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": false,
@@ -7500,16 +7512,22 @@
    "workflow": "W4",
    "family": "feature_math",
    "stages": [
+    "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "SCORING"
    ],
-   "research_packages": [],
+   "research_packages": [
+    "provenance",
+    "study"
+   ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 334,
+   "envelope": "ENVELOPE",
+   "lines": 343,
    "data_loading": [
-    "corpus_store"
+    "corpus_store",
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -9395,7 +9413,8 @@
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [
     "crt_episode_number_trace.py",
@@ -9403,9 +9422,10 @@
     "session_filter_funnel_probe.py",
     "xauusd_excel_feature_state_trace.py"
    ],
-   "envelope": "LEGACY",
-   "lines": 370,
+   "envelope": "ENVELOPE",
+   "lines": 376,
    "data_loading": [
+    "study_envelope",
     "read_csv"
    ],
    "engine": [],
@@ -9700,18 +9720,22 @@
     "BACKTEST",
     "COST",
     "FEATURES",
+    "LOAD",
     "SCORING",
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [
     "xauusd_excel_feature_state_trace.py"
    ],
-   "envelope": "LEGACY",
-   "lines": 569,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 575,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [],
    "uses_ast": false,
    "reads_results": false,
@@ -10049,15 +10073,17 @@
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [
     "xauusd_excel_feature_state_trace.py"
    ],
-   "envelope": "LEGACY",
-   "lines": 399,
+   "envelope": "ENVELOPE",
+   "lines": 415,
    "data_loading": [
-    "corpus_store"
+    "corpus_store",
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -10281,9 +10307,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Pinned to the full-corpus sha256 (CORPUS_PIN) and builds a full-corpus transition coverage index; a 3-month window cannot satisfy the pin. One-off, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -10295,16 +10321,19 @@
     "BACKTEST",
     "COST",
     "FEATURES",
+    "LOAD",
     "SCORING",
     "STATE"
    ],
    "research_packages": [
-    "provenance"
+    "provenance",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 1300,
+   "envelope": "ENVELOPE",
+   "lines": 1306,
    "data_loading": [
+    "study_envelope",
     "read_csv"
    ],
    "engine": [],
