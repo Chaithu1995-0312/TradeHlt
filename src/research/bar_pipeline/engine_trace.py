@@ -29,8 +29,12 @@ def run_engine_trace(csv_path: Path, *, instrument: str, version: str | None,
     crt_log = logging.getLogger("CRT")
     crt_prev = crt_log.level
     crt_log.setLevel(logging.ERROR)
+    trace_dir = (out_dir / "layer_trace").resolve()
     try:
-        with registry_version(version) as resolved:
+        with registry_version(version) as resolved, \
+                _pc.config_overrides(resolved, {"layer_trace.output_dir": str(trace_dir)}):
+            # The trace is written under THIS run's folder, never the shared
+            # results/layer_trace/<SYM>_layer_trace.jsonl (concurrent runs corrupted it, 2026-11-21).
             lt_cfg = LayerTraceConfig.from_prod_config()
             if lt_cfg is None:
                 raise RuntimeError(
@@ -51,10 +55,9 @@ def run_engine_trace(csv_path: Path, *, instrument: str, version: str | None,
             emitter = getattr(runner, "_layer_trace", None)
             if emitter is None:
                 raise RuntimeError("engine_trace: the backtest ran without a layer-trace emitter")
-            root = Path(_pc.__file__).resolve().parents[2]
             return {
                 "lt_id": emitter.run_id,
-                "layer_trace_path": root / lt_cfg.output_dir / f"{instrument}{lt_cfg.filename_suffix}",
+                "layer_trace_path": emitter.path,
                 "registry_version": resolved,
                 "out_dir": out_dir,
             }

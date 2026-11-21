@@ -111,6 +111,8 @@ Then the startup coverage assertion (every slot resolves to one label) is run ag
 
 ### 2.9 Shared layer-trace risk
 
+**BUILT 2026-11-21 (owner chose Q1 b).** `research.bar_pipeline.engine_trace.run_engine_trace` now writes the trace to `<run>/layer_trace/<SYM>_layer_trace.jsonl` through an in-memory `layer_trace.output_dir` override and returns the emitter's own path. Both callers (`run_bar_pipeline`, `run_candidate_comparison`) already use the returned path, so no reader changed. Test: `tests/research/test_engine_trace_per_run.py` (slow, 16 s; shared file checked untouched). Direct `backtest_v2` runs outside the study envelope still use the shared file; not changed.
+
 `results/layer_trace/XAUUSD_layer_trace.jsonl` is one shared append-only file; concurrent runs interleaved writes and produced 116 corrupt lines in 6.5 M. The file was archived and rebuilt, but the cause stays. **Design options:** (a) make `build_bar_matrix` read run-scoped rows only and tolerate nothing else (the join already filters by run id, but it must parse every line first), (b) write the layer trace per run (`results/studies/<id>/<run>/layer_trace.jsonl`), (c) keep the shared file and serialize engine runs. Option (b) is the cleanest and the stack's per-timeframe engine runs make it more urgent; it touches the emitter (`runtime.layer_trace`) and every reader of the shared file.
 
 ## 3. Order and dependencies
