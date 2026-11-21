@@ -57,7 +57,7 @@ code{overflow-wrap:anywhere}a{color:#1656a2}.status{font-weight:700;color:#80580
 <tr><td>Cheaper swing-scan input</td><td>49 s</td><td>dedd8bc0</td></tr>
 <tr><td>Last-window memo for five SMC finders (<code>compute_smc_features</code> 25.4 s to 9.9 s); fails closed on a candle missing a key field</td><td>33.9 s</td><td>9775f99f, 40db43fa</td></tr></table></section>
 
-<section><p><b>Fix plan for all pending items (design, not built; owner decisions D1 to D6):</b> <code>docs/implementation_plan/w4-pending-items-fix-plan-2026-11-20.md</code></p><h2>Pending times (not yet measured)</h2><ul>
+<section><p><b>Fix plan for all pending items (design, not built; owner decisions D1 to D6):</b> <code>docs/implementation_plan/w4-pending-items-fix-plan-2026-11-20.md</code></p><p><b>Design plan for the open items (not built; owner decisions Q1 to Q6):</b> <code>docs/implementation_plan/w4-open-items-design-plan-2026-11-21.md</code></p><h2>Pending times (not yet measured)</h2><ul>
 <li>Full 3-month XAUUSD backtest, wall time without the profiler: <strong>MEASURED 94.9 s</strong> (<code>backtest_v2 --start 2026-02-01 --end 2026-04-30</code>, 5,865 rows incl. 78 warmup, after commit 40db43fa; one run, 2026-11-20). This is the CLI path; the earlier 219 s and 405.6 s figures came from the study-envelope path on other windows and configs, so no speed-up ratio is claimed from them.</li>
 <li>Real 3-month runtime of each Wave 2 script (19 scripts on the envelope): UNMEASURED.</li>
 <li>Wave 3 scripts (12 CRT replay, 6 multi-instrument): not started, so no time.</li>
