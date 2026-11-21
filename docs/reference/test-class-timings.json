@@ -4,6 +4,58 @@
  "basis": "sum of JUnit test-case times per file::class (setup+call+teardown; excludes import/collection)",
  "rows": [
   {
+   "id": "tests/research/test_engine_trace_per_run.py",
+   "file": "tests/research/test_engine_trace_per_run.py",
+   "class": "",
+   "seconds": 7.445,
+   "tests": 1,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-21T14:48:45+00:00",
+   "python": "3.12.14",
+   "git_commit": "c42381b7b176f128636518aea2504d2b0d6eb01a"
+  },
+  {
+   "id": "tests/research/test_stack_engine.py::TestBarsFileLineage",
+   "file": "tests/research/test_stack_engine.py",
+   "class": "TestBarsFileLineage",
+   "seconds": 1.096,
+   "tests": 2,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-21T14:48:45+00:00",
+   "python": "3.12.14",
+   "git_commit": "c42381b7b176f128636518aea2504d2b0d6eb01a"
+  },
+  {
+   "id": "tests/research/test_stack_engine.py::TestDeclaredKnobs",
+   "file": "tests/research/test_stack_engine.py",
+   "class": "TestDeclaredKnobs",
+   "seconds": 0.156,
+   "tests": 4,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-21T14:48:45+00:00",
+   "python": "3.12.14",
+   "git_commit": "c42381b7b176f128636518aea2504d2b0d6eb01a"
+  },
+  {
+   "id": "tests/research/test_stack_engine.py::TestEngineOnAProjectedTimeframe",
+   "file": "tests/research/test_stack_engine.py",
+   "class": "TestEngineOnAProjectedTimeframe",
+   "seconds": 11.032,
+   "tests": 1,
+   "failed": 0,
+   "skipped": 0,
+   "slow": true,
+   "measured_utc": "2026-11-21T14:48:45+00:00",
+   "python": "3.12.14",
+   "git_commit": "c42381b7b176f128636518aea2504d2b0d6eb01a"
+  },
+  {
    "id": "tests/research/test_study_backtest.py::TestBacktestWindow",
    "file": "tests/research/test_study_backtest.py",
    "class": "TestBacktestWindow",

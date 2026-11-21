@@ -256,10 +256,21 @@ def test_h4_route_rejects_m15_bars_even_if_metadata_says_h4(recorded):
     with pytest.raises(HandoverError, match="actual H4"):
         require_route_corpus(admitted, instrument="XAUUSD", timeframe="H4")
 
-def test_unsupported_route_timeframe_is_not_generalized(recorded):
-    from runtime.crt_replay_source import require_route_corpus
+def test_route_timeframes_are_the_five_stack_timeframes(recorded):
+    """Owner ruling 2026-11-21 generalized the route from M15/H4 to the stack; anything else is refused."""
+    from runtime.crt_replay_source import SUPPORTED_CRT_REPLAY_TIMEFRAMES, require_route_corpus
+    assert SUPPORTED_CRT_REPLAY_TIMEFRAMES == {"M15", "H1", "H4", "D1", "W1"}
     with pytest.raises(HandoverError, match="identity mismatch"):
-        require_route_corpus(corpus(timeframe="H1"), instrument="XAUUSD", timeframe="H1")
+        require_route_corpus(corpus(timeframe="M5"), instrument="XAUUSD", timeframe="M5")
+
+def test_every_route_timeframe_above_m15_rejects_wrong_size_bars(recorded):
+    import pandas as pd
+    from runtime.crt_replay_source import require_route_corpus
+    for tf in ("H1", "D1", "W1"):
+        admitted = corpus(timeframe=tf)
+        admitted.frame = lambda: pd.DataFrame({"timestamp": pd.date_range("2026-01-01", periods=28, freq="15min")})
+        with pytest.raises(HandoverError, match=f"actual {tf}"):
+            require_route_corpus(admitted, instrument="XAUUSD", timeframe=tf)
 
 def test_source_json_artifacts_use_file_hashes_not_ohlcv_clock_admission(recorded, monkeypatch):
     import runtime.bar_structure_snapshot as snapshot

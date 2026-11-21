@@ -91,7 +91,7 @@ UNIVERSE_VALIDATOR_VERSION = "1.0"
 DATA_VALIDATION_STACK_VERSION = "3.0"
 
 # Timeframe suffix → minutes. Mirrors historical_fetcher._tf_to_seconds.
-_TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, "H1": 60, "H4": 240, "D1": 1440}
+_TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "M30": 30, "H1": 60, "H4": 240, "D1": 1440, "W1": 10080}
 
 _REPORT_DIR = Path("reports") / "dataset_integrity"
 

@@ -86,8 +86,18 @@ def _m15_frame(candles: list, calendar) -> tuple[pd.DataFrame, dict]:
 
 
 def lead_in_candles(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
-    """M15 candles from `weeks` before the window start to the window end, cut by the one window
-    authority (`derive_window`) into the run folder; None for a non-corpus (synthetic) source."""
+    """M15 candles of the lead-in window (see `lead_in_window`); None for a non-corpus source."""
+    cut = lead_in_window(run, data, cfg, weeks)
+    if cut is None:
+        return None
+    from runtime.backtest_v2 import CandleLoader
+    return list(CandleLoader(cut["path"], data.instrument).stream())
+
+
+def lead_in_window(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
+    """The M15 window from `weeks` before the window start to the window end, cut by the one window
+    authority (`derive_window`) into the run folder (`derive_window`'s result dict, `path` set);
+    None for a non-corpus (synthetic) source."""
     from datetime import datetime, timedelta
 
     if data.identity.get("kind") != "CORPUS":
@@ -110,8 +120,7 @@ def lead_in_candles(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
     from pathlib import Path as _P
     for p in (_P(cut["path"]), _P(cut["path"]).with_suffix(".parent.json")):
         run.path(p.resolve().relative_to(run.dir.resolve()).as_posix())
-    from runtime.backtest_v2 import CandleLoader
-    return list(CandleLoader(cut["path"], data.instrument).stream())
+    return cut
 
 
 def build_stack(candles: list, calendar, *, w1_candles: list | None = None) -> tuple[dict, dict]:

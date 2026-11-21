@@ -13,7 +13,9 @@ _BTT = _tunables("backtest_telemetry", ("gap_reset_modal_min_share", ), consumer
 
 
 _ROOT = Path(__file__).resolve().parents[2]
-SUPPORTED_CRT_REPLAY_TIMEFRAMES = frozenset({"M15", "H4"})
+# Owner ruling 2026-11-21 (five-timeframe study stack, engine on all five): the route admits M15, H1, H4, D1
+# and W1. Every timeframe above M15 must be actual bars of that size (checked in require_route_corpus).
+SUPPORTED_CRT_REPLAY_TIMEFRAMES = frozenset({"M15", "H1", "H4", "D1", "W1"})
 
 
 @dataclass(frozen=True)
@@ -34,17 +36,17 @@ def require_utc_corpus(corpus):
 
 
 def require_route_corpus(corpus, *, instrument, timeframe):
-    """Admit only supported declared routes; H4 must be actual H4 input."""
+    """Admit only supported declared routes; H1/H4/D1/W1 must be actual bars of that size."""
     provenance = require_utc_corpus(corpus)
     if (timeframe not in SUPPORTED_CRT_REPLAY_TIMEFRAMES
             or provenance.get("instrument") != instrument
             or provenance.get("timeframe") != timeframe
             or provenance.get("corpus_sha256") != corpus.sha256):
         raise HandoverError("typed replay corpus/timeframe identity mismatch")
-    if timeframe == "H4":
+    if timeframe != "M15":
         from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
         if modal_bar_minutes(corpus.frame()["timestamp"], min_share=_BTT["gap_reset_modal_min_share"]) != BAR_MINUTES[timeframe]:
-            raise HandoverError("typed H4 replay requires actual H4 bars")
+            raise HandoverError(f"typed {timeframe} replay requires actual {timeframe} bars")
     return provenance
 
 

@@ -3044,8 +3044,13 @@ DEFAULT_SCORER_MODE = "calibrated"  # shared CLI/live invocation default
 class BacktestRunner:
     def __init__(self, bt_config: BacktestConfig, csv_path: str = None,
                  skip_features: bool = False, overrides: dict | None = None,
-                 prebuilt_features: tuple | None = None):
+                 prebuilt_features: tuple | None = None,
+                 warmup_through_first_sweep: bool = False):
         """
+        warmup_through_first_sweep — passed to FeaturePipeline unchanged (2026-11-21): the D1/W1 frames of
+        the five-timeframe study stack start at their first sweep row (F-131 keeps the pre-sweep value of
+        candles_since_sweep undefined). False (default) is the existing behaviour for every other caller.
+
         skip_features=True  — REFUSED since EPIC-84 A3b: the CRT engine reads three canonical
         bar features (sweep_detected / candles_since_sweep / momentum_score) at every RETEST,
         so a run without the feature frame would silently reject every retest. Tuner workers
@@ -3176,7 +3181,8 @@ class BacktestRunner:
                 # (FeaturePipeline re-runs full value validation internally.)
                 require_ohlcv_columns(raw_df.columns, source=f"Historical dataset {self.csv_path}")
                 _validate_gap_reset_vs_bar_size(self.cfg, raw_df["timestamp"])   # CH-timeframe-ssot-v1 G2
-                pipeline = FeaturePipeline(raw_df, calendar=self.calendar, timeframe=self.cfg.timeframe)   # G3 inside
+                pipeline = FeaturePipeline(raw_df, calendar=self.calendar, timeframe=self.cfg.timeframe,
+                                           warmup_through_first_sweep=bool(warmup_through_first_sweep))   # G3 inside
                 enriched_df, self.feature_vectors = pipeline.run()
                 # CH-v4-dual-construction-crt-trace-2026-08-30: `CRTStateResolver.resolve()`
                 # requires 3 non-canonical, non-vector columns FeaturePipeline already computes

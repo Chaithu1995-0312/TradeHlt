@@ -100,7 +100,12 @@ class HTFBuilder:
             if key != self._cal_key:
                 self._htf_idx    += 1
                 self._complete    = self._buffer[:]
-                self._complete_id = f"{self.instrument}-HTFCAL-{self._cal_key.isoformat()}"
+                if isinstance(self._cal_key, tuple):          # W1/MN1 keys are (year, week|month): label by period start
+                    from features.calendar_periods import bucket_start
+                    label = bucket_start(self._cal_key, self._calendar_rule).isoformat()
+                else:                                         # hour-grid rules: the key IS the bucket start
+                    label = self._cal_key.isoformat()
+                self._complete_id = f"{self.instrument}-HTFCAL-{label}"
                 self._cal_key     = key
                 self._buffer      = [candle]
                 return True
