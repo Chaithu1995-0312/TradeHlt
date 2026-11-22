@@ -4690,7 +4690,7 @@
    "path": "scripts/research/state_entry_walk.py",
    "scr_id": "SCR-511",
    "workflow": "W4",
-   "family": "evidence",
+   "family": "bar_pipeline",
    "stages": [
     "BACKTEST",
     "COST",
@@ -4698,18 +4698,22 @@
     "WALK"
    ],
    "research_packages": [
+    "adapters",
+    "bar_pipeline",
     "evidence",
     "indicators",
     "measurement",
     "provenance",
-    "state_entry"
+    "state_entry",
+    "study"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 154,
-   "data_loading": [],
+   "envelope": "ENVELOPE",
+   "lines": 161,
+   "data_loading": [
+    "study_envelope"
+   ],
    "engine": [
-    "BacktestRunner",
     "run_backtest"
    ],
    "uses_ast": false,
@@ -4799,14 +4803,14 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "RETIRED",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Superseded 2026-11-22 by scripts/research/timeframe_stack.py (engine L2 + entry walk L3 on all five timeframes, any 3-month window). Pinned to one sealed month and the old v2_htfcrt_2026_08 clone; its slice-2 result stays as history; the stop floor and controls are ported only if the stack contract needs them.",
    "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/timeframe_stack.py",
-   "scr_id": null,
+   "scr_id": "SCR-541",
    "workflow": "W4",
    "family": "bar_pipeline",
    "stages": [
@@ -4814,18 +4818,24 @@
     "COST",
     "FEATURES",
     "LOAD",
-    "STATE"
+    "STATE",
+    "WALK"
    ],
    "research_packages": [
     "adapters",
     "bar_pipeline",
+    "evidence",
+    "indicators",
+    "measurement",
     "provenance",
     "resample",
-    "study"
+    "state_entry",
+    "study",
+    "timeframe_ladder"
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 56,
+   "lines": 76,
    "data_loading": [
     "study_envelope"
    ],

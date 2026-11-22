@@ -48,20 +48,12 @@ def _sha256(path: Path) -> str:
 
 
 def _run_backtest(csv_path: Path, instrument: str) -> Path:
-    """One unmodified BacktestRunner run of the ACTIVE config; returns its events.jsonl."""
-    from config_layer.production_config import load_prod_config_from_registry
-    from runtime.backtest_v2 import (BacktestConfig, BacktestRunner, CandleLoader,
-                                     MultiInstrumentRunner)
+    """One unmodified BacktestRunner run of the ACTIVE config; returns its events.jsonl.
+    The layer trace goes to this run's own folder, never the shared results/layer_trace file."""
+    from research.bar_pipeline.engine_trace import run_engine_trace
 
-    crt_cfg = load_prod_config_from_registry(get_active_version(), instrument)
-    cfg = BacktestConfig.from_prod_config(
-        instrument=instrument, crt_config=crt_cfg,
-        pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(instrument, 0.0001),
-        scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
     out_dir = Path(tempfile.mkdtemp(prefix="state_entry_bt_"))
-    loader = CandleLoader(str(csv_path), instrument)
-    BacktestRunner(cfg, csv_path=str(csv_path)).run(loader.stream(), loader.count(),
-                                                   output_dir=str(out_dir))
+    run_engine_trace(csv_path, instrument=instrument, version=None, out_dir=out_dir)
     found = sorted(out_dir.rglob(f"{instrument}_events.jsonl"))
     if not found:
         raise RuntimeError(f"backtest wrote no {instrument}_events.jsonl under {out_dir}")
@@ -79,7 +71,7 @@ def _geometry() -> Geometry:
     )
 
 
-def main(argv=None) -> int:
+def _legacy_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--csv", required=True, type=Path)
     ap.add_argument("--instrument", default="XAUUSD")
@@ -147,6 +139,21 @@ def main(argv=None) -> int:
     n_pos = result["verdict_counts"].get(POSITIVE, 0)
     print(f"\n{n_pos} POSITIVE cell(s). Outputs: {args.out}")
     return 0
+
+
+# -- study envelope entry ---------------------------------------------------------------------
+from research.study import StudySpec  # noqa: E402
+from research.study.backtest import run_legacy_backtest_script  # noqa: E402
+
+SPEC = StudySpec("state_entry_walk", workflow="W4", title="CRT engine state-transition events as entries (M15 contract)")
+
+
+def main(argv=None) -> int:
+    """Run on a study source: `--source corpus:<path>@YYYY-MM-DD..YYYY-MM-DD` (at most 3 months). The envelope
+    cuts the window and passes it as `--csv`; outputs go to the run folder. The five-timeframe version of this
+    walk is `scripts/research/timeframe_stack.py` (L3)."""
+    return run_legacy_backtest_script(SPEC, _legacy_main, argv, default_instrument="XAUUSD",
+                                      output_flag="--out", run_dir_flag="--run-dir")
 
 
 if __name__ == "__main__":

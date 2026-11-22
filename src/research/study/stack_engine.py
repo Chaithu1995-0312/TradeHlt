@@ -120,7 +120,9 @@ def run_engine(tf: str, bars_path: Path, out_dir: Path, instrument: str) -> dict
                                     warmup_through_first_sweep=tf in THROUGH_FIRST_SWEEP)
         runner.run(loader.stream(), loader.count(), str(out_dir))
     events, trades = _read_artifacts(out_dir)
+    events_path = sorted(out_dir.rglob("*_events.jsonl"), key=lambda p: p.stat().st_mtime)[-1]
     return {"timeframe": tf, "version": version, "bars": loader.count(), "overrides": over,
+            "bars_path": str(bars_path), "events_path": str(events_path),
             "funnel": funnel_counts(events, len(trades))}
 
 
