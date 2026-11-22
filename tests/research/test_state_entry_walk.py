@@ -276,3 +276,14 @@ def test_contract_is_sealed_and_matches_module_constants():
     assert c["metrics"]["multiplicity"]["n_variants_preregistered"] == len(ENTRY_KINDS) * 2 * 2 * len(HORIZONS)
     assert c["splits"]["seed"] == ev_mod.SEED
     assert c["trust_status"]["economic_claims_allowed"] is False
+
+
+def test_default_evaluate_is_the_sealed_m15_contract_and_a_wrong_external_family_is_refused():
+    from research.state_entry.evaluate import EMBARGO_BARS, train_family
+
+    _, _, m = split_rows([], 1000)
+    assert m["embargo_bars"] == EMBARGO_BARS == 96
+    assert split_rows([], 1000, embargo_bars=1)[2]["holdout_start_row"] == 701
+    assert train_family([], 1000) == {}
+    with pytest.raises(ValueError, match="external survive"):
+        evaluate([], [], _G, xau_measured_cost_model(), survive={("x",): True})

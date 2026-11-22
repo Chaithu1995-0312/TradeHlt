@@ -7,10 +7,12 @@ cost model (`research.state_entry.walk`, `execution.primitives.costs`) and are e
 bars and events into those functions and writes the run's outputs.
 
 Contract: the new stack contract id is a DRAFT placeholder (owner names and seals it). Until it is sealed
-the outputs are descriptive only (`economic_claims_allowed: false`). The evaluate constants (70/30 split,
-96-bar embargo, N_MIN 30, BH q 0.10 per timeframe family) are the sealed M15 contract's and are NOT
-re-decided here; on a 3-month window most cells will be INSUFFICIENT by construction, and that is reported
-as it is. Every drop is counted (extract counts, walk drops); none is silent.
+the outputs are descriptive only (`economic_claims_allowed: false`). The 70/30 split, N_MIN 30, BH q 0.10
+and the bar-count horizons (each timeframe's own bars) are the sealed M15 contract's. Two choices are
+DRAFT (2026-11-23, owner to seal): the embargo is the M15 contract's 1-day gap in each timeframe's bars
+(`embargo_bars_for`), and the BH family is ONE family pooled across all five timeframes, so a cell is
+corrected for every test in the stack, not only its own timeframe's. Horizons longer than a short series
+are dropped and counted. Every drop is counted (extract counts, walk drops); none is silent.
 
 Outputs under `<run>/entry_walk/`: `rows.csv` (all timeframes, `timeframe` column), `metrics.json`
 (per-timeframe evaluate result), `population_fingerprint.json`.
@@ -42,6 +44,19 @@ def geometry():
         partial_fraction=float(get_prod_section("execution_planner")["partial_tp_fraction"]))
 
 
+def embargo_bars_for(tf: str) -> int:
+    """The sealed M15 embargo (96 bars = 1 day) as the same wall-clock gap in `tf` bars, at least 1:
+    M15 96, H1 24, H4 6, D1 1, W1 1. A bar-count embargo would put D1's gap at 96 days and W1's at
+    ~1.8 years, past the end of a 3-month window (2026-11-23 review, issue 1)."""
+    import math
+
+    from data_ingestion.dataset_integrity import _TF_MINUTES
+    from research.state_entry.evaluate import EMBARGO_BARS
+
+    gap_minutes = EMBARGO_BARS * _TF_MINUTES["M15"]
+    return max(1, math.ceil(gap_minutes / _TF_MINUTES[tf]))
+
+
 def _sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -56,15 +71,17 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         raise ValueError(f"stack_walk: no engine result for {missing}; a partial stack is never walked")
     from config_layer.production_config import get_active_version
     from execution.primitives.costs import xau_measured_cost_model
-    from research.state_entry.evaluate import evaluate
+    from research.evidence.context_attribution import benjamini_hochberg
+    from research.state_entry.evaluate import BH_Q, evaluate, train_family
     from research.state_entry.extract import bars_from_candles, extract_units, load_events
     from research.state_entry.walk import walk_all
     from runtime.backtest_v2 import CandleLoader
 
     g, cost = geometry(), xau_measured_cost_model()
     all_rows: list[dict] = []
-    metrics: dict[str, dict] = {}
+    per_tf: dict[str, tuple] = {}
     finger: dict[str, dict] = {}
+    pooled: dict[tuple, float] = {}
     for tf in STACK:
         res = engines[tf]
         bars = bars_from_candles(CandleLoader(res["bars_path"], instrument, timeframe=tf).stream())
@@ -73,10 +90,20 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         for r in rows:
             r["timeframe"] = tf
         all_rows.extend(rows)
-        metrics[tf] = evaluate(rows, bars, g, cost)
+        emb = embargo_bars_for(tf)
+        per_tf[tf] = (rows, bars, emb)
+        pooled.update({(tf, *k): p for k, p in train_family(rows, len(bars), embargo_bars=emb).items()})
         finger[tf] = {"bars": len(bars), "bars_sha256": _sha(Path(res["bars_path"])),
                       "events_sha256": _sha(Path(res["events_path"])), "n_units": len(units),
-                      "extract_counts": ext_counts, "walk_drops": drops, "n_rows": len(rows)}
+                      "embargo_bars": emb, "extract_counts": ext_counts, "walk_drops": drops,
+                      "n_rows": len(rows)}
+    survive = benjamini_hochberg(pooled, q=BH_Q)                 # ONE family across all five timeframes
+    metrics: dict[str, dict] = {}
+    for tf in STACK:
+        rows, bars, emb = per_tf[tf]
+        mine = {k[1:]: v for k, v in survive.items() if k[0] == tf}
+        metrics[tf] = evaluate(rows, bars, g, cost, embargo_bars=emb, survive=mine,
+                               family_scope=f"stack_pooled:{len(pooled)}")
     out = Path(run_dir) / OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     if all_rows:
@@ -89,6 +116,8 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
     (out / "population_fingerprint.json").write_text(json.dumps({
         "contract_id_draft": CONTRACT_ID_DRAFT, "economic_claims_allowed": False,
+        "bh_family": {"scope": "pooled_across_stack", "size": len(pooled), "q": BH_Q,
+                      "survivors": sum(1 for v in survive.values() if v)},
         "active_version": get_active_version(), "geometry": g.__dict__,
         "cost_model": cost.provenance(),                       # ComponentCostModel; no fallback
         "timeframes": finger}, indent=2, default=str), encoding="utf-8")

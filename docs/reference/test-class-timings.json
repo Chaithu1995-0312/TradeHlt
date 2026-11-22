@@ -72,14 +72,27 @@
    "id": "tests/research/test_stack_walk.py",
    "file": "tests/research/test_stack_walk.py",
    "class": "",
-   "seconds": 5.373,
-   "tests": 3,
+   "seconds": 2.396,
+   "tests": 6,
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-22T14:39:04+00:00",
+   "measured_utc": "2026-11-22T19:26:44+00:00",
    "python": "3.12.14",
-   "git_commit": "c571ef9da6b412584c9ea7ea35b685f1a73c9855"
+   "git_commit": "591bf57b8d127e84ff9a24b0ce60df6ae934b467"
+  },
+  {
+   "id": "tests/research/test_state_entry_walk.py",
+   "file": "tests/research/test_state_entry_walk.py",
+   "class": "",
+   "seconds": 0.072,
+   "tests": 17,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-22T19:26:44+00:00",
+   "python": "3.12.14",
+   "git_commit": "591bf57b8d127e84ff9a24b0ce60df6ae934b467"
   },
   {
    "id": "tests/research/test_study_backtest.py::TestBacktestWindow",

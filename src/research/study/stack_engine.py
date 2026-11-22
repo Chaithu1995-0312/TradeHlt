@@ -18,8 +18,8 @@ How one timeframe runs
 - Output: `<TF>/engine/` (events, trades) and `<TF>/engine/layer_trace/`; serial, one runner at a time.
 
 The knob values below are PROPOSED, not sealed (owner to confirm): the H1 / H4 values are the ladder's
-(`research.timeframe_ladder.config_clone`), D1 / W1 extend its rule (gap reset = 2.5 bars), and the parent
-chain is the one the plan records (M15 > H1 > H4 > D1 > W1, W1 its own parent).
+(`research.timeframe_ladder.config_clone`), D1 / W1 extend its rule (gap reset = 2.5 bars). Parent chain:
+M15 > H4 (the active version's own parent), H1 > H4 > D1 > W1, W1 its own parent.
 """
 from __future__ import annotations
 
@@ -31,11 +31,13 @@ import pandas as pd
 
 from research.study.timeframe_stack import FEATURE_WINDOWS, STACK, StackError, THROUGH_FIRST_SWEEP, feature_cfg
 
-# {tf: overrides on the active version}. M15 = the active version unchanged apart from its parent clock.
-PARENT_TF = {"M15": "H1", "H1": "H4", "H4": "D1", "D1": "W1", "W1": "W1"}
+# {tf: overrides on the active version}. M15 = the active version UNCHANGED (2026-11-23 review, issue 3):
+# its numbers describe the configuration that trades (active parent_crt.timeframe H4, 16 HTF bars per
+# range). The earlier H1 parent / 4 per range override made the stack's M15 a different engine.
+PARENT_TF = {"M15": "H4", "H1": "H4", "H4": "D1", "D1": "W1", "W1": "W1"}
 _ALL_SESSIONS = ["london", "new_york", "overlap", "asia", "off_session"]
 TF_KNOBS: dict[str, dict[str, Any]] = {
-    "M15": {"parent_crt.timeframe": "H1", "backtest.htf_candles_per_range": 4},
+    "M15": {},
     "H1": {"backtest.timeframe": "H1", "parent_crt.timeframe": "H4", "backtest.htf_candles_per_range": 4,
            "backtest.gap_reset_minutes": 180, "backtest.htf_clock_basis": "calendar",
            "backtest.engine_gate_enabled": False, "crt_engine.max_expansion_age_hours": 0},

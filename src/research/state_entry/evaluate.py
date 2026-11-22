@@ -48,14 +48,17 @@ FAILS_CONTROL = "FAILS_CONTROL"
 POSITIVE = "POSITIVE"
 
 
-def split_rows(rows: Sequence[dict], n_bars: int) -> tuple[list, list, dict]:
-    """Chronological cut at 70% of corpus rows with a 96-bar embargo and per-horizon purge."""
+def split_rows(rows: Sequence[dict], n_bars: int, *, embargo_bars: int = EMBARGO_BARS) -> tuple[list, list, dict]:
+    """Chronological cut at 70% of corpus rows with an embargo and per-horizon purge.
+
+    `embargo_bars` is the sealed M15 contract's 96 unless a caller on another bar size passes the
+    same wall-clock gap in its own bars (`research.study.stack_walk.embargo_bars_for`)."""
     cut = int(math.floor(TRAIN_FRACTION * n_bars))
-    hold_start = cut + EMBARGO_BARS
+    hold_start = cut + int(embargo_bars)
     train = [r for r in rows if r["entry_row"] + r["horizon"] < cut]
     hold = [r for r in rows if r["entry_row"] >= hold_start]
     manifest = {"n_bars": n_bars, "cut_row": cut, "holdout_start_row": hold_start,
-                "embargo_bars": EMBARGO_BARS, "train_fraction": TRAIN_FRACTION}
+                "embargo_bars": int(embargo_bars), "train_fraction": TRAIN_FRACTION}
     return train, hold, manifest
 
 
@@ -152,18 +155,37 @@ def random_entry_beats(hold_rows: Sequence[dict], cell_mean: float, bars, bars_v
     return beats, means
 
 
-def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model) -> dict:
-    """All cells, both arms. Tests and verdicts on the PRIMARY arm only."""
-    train, hold, manifest = split_rows(rows, len(bars))
+def _group(rs):
+    out = defaultdict(lambda: defaultdict(list))
+    for r in rs:
+        out[r["arm"]][_cell_key(r)].append(r)
+    return out
+
+
+def train_family(rows: Sequence[dict], n_bars: int, *, embargo_bars: int = EMBARGO_BARS) -> dict:
+    """{cell key: train one-sided p} for the cells with train n >= N_MIN: the BH family `evaluate`
+    tests. Exposed so a caller can pool several families into one correction."""
+    train, _, _ = split_rows(rows, n_bars, embargo_bars=embargo_bars)
+    out = {}
+    for k, t_rows in _group(train)[PRIMARY_ARM].items():
+        s = summarize([r["y_net"] for r in t_rows])
+        if s["n"] >= N_MIN:
+            out[k] = s["p_one_sided"]
+    return out
+
+
+def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model, *,
+             embargo_bars: int = EMBARGO_BARS, survive: dict | None = None,
+             family_scope: str = "this_call") -> dict:
+    """All cells, both arms. Tests and verdicts on the PRIMARY arm only.
+
+    `survive` ({cell key: bool}) replaces this call's own BH when the family is pooled outside it
+    (the five-timeframe stack corrects across all timeframes); it must cover exactly this call's
+    family. With neither keyword the result is the sealed M15 contract's."""
+    train, hold, manifest = split_rows(rows, len(bars), embargo_bars=embargo_bars)
     view = close_only_bars(bars)
 
-    def group(rs):
-        out = defaultdict(lambda: defaultdict(list))
-        for r in rs:
-            out[r["arm"]][_cell_key(r)].append(r)
-        return out
-
-    tr, ho = group(train), group(hold)
+    tr, ho = _group(train), _group(hold)
     keys = sorted(set(tr[PRIMARY_ARM]) | set(ho[PRIMARY_ARM]))
 
     cells = {}
@@ -184,7 +206,10 @@ def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model)
 
     family = {k: c["train_net"]["p_one_sided"] for k, c in cells.items()
               if c["train_net"]["n"] >= N_MIN}
-    survive = benjamini_hochberg(family, q=BH_Q)
+    if survive is None:
+        survive = benjamini_hochberg(family, q=BH_Q)
+    elif set(survive) != set(family):
+        raise ValueError(f"evaluate: external survive covers {len(survive)} cells, this family has {len(family)}")
 
     for k, c in cells.items():
         tn, hn = c["train_net"], c["hold_net"]
@@ -218,6 +243,7 @@ def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model)
     return {
         "split_manifest": manifest,
         "family_size": len(family),
+        "family_scope": family_scope,
         "bh_q": BH_Q,
         "verdict_counts": dict(tally),
         "cells": {"|".join(map(str, k)): v for k, v in cells.items()},

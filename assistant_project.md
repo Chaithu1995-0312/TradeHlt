@@ -357,3 +357,13 @@ Belief Update / ROI / Goal: Goal: trustworthy five-timeframe stack evidence. Bel
 Open Questions: Q2 (contract id, 3-month train/holdout, horizons per timeframe in time vs bars, multiplicity across 5 TFs); M15 parent H1 vs production H4; TF_KNOBS / D1-W1 windows / 26-week lead-in confirmation.
 Next Step: owner answers Q2; then 2.4 P2 re-runs.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Five-timeframe stack: review issues 1-4 fixed (holdout gap per timeframe, pooled BH family, M15 on the active version, daily-bar test); tracker updated
+Decision/Output: state_entry.evaluate: split_rows/evaluate take embargo_bars; new train_family; evaluate(survive=) uses an external pooled family (must match its own family, else ValueError); no keyword = sealed M15 contract unchanged (adds family_scope key). stack_walk: embargo_bars_for(tf) = 1 day in tf bars (M15 96, H1 24, H4 6, D1 1, W1 1); ONE BH family (q 0.10) pooled across W1 D1 H4 H1 M15, recorded in population_fingerprint.bh_family. stack_engine: TF_KNOBS["M15"] = {} (active parent H4, 16 per range; H1/4 override removed), PARENT_TF M15 -> H4. Tests: daily-spaced D1 test (1-bar embargo, h96/h480 dropped and counted), pooled-family test, evaluate default/refusal test, M15-active test; 75 scoped passed. Real XAUUSD 2026-02-01..04-30 re-run COMPLETED: M15 SWEEP 64 / RETEST 7 / 3 trades (was 59/4/1 under the H1 override); units W1 0 D1 1 H4 10 H1 39 M15 145; 5,176 rows; pooled family 0; 313 cells INSUFFICIENT. Tracker P11 row, history, next steps and index card updated; plan doc §2.2 note.
+Belief Update / ROI / Goal: Goal: stack evidence that describes the trading config and is corrected for the whole stack. Belief: the earlier stack M15 was a different engine (H1 parent) - 1 trade vs 3 on the active config; 3-month windows give no cell with 30 train units on any timeframe, so the stack cannot produce a verdict at this size whatever the rules. Knowledge ROI: high. Action: the owner's train/holdout rule (or a longer evaluation population) is the real gate, not more walk code.
+Open Questions: owner seal of MC-STATEENTRY-STACK-XAUUSD-V1 incl. the two DRAFT rules; TF_KNOBS / D1-W1 windows / 26-week lead-in; tracker page width not checked (pane hidden), index page not opened (too large for the pane).
+Next Step: owner Q2 seal; then 2.4 P2 re-runs.
+---

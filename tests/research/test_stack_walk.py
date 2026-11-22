@@ -16,25 +16,60 @@ from research.study.timeframe_stack import STACK
 warnings.filterwarnings("ignore")
 
 
-@pytest.fixture
-def engines(tmp_path):
-    s = synthetic_bars(seed=3, bars=700, start="2026-01-05")
-    frame = s.frame.copy()
+def _engine_dir(root, tf, frame, sweep_at, disp_at):
+    frame = frame.copy()
     stamps = [t.strftime("%Y-%m-%dT%H:%M:%S") for t in frame["timestamp"]]
     frame["timestamp"] = frame["timestamp"].dt.strftime("%Y-%m-%d %H:%M:%S")
-    out = {}
-    for tf in STACK:
-        d = tmp_path / tf
-        d.mkdir()
-        bars = d / "bars.csv"                                    # under the pytest tmp tree: clock-declared
-        frame.to_csv(bars, index=False)
-        events = d / "XAUUSD_events.jsonl"
-        evs = [{"event": "SWEEP", "direction": "BULLISH_LONG", "timestamp": stamps[100]},
-               {"event": "STATE_TRANSITION", "state_to": "DISPLACEMENT", "timestamp": stamps[104],
-                "metadata": {"atr": 1.5}}]
-        events.write_text("\n".join(json.dumps(e) for e in evs), encoding="utf-8")
-        out[tf] = {"bars_path": str(bars), "events_path": str(events)}
-    return out
+    d = root / tf
+    d.mkdir()
+    bars = d / "bars.csv"                                        # under the pytest tmp tree: clock-declared
+    frame.to_csv(bars, index=False)
+    events = d / "XAUUSD_events.jsonl"
+    evs = [{"event": "SWEEP", "direction": "BULLISH_LONG", "timestamp": stamps[sweep_at]},
+           {"event": "STATE_TRANSITION", "state_to": "DISPLACEMENT", "timestamp": stamps[disp_at],
+            "metadata": {"atr": 1.5}}]
+    events.write_text("\n".join(json.dumps(e) for e in evs), encoding="utf-8")
+    return {"bars_path": str(bars), "events_path": str(events)}
+
+
+@pytest.fixture
+def engines(tmp_path):
+    frame = synthetic_bars(seed=3, bars=700, start="2026-01-05").frame
+    return {tf: _engine_dir(tmp_path, tf, frame, 100, 104) for tf in STACK}
+
+
+@pytest.fixture
+def engines_daily_d1(tmp_path):
+    """D1 on 64 daily-spaced bars (a 3-month window's D1 length); the rest on M15 spacing."""
+    m15 = synthetic_bars(seed=3, bars=700, start="2026-01-05").frame
+    d1 = synthetic_bars(seed=5, bars=64, start="2026-01-05", timeframe="D1").frame
+    return {tf: (_engine_dir(tmp_path, tf, d1, 30, 34) if tf == "D1" else _engine_dir(tmp_path, tf, m15, 100, 104))
+            for tf in STACK}
+
+
+def test_embargo_is_one_day_in_each_timeframes_bars():
+    assert {tf: sw.embargo_bars_for(tf) for tf in STACK} == {"M15": 96, "H1": 24, "H4": 6, "D1": 1, "W1": 1}
+
+
+def test_daily_bars_get_a_one_bar_embargo_and_long_horizons_are_dropped_and_counted(engines_daily_d1, tmp_path):
+    sw.walk_stack(tmp_path, engines_daily_d1, "XAUUSD")
+    out = tmp_path / sw.OUT_DIR
+    metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    fp = json.loads((out / "population_fingerprint.json").read_text(encoding="utf-8"))
+    assert metrics["D1"]["split_manifest"]["embargo_bars"] == 1
+    assert metrics["M15"]["split_manifest"]["embargo_bars"] == 96
+    drops = fp["timeframes"]["D1"]["walk_drops"]
+    assert drops.get("insufficient_forward_h96", 0) > 0 and drops.get("insufficient_forward_h480", 0) > 0
+    assert "insufficient_forward_h4" not in drops                 # short horizons fit a 64-bar series
+
+
+def test_the_bh_family_is_pooled_across_the_five_timeframes(engines, tmp_path):
+    sw.walk_stack(tmp_path, engines, "XAUUSD")
+    out = tmp_path / sw.OUT_DIR
+    fp = json.loads((out / "population_fingerprint.json").read_text(encoding="utf-8"))
+    metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    assert fp["bh_family"]["scope"] == "pooled_across_stack"
+    assert {metrics[tf]["family_scope"] for tf in STACK} == {f"stack_pooled:{fp['bh_family']['size']}"}
 
 
 def test_every_timeframe_is_walked_and_outputs_are_written(engines, tmp_path):

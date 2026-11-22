@@ -32,9 +32,16 @@ def synth_csv(tmp_path_factory):
 class TestDeclaredKnobs:
     def test_every_timeframe_has_a_knob_set_and_the_parent_chain_is_the_plan_chain(self):
         assert set(se.TF_KNOBS) == set(ts.STACK)
-        assert se.PARENT_TF == {"M15": "H1", "H1": "H4", "H4": "D1", "D1": "W1", "W1": "W1"}
+        assert se.PARENT_TF == {"M15": "H4", "H1": "H4", "H4": "D1", "D1": "W1", "W1": "W1"}
         for tf in ts.STACK:
-            assert se.TF_KNOBS[tf]["parent_crt.timeframe"] == se.PARENT_TF[tf]
+            if tf != "M15":
+                assert se.TF_KNOBS[tf]["parent_crt.timeframe"] == se.PARENT_TF[tf]
+
+    def test_m15_runs_the_active_version_unchanged(self):
+        from config_layer.production_config import get_prod_section
+
+        assert se.TF_KNOBS["M15"] == {}
+        assert get_prod_section("parent_crt")["timeframe"] == se.PARENT_TF["M15"]
 
     def test_overrides_never_touch_params_and_name_the_trace_dir(self, tmp_path):
         for tf in ts.STACK:
