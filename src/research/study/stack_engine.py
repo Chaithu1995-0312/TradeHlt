@@ -104,7 +104,7 @@ def run_engine(tf: str, bars_path: Path, out_dir: Path, instrument: str) -> dict
     from runtime.layer_trace import LayerTraceConfig
 
     from research.bar_pipeline.config_scope import registry_version
-    from research.timeframe_ladder.run import _read_artifacts, funnel_counts
+    from research.study.engine_artifacts import find_events_file, funnel_counts, read_engine_artifacts
 
     out_dir.mkdir(parents=True, exist_ok=True)
     over = overrides_for(tf, (out_dir / "layer_trace").resolve())
@@ -119,8 +119,8 @@ def run_engine(tf: str, bars_path: Path, out_dir: Path, instrument: str) -> dict
         runner = _bt.BacktestRunner(cfg, csv_path=str(bars_path),
                                     warmup_through_first_sweep=tf in THROUGH_FIRST_SWEEP)
         runner.run(loader.stream(), loader.count(), str(out_dir))
-    events, trades = _read_artifacts(out_dir)
-    events_path = sorted(out_dir.rglob("*_events.jsonl"), key=lambda p: p.stat().st_mtime)[-1]
+    events, trades = read_engine_artifacts(out_dir)               # exactly one events file, else raises
+    events_path = find_events_file(out_dir)
     return {"timeframe": tf, "version": version, "bars": loader.count(), "overrides": over,
             "bars_path": str(bars_path), "events_path": str(events_path),
             "funnel": funnel_counts(events, len(trades))}

@@ -90,7 +90,7 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     (out / "population_fingerprint.json").write_text(json.dumps({
         "contract_id_draft": CONTRACT_ID_DRAFT, "economic_claims_allowed": False,
         "active_version": get_active_version(), "geometry": g.__dict__,
-        "cost_model": cost.provenance() if hasattr(cost, "provenance") else str(getattr(cost, "source", "")),
+        "cost_model": cost.provenance(),                       # ComponentCostModel; no fallback
         "timeframes": finger}, indent=2, default=str), encoding="utf-8")
     return {"contract_id_draft": CONTRACT_ID_DRAFT, "rows": len(all_rows),
             "units": {tf: finger[tf]["n_units"] for tf in STACK},

@@ -347,3 +347,13 @@ Belief Update / ROI / Goal: Goal: every W4 study on a governed 3-month window. B
 Open Questions: approve the load_ontology copy fix?; Wave 2 (20 BacktestRunner scripts) not started.
 Next Step: migrate Wave 2 scripts with backtest_window/run_backtest.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Five-timeframe stack: flow review fixes 5-7 (strict engine artifact read, no cost fallback, shared owner for ladder helpers)
+Decision/Output: New src/research/study/engine_artifacts.py owns funnel_counts + read_engine_artifacts + find_events_file (exactly one *_events.jsonl, at most one *_trades.csv; else EngineArtifactError) instead of newest-by-mtime. stack_engine uses it; retired research.timeframe_ladder.run re-exports it (same objects). stack_walk cost provenance = cost.provenance() (hasattr fallback removed). tests/research/test_engine_artifacts.py (5 tests, 8.4 s). Scoped: stack_engine/stack_walk/timeframe_ladder/study_registry/engine_artifacts 48 passed; doc_citations + topic_docs pass. Graphify reviewed: not adopted (static call graph misses config/units defects; ungoverned INFERRED edges vs Semantic OS grounding; pyan .dot graphs exist).
+Belief Update / ROI / Goal: Goal: trustworthy five-timeframe stack evidence. Belief: walk horizons (4..480) and the 96-bar embargo are bar counts, so D1/W1 cells are INSUFFICIENT by construction on 3-month windows, not only by size; BH is per timeframe, not across the stack. Knowledge ROI: medium-high. Action: fold horizon units + stack multiplicity into the Q2 contract seal; do not change evaluate constants unsealed.
+Open Questions: Q2 (contract id, 3-month train/holdout, horizons per timeframe in time vs bars, multiplicity across 5 TFs); M15 parent H1 vs production H4; TF_KNOBS / D1-W1 windows / 26-week lead-in confirmation.
+Next Step: owner answers Q2; then 2.4 P2 re-runs.
+---

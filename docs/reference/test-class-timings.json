@@ -4,6 +4,19 @@
  "basis": "sum of JUnit test-case times per file::class (setup+call+teardown; excludes import/collection)",
  "rows": [
   {
+   "id": "tests/research/test_engine_artifacts.py",
+   "file": "tests/research/test_engine_artifacts.py",
+   "class": "",
+   "seconds": 8.424,
+   "tests": 5,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-22T19:15:32+00:00",
+   "python": "3.12.14",
+   "git_commit": "b925d63730ca1df98861e630fd609520f0857bbb"
+  },
+  {
    "id": "tests/research/test_engine_trace_per_run.py",
    "file": "tests/research/test_engine_trace_per_run.py",
    "class": "",

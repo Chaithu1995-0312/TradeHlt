@@ -9,7 +9,6 @@ Below n_clusters 30 the returned report has no mean, no CI, and no expectancy.
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 import os
@@ -18,6 +17,7 @@ from pathlib import Path
 from execution.primitives.costs import xau_measured_cost_model
 from execution.primitives.forward_walk import AdverseFill
 from execution.primitives.multi_tp_walk import multi_tp_walk
+from research.study.engine_artifacts import funnel_counts, read_engine_artifacts  # noqa: F401 (re-export)
 from research.timeframe_ladder.clusters import assign_clusters
 from research.timeframe_ladder.config_clone import bind_research_config, build_clone, knob_specs, load_crt_config
 from research.timeframe_ladder.controls import (
@@ -102,26 +102,6 @@ def _f(value: object) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
-
-
-def funnel_counts(events: list[dict], n_journal: int) -> dict:
-    """State entries plus the journal trade count. Counts only."""
-
-    def _n(state: str) -> int:
-        return sum(
-            1
-            for ev in events
-            if ev.get("event") == "STATE_TRANSITION" and ev.get("state_to") == state
-        )
-
-    return {
-        "SWEEP": _n("SWEEP"),
-        "DISPLACEMENT": _n("DISPLACEMENT"),
-        "EXPANSION": _n("EXPANSION"),
-        "RETEST": _n("RETEST"),
-        "TRADE_OPENED": sum(1 for ev in events if ev.get("event") == "TRADE_OPENED"),
-        "journal_trades": int(n_journal),
-    }
 
 
 def latest_sweep_index(events: list[dict], entry_index: int) -> int | None:
@@ -450,15 +430,7 @@ def _read_jsonl(path: Path) -> list[dict]:
     return rows
 
 
-def _read_artifacts(output_dir: Path) -> tuple[list[dict], list[dict]]:
-    events_paths = sorted(output_dir.rglob("*_events.jsonl"), key=lambda p: p.stat().st_mtime)
-    trade_paths = sorted(output_dir.rglob("*_trades.csv"), key=lambda p: p.stat().st_mtime)
-    events = _read_jsonl(events_paths[-1]) if events_paths else []
-    if not trade_paths:
-        return events, []
-    with trade_paths[-1].open(encoding="utf-8", newline="") as fh:
-        trades = list(csv.DictReader(fh))
-    return events, trades
+_read_artifacts = read_engine_artifacts                        # owner: research.study.engine_artifacts (strict)
 
 
 def execute_timeframe(
