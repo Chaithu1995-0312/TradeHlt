@@ -377,3 +377,23 @@ Belief Update / ROI / Goal: Goal: a sealable stack contract. Belief: the remaini
 Open Questions: train/holdout rule choice; contract id name.
 Next Step: implement the chosen rule, then seal; then 2.4.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Option B data: fresh MT5 XAUUSD M15 fetch to today; blocked at the human clock declaration
+Decision/Output: fetch_and_verify_mt5.py --symbols XAUUSD --timeframes M15 --start 2023-11-20 --end 2026-11-24 --out data/mt5/XAUUSD_M15_fresh_20261123: range request empty, fallback copy_rates_from_pos wrote 47,088 bars 2024-11-22 19:45 .. 2026-11-20 23:45 (source clock). Broker M15 depth is about 2 years (less than the reviewed joined file 2024-05-22..2026-10-06, 56,215 rows). Overlap with the joined file: 44,036 timestamps, all byte-identical; 0 bars inside its range that the joined file lacks; 3,052 new bars after 2026-10-06. Strict verify stopped at the clock gate (no record) as designed; nothing quarantined, nothing overwritten.
+Belief Update / ROI / Goal: Goal: one corpus 2024-05-22..2026-11-20 for option B. Belief: the fresh file is on the same broker clock (mt5_icmarkets_xau) by byte-identical overlap; history before 2024-05 is not available from this broker. Knowledge ROI: medium. Action: owner declares the fresh file's clock, then corpus_join (joined file + fresh) and declare_joined_clock.
+Open Questions: owner clock declaration; option B window layout (train windows, holdout = latest 3 months).
+Next Step: on the owner's yes: declare clock, join, verify, then build the B runner.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Option B built (joined corpus to 2026-11-20, pooled train/one-shot holdout); 4 of 7 train windows fail closed on a timeframe with no sweep
+Decision/Output: Owner approved the fresh-file clock + option B layout. Clock declared (review_ohlcv_clocks, mt5_icmarkets_xau; detector independently LOOKS_MT5_SERVER_NY_DST high). corpus_join of the reviewed 2024-05-22..2026-10-06 file + fresh fetch -> data/mt5/XAUUSD_M15_2024-05-22_to_2026-11-20/XAUUSD_M15.csv (59,267 rows, sha ae67f5b9131a, overlap 44,036 identical), joined clock declared, full sequence-checked admission PASS. New: research.study.stack_run (stack body shared), research.study.stack_pooled (freeze_train / claim_holdout / evaluate_holdout; window rows only; no overlapping train windows; same corpus + active version; >= 1 full day gap; freeze never rewritten; one exclusive holdout claim on the reserved window; frozen train-rows hash re-checked), evaluate.evaluate_split + public cell_key, stack_walk writes entry_walk/engines.json, scripts/research/timeframe_stack_pooled.py (SCR-542; --source = holdout window; --phase train|holdout). 6 synthetic tests (9.99 s). Train windows: 2024-11-21..2025-02-20, 2025-02-21..05-20, 2025-05-21..08-20 FAIL (W1 39 candles, no sweep); 2025-08-21..11-20 FAIL (D1 67 candles, no sweep); 2025-11-21..2026-02-20, 2026-02-21..05-20, 2026-05-21..08-19 COMPLETED (M15 units 156/125/175, W1 0 each). Nothing frozen, holdout not claimed or run.
+Belief Update / ROI / Goal: Goal: enough pooled train population. Belief: in the 2024-25 gold trend W1/D1 often make no sweep for months, so "no feature row = fail the whole run" removes 4 of 7 windows, and keeping only windows with sweeps would be a data-dependent selection. Knowledge ROI: high. Action: owner decides how a timeframe with no sweep is treated before freezing.
+Open Questions: no-sweep timeframe rule (empty-but-recorded vs fail closed vs longer lead-in).
+Next Step: owner ruling; then rerun failed windows if needed, freeze train, run holdout once.
+---

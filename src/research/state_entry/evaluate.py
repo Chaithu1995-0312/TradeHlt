@@ -97,6 +97,9 @@ def _cell_key(r: dict) -> tuple:
     return (r["entry_kind"], r["direction"], r["geometry"], r["horizon"])
 
 
+cell_key = _cell_key                                        # public name for pooled callers (stack_pooled)
+
+
 def _walk_synthetic(bars_view: Sequence[Bar], row: int, direction: str, risk: float,
                     g: Geometry, horizon: int, cost_model):
     """A control trade: same stop distance and R multiples, any bar, any direction."""
@@ -183,6 +186,16 @@ def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model,
     (the five-timeframe stack corrects across all timeframes); it must cover exactly this call's
     family. With neither keyword the result is the sealed M15 contract's."""
     train, hold, manifest = split_rows(rows, len(bars), embargo_bars=embargo_bars)
+    return evaluate_split(train, hold, bars, g, cost_model, hold_start=manifest["holdout_start_row"],
+                          manifest=manifest, survive=survive, family_scope=family_scope)
+
+
+def evaluate_split(train: Sequence[dict], hold: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model, *,
+                   hold_start: int, manifest: dict, survive: dict | None = None,
+                   family_scope: str = "this_call") -> dict:
+    """The verdict ladder on an explicit train / holdout split. `bars` are the bars the HOLDOUT rows
+    index (the random-entry control draws from `bars[hold_start:]`). `evaluate` is this after its own
+    70/30 split; the pooled option-B contract passes rows from separate train and holdout windows."""
     view = close_only_bars(bars)
 
     tr, ho = _group(train), _group(hold)
@@ -230,8 +243,7 @@ def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model,
             # Forcing a LONG unit long reproduces it, so long_only judges SHORT cells only;
             # a long cell's passive-drift control is the random LONG draw below (contract (4)).
             lo = long_only_mean(h_rows, view, g, cost_model) if k[1] == "short" else None
-            beats, _ = random_entry_beats(h_rows, hn["mean"], bars, view,
-                                          manifest["holdout_start_row"], g, cost_model)
+            beats, _ = random_entry_beats(h_rows, hn["mean"], bars, view, hold_start, g, cost_model)
             c["control_long_only_hold_mean"] = lo
             c["control_random_beats_of_100"] = beats
             ok = (lo is None or hn["mean"] > lo) and beats >= RANDOM_BEAT_MIN

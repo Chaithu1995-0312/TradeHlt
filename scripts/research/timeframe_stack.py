@@ -29,44 +29,9 @@ def main(argv=None) -> int:
     parser.add_argument("--instrument", default=None, help="instrument (default the source's instrument)")
 
     def body(run: StudyRun, data: StudyData, args) -> dict:
-        from research.study.backtest import backtest_window, default_window_cfg
-        from research.study.stack_engine import run_stack_engines
-        from research.study.stack_walk import walk_stack
-        from research.study.timeframe_stack import build_stack, lead_in_window, write_stack
-        from runtime.backtest_v2 import CandleLoader
+        from research.study.stack_run import run_stack_window
 
-        instrument = (args.instrument or data.instrument).upper()
-        window = backtest_window(run, data, default_window_cfg(instrument))
-        candles = list(CandleLoader(window["path"], instrument).stream())
-        print(f"[stack] {instrument}: window {window['first_utc']} .. {window['last_utc']} "
-              f"({window['rows']} rows incl. {window['warmup_bars']} warmup)", flush=True)
-        lead = lead_in_window(run, data, default_window_cfg(instrument))
-        w1_candles = list(CandleLoader(lead["path"], instrument).stream()) if lead else None
-        frames, stats = build_stack(candles, data.calendar, w1_candles=w1_candles)
-        for rel in write_stack(run.dir, frames, stats):
-            run.path(rel)
-        for tf, st in stats.items():
-            print(f"[stack] {tf:>3}: {st['candles']:>5} candles  {st['rows_with_features']:>5} with features  "
-                  f"warmup {st['derived_warmup_rows']:>3}  {st['window_identity']['id']}", flush=True)
-        parents = {tf: window["path"] for tf in frames}
-        if lead:
-            parents["W1"] = lead["path"]
-        engines = run_stack_engines(run.dir, frames, parents, window["path"], instrument)
-        for tf, res in engines.items():
-            print(f"[stack] {tf:>3} engine: {res['bars']:>5} bars  {res['funnel']}", flush=True)
-        walk = walk_stack(run.dir, engines, instrument)
-        print(f"[stack] entry walk ({walk['contract_id_draft']}, draft): {walk['rows']} rows, units {walk['units']}", flush=True)
-        for rel in walk["files"]:
-            run.path(rel)
-        for p in sorted(run.dir.rglob("*")):
-            if p.is_file() and p.relative_to(run.dir).parts[0] in {"W1", "D1", "H4", "H1", "M15"}:
-                run.path(p.relative_to(run.dir).as_posix())
-        return {"instrument": instrument, "window": {k: window[k] for k in ("first_utc", "last_utc", "rows", "sha256")},
-                "engine_funnel": {tf: res["funnel"] for tf, res in engines.items()},
-                "entry_walk": {k: walk[k] for k in ("contract_id_draft", "rows", "units", "verdicts")},
-                "timeframes": {tf: {k: st[k] for k in ("candles", "rows_with_features", "derived_warmup_rows",
-                                                       "through_first_sweep", "lead_in_weeks", "first", "last")}
-                               for tf, st in stats.items()}}
+        return run_stack_window(run, data, (args.instrument or data.instrument).upper())["summary"]
 
     return run_study(SPEC, body, argv, parser)
 

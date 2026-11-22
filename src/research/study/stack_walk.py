@@ -28,6 +28,7 @@ from research.study.timeframe_stack import STACK
 
 CONTRACT_ID_DRAFT = "MC-STATEENTRY-STACK-XAUUSD-V1"       # placeholder: owner names and seals it
 OUT_DIR = "entry_walk"
+ENGINES_FILE = "engines.json"                              # {tf: bars_path, events_path}: read by stack_pooled
 
 
 def geometry():
@@ -57,6 +58,20 @@ def embargo_bars_for(tf: str) -> int:
     return max(1, math.ceil(gap_minutes / _TF_MINUTES[tf]))
 
 
+def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost):
+    """One timeframe: bars + engine events -> (rows, bars, units, extract counts, walk drops)."""
+    from research.state_entry.extract import bars_from_candles, extract_units, load_events
+    from research.state_entry.walk import walk_all
+    from runtime.backtest_v2 import CandleLoader
+
+    bars = bars_from_candles(CandleLoader(str(bars_path), instrument, timeframe=tf).stream())
+    units, ext_counts = extract_units(load_events(Path(events_path)), bars)
+    rows, drops = walk_all(units, bars, g, cost)
+    for r in rows:
+        r["timeframe"] = tf
+    return rows, bars, units, ext_counts, drops
+
+
 def _sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -73,9 +88,6 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     from execution.primitives.costs import xau_measured_cost_model
     from research.evidence.context_attribution import benjamini_hochberg
     from research.state_entry.evaluate import BH_Q, evaluate, train_family
-    from research.state_entry.extract import bars_from_candles, extract_units, load_events
-    from research.state_entry.walk import walk_all
-    from runtime.backtest_v2 import CandleLoader
 
     g, cost = geometry(), xau_measured_cost_model()
     all_rows: list[dict] = []
@@ -84,11 +96,8 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     pooled: dict[tuple, float] = {}
     for tf in STACK:
         res = engines[tf]
-        bars = bars_from_candles(CandleLoader(res["bars_path"], instrument, timeframe=tf).stream())
-        units, ext_counts = extract_units(load_events(Path(res["events_path"])), bars)
-        rows, drops = walk_all(units, bars, g, cost)
-        for r in rows:
-            r["timeframe"] = tf
+        rows, bars, units, ext_counts, drops = walk_timeframe(tf, res["bars_path"], res["events_path"],
+                                                              instrument, g, cost)
         all_rows.extend(rows)
         emb = embargo_bars_for(tf)
         per_tf[tf] = (rows, bars, emb)
@@ -114,6 +123,9 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     else:
         (out / "rows.csv").write_text("", encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
+    (out / ENGINES_FILE).write_text(json.dumps({tf: {"bars_path": engines[tf]["bars_path"],
+                                                     "events_path": engines[tf]["events_path"]} for tf in STACK},
+                                               indent=2), encoding="utf-8")
     (out / "population_fingerprint.json").write_text(json.dumps({
         "contract_id_draft": CONTRACT_ID_DRAFT, "economic_claims_allowed": False,
         "bh_family": {"scope": "pooled_across_stack", "size": len(pooled), "q": BH_Q,
@@ -124,4 +136,5 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     return {"contract_id_draft": CONTRACT_ID_DRAFT, "rows": len(all_rows),
             "units": {tf: finger[tf]["n_units"] for tf in STACK},
             "verdicts": {tf: metrics[tf]["verdict_counts"] for tf in STACK},
-            "files": [f"{OUT_DIR}/rows.csv", f"{OUT_DIR}/metrics.json", f"{OUT_DIR}/population_fingerprint.json"]}
+            "files": [f"{OUT_DIR}/rows.csv", f"{OUT_DIR}/metrics.json", f"{OUT_DIR}/population_fingerprint.json",
+                      f"{OUT_DIR}/{ENGINES_FILE}"]}

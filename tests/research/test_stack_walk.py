@@ -77,7 +77,7 @@ def test_every_timeframe_is_walked_and_outputs_are_written(engines, tmp_path):
     assert res["contract_id_draft"] == sw.CONTRACT_ID_DRAFT
     assert set(res["units"]) == set(STACK) and all(n == 1 for n in res["units"].values())
     out = tmp_path / sw.OUT_DIR
-    assert {p.name for p in out.iterdir()} == {"rows.csv", "metrics.json", "population_fingerprint.json"}
+    assert {p.name for p in out.iterdir()} == {"rows.csv", "metrics.json", "population_fingerprint.json", "engines.json"}
     fp = json.loads((out / "population_fingerprint.json").read_text(encoding="utf-8"))
     assert fp["economic_claims_allowed"] is False and set(fp["timeframes"]) == set(STACK)
     rows = (out / "rows.csv").read_text(encoding="utf-8").splitlines()

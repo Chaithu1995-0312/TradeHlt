@@ -69,17 +69,30 @@
    "git_commit": "c42381b7b176f128636518aea2504d2b0d6eb01a"
   },
   {
-   "id": "tests/research/test_stack_walk.py",
-   "file": "tests/research/test_stack_walk.py",
+   "id": "tests/research/test_stack_pooled.py",
+   "file": "tests/research/test_stack_pooled.py",
    "class": "",
-   "seconds": 2.396,
+   "seconds": 9.991,
    "tests": 6,
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-22T19:26:44+00:00",
+   "measured_utc": "2026-11-22T20:03:10+00:00",
    "python": "3.12.14",
-   "git_commit": "591bf57b8d127e84ff9a24b0ce60df6ae934b467"
+   "git_commit": "9356b298668b6ceec94f6d6a2ff8409a655b792c"
+  },
+  {
+   "id": "tests/research/test_stack_walk.py",
+   "file": "tests/research/test_stack_walk.py",
+   "class": "",
+   "seconds": 1.389,
+   "tests": 6,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-22T20:03:10+00:00",
+   "python": "3.12.14",
+   "git_commit": "9356b298668b6ceec94f6d6a2ff8409a655b792c"
   },
   {
    "id": "tests/research/test_state_entry_walk.py",

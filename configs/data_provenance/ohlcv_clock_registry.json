@@ -5191,6 +5191,19 @@
       "clock_id": "mt5_icmarkets_xau"
     },
     {
+      "path": "data/mt5/XAUUSD_M15_2024-05-22_to_2026-11-20/XAUUSD_M15.csv",
+      "sha256": "ae67f5b9131aa351f46df689f525230e267b3169522c992343ff429c56f7244a",
+      "timezone": "",
+      "user_reviewed": true,
+      "reviewed_by": "user-authorized-2026-11-23 (chat: option B corpus, joined file + fresh MT5 fetch)",
+      "reviewed_at": "2026-11-22T19:48:45Z",
+      "detector": null,
+      "notes": "STORY-87.3 join; overlap rows byte-identical (44036); parents data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv (878c894288ec), data/mt5/XAUUSD_M15_fresh_20261123/XAUUSD_M15.csv (32b2df52e420); clock inherited from the parents.",
+      "provider": "mt5",
+      "broker": "ICMarkets",
+      "clock_id": "mt5_icmarkets_xau"
+    },
+    {
       "path": "data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv",
       "sha256": "494e045b700aac88b0a538789549418ebf1014fa7e1f64d6c7cbe420c297c7b6",
       "timezone": "",
@@ -5254,6 +5267,90 @@
         }
       },
       "notes": "Same feed as reviewed data/mt5/XAUUSD_M15.csv (mt5_icmarkets_xau): 2,208 overlapping M15 bars 2026-04-20..2026-05-21 identical on open/high/low/close (max abs diff 0.0).",
+      "provider": "mt5",
+      "broker": "ICMarkets",
+      "clock_id": "mt5_icmarkets_xau"
+    },
+    {
+      "path": "data/mt5/XAUUSD_M15_fresh_20261123/XAUUSD_M15.csv",
+      "sha256": "32b2df52e420fa98b4c5d501421bfc593c65379ae32f9686cb400248816d877f",
+      "timezone": "",
+      "user_reviewed": true,
+      "reviewed_by": "user-authorized-2026-11-23 (chat: approved fresh MT5 fetch clock + option B layout)",
+      "reviewed_at": "2026-11-22T19:48:33Z",
+      "detector": {
+        "verdict": "LOOKS_MT5_SERVER_NY_DST",
+        "confidence": "high",
+        "authority": "ADVISORY_ONLY - a human declares the clock; this never sets user_reviewed",
+        "reasoning": [
+          "T2: +2.00h vs the declared-UTC reference (r=0.7167, 384d)",
+          "T1: seasonal step +1.00h (+3.00h NY-DST-on vs +2.00h off) -> the feed OBSERVES DST",
+          "T4: over 35d of US/EU calendar mismatch the offset matches the NY summer regime -> America/New_York calendar"
+        ],
+        "rows_inspected": 47088,
+        "first_timestamp": "2024-11-22 19:45:00",
+        "last_timestamp": "2026-11-20 23:45:00",
+        "tests": {
+          "t1_seasonal_step": {
+            "status": "OK",
+            "shift_hours_ny_dst_on": 3.0,
+            "shift_hours_ny_dst_off": 2.0,
+            "step_hours": 1.0,
+            "step_class": "DST",
+            "observes_dst": true,
+            "min_regime_correlation": 0.6369,
+            "dst_on": {
+              "status": "OK",
+              "days": 222,
+              "overlap_start": "2024-11-22 19:45:00",
+              "overlap_end": "2026-05-21 23:45:00",
+              "shift_hours": 3.0,
+              "correlation": 0.6369,
+              "on_the_hour": true,
+              "filled_bins_candidate": 4,
+              "filled_bins_reference": 0
+            },
+            "dst_off": {
+              "status": "OK",
+              "days": 162,
+              "overlap_start": "2024-11-22 19:45:00",
+              "overlap_end": "2026-05-21 23:45:00",
+              "shift_hours": 2.0,
+              "correlation": 0.7287,
+              "on_the_hour": true,
+              "filled_bins_candidate": 4,
+              "filled_bins_reference": 0
+            }
+          },
+          "t2_reference_xcorr": {
+            "status": "OK",
+            "days": 384,
+            "overlap_start": "2024-11-22 19:45:00",
+            "overlap_end": "2026-05-21 23:45:00",
+            "shift_hours": 2.0,
+            "correlation": 0.7167,
+            "on_the_hour": true,
+            "filled_bins_candidate": 4,
+            "filled_bins_reference": 0
+          },
+          "t3_daily_boundary": {
+            "modal_day_open": "01:00",
+            "modal_day_close": "23:45",
+            "days_observed": 515,
+            "opens_at_utc_midnight": false,
+            "note": "consistent-with only - the day boundary is expressed in the FILE's own clock, so it cannot distinguish a fixed offset from a DST-observing server"
+          },
+          "t4_ny_vs_eu": {
+            "status": "OK",
+            "mismatch_days": 35,
+            "shift_hours_mismatch_window": 3.0,
+            "distance_to_ny_summer": 0.0,
+            "distance_to_eu_winter": 1.0,
+            "calendar": "AMERICA_NEW_YORK"
+          }
+        }
+      },
+      "notes": "Fresh MT5 fetch from the same ICMarkets terminal; 44,036 overlapping bars byte-identical to the reviewed data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv (878c894288ec), 0 missing inside its range, 3,052 new bars 2026-10-06..2026-11-20.",
       "provider": "mt5",
       "broker": "ICMarkets",
       "clock_id": "mt5_icmarkets_xau"
@@ -5519,6 +5616,16 @@
       "provider": "mt5",
       "broker": "ICMarkets",
       "clock_id": "mt5_icmarkets_xau"
+    },
+    {
+      "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+      "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "timezone": "MT5_SERVER_NY_DST",
+      "user_reviewed": true,
+      "reviewed_by": "user-approved-broker-server-clock-2026-10-13",
+      "reviewed_at": "2026-10-13T03:44:46.378129+00:00",
+      "detector": null,
+      "notes": "Explicit user reply: Approve broker-server clock. Same native MT5 fetcher family as earlier replay; detected live server-UTC offset+10800s. Frozen1469 closed candles verified unchanged on confirmation. No UTC relabeling or production session filter change."
     },
     {
       "path": "data/mt5/_rejected/ADAUSD_H1.csv",
@@ -10214,16 +10321,6 @@
         }
       },
       "notes": ""
-    },
-    {
-      "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
-      "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
-      "timezone": "MT5_SERVER_NY_DST",
-      "user_reviewed": true,
-      "reviewed_by": "user-approved-broker-server-clock-2026-10-13",
-      "reviewed_at": "2026-10-13T03:44:46.378129+00:00",
-      "detector": null,
-      "notes": "Explicit user reply: Approve broker-server clock. Same native MT5 fetcher family as earlier replay; detected live server-UTC offset+10800s. Frozen1469 closed candles verified unchanged on confirmation. No UTC relabeling or production session filter change."
     }
   ]
 }
