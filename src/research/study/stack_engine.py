@@ -17,7 +17,7 @@ How one timeframe runs
   compares against. D1 / W1 pass `warmup_through_first_sweep` (as the stack does).
 - Output: `<TF>/engine/` (events, trades) and `<TF>/engine/layer_trace/`; serial, one runner at a time.
 
-The knob values below are PROPOSED, not sealed (owner to confirm): the H1 / H4 values are the ladder's
+The knob values below are CONFIRMED by the owner 2026-11-23: the H1 / H4 values are the ladder's
 (`research.timeframe_ladder.config_clone`), D1 / W1 extend its rule (gap reset = 2.5 bars). Parent chain:
 M15 > H4 (the active version's own parent), H1 > H4 > D1 > W1, W1 its own parent.
 """

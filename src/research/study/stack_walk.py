@@ -8,8 +8,8 @@ bars and events into those functions and writes the run's outputs.
 
 Contract: the new stack contract id is a DRAFT placeholder (owner names and seals it). Until it is sealed
 the outputs are descriptive only (`economic_claims_allowed: false`). The 70/30 split, N_MIN 30, BH q 0.10
-and the bar-count horizons (each timeframe's own bars) are the sealed M15 contract's. Two choices are
-DRAFT (2026-11-23, owner to seal): the embargo is the M15 contract's 1-day gap in each timeframe's bars
+and the bar-count horizons (each timeframe's own bars) are the sealed M15 contract's. Two choices were
+CONFIRMED by the owner 2026-11-23 (still part of the unsealed draft contract): the embargo is the M15 contract's 1-day gap in each timeframe's bars
 (`embargo_bars_for`), and the BH family is ONE family pooled across all five timeframes, so a cell is
 corrected for every test in the stack, not only its own timeframe's. Horizons longer than a short series
 are dropped and counted. Every drop is counted (extract counts, walk drops); none is silent.

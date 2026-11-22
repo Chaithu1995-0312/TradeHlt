@@ -28,7 +28,7 @@ import pandas as pd
 STACK = ("W1", "D1", "H4", "H1", "M15")                    # coarse -> fine (the owner's order)
 # Window overrides on the active feature_pipeline section. {} = the active windows, unchanged.
 # Values follow one rule: the derived warmup must leave rows to use in a 3-month window
-# (warmup <= ~30% of the bars it supplies). They are PROPOSED, not sealed: owner to confirm.
+# (warmup <= ~30% of the bars it supplies). CONFIRMED by the owner 2026-11-23 (as is W1_LEAD_IN_WEEKS).
 FEATURE_WINDOWS: dict[str, dict[str, Any]] = {
     "M15": {}, "H1": {}, "H4": {},
     "D1": {"ma_periods": [5, 10, 20], "trend_strength_window": 5, "zscore_window": 10,

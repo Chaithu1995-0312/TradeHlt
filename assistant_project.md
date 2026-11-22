@@ -367,3 +367,13 @@ Belief Update / ROI / Goal: Goal: stack evidence that describes the trading conf
 Open Questions: owner seal of MC-STATEENTRY-STACK-XAUUSD-V1 incl. the two DRAFT rules; TF_KNOBS / D1-W1 windows / 26-week lead-in; tracker page width not checked (pane hidden), index page not opened (too large for the pane).
 Next Step: owner Q2 seal; then 2.4 P2 re-runs.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Owner confirmed the stack's proposed settings; train/holdout rule explained
+Decision/Output: Owner "confirmed" (read as the open list from the previous turn): TF_KNOBS (M15 = active version), D1/W1 FEATURE_WINDOWS, W1_LEAD_IN_WEEKS 26, the 1-day holdout gap per timeframe, the pooled BH family. Comments in stack_engine / timeframe_stack / stack_walk and the tracker P11 row now say CONFIRMED 2026-11-23. Contract id stays a DRAFT; the 3-month train/holdout rule is not decided (options A within-window 70/30, B pooled rolling train windows + one later untouched holdout window, C lower N_MIN; recommended B).
+Belief Update / ROI / Goal: Goal: a sealable stack contract. Belief: the remaining gate is population size, which only the train/holdout rule can solve. Knowledge ROI: medium. Action: owner picks A/B/C.
+Open Questions: train/holdout rule choice; contract id name.
+Next Step: implement the chosen rule, then seal; then 2.4.
+---
