@@ -97,3 +97,8 @@ class TestEngineOnAProjectedTimeframe:
         assert res["timeframe"] == "H1" and res["bars"] == len(frame)
         assert {"SWEEP", "DISPLACEMENT", "EXPANSION", "RETEST", "TRADE_OPENED", "journal_trades"} <= set(res["funnel"])
         assert list((tmp_path / "H1" / "engine" / "layer_trace").glob("*.jsonl"))
+
+
+def test_only_d1_and_w1_may_carry_no_sweep(tmp_path):
+    with pytest.raises(se.StackEngineError, match="may carry no sweep"):
+        se.run_stack_engines(tmp_path, {}, {}, tmp_path / "x.csv", "XAUUSD", no_sweep=frozenset({"H4"}))

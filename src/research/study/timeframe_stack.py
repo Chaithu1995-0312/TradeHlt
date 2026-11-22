@@ -39,6 +39,12 @@ FEATURE_WINDOWS: dict[str, dict[str, Any]] = {
 # Timeframes whose warmup also runs through the first sweep (data-dependent; F-131 keeps the pre-sweep
 # value of candles_since_sweep undefined, so these frames start at their first sweep row).
 THROUGH_FIRST_SWEEP = frozenset({"D1", "W1"})
+# Owner ruling 2026-11-23 (option A): a D1 / W1 frame with NO sweep in its whole history is a market fact
+# (e.g. the 2024-25 gold uptrend broke weekly highs by close and never revisited lows). That timeframe is
+# kept in the stack as PRESENT with status NO_SWEEP_IN_HISTORY: its bars are recorded, it has no feature
+# row, its engine is not run (it could not found a sweep) and it contributes 0 entry units. Any other
+# missing feature row still fails the whole run.
+from research.bar_pipeline.htf import NO_SWEEP_STATUS  # noqa: E402
 M15_MINUTES = 15
 # History BEFORE the study window that W1 needs (owner ruling 2026-11-21): a 3-month window holds about 13
 # weekly candles and often no sweep, so W1 features cannot clear their warmup inside it. The W1 bars are
@@ -150,11 +156,13 @@ def build_stack(candles: list, calendar, *, w1_candles: list | None = None) -> t
         if frame.empty:
             raise StackError(f"timeframe_stack: {tf} has no candles in this window")
         with_features = int(frame["atr_14_raw"].notna().sum()) if "atr_14_raw" in frame else 0
-        if with_features == 0:
+        no_sweep = tf in THROUGH_FIRST_SWEEP and str(st.get("features", "")).startswith(NO_SWEEP_STATUS)
+        if with_features == 0 and not no_sweep:
             raise StackError(
                 f"timeframe_stack: {tf} has {len(frame)} candles but no feature row "
                 f"(status {st.get('features', 'n/a')}); declared warmup {required_warmup_rows(feature_cfg(tf))}")
         st.update({"candles": len(frame), "rows_with_features": with_features,
+                   "status": NO_SWEEP_STATUS if no_sweep else "OK",
                    "derived_warmup_rows": required_warmup_rows(feature_cfg(tf)),
                    "window_identity": window_identity(tf), "through_first_sweep": tf in THROUGH_FIRST_SWEEP,
                    "lead_in_weeks": W1_LEAD_IN_WEEKS if (tf == "W1" and w1_candles) else 0,

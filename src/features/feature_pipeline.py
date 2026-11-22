@@ -69,6 +69,13 @@ from utils.logging_config import get_flow_logger
 
 logger = get_flow_logger("FEATURE_PIPELINE")
 
+
+class NoSweepInFrameError(ValueError):
+    """`warmup_through_first_sweep` was asked for but the frame has no liquidity sweep at all, so
+    candles_since_sweep has no value anywhere (F-131: its pre-sweep value is not defined). A market
+    fact of the frame, not a data defect; callers that can carry it (the W4 timeframe stack, owner
+    ruling 2026-11-23) catch this type. Still a ValueError for every other caller."""
+
 # `SWING_WINDOW` is defined LAZILY via module __getattr__ at the bottom of this file (PEP 562).
 # See resolve_swing_window() for the rationale — it must not be an independent literal, but it
 # also must not force a config load at import time (that would create a module-level
@@ -1573,7 +1580,7 @@ class FeaturePipeline:
         if self._warmup_through_first_sweep:
             valid = self.df["candles_since_sweep_valid"].to_numpy(dtype=bool)
             if not valid.any():
-                raise ValueError(
+                raise NoSweepInFrameError(
                     f"finalize: warmup_through_first_sweep but the frame ({n_before} rows) has no sweep; "
                     "candles_since_sweep has no value anywhere (F-131: its pre-sweep value is not defined)")
             warmup = max(warmup, int(np.argmax(valid)))

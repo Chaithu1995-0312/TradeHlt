@@ -4,7 +4,8 @@ Owner rulings 2026-11-20 (docs/implementation_plan/w4-timeframe-stack-linked-des
 a study run covers ALL five timeframes, mandatory, no partial runs. This script is layer L0 (bars),
 L1 (features) and L2 (the CRT engine on each timeframe, `research.study.stack_engine`) and L3 (the engine's
 events walked as entries, `research.study.stack_walk`). A timeframe with no feature row, or whose engine cannot run, fails the
-whole run and names the timeframe.
+whole run and names the timeframe, except a D1 / W1 timeframe with no sweep in its whole history (owner ruling 2026-11-23):
+it stays in the stack as PRESENT with status NO_SWEEP_IN_HISTORY and 0 entry units, its engine not run.
 
     venv\Scripts\python.exe scripts\research\timeframe_stack.py ^
         --source corpus:data/mt5/XAUUSD_M15.csv@2026-02-01..2026-04-30 --instrument XAUUSD

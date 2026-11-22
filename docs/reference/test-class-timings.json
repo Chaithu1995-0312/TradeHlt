@@ -327,6 +327,45 @@
    "measured_utc": "2026-11-19T16:36:22+00:00",
    "python": "3.12.14",
    "git_commit": "c19cc908d6e6c00cc8ed23cf5914e6b8bdd38055"
+  },
+  {
+   "id": "tests/research/test_timeframe_stack.py::TestStack",
+   "file": "tests/research/test_timeframe_stack.py",
+   "class": "TestStack",
+   "seconds": 87.608,
+   "tests": 6,
+   "failed": 0,
+   "skipped": 0,
+   "slow": true,
+   "measured_utc": "2026-11-22T20:41:24+00:00",
+   "python": "3.12.14",
+   "git_commit": "bf77f31a932ea3e788da9a342475092532762971"
+  },
+  {
+   "id": "tests/research/test_timeframe_stack.py::TestW1LeadIn",
+   "file": "tests/research/test_timeframe_stack.py",
+   "class": "TestW1LeadIn",
+   "seconds": 0.867,
+   "tests": 2,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-22T20:41:24+00:00",
+   "python": "3.12.14",
+   "git_commit": "bf77f31a932ea3e788da9a342475092532762971"
+  },
+  {
+   "id": "tests/research/test_timeframe_stack.py::TestWindowIdentity",
+   "file": "tests/research/test_timeframe_stack.py",
+   "class": "TestWindowIdentity",
+   "seconds": 0.156,
+   "tests": 2,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-22T20:41:24+00:00",
+   "python": "3.12.14",
+   "git_commit": "bf77f31a932ea3e788da9a342475092532762971"
   }
  ]
 }

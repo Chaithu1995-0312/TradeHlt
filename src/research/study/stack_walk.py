@@ -65,6 +65,8 @@ def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost):
     from runtime.backtest_v2 import CandleLoader
 
     bars = bars_from_candles(CandleLoader(str(bars_path), instrument, timeframe=tf).stream())
+    if events_path is None:                       # NO_SWEEP_IN_HISTORY: engine not run, nothing to extract
+        return [], bars, [], {"no_sweep_in_history": 1}, {}
     units, ext_counts = extract_units(load_events(Path(events_path)), bars)
     rows, drops = walk_all(units, bars, g, cost)
     for r in rows:
@@ -102,8 +104,9 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         emb = embargo_bars_for(tf)
         per_tf[tf] = (rows, bars, emb)
         pooled.update({(tf, *k): p for k, p in train_family(rows, len(bars), embargo_bars=emb).items()})
-        finger[tf] = {"bars": len(bars), "bars_sha256": _sha(Path(res["bars_path"])),
-                      "events_sha256": _sha(Path(res["events_path"])), "n_units": len(units),
+        finger[tf] = {"status": res.get("status", "OK"), "bars": len(bars), "bars_sha256": _sha(Path(res["bars_path"])),
+                      "events_sha256": _sha(Path(res["events_path"])) if res["events_path"] else None,
+                      "n_units": len(units),
                       "embargo_bars": emb, "extract_counts": ext_counts, "walk_drops": drops,
                       "n_rows": len(rows)}
     survive = benjamini_hochberg(pooled, q=BH_Q)                 # ONE family across all five timeframes
@@ -124,7 +127,8 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         (out / "rows.csv").write_text("", encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
     (out / ENGINES_FILE).write_text(json.dumps({tf: {"bars_path": engines[tf]["bars_path"],
-                                                     "events_path": engines[tf]["events_path"]} for tf in STACK},
+                                                     "events_path": engines[tf]["events_path"],
+                                                     "status": engines[tf].get("status", "OK")} for tf in STACK},
                                                indent=2), encoding="utf-8")
     (out / "population_fingerprint.json").write_text(json.dumps({
         "contract_id_draft": CONTRACT_ID_DRAFT, "economic_claims_allowed": False,

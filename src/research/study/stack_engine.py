@@ -128,16 +128,36 @@ def run_engine(tf: str, bars_path: Path, out_dir: Path, instrument: str) -> dict
             "funnel": funnel_counts(events, len(trades))}
 
 
+def no_sweep_result(tf: str, bars_path: Path, n_bars: int) -> dict:
+    """The recorded result of a timeframe with no sweep in its history (owner ruling 2026-11-23): present,
+    bars written, engine NOT run, zero funnel."""
+    from research.study.engine_artifacts import funnel_counts
+    from research.study.timeframe_stack import NO_SWEEP_STATUS
+
+    return {"timeframe": tf, "status": NO_SWEEP_STATUS, "bars": n_bars, "overrides": None,
+            "bars_path": str(bars_path), "events_path": None, "funnel": funnel_counts([], 0)}
+
+
 def run_stack_engines(run_dir: Path, frames: dict, parents: dict, m15_window_path: str | Path,
-                      instrument: str) -> dict:
+                      instrument: str, *, no_sweep: frozenset = frozenset()) -> dict:
     """Run the engine on every timeframe of STACK (serial). `parents` = {tf: parent window path} for the
-    projected timeframes (W1's parent is the lead-in window when there is one). Returns {tf: result};
-    raises StackEngineError naming the first timeframe that fails."""
+    projected timeframes (W1's parent is the lead-in window when there is one). A timeframe in `no_sweep`
+    (status NO_SWEEP_IN_HISTORY from the stack) gets its bars written and a zero result, no engine run.
+    Returns {tf: result}; raises StackEngineError naming the first timeframe that fails."""
+    from research.study.timeframe_stack import THROUGH_FIRST_SWEEP
+
+    bad = set(no_sweep) - set(THROUGH_FIRST_SWEEP)
+    if bad:
+        raise StackEngineError(f"stack_engine: only {sorted(THROUGH_FIRST_SWEEP)} may carry no sweep, got {sorted(bad)}")
     results: dict[str, dict] = {}
     for tf in STACK:
         try:
             bars = Path(m15_window_path) if tf == "M15" else write_tf_bars(run_dir, tf, frames[tf], parents[tf], instrument)
+            if tf in no_sweep:
+                results[tf] = no_sweep_result(tf, bars, len(frames[tf]))
+                continue
             results[tf] = run_engine(tf, bars, Path(run_dir) / tf / "engine", instrument)
+            results[tf]["status"] = "OK"
         except StackEngineError:
             raise
         except Exception as exc:                                  # noqa: BLE001 — re-raised with the timeframe named

@@ -61,11 +61,31 @@ class TestStack:
         assert st["through_first_sweep"] and st["rows_with_features"] > 0
         assert st["rows_with_features"] <= st["candles"] - st["derived_warmup_rows"]
 
-    def test_a_timeframe_without_a_feature_row_fails_the_whole_stack(self, synth):
-        """No partial stack: this synthetic window (about 9 W1 bars) has no sweep on W1, so W1 has no
-        feature row and the full stack raises naming it."""
+    def test_a_w1_with_no_sweep_is_present_with_status_no_sweep(self, synth):
+        """Owner ruling 2026-11-23: this synthetic window (about 9 W1 bars) has no sweep on W1; W1 stays in
+        the stack, bars kept, no feature row, status NO_SWEEP_IN_HISTORY. No timeframe is dropped."""
         candles, cal = synth
-        with pytest.raises(ts.StackError, match=r"W1"):
+        frames, stats = ts.build_stack(candles, cal)
+        assert set(frames) == set(ts.STACK)
+        assert stats["W1"]["status"] == ts.NO_SWEEP_STATUS and stats["W1"]["rows_with_features"] == 0
+        assert stats["W1"]["candles"] > 0
+        assert all(stats[tf]["status"] == "OK" for tf in ("H4", "H1", "M15"))
+
+    def test_any_other_missing_feature_row_still_fails_the_whole_stack(self, synth, monkeypatch):
+        """Only a D1 / W1 frame with no sweep is carried; H4 without a feature row for any reason fails."""
+        import research.bar_pipeline.htf as htf
+        candles, cal = synth
+        real = htf.build_htf_frame
+
+        def broken(c, tf, calendar, **kw):
+            frame, st = real(c, tf, calendar, **kw)
+            if tf == "H4":
+                frame = frame.drop(columns=["atr_14_raw"])
+                st["features"] = f"{ts.NO_SWEEP_STATUS}: pretend"        # even claiming no sweep: H4 may not
+            return frame, st
+
+        monkeypatch.setattr(htf, "build_htf_frame", broken)
+        with pytest.raises(ts.StackError, match=r"H4"):
             ts.build_stack(candles, cal)
 
     def test_the_default_pipeline_still_refuses_a_pre_sweep_frame(self, synth):
@@ -98,6 +118,5 @@ class TestW1LeadIn:
 
         monkeypatch.setattr(htf, "build_htf_frame", spy)
         monkeypatch.setattr(ts, "STACK", ("W1",))
-        with pytest.raises(ts.StackError):                 # synthetic W1 still has no sweep; only the input is checked
-            ts.build_stack(candles[:2000], cal, w1_candles=candles)
-        assert seen["W1"] == len(candles)
+        _, stats = ts.build_stack(candles[:2000], cal, w1_candles=candles)   # synthetic W1 has no sweep: carried
+        assert seen["W1"] == len(candles) and stats["W1"]["status"] == ts.NO_SWEEP_STATUS

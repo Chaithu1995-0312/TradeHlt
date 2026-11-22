@@ -31,13 +31,18 @@ HTF_FEATURE_COLUMNS = (
 )
 
 
+NO_SWEEP_STATUS = "NO_SWEEP_IN_HISTORY"   # through_first_sweep frame with no sweep at all (owner ruling 2026-11-23)
+
+
 def _htf_features(frame: pd.DataFrame, rule: str, calendar, cfg: dict | None = None,
                   through_first_sweep: bool = False) -> tuple[pd.DataFrame | None, str]:
-    from features.feature_pipeline import FeaturePipeline
+    from features.feature_pipeline import FeaturePipeline, NoSweepInFrameError
 
     try:
         enriched, _ = FeaturePipeline(frame.copy(), calendar=calendar, timeframe=rule, cfg=cfg,
                                    warmup_through_first_sweep=through_first_sweep).run()
+    except NoSweepInFrameError as exc:      # a market fact of this frame (no sweep), reported as its own status
+        return None, f"{NO_SWEEP_STATUS}: {str(exc).splitlines()[0][:200]}"
     except Exception as exc:  # noqa: BLE001 — reported as a status, never swallowed silently
         return None, f"FEATURES_UNAVAILABLE: {type(exc).__name__}: {str(exc).splitlines()[0][:200]}"
     if enriched.empty:

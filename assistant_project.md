@@ -397,3 +397,23 @@ Belief Update / ROI / Goal: Goal: enough pooled train population. Belief: in the
 Open Questions: no-sweep timeframe rule (empty-but-recorded vs fail closed vs longer lead-in).
 Next Step: owner ruling; then rerun failed windows if needed, freeze train, run holdout once.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Verified the "no sweep" stops on the stack's own D1/W1 bars
+Decision/Output: Scratch recount (causal_structure_series parity function on build_htf_frame bars from each run's own inputs; swing k=2): failed windows 1-3 W1 sweeps 0/0 (D1 4/0, 1/0, 1/1); window 4 D1 0/0 (W1 1/0); completed windows 5-7 have sweeps on both (D1 2/1, 3/4, 1/1; W1 2/0, 1/1, 0/2). Matches every stack stop and pass. A first scratch count on plain calendar-day bars disagreed for D1 (2 sweeps): different day buckets; a second scratch count read a frame without the liquidity_sweep column (all zeros) - both discarded. No repo change.
+Belief Update / ROI / Goal: Goal: trust the failure before changing the rule. Belief: the stops are a market fact of the 2024-25 gold uptrend (weekly/daily highs broken by closes, lows not revisited), not a bug. Knowledge ROI: medium. Action: owner chooses A/B/C for a no-sweep timeframe.
+Open Questions: A/B/C.
+Next Step: implement the choice; rerun windows 1-4; freeze; holdout once.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Option A no-sweep ruling implemented; 7 train windows run; option B training frozen with 0 survivors; holdout held unspent
+Decision/Output: feature_pipeline.NoSweepInFrameError (ValueError subclass, same behavior for other callers) -> htf NO_SWEEP_STATUS; build_stack carries a D1/W1 with no sweep as PRESENT (status NO_SWEEP_IN_HISTORY, bars kept, 0 feature rows), any other missing feature row still fails; run_stack_engines(no_sweep=) writes bars, skips the engine, zero funnel (only D1/W1 allowed); walk/engines.json/fingerprint carry the status. Tests updated/added (67 + 80 scoped pass). Rerun of the 4 failed windows: all COMPLETED (W1 NO_SWEEP in windows 1-3, D1 in window 4). timeframe_stack_pooled --phase train on all 7 runs (corpus ae67f5b9131a): pooled rows W1 0 / D1 204 / H4 2,268 / H1 9,718 / M15 30,858; family 179 cells; 0 BH survivors (lowest p 0.009, M15 ENTER_EXPANSION long structural h4; first-rank threshold 0.1/179 = 0.00056); 43/179 cells positive, all long. Freeze at results/studies/stack_pooled_claims/MC-STATEENTRY-STACK-XAUUSD-V1/train_freeze.json. Holdout 2026-08-21..2026-11-20 reserved, not claimed.
+Belief Update / ROI / Goal: Goal: find a stack state-entry edge that survives correction. Belief: on 2024-11..2026-08 XAUUSD no engine entry cell on any timeframe is distinguishable from noise after one stack-wide correction; the positive cells are long-only, consistent with gold drift (F-086/087/088 pattern). Knowledge ROI: high (a clean train-side null over 21 months and 5 timeframes). Action: do not spend the holdout on a 0-survivor contract; a finding entry needs the E-001 pre-registration review before it is registered.
+Open Questions: spend the holdout anyway?; register the train null as a finding?
+Next Step: owner decision on the holdout; then 2.4 / P-items.
+---

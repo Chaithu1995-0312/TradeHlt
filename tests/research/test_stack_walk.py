@@ -93,3 +93,13 @@ def test_a_partial_stack_is_refused(engines, tmp_path):
 def test_other_instruments_are_refused_the_measured_cost_model_is_xauusd_only(engines, tmp_path):
     with pytest.raises(ValueError, match="XAUUSD only"):
         sw.walk_stack(tmp_path, engines, "EURUSD")
+
+
+def test_a_no_sweep_timeframe_is_walked_as_present_with_zero_units(engines, tmp_path):
+    engines["W1"] = {**engines["W1"], "events_path": None, "status": "NO_SWEEP_IN_HISTORY"}
+    res = sw.walk_stack(tmp_path, engines, "XAUUSD")
+    assert res["units"]["W1"] == 0 and res["units"]["M15"] == 1
+    fp = json.loads((tmp_path / sw.OUT_DIR / "population_fingerprint.json").read_text(encoding="utf-8"))
+    assert fp["timeframes"]["W1"]["status"] == "NO_SWEEP_IN_HISTORY" and fp["timeframes"]["W1"]["events_sha256"] is None
+    eng = json.loads((tmp_path / sw.OUT_DIR / "engines.json").read_text(encoding="utf-8"))
+    assert eng["W1"]["status"] == "NO_SWEEP_IN_HISTORY"

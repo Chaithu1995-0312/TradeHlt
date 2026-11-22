@@ -31,9 +31,10 @@ def run_stack_window(run, data, instrument: str) -> dict:
     parents = {tf: window["path"] for tf in frames}
     if lead:
         parents["W1"] = lead["path"]
-    engines = run_stack_engines(run.dir, frames, parents, window["path"], instrument)
+    no_sweep = frozenset(tf for tf, st in stats.items() if st["status"] != "OK")
+    engines = run_stack_engines(run.dir, frames, parents, window["path"], instrument, no_sweep=no_sweep)
     for tf, res in engines.items():
-        print(f"[stack] {tf:>3} engine: {res['bars']:>5} bars  {res['funnel']}", flush=True)
+        print(f"[stack] {tf:>3} engine: {res['bars']:>5} bars  {res['status']}  {res['funnel']}", flush=True)
     walk = walk_stack(run.dir, engines, instrument)
     print(f"[stack] entry walk ({walk['contract_id_draft']}, draft): {walk['rows']} rows, units {walk['units']}",
           flush=True)
@@ -44,8 +45,9 @@ def run_stack_window(run, data, instrument: str) -> dict:
             run.path(p.relative_to(run.dir).as_posix())
     summary = {"instrument": instrument, "window": {k: window[k] for k in ("first_utc", "last_utc", "rows", "sha256")},
                "engine_funnel": {tf: res["funnel"] for tf, res in engines.items()},
+               "timeframe_status": {tf: res["status"] for tf, res in engines.items()},
                "entry_walk": {k: walk[k] for k in ("contract_id_draft", "rows", "units", "verdicts")},
-               "timeframes": {tf: {k: st[k] for k in ("candles", "rows_with_features", "derived_warmup_rows",
+               "timeframes": {tf: {k: st[k] for k in ("candles", "rows_with_features", "status", "derived_warmup_rows",
                                                       "through_first_sweep", "lead_in_weeks", "first", "last")}
                               for tf, st in stats.items()}}
     return {"summary": summary, "engines": engines, "walk": walk, "window": window}
