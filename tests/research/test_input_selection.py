@@ -44,6 +44,15 @@ class TestSelect:
         assert summary["inputs_with_a_survivor"] == ["FM-900"]
         top = tests[tests["bh_survives"]].sort_values("diff").iloc[-1]
         assert top["part"] == "T3" and top["diff"] > 0.5
+        assert "diff_gross" not in tests                 # rows without y_gross / cost_r: nothing invented
+
+    def test_gross_and_cost_parts_of_a_difference(self):
+        p = self._pooled()
+        p["cost_r"] = np.where(p["FM-901"] > 0, 0.3, 0.1)  # a cost-only split
+        p["y_gross"] = p["y_net"] + p["cost_r"]
+        tests, _ = select(p, ["FM-900", "FM-901"])
+        assert np.allclose(tests["diff"], tests["diff_gross"] - tests["diff_cost_r"])
+        assert (tests[tests["fm_id"] == "FM-901"]["diff_cost_r"].abs() > 0).all()
 
     def test_small_parts_are_not_tested(self):
         tests, summary = select(self._pooled(n=60), ["FM-900"])
@@ -52,3 +61,79 @@ class TestSelect:
     def test_binary_input_splits_by_value(self):
         lab = _parts(pd.Series([0, 1, 1, np.nan, 0]))
         assert [None if pd.isna(v) else v for v in lab] == ["=0.0", "=1.0", "=1.0", None, "=0.0"]
+
+
+class _NoCost:
+    def cost_r(self, entry, risk, *, exit_kind, direction):
+        return 0.0
+
+
+class TestEveryBar:
+    @staticmethod
+    def _bars(n=900):
+        from datetime import datetime, timedelta
+
+        from research.state_entry.extract import Bar
+        rng = np.random.default_rng(3)
+        c = 2000 + np.cumsum(rng.normal(0, 1, n))
+        t0 = datetime(2025, 1, 1)
+        return [Bar(timestamp=t0 + timedelta(minutes=15 * i), open=c[i], high=c[i] + 1, low=c[i] - 1,
+                    close=c[i], index=i) for i in range(n)]
+
+    def test_spaced_one_horizon_apart_both_directions(self):
+        from datetime import date
+
+        from research.state_entry.walk import Geometry
+        from research.study.input_selection import EVERY_BAR, every_bar_rows
+        g = Geometry(sl_atr_buffer=0.1, tp1_mult=1.0, tp2_mult=2.0, fixed_sl_atr_mult=1.5, partial_fraction=0.5)
+        bars = self._bars()
+        rows, drops = every_bar_rows(bars, date(2025, 1, 2), date(2025, 1, 5), g, _NoCost())
+        df = pd.DataFrame(rows)
+        assert set(df["entry_kind"]) == {EVERY_BAR} and set(df["geometry"]) == {"fixed_atr"}
+        for (h, d), cell in df.groupby(["horizon", "direction"]):
+            gaps = np.diff(np.sort(cell["entry_row"].to_numpy()))
+            assert (gaps == h).all() and (cell["duration"] <= h).all()
+        assert set(df["direction"]) == {"long", "short"}
+        assert all(bars[r].timestamp.date() >= date(2025, 1, 2) for r in df["entry_row"])
+
+    def test_entry_set_split(self):
+        from research.study.input_selection import InputSelectionError, entry_set
+        p = pd.DataFrame({"entry_kind": ["ENTER_SWEEP", "EVERY_BAR", "EVERY_BAR"]})
+        assert len(entry_set(p, "crt")) == 1 and len(entry_set(p, "every_bar")) == 2
+        with pytest.raises(InputSelectionError):
+            entry_set(p.iloc[:1], "every_bar")
+
+
+class TestCombine:
+    @staticmethod
+    def _pooled(signal, seed=11, per_window=400, windows=4):
+        rng = np.random.default_rng(seed)
+        n = per_window * windows
+        a, b = rng.normal(size=n), rng.normal(size=n)
+        y = rng.normal(0, 1, n) + signal * np.where((a > 0) & (b > 0), 1.0, 0.0)   # interaction only
+        cat = rng.choice(["X", "Y"], n).astype(object)
+        a_nan = a.copy()
+        a_nan[::17] = np.nan
+        return pd.DataFrame({"timeframe": "M15", "entry_kind": "EVERY_BAR", "direction": "long",
+                             "geometry": "fixed_atr", "horizon": 16, "y_net": y,
+                             "window": np.repeat([f"w{i}" for i in range(windows)], per_window),
+                             "FM-900": a_nan, "FM-901": b, "FM-902": cat, "FM-903": rng.normal(size=n)})
+
+    def test_out_of_fold_scores_find_a_planted_interaction(self):
+        from research.study.input_selection import combine
+        scored, tests, summary = combine(self._pooled(1.5), ["FM-900", "FM-901", "FM-902", "FM-903"])
+        assert scored["score_gbm"].notna().all() and scored["score_ridge_rank"].notna().all()
+        assert summary["family_size"] == 2
+        gbm = tests[tests["model"] == "gbm"].iloc[0]
+        assert gbm["bh_survives"] and gbm["diff"] > 0.5
+
+    def test_noise_does_not_survive(self):
+        from research.study.input_selection import combine
+        _, tests, summary = combine(self._pooled(0.0), ["FM-900", "FM-901", "FM-902", "FM-903"])
+        assert summary["family_size"] == 2 and summary["survivors"] == 0
+
+    def test_a_window_alone_is_not_scored(self):
+        from research.study.input_selection import oof_scores
+        p = self._pooled(0.0, per_window=50, windows=1)
+        scored, folds = oof_scores(p, ["FM-900"])
+        assert scored["score_gbm"].isna().all() and folds["M15"]["w0"].startswith("TRAIN_BELOW_N_MIN")

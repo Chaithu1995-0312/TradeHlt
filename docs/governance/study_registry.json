@@ -1900,7 +1900,7 @@
   {
    "path": "scripts/research/fm_input_selection.py",
    "scr_id": "SCR-543",
-   "workflow": "W4",
+   "workflow": "W1",
    "family": "bar_pipeline",
    "stages": [
     "BACKTEST",
@@ -1908,6 +1908,8 @@
     "FEATURES",
     "LOAD",
     "STATE",
+    "STATS",
+    "TRAIN",
     "WALK"
    ],
    "research_packages": [
@@ -1922,7 +1924,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 129,
+   "lines": 159,
    "data_loading": [
     "study_envelope",
     "read_csv"
@@ -1934,8 +1936,8 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
+   "workflow_override": "W4",
+   "notes": "FM walk-through step 3/3b study (SPEC W4); the sklearn models in --phase combine score inputs, they train no production model.",
    "effective_workflow": "W4"
   },
   {

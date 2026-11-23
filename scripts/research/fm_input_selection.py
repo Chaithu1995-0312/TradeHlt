@@ -10,8 +10,14 @@ Two phases, each one study run (at most 3 months of `--source`). Rule: `research
   Select (once; --source is the reserved holdout window and is NOT read, as in timeframe_stack_pooled):
     venv\Scripts\python.exe scripts\research\fm_input_selection.py --phase select ^
         --source corpus:data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
-        --input-runs results/studies/fm_input_selection/<run1> ...
+        --entry-set every_bar --input-runs results/studies/fm_input_selection/<run1> ...
 
+  Combine (step 3b, inputs scored together; same --source rule as select):
+    venv\Scripts\python.exe scripts\research\fm_input_selection.py --phase combine ^
+        --source corpus:data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
+        --entry-set crt --input-runs results/studies/fm_input_selection/<run1> ...
+
+Inputs runs carry both entry sets (crt = the engine's entries, every_bar = the spaced control set).
 Only train runs named in the stack contract's train freeze are accepted; the holdout is never touched.
 Research only; no production authority (CLAUDE.md 6.5).
 """
@@ -40,7 +46,9 @@ def _freeze() -> dict:
 
 def main(argv=None) -> int:
     parser = study_parser(SPEC, __doc__.splitlines()[0])
-    parser.add_argument("--phase", required=True, choices=("inputs", "select"))
+    parser.add_argument("--phase", required=True, choices=("inputs", "select", "combine"))
+    parser.add_argument("--entry-set", choices=("crt", "every_bar"),
+                        help="select / combine: which entry set (each is its own BH family)")
     parser.add_argument("--train-run", help="inputs: one COMPLETED timeframe_stack train run folder")
     parser.add_argument("--point", type=float, help="inputs: FM-289 symbol point of the instrument")
     parser.add_argument("--input-runs", nargs="+", help="select: COMPLETED fm_input_selection inputs runs")
@@ -56,7 +64,7 @@ def main(argv=None) -> int:
         w = data.identity["window"]
         instrument = data.instrument.upper()
         if args.phase == "inputs":
-            if not args.train_run or args.point is None or args.input_runs:
+            if not args.train_run or args.point is None or args.input_runs or args.entry_set:
                 raise isel.InputSelectionError("--phase inputs needs --train-run and --point only")
             tr = Path(args.train_run)
             named = {Path(r["dir"]).as_posix(): r for r in fz["train_runs"]}
@@ -73,9 +81,16 @@ def main(argv=None) -> int:
             loaded = sp.load_window_rows(eng_path, date.fromisoformat(rec["start"]), date.fromisoformat(rec["end"]),
                                          instrument)
             eng = json.loads(eng_path.read_text(encoding="utf-8"))
-            rows_by_tf = {tf: (rows, bars, list(CandleLoader(str(eng[tf]["bars_path"]), instrument,
-                                                             timeframe=tf).stream()))
-                          for tf, (rows, bars) in loaded.items()}
+            from execution.primitives.costs import xau_measured_cost_model
+            from research.study.stack_walk import geometry
+            g, cost = geometry(), xau_measured_cost_model()
+            d0, d1 = date.fromisoformat(rec["start"]), date.fromisoformat(rec["end"])
+            rows_by_tf, every_bar = {}, {}
+            for tf, (rows, bars) in loaded.items():
+                ctrl, drops = isel.every_bar_rows(bars, d0, d1, g, cost)
+                every_bar[tf] = {"rows": len(ctrl), "drops": drops}
+                rows_by_tf[tf] = (rows + ctrl, bars,
+                                  list(CandleLoader(str(eng[tf]["bars_path"]), instrument, timeframe=tf).stream()))
             spread = data.frame[["timestamp", isel.BAR_SPREAD_COLUMN]].copy()
             spread["timestamp"] = pd.to_datetime(spread["timestamp"], utc=True).dt.tz_localize(None)
             table, report = isel.window_inputs(rows_by_tf, data.calendar, spread_frame=spread, point=args.point)
@@ -83,16 +98,17 @@ def main(argv=None) -> int:
             table.to_csv(run.path("inputs.csv"), index=False)
             cands, excluded = isel.candidate_inputs()
             report.update({"train_run": tr.as_posix(), "window": rec, "point": args.point,
+                           "every_bar_entries": every_bar,
                            "candidates": [c.__dict__ for c in cands], "excluded": excluded})
             run.path("inputs_report.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
             for tf, st in report["timeframes"].items():
-                print(f"[inputs] {tf:>3}: {st['status']:<20} rows {st['rows']:>6}  measured {st.get('measured', 0)}",
-                      flush=True)
+                print(f"[inputs] {tf:>3}: {st['status']:<20} rows {st['rows']:>6} (every-bar "
+                      f"{every_bar[tf]['rows']:>5})  measured {st.get('measured', 0)}", flush=True)
             return {"phase": "INPUTS", "window": rec, "rows": int(len(table)),
                     "timeframes": {tf: {k: v for k, v in st.items() if k != "columns"}
                                    for tf, st in report["timeframes"].items()}}
-        if not args.input_runs or args.train_run:
-            raise isel.InputSelectionError("--phase select needs --input-runs only")
+        if not args.input_runs or args.train_run or not args.entry_set:
+            raise isel.InputSelectionError(f"--phase {args.phase} needs --input-runs and --entry-set only")
         if (w["start"], w["end"]) != (fz["holdout_window"]["start"], fz["holdout_window"]["end"]):
             raise isel.InputSelectionError("--source must be the freeze's reserved holdout window (it is not read)")
         parts, windows = [], set()
@@ -106,10 +122,25 @@ def main(argv=None) -> int:
         want = {f"{r['start']}..{r['end']}" for r in fz["train_runs"]}
         if windows != want:
             raise isel.InputSelectionError(f"inputs runs cover {sorted(windows)}, train freeze has {sorted(want)}")
-        pooled = pd.concat(parts, ignore_index=True)
+        pooled = isel.entry_set(pd.concat(parts, ignore_index=True), args.entry_set)
         cands, excluded = isel.candidate_inputs()
         fm_ids = [c.fm_id for c in cands if c.fm_id in pooled.columns]
+        if args.phase == "combine":
+            scored, tests, summary = isel.combine(pooled, fm_ids)
+            keep = isel.CELL + ["window", "entry_ts", "y_net", "y_gross", "cost_r"] + \
+                [f"score_{m}" for m in isel.MODELS]
+            scored[keep].to_csv(run.path("scores.csv"), index=False)
+            tests.to_csv(run.path("combine_tests.csv"), index=False)
+            summary.update({"entry_set": args.entry_set, "inputs": fm_ids, "train_windows": sorted(windows),
+                            "pooled_rows": {tf: int((pooled["timeframe"] == tf).sum()) for tf in isel.STACK},
+                            "economic_claims_allowed": False})
+            run.path("combination.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+            for k, v in summary["spearman"].items():
+                print(f"[combine] {k:<16} n {v['n']:>6}  spearman {v['spearman']:+.4f}", flush=True)
+            print(f"[combine] family {summary['family_size']}  survivors {summary['survivors']}", flush=True)
+            return summary
         tests, summary = isel.select(pooled, fm_ids)
+        summary["entry_set"] = args.entry_set
         tests.to_csv(run.path("tests.csv"), index=False)
         summary.update({"candidates": len(cands), "measured_somewhere": len(fm_ids),
                         "never_measured": [c.fm_id for c in cands if c.fm_id not in pooled.columns],

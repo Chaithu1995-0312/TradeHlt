@@ -19,6 +19,28 @@ is tested: Welch two-sample, mean net R of the part vs the rest of the cell, two
 tests form ONE BH family (q = BH_Q) across every input, cell and timeframe. Constants are the sealed
 M15 contract's (`research.state_entry.evaluate`). Descriptive: train only, no holdout, no production
 authority (CLAUDE.md 6.5).
+
+Step 3b (owner 2026-11-24, "build both parts as described"):
+
+  Entry sets. ``crt`` = the engine's state entries above. ``every_bar`` (`every_bar_rows`) = a control
+  set: from every in-window bar of each timeframe, a long and a short entry at its close, walked with
+  the same kernel, PRIMARY arm, cost model and horizons, under the ``fixed_atr`` geometry (the CRT
+  structural stop needs a sweep candle). Entries are spaced one horizon apart (per horizon), so no two
+  entries of one cell are open at once. `select` and `combine` take one entry set at a time, so each
+  set is its own BH family.
+
+  Combinations (`combine`). Per timeframe, two models score every input together plus the cell
+  descriptors: ``ridge_rank`` (RidgeCV on train-fold rank percentiles; missing -> 0.5; categorical
+  inputs one-hot) and ``gbm`` (sklearn HistGradientBoostingRegressor, fixed settings below, native
+  missing values). Leave-one-window-out over the 7 train windows: every row is scored by a model that
+  never saw its window. Test: per timeframe x model x cell, the top third of out-of-fold scores (cell
+  tercile cut) vs the rest of the cell, Welch two-sided, n >= N_MIN on both sides, ONE BH family.
+  Spearman(score, y_net) per timeframe x model is reported, not tested (one entry bar appears under
+  several horizons, so rows are not independent).
+
+  Every test row of `select` and `combine` also reports, untested, ``diff_gross`` (the same split on
+  R before cost) and ``diff_cost_r`` (on the cost charge), so a net-R split that is only the cost
+  model's spread/ATR arithmetic can be told from one in the price path.
 """
 from __future__ import annotations
 
@@ -36,6 +58,14 @@ INPUT_SECTIONS = ("primitives", "feature_compositions", "derived_metrics", "roll
 _SCALE_WORDS = ("dimensionless", "fraction", "ratio", "atr")
 MAX_LEVELS = 3                     # at most this many distinct values: split by value, not terciles
 BAR_SPREAD_COLUMN = "spread"
+
+EVERY_BAR = "EVERY_BAR"            # entry_kind of the control entry set
+ENTRY_SETS = ("crt", "every_bar")
+MODELS = ("ridge_rank", "gbm")
+RIDGE_ALPHAS = tuple(10.0 ** k for k in np.arange(-2.0, 4.5, 0.5))
+GBM_PARAMS = {"max_iter": 200, "learning_rate": 0.05, "max_leaf_nodes": 15, "min_samples_leaf": 20,
+              "l2_regularization": 1.0, "early_stopping": False, "random_state": 20261124}
+CELL = ["timeframe", "entry_kind", "direction", "geometry", "horizon"]
 
 
 class InputSelectionError(ValueError):
@@ -139,13 +169,49 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
         cols = {"timeframe": tf, "entry_ts": ts,
                 "entry_kind": [r["entry_kind"] for r in prim], "direction": [r["direction"] for r in prim],
                 "geometry": [r["geometry"] for r in prim], "horizon": [r["horizon"] for r in prim],
-                "y_net": [float(r["y_net"]) for r in prim]}
+                "y_net": [float(r["y_net"]) for r in prim], "y_gross": [float(r["y_gross"]) for r in prim],
+                "cost_r": [float(r["cost_r"]) for r in prim]}
         for fid, col in measured.items():
             v = vals[col]
-            cols[fid] = v.to_numpy() if v.dtype == object else pd.to_numeric(v, errors="coerce").to_numpy(dtype=float)
+            cols[fid] = v.to_numpy() if _is_cat(v) else pd.to_numeric(v, errors="coerce").to_numpy(dtype=float)
         st["rows_without_feature_row"] = int((~vals.index.isin(by_ts.index)).sum())
         parts.append(pd.DataFrame(cols))
     return (pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()), report
+
+
+def every_bar_rows(bars, start, end, g, cost_model) -> tuple[list[dict], dict]:
+    """The control entry set of one timeframe: rows shaped like `walk_all`'s, entry_kind EVERY_BAR.
+
+    For each horizon h, the in-window bars (UTC date in [start, end], at least ATR_PERIOD bars of
+    history) are taken every h-th bar, long and short, fixed_atr geometry, PRIMARY arm only."""
+    from research.state_entry.extract import EntryUnit
+    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, HORIZONS, PRIMARY_ARM, walk_all
+    from research.study.stack_pooled import _utc
+
+    idx = [i for i, b in enumerate(bars) if i >= ATR_PERIOD and start <= _utc(b.timestamp).date() <= end]
+    rows, drops = [], {}
+    for h in HORIZONS:
+        units = [EntryUnit(entry_kind=EVERY_BAR, direction=d, entry_row=i, entry_price=bars[i].close,
+                           setup_sweep_row=i, sweep_row=i, displacement_row=None, engine_atr=None,
+                           event_ts=str(bars[i].timestamp))
+                 for i in idx[::h] for d in ("long", "short")]
+        got, dr = walk_all(units, bars, g, cost_model, horizons=(h,), arms=(PRIMARY_ARM,),
+                           geometries=(GEOM_FIXED_ATR,))
+        rows.extend(got)
+        for k, v in dr.items():
+            drops[k] = drops.get(k, 0) + v
+    return rows, drops
+
+
+def entry_set(pooled: pd.DataFrame, name: str) -> pd.DataFrame:
+    """The rows of one entry set (``crt`` or ``every_bar``)."""
+    if name not in ENTRY_SETS:
+        raise InputSelectionError(f"entry set {name!r} is not one of {ENTRY_SETS}")
+    ctrl = pooled["entry_kind"] == EVERY_BAR
+    out = pooled[ctrl if name == "every_bar" else ~ctrl]
+    if out.empty:
+        raise InputSelectionError(f"no {name} rows in the inputs runs (re-run --phase inputs)")
+    return out.reset_index(drop=True)
 
 
 def _welch_p(a: np.ndarray, b: np.ndarray) -> float:
@@ -156,12 +222,22 @@ def _welch_p(a: np.ndarray, b: np.ndarray) -> float:
     return math.erfc(abs(a.mean() - b.mean()) / se / math.sqrt(2.0))
 
 
+def _gross_diff(cell: pd.DataFrame, inside, rest) -> dict:
+    """Descriptive, not tested: how much of a net-R difference is before cost (y_gross) and how much
+    is the cost charge (cost_r). Older inputs runs carry neither column."""
+    if "y_gross" not in cell or "cost_r" not in cell:
+        return {}
+    g, c = cell["y_gross"].to_numpy(float), cell["cost_r"].to_numpy(float)
+    return {"diff_gross": float(g[inside].mean() - g[rest].mean()),
+            "diff_cost_r": float(c[inside].mean() - c[rest].mean())}
+
+
 def _parts(x: pd.Series) -> pd.Series | None:
     """Part label per row: by value when <= MAX_LEVELS distinct values, else train terciles."""
     vals = x.dropna()
     if vals.empty:
         return None
-    if vals.dtype == object or vals.nunique() <= MAX_LEVELS:
+    if _is_cat(vals) or vals.nunique() <= MAX_LEVELS:
         return x.map(lambda v: None if pd.isna(v) else f"={v}")
     q1, q2 = np.quantile(vals.to_numpy(dtype=float), [1 / 3, 2 / 3])
     lab = np.where(x <= q1, "T1", np.where(x <= q2, "T2", "T3")).astype(object)
@@ -200,7 +276,7 @@ def select(pooled: pd.DataFrame, fm_ids: list[str]) -> tuple[pd.DataFrame, dict]
                               "horizon": hor, "fm_id": fid, "part": part, "n_part": int(inside.sum()),
                               "n_rest": int(rest.sum()), "mean_part": float(a.mean()),
                               "mean_rest": float(b.mean()), "diff": float(a.mean() - b.mean()),
-                              "p_two_sided": _welch_p(a, b)})
+                              **_gross_diff(cell, inside, rest), "p_two_sided": _welch_p(a, b)})
     table = pd.DataFrame(tests)
     if table.empty:
         return table, {"family_size": 0, "bh_q": BH_Q, "survivors": 0, "skipped": skipped}
@@ -212,3 +288,131 @@ def select(pooled: pd.DataFrame, fm_ids: list[str]) -> tuple[pd.DataFrame, dict]
                    "survivors": int(len(surv)),
                    "inputs_with_a_survivor": sorted(surv["fm_id"].unique().tolist()),
                    "min_p": float(table["p_two_sided"].min()), "skipped": skipped}
+
+
+def _is_cat(s: pd.Series) -> bool:
+    """Text labels (object or pandas-3 str dtype), not numbers or booleans."""
+    return not pd.api.types.is_numeric_dtype(s)
+
+
+def _design(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], model: str):
+    """(X_train, X_test, categorical mask) built from the TRAIN fold only."""
+    tr_parts, te_parts, cat_mask = [], [], []
+    desc = {"is_long": lambda d: (d["direction"] == "long").astype(float).to_numpy(),
+            "log_horizon": lambda d: np.log(d["horizon"].astype(float).to_numpy())}
+    for f in desc.values():
+        tr_parts.append(f(train)), te_parts.append(f(test)), cat_mask.append(False)
+    for c in ["entry_kind", "geometry"] + cols:
+        a, b = train[c], test[c]
+        if c in ("entry_kind", "geometry") or _is_cat(a):
+            cats = sorted(a.dropna().astype(str).unique())
+            if not cats or len(cats) > 255:          # > 255 labels is an identifier, not a category
+                continue
+            if model == "gbm" and len(cats) <= 255:
+                code = {v: float(i) for i, v in enumerate(cats)}
+                tr_parts.append(a.map(lambda v: code.get(str(v), np.nan) if pd.notna(v) else np.nan).to_numpy(float))
+                te_parts.append(b.map(lambda v: code.get(str(v), np.nan) if pd.notna(v) else np.nan).to_numpy(float))
+                cat_mask.append(True)
+            else:
+                for v in cats:
+                    tr_parts.append((a.astype(str) == v).astype(float).to_numpy())
+                    te_parts.append((b.astype(str) == v).astype(float).to_numpy())
+                    cat_mask.append(False)
+            continue
+        x_tr, x_te = a.to_numpy(float), b.to_numpy(float)
+        ok = np.isfinite(x_tr)
+        if not ok.any():
+            continue
+        if model == "gbm":
+            tr_parts.append(np.where(np.isfinite(x_tr), x_tr, np.nan))
+            te_parts.append(np.where(np.isfinite(x_te), x_te, np.nan))
+        else:
+            ref = np.sort(x_tr[ok])
+
+            def pct(x):
+                r = np.searchsorted(ref, x, side="right") / len(ref)
+                return np.where(np.isfinite(x), r, 0.5)
+            tr_parts.append(pct(x_tr)), te_parts.append(pct(x_te))
+        cat_mask.append(False)
+    return np.column_stack(tr_parts), np.column_stack(te_parts), np.array(cat_mask, dtype=bool)
+
+
+def _fit_predict(model: str, xtr, ytr, xte, cat_mask):
+    if model == "ridge_rank":
+        from sklearn.linear_model import RidgeCV
+        return RidgeCV(alphas=RIDGE_ALPHAS).fit(xtr, ytr).predict(xte)
+    if model == "gbm":
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        m = HistGradientBoostingRegressor(categorical_features=cat_mask if cat_mask.any() else None,
+                                          **GBM_PARAMS)
+        return m.fit(xtr, ytr).predict(xte)
+    raise InputSelectionError(f"model {model!r} is not one of {MODELS}")
+
+
+def oof_scores(rows: pd.DataFrame, fm_ids: list[str], models=MODELS) -> tuple[pd.DataFrame, dict]:
+    """Leave-one-window-out scores per timeframe. Returns (rows + one `score_<model>` column each,
+    {tf: {window: status}}). A fold whose training part has fewer than N_MIN rows is not scored."""
+    from research.state_entry.evaluate import N_MIN
+
+    out = rows.copy()
+    for m in models:
+        out[f"score_{m}"] = np.nan
+    folds: dict = {}
+    for tf, part in rows.groupby("timeframe", sort=True):
+        cols = [c for c in fm_ids if c in part and part[c].notna().any()]
+        folds[tf] = {}
+        for w in sorted(part["window"].unique()):
+            te = part[part["window"] == w]
+            tr = part[part["window"] != w]
+            if len(tr) < N_MIN:
+                folds[tf][w] = f"TRAIN_BELOW_N_MIN ({len(tr)})"
+                continue
+            y = tr["y_net"].to_numpy(float)
+            for m in models:
+                xtr, xte, cat = _design(tr, te, cols, m)
+                out.loc[te.index, f"score_{m}"] = _fit_predict(m, xtr, y, xte, cat)
+            folds[tf][w] = f"SCORED train {len(tr)} test {len(te)}"
+    return out, folds
+
+
+def combine(pooled: pd.DataFrame, fm_ids: list[str], models=MODELS) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """(scored rows, tests, summary): top third of out-of-fold scores vs the rest, per cell, one BH family."""
+    from scipy.stats import spearmanr
+
+    from research.evidence.context_attribution import benjamini_hochberg
+    from research.state_entry.evaluate import BH_Q, N_MIN
+
+    scored, folds = oof_scores(pooled, fm_ids, models)
+    tests, corr = [], {}
+    for m in models:
+        sc = f"score_{m}"
+        for tf, part in scored.groupby("timeframe", sort=True):
+            have = part[part[sc].notna()]
+            if len(have) >= N_MIN:
+                rho = spearmanr(have[sc], have["y_net"])
+                corr[f"{tf}|{m}"] = {"n": int(len(have)), "spearman": float(rho.statistic)}
+        for key, cell in scored[scored[sc].notna()].groupby(CELL, sort=True):
+            s = cell[sc].to_numpy(float)
+            top = s > np.quantile(s, 2 / 3)
+            if top.sum() < N_MIN or (~top).sum() < N_MIN:
+                continue
+            y = cell["y_net"].to_numpy(float)
+            a, b = y[top], y[~top]
+            tests.append(dict(zip(CELL, key), model=m, n_top=int(top.sum()), n_rest=int((~top).sum()),
+                              mean_top=float(a.mean()), mean_rest=float(b.mean()),
+                              diff=float(a.mean() - b.mean()), **_gross_diff(cell, top, ~top),
+                              p_two_sided=_welch_p(a, b)))
+    table = pd.DataFrame(tests)
+    summary = {"models": list(models), "folds": folds, "spearman": corr, "bh_q": BH_Q, "n_min": N_MIN,
+               "ridge_alphas": list(RIDGE_ALPHAS), "gbm_params": GBM_PARAMS}
+    if table.empty:
+        summary.update({"family_size": 0, "survivors": 0})
+        return scored, table, summary
+    keys = list(range(len(table)))
+    survive = benjamini_hochberg({k: p for k, p in zip(keys, table["p_two_sided"])}, q=BH_Q)
+    table["bh_survives"] = [bool(survive[k]) for k in keys]
+    surv = table[table["bh_survives"]]
+    summary.update({"family_size": int(len(table)), "survivors": int(len(surv)),
+                    "survivors_positive": int((surv["diff"] > 0).sum()),
+                    "min_p": float(table["p_two_sided"].min())})
+    return scored, table, summary

@@ -517,3 +517,13 @@ Belief Update / ROI / Goal: Goal: choose the inputs the flow uses. Belief: insid
 Open Questions: what the flow should do given no input separates outcomes; the 16 unmeasured inputs (engine-side state) need the engine's own event stream to test.
 Next Step: owner decides the next walk-through step.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: FM walk-through step 3b design: inputs on a different entry set + input combinations (proposal only)
+Decision/Output: Proposed (no code yet): E1 every-bar control entries (fixed_atr geometry, close-only walk, non-overlapping spacing) for the 116 inputs; combinations via leave-one-window-out cross-validated models (ridge on ranked inputs + sklearn gradient boosting) on the 7 train windows, scored out-of-fold, one BH family. Holdout stays unspent.
+Belief Update / ROI / Goal: Goal: find any per-candle input signal for the flow. Belief: F-136 null holds for single inputs on CRT entries only. Knowledge ROI: medium. Action: wait for owner design confirmation.
+Open Questions: entry set choice; spacing rule; model choice.
+Next Step: build after owner confirms.
+---
