@@ -527,3 +527,13 @@ Belief Update / ROI / Goal: Goal: find any per-candle input signal for the flow.
 Open Questions: entry set choice; spacing rule; model choice.
 Next Step: build after owner confirms.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: FM walk-through step 3b built and run: every-bar control entries + cross-validated input combinations (F-137)
+Decision/Output: Code 7cb6b871 (every_bar_rows, combine ridge_rank+gbm leave-one-window-out, --entry-set, y_gross/cost_r + diff_gross/diff_cost_r). Clean re-run reproduces F-136 (21,102 / 0). combine crt 192 / 0. every_bar select 7,220 / 15 survivors (4 inputs); every_bar combine 56 / 12. No surviving part is net positive except H1 FM-116 T2 long h40 (+0.40R, n 79, non-monotone, mirrored by short). M15 survivors: longs = cost arithmetic (diff_gross ~0), shorts = calm-period drift in rising train market. H1/H4 model survivors rank backwards. M15 every-bar model scores track -cost (rho 0.61/0.46) not gross R (0.04/0.03). Registry row pinned W4. Test classes timed: TestCombine ~6.6 s (< 10 s, not slow).
+Belief Update / ROI / Goal: Goal: find a per-candle input the flow can filter on. Belief: inputs carry volatility/cost information, not entry edge, alone or combined, on CRT or every-bar entries. Knowledge ROI: high (closes the input-filter branch on train). Action: stop searching input filters on these entries; next walk-through step is the owner's call.
+Open Questions: next walk-through step; whether to use cost/vol inputs for sizing or trade skipping (cost control, not edge); HTF cells too small to test.
+Next Step: owner decides the next step; holdout stays unspent.
+---

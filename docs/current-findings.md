@@ -324,6 +324,7 @@ every row to have a block. Add or update the row in the same turn as the block.
 | F-134 | ARCH | Schema 12.0 (79 slots, order unchanged): `trend_strength_z` -> `ma_slope_z` and `liquidity_pressure_score` -> `liquidity_proximity_score` (renames, values bit-identical, old names decode via `SCHEMA_V11_ALIASES`); `sideways` = range-bound (FM-314, 42.3% -> 22.3% of XAUUSD slice bars). Slot `atr` still a percentage under an ATR name, deferred (~230 files). Counts only; no backtest; no authority | Certain |
 | F-135 | ARCH | Schema 13.0 (79 slots, order unchanged): `atr` -> `atr_relative` (FM-041, ATR/close, value bit-identical; old name decodes via `SCHEMA_V12_ALIASES`, not an ontology alias); bare `atr` = price-unit ATR (FM-074). Readers re-pointed by rail; guard test pins the 22 files that may still use the literal key. Live ZoneGate now decodes value-preserving renames (12.0 renames had broken its local registry load). No backtest; no authority | Certain |
 | F-136 | ECON | No per-candle input separates better from worse CRT stack entries on the option-B train windows (XAUUSD, 2024-11-21..2026-08-19, 7 windows): 116 of 132 candidate inputs measured, each cell's trades split into thirds, 21,102 part-vs-rest tests in one BH family (q 0.10), 0 survive; p-values match the null (1.16% < 0.01, 5.36% < 0.05). Only M15/H1 cells reach n 30. Train only, holdout unspent; no authority | Likely |
+| F-137 | ECON | Inputs scored together (ridge + gradient boosting, leave-one-window-out) do not rank CRT stack entries either (192 tests, 0 survive). On every-bar control entries 15 single-input and 12 combination tests survive BH, but no surviving part makes money: the M15 ones are cost arithmetic (longs) and calm-period drift against shorts in a rising train market, one H1 part (n 79) is non-monotone, and H1/H4 model survivors rank backwards. No input marks a winning entry on train; holdout unspent; no authority | Likely |
 
 ---
 
@@ -360,6 +361,21 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 ---
 
 ## Findings (non-terminal)
+
+### F-137 · Combined inputs do not rank CRT entries; on every-bar entries the inputs mark volatility, cost and period drift, not winning trades
+- Type: ECONOMIC
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Likely
+- Validated: 2026-11-24
+- Revalidate-by: 2027-02-22
+- Evidence: `src/research/study/input_selection.py` (`every_bar_rows`, `combine`, `_gross_diff`); `scripts/research/fm_input_selection.py`; `tests/research/test_input_selection.py`; code commit 7cb6b871; runs `results/studies/fm_input_selection/20261123T233956Z-9d0985` (select crt), `20261123T234042Z-dc29b5` (select every_bar), `20261123T234106Z-8bfe8c` (combine crt), `20261123T234158Z-1b408b` (combine every_bar); seven inputs runs `20261123T233556Z-4b920a` .. `20261123T233923Z-f58f70` (git-ignored)
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+FM walk-through step 3b (owner 2026-11-24: "test inputs on a different set of entries, try combinations of inputs"; "build both parts as described"). Same train windows, inputs and holdout rule as F-136; the clean re-run reproduces F-136 exactly (select crt: 21,102 tests, 0 survivors). **Entry sets.** `crt` = the engine's stack entries. `every_bar` = from every in-window bar of each timeframe a long and a short entry at its close, fixed_atr geometry, PRIMARY close-only arm, measured cost model, spaced one horizon apart so entries of a cell never overlap (M15 39,420 rows, H1 9,822, H4 2,466, D1 266; W1 has no inputs because its feature pipeline finds no sweep). **Combinations.** Per timeframe, ridge on train-fold rank percentiles and sklearn HistGradientBoosting (fixed settings), leave-one-window-out over the 7 windows; per cell the top third of out-of-fold scores vs the rest, one BH family per entry set (q 0.10). **Results.** (1) combine crt: 192 tests, 0 survivors; out-of-fold Spearman(score, net R) M15 +0.06/+0.04, H1 +0.04/-0.04, H4 +0.13/-0.04, D1 -0.20 (ridge/gbm). (2) select every_bar: 7,220 tests, 15 survivors on 4 inputs; 1.8% of p below 0.01. (3) combine every_bar: 56 tests, 12 survivors. **Reading the survivors.** Every surviving part still loses money except one, and that one has thin support: H1 `rejection_intensity_signed` middle third, horizon 40, long +0.40R vs short -0.83R (n 79). The thirds on either side point the other way, so it reads as a few clustered weeks, not a rule. The M15 survivors (`atr_relative`, `volatility_regime`, `bar_spread_atr`, horizons 4-16) split two ways. On longs the gross-R difference is about 0, so the effect is the cost charge: spread is a smaller share of R when ATR is large. On shorts the effect is mostly before cost: shorts at calm bars lose more in a train period when gold rose steadily, so it is drift by period (the H8 lesson), not timing. The H1/H4 combination survivors rank backwards (top-scored thirds lose 0.18-0.55R more), so what the models learn in six windows does not carry to the seventh. On M15 every-bar the models' scores track the cost charge (Spearman with -cost 0.61 ridge, 0.46 gbm) far more than gross R (0.04/0.03). **Limits:** train only; one family per entry set; rows of one entry bar repeat across horizons; fixed model settings, no tuning; HTF cells are small; the holdout was not used and stays reserved. **Belief update:** the per-candle inputs carry volatility and cost information, which changes how much a trade loses, but none marks an entry that wins, alone or combined. Filtering on inputs gives the flow nothing to trade. No G001, no authority.
 
 ### F-136 · No per-candle input separates better from worse CRT stack entries on the train windows
 - Type: ECONOMIC
