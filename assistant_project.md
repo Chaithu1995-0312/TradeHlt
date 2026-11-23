@@ -417,3 +417,13 @@ Belief Update / ROI / Goal: Goal: find a stack state-entry edge that survives co
 Open Questions: spend the holdout anyway?; register the train null as a finding?
 Next Step: owner decision on the holdout; then 2.4 / P-items.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Owner ruling: option B holdout stays unspent
+Decision/Output: Owner: "Keep it unspent". The holdout 2026-08-21..2026-11-20 of MC-STATEENTRY-STACK-XAUUSD-V1 is reserved in train_freeze.json, never claimed (no holdout_claim.json), nothing walked. Tracker next-steps line updated. No code change.
+Belief Update / ROI / Goal: Goal: keep the one-shot check meaningful. Belief: with 0 train survivors the holdout cannot change a verdict; spending it would only burn the window. Knowledge ROI: medium. Action: any later stack contract version uses a newer window; the train null is not yet a registered finding (needs E-001 pre-registration review).
+Open Questions: register the train-side null as a finding?
+Next Step: 2.4 (P2 re-runs) or the finding registration, on the owner's call.
+---
