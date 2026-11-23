@@ -4,9 +4,12 @@ MT5CandleFetcher
 Fetches historical OHLCV candles from a running MetaTrader 5 terminal and writes
 CSV files directly consumable by Tradelatest's CandleLoader.
 
-Output CSV columns: timestamp, open, high, low, close, volume
+Output CSV columns: timestamp, open, high, low, close, volume, spread
 Timestamp format:   YYYY-MM-DD HH:MM:SS  (UTC, from the bar epoch r["time"])
 Volume:             tick_volume (MT5 provides real per-bar tick volume)
+Spread:             rates.spread, the bar record's spread in terminal points (FM-288). Added
+                    2026-11-24 (owner: "add the spread as a new column in the corpus file") so
+                    a per-candle spread exists in history; files fetched earlier have 6 columns.
 
 Config section:  "mt5_data"  (optional — the CLI builds it from args)
 CLI entry point: scripts/data/fetch_candles_mt5.py
@@ -105,7 +108,8 @@ class MT5CandleFetcher:
 
     A single `copy_rates_range` call covers the whole window (2yr M15 ≈ 52k bars,
     well within MT5 limits). Output CSV columns: timestamp, open, high, low,
-    close, volume — timestamp is UTC `YYYY-MM-DD HH:MM:SS`, volume is tick_volume.
+    close, volume, spread — timestamp is UTC `YYYY-MM-DD HH:MM:SS`, volume is
+    tick_volume, spread is rates.spread (terminal points).
 
     Raises
     ------
@@ -196,6 +200,7 @@ class MT5CandleFetcher:
                 "low":    self._px(r["low"], digits),
                 "close":  self._px(r["close"], digits),
                 "volume": int(r["tick_volume"]),
+                "spread": int(r["spread"]),
             })
         rows.sort(key=lambda x: x["_dt"])
 
@@ -294,7 +299,7 @@ class MT5CandleFetcher:
             rows.append({
                 "_dt": dt, "open": self._px(r["open"], digits), "high": self._px(r["high"], digits),
                 "low": self._px(r["low"], digits), "close": self._px(r["close"], digits),
-                "volume": int(r["tick_volume"]),
+                "volume": int(r["tick_volume"]), "spread": int(r["spread"]),
             })
         rows.sort(key=lambda x: x["_dt"])
         seen: set = set()
@@ -313,16 +318,16 @@ class MT5CandleFetcher:
         return round(v, digits) if digits is not None else v
 
     def _write_csv(self, rows: List[dict]) -> Path:
-        """Write rows to a canonical `{stem}_{timeframe}.csv` (timestamp,O,H,L,C,volume)."""
+        """Write rows to a canonical `{stem}_{timeframe}.csv` (timestamp,O,H,L,C,volume,spread)."""
         stem = self._cfg.out_name or self._cfg.symbol
         out_path = self._cfg.output_dir / f"{stem}_{self._cfg.timeframe}.csv"
         with open(out_path, "w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
-            writer.writerow(["timestamp", "open", "high", "low", "close", "volume"])
+            writer.writerow(["timestamp", "open", "high", "low", "close", "volume", "spread"])
             for r in rows:
                 writer.writerow([
                     r["_dt"].strftime("%Y-%m-%d %H:%M:%S"),
-                    r["open"], r["high"], r["low"], r["close"], r["volume"],
+                    r["open"], r["high"], r["low"], r["close"], r["volume"], r["spread"],
                 ])
         logger.info("Wrote %d candles -> %s", len(rows), out_path)
         return out_path.resolve()

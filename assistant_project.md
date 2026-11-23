@@ -497,3 +497,13 @@ Belief Update / ROI / Goal: Goal: per-candle flow inputs a study can read. Belie
 Open Questions: how to bring rates.spread into history (corpus column vs sidecar file); step-3 study design (outcome, candidate set, test, correction); FM-045/046/066/067 strict-tie text fix still unapproved.
 Next Step: owner confirms the step-3 study design.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24 (IST)
+Topic: Bar spread as a corpus column (owner: "add the spread as a new column in the corpus file")
+Decision/Output: src/inout/mt5_candle_fetcher.py writes a 7th column `spread` (rates.spread, terminal points, FM-288) on both fetch paths; earlier files keep 6 columns. New corpus version data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv (sha256 9b0d12cb8f8b..., 59267 rows, 2024-05-22 01:00 .. 2026-11-20 23:45 source clock) fetched with scripts/data/fetch_and_verify_mt5.py. Every row and every open/high/low/close/volume value is identical to the reviewed corpus data/mt5/XAUUSD_M15_2024-05-22_to_2026-11-20/XAUUSD_M15.csv (ae67f5b9131a), so its clock record (mt5_icmarkets_xau) was declared through review_ohlcv_clocks.py citing that match and this instruction. Strict fetch gate APPROVE (0 missing candles); corpus_store.load admits it; derive_window keeps the spread column; CandleLoader drops it (Candle has no spread), so studies join it by timestamp. Point (FM-289) for XAUUSD = 0.01 (symbol_info). 4861 bars (8.2%) carry spread 0, concentrated 15:00-17:00 UTC: read as a real zero raw spread, kept as zero. Tests: tests/data_ingestion/test_mt5_fetcher_spread_column.py 2 passed; clock/session/strict-gate tests 48 passed.
+Belief Update / ROI / Goal: Goal: a per-candle spread input in history. Belief: the broker serves the spread for the full 2.5-year span. Knowledge ROI: medium. Action: FM-334 is measurable on M15 in studies.
+Open Questions: HTF bars are in-memory projections of M15, so FM-334 has no native value on H1..W1 (unavailable there unless the owner names a projection rule).
+Next Step: step-3 study over the 142 per-candle inputs.
+---
