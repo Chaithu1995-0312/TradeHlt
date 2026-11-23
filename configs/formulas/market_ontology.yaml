@@ -2600,7 +2600,8 @@ primitives:
       vector_key: body_size
       vector_index: 27
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -2679,7 +2680,8 @@ primitives:
       vector_key: candle_range
       vector_index: 28
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -2737,7 +2739,8 @@ primitives:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -2796,7 +2799,8 @@ primitives:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -2854,7 +2858,8 @@ primitives:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -8937,7 +8942,8 @@ derived_metrics:
       vector_index: []
     units: symbol price
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -10313,6 +10319,71 @@ derived_metrics:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+  bar_spread_atr:
+    id: FM-334
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: bar_spread_points * price_point / atr_absolute (spread points of the completed bar record, converted to
+      price by the symbol point, over the same bar's absolute ATR)
+    impl: features.scale_free.points_over_atr
+    depends_on:
+    - bar_spread_points
+    - price_point
+    - atr_absolute
+    scale_free_form_of: FM-288
+    conversion: points_over_atr
+    taxonomy:
+      category: Price
+      knowledge_class: Derived
+    semantics:
+      description: The spread MT5 records with each completed bar (FM-288 rates.spread, in points) converted to price
+        by the symbol point (FM-289) and expressed in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2, spread): FM-325 divides a live quote (FM-285)
+        that has no history, so it cannot be a per-candle input in a backtest or study. The bar record''s own spread
+        field is the per-candle spread; this entry is its scale-free form.'
+      interpretation:
+        high: The bar's recorded spread is a large share of a typical candle.
+        low: The bar's recorded spread is small against a typical candle; a valid zero stays zero.
+      caveat: rates.spread is the terminal's bar-record field, not a synchronized Bid/Ask pair or an executable
+        historical cost (see FM-288). A corpus without the spread column gives no value, never a substituted one.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.points_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-288 up to the positive per-bar scale atr_absolute / price_point:
+      value * atr_absolute / price_point == source; FM-288 and FM-289 own implementation conformance is not re-verified
+      here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - bar_spread_points
+    - price_point
+    - atr_absolute
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of atr_absolute; otherwise unavailable
+    timing: completed-bar close; the spread field belongs to the same bar record
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable (NaN) for a missing/nonfinite spread, point or ATR, or a non-positive point or
+      ATR; an absent spread column is unavailable, never zero; a valid zero spread stays zero
+    edge_cases: require finite spread, positive finite point and positive finite ATR
+    causal_availability: available_at <= decision time; the bar's spread field is known at that bar's close
+    measurement_basis:
+      contract: MT5-TERMINAL-FIELDS-V1
+      native_field: rates.spread
+      granularity: bar record
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event
 rolling_indicators:
   bb_upper:
     id: FM-147
@@ -10349,7 +10420,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -10407,7 +10479,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -10468,7 +10541,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -10624,7 +10698,8 @@ rolling_indicators:
     source_of_truth: feature_pipeline.py:601 (df['atr_14_raw']) and crt_engine_v2.py:869-882 (EngineState.compute_atr
       -> state.atr_abs, real callers crt_engine_v2.py:1548/2201, crt_gaussian_scorer.py:208-211)
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -10755,7 +10830,8 @@ rolling_indicators:
       vector_key: ema_fast
       vector_index: 7
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -10818,7 +10894,8 @@ rolling_indicators:
       vector_key: ema_slow
       vector_index: 8
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -11038,7 +11115,8 @@ rolling_indicators:
       vector_key: macd_line
       vector_index: 16
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -11099,7 +11177,8 @@ rolling_indicators:
       vector_key: macd_signal
       vector_index: 17
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -11914,7 +11993,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -11986,7 +12066,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -12132,7 +12213,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -12200,7 +12282,8 @@ rolling_indicators:
       vector_key: []
       vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -12264,7 +12347,8 @@ rolling_indicators:
     source_of_truth: feature_pipeline.py:601 (df['atr_14_raw']) and crt_engine_v2.py:869-882 (EngineState.compute_atr
       -> state.atr_abs, real callers crt_engine_v2.py:1548/2201, crt_gaussian_scorer.py:208-211)
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
@@ -12332,7 +12416,8 @@ rolling_indicators:
     source_of_truth: feature_pipeline.py:601 (df['atr_14_raw']) and crt_engine_v2.py:869-882 (EngineState.compute_atr
       -> state.atr_abs, real callers crt_engine_v2.py:1548/2201, crt_gaussian_scorer.py:208-211)
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
-    implementation_conformance: NOT_YET_VERIFIED
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_source_conformance.py
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:

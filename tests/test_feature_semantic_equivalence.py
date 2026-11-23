@@ -159,20 +159,34 @@ def test_wick_size_alias_does_not_conceal_total_wick(contract):
         if filled_slot[field] == "UNMAPPED":
             filled_slot[field] = f"concrete:{field}"
     concrete = _copy_behavior(filled_slot)
+    review = {
+        "transformation_id": "XFORM-TEST-WICK",
+        "version": "1.0.0",
+        "reviewed": True,
+        "output": concrete,
+    }
+    # 2026-11-23: FM-002 is now VERIFIED in the ontology, so the conformance
+    # state is set here explicitly: a reviewed mapping reaches MATCH only when
+    # the target has independent producer conformance evidence.
+    filled_slot["implementation_conformance"] = "NOT_YET_VERIFIED"
     reviewed = check_consumer(
         "wick_size",
         contract=filled,
         implementation={"formula": "upper_wick + lower_wick"},
         evidence=_SOURCE,
-        transformation={
-            "transformation_id": "XFORM-TEST-WICK",
-            "version": "1.0.0",
-            "reviewed": True,
-            "output": concrete,
-        },
+        transformation=review,
     )
     assert reviewed["status"] == "UNVERIFIED"
     assert reviewed["resolved_by"] == "XFORM-TEST-WICK"
+    filled_slot["implementation_conformance"] = "VERIFIED"
+    reviewed_verified = check_consumer(
+        "wick_size",
+        contract=filled,
+        implementation={"formula": "upper_wick + lower_wick"},
+        evidence=_SOURCE,
+        transformation=review,
+    )
+    assert reviewed_verified["status"] == "MATCH"
     unreviewed = check_consumer(
         "wick_size",
         contract=contract,

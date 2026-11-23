@@ -104,9 +104,10 @@ DERIVED: dict[str, Callable] = {
        getattr(_smc_raw_distance, f"{name}_distance_direct_atr")
        for name in ("order_block", "fvg", "breaker", "mitigation_block", "pdh", "pdl",
                     "eqh", "eql", "rejection_bull", "rejection_bear")},
-    # FM-315..333 (2026-11-23, FM-SCALE-FREE-INPUTS-V1): price-unit FMs in absolute-ATR units.
+    # FM-315..334 (2026-11-23, FM-SCALE-FREE-INPUTS-V1): price-unit FMs in absolute-ATR units.
     "features.scale_free.size_over_atr": _scale_free.size_over_atr,
     "features.scale_free.level_distance_atr": _scale_free.level_distance_atr,
+    "features.scale_free.points_over_atr": _scale_free.points_over_atr,
 }
 
 
