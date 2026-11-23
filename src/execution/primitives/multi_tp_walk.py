@@ -8,6 +8,12 @@ configured fraction at TP1, trails the stop to the half-way point, and runs the
 remainder to TP2. Every outcome-bearing research result in this repository has
 therefore been measured on a *different exit object* than the one production trades.
 
+SUPERSEDED IN PRODUCTION 2026-10-29: the TP1 partial is OFF in every config (user decision;
+`execution_planner.partial_tp_breakeven_enabled` false, `core.position_sizing.require_tp2_final`).
+Production now trades ONE fixed stop and ONE target (TP2), stop first on a spanning bar, which
+is `multi_tp_walk(partial_fraction=0)` and equals a TP2-target `forward_walk` (F-088 correction
+2026-11-18). The two-target object described above is pre-2026-10-29 production and a research arm.
+
 This kernel reproduces the production object as a pure function over forward bars so a
 measurement can declare which object it used. It is ADDITIVE: `forward_walk` is not
 touched, and under a degenerate configuration this kernel reduces to it (see

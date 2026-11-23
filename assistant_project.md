@@ -427,3 +427,13 @@ Belief Update / ROI / Goal: Goal: keep the one-shot check meaningful. Belief: wi
 Open Questions: register the train-side null as a finding?
 Next Step: 2.4 (P2 re-runs) or the finding registration, on the owner's call.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Account D goal and docs: G001 re-pointed, stale TP1 docs fixed, Stellar 2-Step rules read from FundedNext; max-loss floor in normal backtests NOT added (intentional separation)
+Decision/Output: Verified the four pasted claims at source. (1) G001 stale CONFIRMED (BTC/ETH/BNB, 0.005, H1): active config goal -> instruments XAUUSD, risk_per_trade 0.015, structure H4, max_drawdown 0.10 kept (= firm 10%); trades_per_month/avg_rr/win_rate/expectancy left (owner's targets); enforce stays false; _comment_goal_account_d_2026_11_23 added. params untouched, config_hash load OK. (2) Stale TP1 docs: SEM-017 description superseded-in-production note, v3->v4 (no identity change); multi_tp_walk.py docstring note. F-088 was ALREADY corrected 2026-11-18 (table row + entry) - claim stale, no edit. (3) Max-loss floor in normal backtests: NOT done - firm_rules.py:23-26 keeps C8d.2 to one trial / live trial by design (in a many-trial research run it would freeze every later trade): INTENTIONAL SEMANTIC SEPARATION. (4) FundedNext KB: no time limit (8021073, 17255124); EAs allowed MT4/MT5 below $50K (8020763, 8021076); Quick Strike < 30% of profit from trades closed within 30 s (17255124, 14702484); no Stellar 2-Step consistency rule found (UNVERIFIED absence). Account D _source notes updated in the active config and configs/research/accounts/account_d_stellar_2step_6k.json. automated_orders_allowed left false (it gates live/mt5_bridge automated orders; flipping needs the owner). Tests: 142 passed; 3 failures in tests/features/test_ontology_config_parity.py reproduce without these edits (pre-existing).
+Belief Update / ROI / Goal: Goal: account D pass. Belief: the firm side is now confirmed except the consistency rule; the blocker is edge (train null today), not rules. Knowledge ROI: medium. Action: owner decides automated orders and G001 performance targets.
+Open Questions: allow automated orders on account D?; G001 performance targets (trades/month, win rate, expectancy) for D?
+Next Step: owner answers; then 2.4 / finding registration.
+---

@@ -1041,6 +1041,7 @@
       "drawdown": 0.1
     }
   },
+  "_comment_goal_account_d_2026_11_23": "User 2026-11-23 ('Fix these'): G001 re-pointed from the BNB-era target (BTCUSDT/ETHUSDT/BNBUSDT, 0.5% risk, H1 structure) to the final account D (capital_management.active_account, FundedNext Stellar 2-Step 6K): instruments XAUUSD, risk_per_trade 1.5% (the user's $90 stop on $6,000), structure H4 (parent_crt.timeframe), max_drawdown 10% = the firm's $600 max loss. Still enforce=false (advisory). NOT re-derived and left as they were: trades_per_month, avg_rr, win_rate, expectancy_r - these are goal-seeking targets for the owner to set; no economic claim.",
   "goal": {
     "goal_id": "G001",
     "enforce": false,
@@ -1059,19 +1060,17 @@
       "max": 0.1
     },
     "risk_per_trade": {
-      "target": 0.005
+      "target": 0.015
     },
     "expectancy_r": {
       "min": 0.2
     },
     "timeframe": {
       "execution": "M15",
-      "structure": "H1"
+      "structure": "H4"
     },
     "instruments": [
-      "BTCUSDT",
-      "ETHUSDT",
-      "BNBUSDT"
+      "XAUUSD"
     ],
     "constraints": {
       "reaction_only": true,
@@ -1402,7 +1401,7 @@
           "day_calendar": "fx_metals",
           "automated_orders_allowed": false,
           "reward_share_fraction": 0.80,
-          "_source": "Same values as configs/research/accounts/account_d_stellar_2step_6k.json (FundedNext knowledge base read 2026-11-13, Stellar 2-Step articles 8021071, 17255124, 8020768): Phase 1 target 8% ($480), 5% daily loss ($300), 10% max loss ($600), 5 minimum trading days, 80% reward share on funded payouts. UNVERIFIED / ASSUMED: period_calendar_days 365 stands in for 'no time limit'; automated_orders_allowed false = the EA Add-On is not assumed purchased; max_loss_buffer_usd 90 is the user-side one-stop margin, not a firm rule."
+          "_source": "Same values as configs/research/accounts/account_d_stellar_2step_6k.json (FundedNext knowledge base read 2026-11-13, Stellar 2-Step articles 8021071, 17255124, 8020768): Phase 1 target 8% ($480), 5% daily loss ($300), 10% max loss ($600), 5 minimum trading days, 80% reward share on funded payouts. RE-READ 2026-11-23 (FundedNext knowledge base): no time limit for Phase 1 or Phase 2 (articles 8021073, 17255124), so period_calendar_days 365 is only a stand-in for 'none'; EAs/indicators ARE allowed on MT4/MT5 for accounts below $50,000 (8020763, 8021076), so automated_orders_allowed false is now the USER's choice (it keeps live/mt5_bridge from sending automated orders), not a firm rule; Quick Strike: profit from trades closed within 30 seconds must stay below 30% of total profit (warning at 20%; 17255124, 14702484); no consistency rule is stated in any Stellar 2-Step article found (UNVERIFIED absence, not confirmed). max_loss_buffer_usd 90 is the user-side one-stop margin, not a firm rule."
         },
         "_phases": {
           "phase_1": {"profit_target_usd": 480, "min_trading_days": 5},
