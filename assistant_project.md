@@ -507,3 +507,13 @@ Belief Update / ROI / Goal: Goal: a per-candle spread input in history. Belief: 
 Open Questions: HTF bars are in-memory projections of M15, so FM-334 has no native value on H1..W1 (unavailable there unless the owner names a projection rule).
 Next Step: step-3 study over the 142 per-candle inputs.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24 (IST)
+Topic: FM walk-through step 3: input selection over the per-candle inputs (owner: "E study envelope", "142 per-candle inputs") -> F-136
+Decision/Output: src/research/study/input_selection.py + scripts/research/fm_input_selection.py (study envelope, two phases). Candidates = the step-2 rule on the registry: 132 (the 142 minus 30 price-unit inputs, plus their 20 scale-free forms FM-315..334); 116 measured as pipeline columns, 16 engine-side/live-only not measured. Inputs phase per option-B train window (7 runs, each named in results/studies/stack_pooled_claims/MC-STATEENTRY-STACK-XAUUSD-V1/train_freeze.json): recorded bars per timeframe -> FeaturePipeline (timeframe_stack.feature_cfg) -> scale_free_frame, M15 spread joined from the spread corpus, values at each PRIMARY-arm entry bar. Select phase: per tf x contract cell, thirds by the cell's own cuts (by value when <= 3 values), part vs rest Welch two-sided, n >= 30 both sides, one BH family q 0.10. Run results/studies/fm_input_selection/20261123T225734Z-b8c167: family 21,102, 0 survivors, min p 3.6e-5, p-value shares at chance (1.16% < 0.01, 5.36% < 0.05); testable cells M15 84, H1 26 (D1/H4 parts under n 30, W1 0 rows). Holdout 2026-08-21..2026-11-20 not read (select's --source must equal the reserved window and is never loaded). Registered: study_registry.json + script_registry_stubs.jsonl (one row each, no renumbering); finding F-136 + export. Tests: tests/research/test_input_selection.py 10 passed (planted input survives, noise does not); findings/study-registry tests 37 passed.
+Belief Update / ROI / Goal: Goal: choose the inputs the flow uses. Belief: inside the CRT engine's entries no single candle descriptor separates good trades from bad on train; step 3 yields no input to filter on. Knowledge ROI: high (closes a large search cheaply). Action: stop searching single-input filters on these entries; any next step is a different entry set or a combined model, which is an owner decision.
+Open Questions: what the flow should do given no input separates outcomes; the 16 unmeasured inputs (engine-side state) need the engine's own event stream to test.
+Next Step: owner decides the next walk-through step.
+---

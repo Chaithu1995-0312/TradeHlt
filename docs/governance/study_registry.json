@@ -22,7 +22,7 @@
   "W10": 53,
   "W2": 27,
   "W3": 17,
-  "W4": 65,
+  "W4": 66,
   "W5": 58,
   "W6": 22,
   "W7": 6,
@@ -1896,6 +1896,47 @@
    "workflow_override": null,
    "notes": "",
    "effective_workflow": "W1"
+  },
+  {
+   "path": "scripts/research/fm_input_selection.py",
+   "scr_id": "SCR-543",
+   "workflow": "W4",
+   "family": "bar_pipeline",
+   "stages": [
+    "BACKTEST",
+    "COST",
+    "FEATURES",
+    "LOAD",
+    "STATE",
+    "WALK"
+   ],
+   "research_packages": [
+    "bar_pipeline",
+    "evidence",
+    "indicators",
+    "measurement",
+    "provenance",
+    "resample",
+    "state_entry",
+    "study"
+   ],
+   "sibling_scripts": [],
+   "envelope": "ENVELOPE",
+   "lines": 129,
+   "data_loading": [
+    "study_envelope",
+    "read_csv"
+   ],
+   "engine": [],
+   "uses_ast": false,
+   "reads_results": true,
+   "reads_logs": false,
+   "reads_source": true,
+   "has_main": true,
+   "status": "ACTIVE",
+   "workflow_override": null,
+   "notes": "",
+   "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/gate0_tn_env_feasibility.py",
@@ -4836,7 +4877,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 41,
+   "lines": 42,
    "data_loading": [
     "study_envelope"
    ],

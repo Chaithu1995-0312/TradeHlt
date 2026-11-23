@@ -323,6 +323,7 @@ every row to have a block. Add or update the row in the same turn as the block.
 | F-133 | ARCH | Seven vector slots carry the common meaning of their names (schema 11.0, 79 slots, names unchanged): `higher_high`/`lower_low` = swing-sequence states (FM-304/305), `break_of_structure` = break continuing the structure (FM-308), `change_of_character` = break against it (FM-309, MKT-E13), `retest_depth` = distance to the broken level (FM-311), `mitigation_block_*` = failure-swing order block (FM-312/313, MKT-Z07). Earlier readings retired from the vector, definitions kept. S10 re-pointed to the sweep direction. XAUUSD slice counts only; resolver predicates and trades not re-measured; no authority | Certain |
 | F-134 | ARCH | Schema 12.0 (79 slots, order unchanged): `trend_strength_z` -> `ma_slope_z` and `liquidity_pressure_score` -> `liquidity_proximity_score` (renames, values bit-identical, old names decode via `SCHEMA_V11_ALIASES`); `sideways` = range-bound (FM-314, 42.3% -> 22.3% of XAUUSD slice bars). Slot `atr` still a percentage under an ATR name, deferred (~230 files). Counts only; no backtest; no authority | Certain |
 | F-135 | ARCH | Schema 13.0 (79 slots, order unchanged): `atr` -> `atr_relative` (FM-041, ATR/close, value bit-identical; old name decodes via `SCHEMA_V12_ALIASES`, not an ontology alias); bare `atr` = price-unit ATR (FM-074). Readers re-pointed by rail; guard test pins the 22 files that may still use the literal key. Live ZoneGate now decodes value-preserving renames (12.0 renames had broken its local registry load). No backtest; no authority | Certain |
+| F-136 | ECON | No per-candle input separates better from worse CRT stack entries on the option-B train windows (XAUUSD, 2024-11-21..2026-08-19, 7 windows): 116 of 132 candidate inputs measured, each cell's trades split into thirds, 21,102 part-vs-rest tests in one BH family (q 0.10), 0 survive; p-values match the null (1.16% < 0.01, 5.36% < 0.05). Only M15/H1 cells reach n 30. Train only, holdout unspent; no authority | Likely |
 
 ---
 
@@ -359,6 +360,21 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 ---
 
 ## Findings (non-terminal)
+
+### F-136 · No per-candle input separates better from worse CRT stack entries on the train windows
+- Type: ECONOMIC
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Likely
+- Validated: 2026-11-24
+- Revalidate-by: 2027-02-22
+- Evidence: `src/research/study/input_selection.py`; `scripts/research/fm_input_selection.py`; `tests/research/test_input_selection.py`; run `results/studies/fm_input_selection/20261123T225734Z-b8c167` (`selection.json`, `tests.csv`; git-ignored, seven inputs runs listed in it)
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+FM walk-through step 3, on the train freeze of the draft stack contract MC-STATEENTRY-STACK-XAUUSD-V1 (owner 2026-11-24: study envelope; candidates = the 142 step-2 per-candle inputs). The 30 price-unit inputs enter through their 20 scale-free forms (FM-315..334), giving 132 candidates; 116 exist as pipeline columns, and 16 (FM-013, 027, 028, 029, 070..073, 095, 096, 128, 129, 143..146) are engine-side or live-only and were not measured. Data: the seven option-B train windows of the stack contract (2024-11-21..2026-08-19), each run's recorded bars per timeframe through FeaturePipeline with its declared feature section, plus `scale_free_frame`; bar spread (FM-334) from the spread corpus version on M15. Rows: PRIMARY-arm entries inside each window (M15 15,429, H1 4,859, H4 1,134, D1 102, W1 0). Test: per timeframe and contract cell (entry kind x direction x geometry x horizon), each input's thirds (by value when <= 3 values), part vs rest, Welch two-sided, parts and rests both n >= 30; one BH family at q 0.10 across all inputs, cells and timeframes. **Result:** family 21,102, 0 survivors; smallest p 3.6e-5 (FM-333, M15 ENTER_EXPANSION short, n 31) against a BH bar near 4.7e-6; the share of small p-values is what chance gives. Only M15 (84 cells) and H1 (26) produce testable parts. **Limits:** tests share entries across geometry and horizon, so the family overstates the independent tests (it does not create a signal that is not there); thirds can miss a narrow or two-sided effect; one engine (CRT) and its entries only; the holdout was not used and stays reserved for the contract. **Belief update:** inside the CRT engine's entries, no single candle descriptor tells good trades from bad on train, so step 3 gives the flow no input to filter on. No G001, no authority.
 
 ### F-135 · The `atr` vector slot is renamed `atr_relative` (schema 13.0); the bare word `atr` now means price-unit ATR everywhere, and the live ZoneGate decodes value-preserving renames
 - Type: ARCHITECTURE
