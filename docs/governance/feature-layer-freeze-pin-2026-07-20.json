@@ -322,6 +322,11 @@
       "id": "CH-card-identity-census-v9",
       "phase": "card identities + schema v9.0",
       "note": "user-directed 2026-10-08; waiver_log entry CH-card-identity-census-v9. Vector SHA change is expected (8 appended slots). Not a retrain."
+    },
+    {
+      "id": "FM-SCALE-FREE-INPUTS-V1",
+      "phase": "additive ontology identities FM-315..FM-333 + new scalar module features.scale_free (2 callables in derived_registry)",
+      "note": "user-directed 2026-11-23 (FM walk-through step 2: 'Aim for semantic equivalence', then 'Build'). Scale-free forms of 19 price-unit FMs: 11 lengths / atr_absolute, 8 levels as signed (close - level) / atr_absolute. No vector slot, no feature_pipeline / feature_schema change, no emitted value changes. Source-file SHAs are NOT refreshed here: the pin was already drifted before this program (ontology SHA mismatched at bf77f31a~1, test_feature_layer_freeze already failing), and a refresh would absorb unidentified drift. Evidence: tests/features/test_scale_free_inputs.py."
     }
   ],
   "engineering_focus_after_freeze": "docs/implementation_plan/backtest-runtime-roadmap-2026-07-20.md",

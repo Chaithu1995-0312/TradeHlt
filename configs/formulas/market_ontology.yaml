@@ -9249,6 +9249,1070 @@ derived_metrics:
     - retrain_inactive_artifacts
     selected_by: schema v11.0 vector; unconditional (no config switch)
     note: CH-common-meaning-alignment-v11 (2026-11-17).
+  body_size_atr:
+    id: FM-315
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: body_size / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id001
+    - body_size
+    - atr_absolute
+    scale_free_form_of: FM-001
+    conversion: size_over_atr
+    taxonomy:
+      category: CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description: The candle body length (FM-001) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-001 body_size, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The candle body length is many typical candles long.
+        low: The candle body length is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-001 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-001''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id001
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of body_size and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: &id003
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  candle_range_atr:
+    id: FM-316
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: candle_range / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id002
+    - candle_range
+    - atr_absolute
+    scale_free_form_of: FM-002
+    conversion: size_over_atr
+    taxonomy:
+      category: CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description: The high-to-low candle range (FM-002) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-002 candle_range, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The high-to-low candle range is many typical candles long.
+        low: The high-to-low candle range is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-002 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-002''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id002
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of candle_range and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  upper_wick_atr:
+    id: FM-317
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: upper_wick / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id004
+    - upper_wick
+    - atr_absolute
+    scale_free_form_of: FM-003
+    conversion: size_over_atr
+    taxonomy:
+      category: CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description: The upper wick length (FM-003) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-003 upper_wick, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The upper wick length is many typical candles long.
+        low: The upper wick length is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-003 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-003''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id004
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of upper_wick and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  lower_wick_atr:
+    id: FM-318
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: lower_wick / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id005
+    - lower_wick
+    - atr_absolute
+    scale_free_form_of: FM-004
+    conversion: size_over_atr
+    taxonomy:
+      category: CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description: The lower wick length (FM-004) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-004 lower_wick, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The lower wick length is many typical candles long.
+        low: The lower wick length is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-004 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-004''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id005
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of lower_wick and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  total_wick_atr:
+    id: FM-319
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: total_wick / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id006
+    - total_wick
+    - atr_absolute
+    scale_free_form_of: FM-005
+    conversion: size_over_atr
+    taxonomy:
+      category: CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description: The combined wick length (FM-005) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-005 total_wick, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The combined wick length is many typical candles long.
+        low: The combined wick length is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-005 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-005''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id006
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of total_wick and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  true_range_atr:
+    id: FM-320
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: true_range / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id007
+    - true_range
+    - atr_absolute
+    scale_free_form_of: FM-040
+    conversion: size_over_atr
+    taxonomy:
+      category: Volatility
+      knowledge_class: Derived
+    semantics:
+      description: The true range including the gap from the previous close (FM-040) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-040 true_range, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The true range including the gap from the previous close is many typical candles long.
+        low: The true range including the gap from the previous close is short against a typical candle; a valid zero
+          stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-040 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-040''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id007
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of true_range and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  macd_line_atr:
+    id: FM-321
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: macd_line / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id008
+    - macd_line
+    - atr_absolute
+    scale_free_form_of: FM-047
+    conversion: size_over_atr
+    taxonomy:
+      category: Momentum
+      knowledge_class: Derived
+    semantics:
+      description: The gap between the fast and slow EMA (MACD line) (FM-047) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-047 macd_line, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The gap between the fast and slow EMA (MACD line) is many typical candles long.
+        low: The gap between the fast and slow EMA (MACD line) is short against a typical candle; a valid zero stays
+          zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-047 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-047''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id008
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of macd_line and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  macd_signal_atr:
+    id: FM-322
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: macd_signal / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id009
+    - macd_signal
+    - atr_absolute
+    scale_free_form_of: FM-048
+    conversion: size_over_atr
+    taxonomy:
+      category: Momentum
+      knowledge_class: Derived
+    semantics:
+      description: The MACD signal line (smoothed EMA gap) (FM-048) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-048 macd_signal, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The MACD signal line (smoothed EMA gap) is many typical candles long.
+        low: The MACD signal line (smoothed EMA gap) is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-048 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-048''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id009
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of macd_signal and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  sweep_upper_overshoot_atr:
+    id: FM-323
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: sweep_upper_overshoot / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id010
+    - sweep_upper_overshoot
+    - atr_absolute
+    scale_free_form_of: FM-296
+    conversion: size_over_atr
+    taxonomy:
+      category: Liquidity
+      knowledge_class: Derived
+    semantics:
+      description: The overshoot beyond the swept upper levels (FM-296) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-296 sweep_upper_overshoot, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The overshoot beyond the swept upper levels is many typical candles long.
+        low: The overshoot beyond the swept upper levels is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 4
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-296 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-296''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id010
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of sweep_upper_overshoot and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  sweep_lower_overshoot_atr:
+    id: FM-324
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: sweep_lower_overshoot / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id011
+    - sweep_lower_overshoot
+    - atr_absolute
+    scale_free_form_of: FM-297
+    conversion: size_over_atr
+    taxonomy:
+      category: Liquidity
+      knowledge_class: Derived
+    semantics:
+      description: The overshoot beyond the swept lower levels (FM-297) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-297 sweep_lower_overshoot, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The overshoot beyond the swept lower levels is many typical candles long.
+        low: The overshoot beyond the swept lower levels is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 4
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-297 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-297''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id011
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of sweep_lower_overshoot and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  spread_price_atr:
+    id: FM-325
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: spread_price / atr_absolute (both absolute price units, same completed bar)
+    impl: features.scale_free.size_over_atr
+    depends_on: &id012
+    - spread_price
+    - atr_absolute
+    scale_free_form_of: FM-285
+    conversion: size_over_atr
+    taxonomy:
+      category: Price
+      knowledge_class: Derived
+    semantics:
+      description: The quoted ask-bid spread (FM-285) in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-285 spread_price, in a unit that does not depend on the price level.'
+      interpretation:
+        high: The quoted ask-bid spread is many typical candles long.
+        low: The quoted ask-bid spread is short against a typical candle; a valid zero stays zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.size_over_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-285 up to the positive per-bar ATR scale: value * atr_absolute
+      == source; FM-285''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id012
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of spread_price and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  ema_fast_distance_atr:
+    id: FM-326
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - ema_fast) / atr_absolute (same completed bar); positive = close above the level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id013
+    - close
+    - ema_fast
+    - atr_absolute
+    scale_free_form_of: FM-043
+    conversion: level_distance_atr
+    taxonomy:
+      category: Trend
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the fast EMA (FM-043), in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-043 ema_fast, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the fast EMA.
+        low: Close is many ATRs below the fast EMA; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-043 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-043''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id013
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of ema_fast and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  ema_slow_distance_atr:
+    id: FM-327
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - ema_slow) / atr_absolute (same completed bar); positive = close above the level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id014
+    - close
+    - ema_slow
+    - atr_absolute
+    scale_free_form_of: FM-044
+    conversion: level_distance_atr
+    taxonomy:
+      category: Trend
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the slow EMA (FM-044), in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-044 ema_slow, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the slow EMA.
+        low: Close is many ATRs below the slow EMA; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-044 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-044''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id014
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of ema_slow and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  bb_upper_distance_atr:
+    id: FM-328
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - bb_upper) / atr_absolute (same completed bar); positive = close above the level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id015
+    - close
+    - bb_upper
+    - atr_absolute
+    scale_free_form_of: FM-147
+    conversion: level_distance_atr
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the upper Bollinger band (FM-147), in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-147 bb_upper, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the upper Bollinger band.
+        low: Close is many ATRs below the upper Bollinger band; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-147 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-147''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id015
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of bb_upper and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  bb_lower_distance_atr:
+    id: FM-329
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - bb_lower) / atr_absolute (same completed bar); positive = close above the level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id016
+    - close
+    - bb_lower
+    - atr_absolute
+    scale_free_form_of: FM-148
+    conversion: level_distance_atr
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the lower Bollinger band (FM-148), in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-148 bb_lower, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the lower Bollinger band.
+        low: Close is many ATRs below the lower Bollinger band; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-148 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-148''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id016
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of bb_lower and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  last_swing_high_distance_atr:
+    id: FM-330
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - last_swing_high_price) / atr_absolute (same completed bar); positive = close above the
+      level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id017
+    - close
+    - last_swing_high_price
+    - atr_absolute
+    scale_free_form_of: FM-066
+    conversion: level_distance_atr
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the last published swing high (FM-066), in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-066 last_swing_high_price, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the last published swing high.
+        low: Close is many ATRs below the last published swing high; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-066 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-066''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id017
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of last_swing_high_price and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  last_swing_low_distance_atr:
+    id: FM-331
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - last_swing_low_price) / atr_absolute (same completed bar); positive = close above the
+      level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id018
+    - close
+    - last_swing_low_price
+    - atr_absolute
+    scale_free_form_of: FM-067
+    conversion: level_distance_atr
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the last published swing low (FM-067), in absolute-ATR multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-067 last_swing_low_price, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the last published swing low.
+        low: Close is many ATRs below the last published swing low; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-067 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-067''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id018
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of last_swing_low_price and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  nearest_active_swing_high_distance_atr:
+    id: FM-332
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - nearest_active_swing_high_level) / atr_absolute (same completed bar); positive = close
+      above the level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id019
+    - close
+    - nearest_active_swing_high_level
+    - atr_absolute
+    scale_free_form_of: FM-140
+    conversion: level_distance_atr
+    taxonomy:
+      category: Liquidity
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the nearest still-active upper swing level (FM-140), in absolute-ATR
+        multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-140 nearest_active_swing_high_level, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the nearest still-active upper swing level.
+        low: Close is many ATRs below the nearest still-active upper swing level; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 4
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-140 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-140''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id019
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of nearest_active_swing_high_level and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+  nearest_active_swing_low_distance_atr:
+    id: FM-333
+    version: 1
+    lifecycle: registered
+    active: true
+    formula: signed (close - nearest_active_swing_low_level) / atr_absolute (same completed bar); positive = close
+      above the level
+    impl: features.scale_free.level_distance_atr
+    depends_on: &id020
+    - close
+    - nearest_active_swing_low_level
+    - atr_absolute
+    scale_free_form_of: FM-141
+    conversion: level_distance_atr
+    taxonomy:
+      category: Liquidity
+      knowledge_class: Derived
+    semantics:
+      description: Where the close sits against the nearest still-active lower swing level (FM-141), in absolute-ATR
+        multiples.
+      why_it_exists: 'Owner ruling 2026-11-23 (FM walk-through step 2): a per-candle flow input with the same meaning
+        as FM-141 nearest_active_swing_low_level, in a unit that does not depend on the price level.'
+      interpretation:
+        high: Close is many ATRs above the nearest still-active lower swing level.
+        low: Close is many ATRs below the nearest still-active lower swing level; no level is unavailable, not zero.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+    states: []
+    lineage:
+      derivation_depth: 4
+      produced_by: features.scale_free.level_distance_atr
+      consumed_by: []
+      vector_key: []
+      vector_index: []
+    units: dimensionless absolute-ATR multiples
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: VERIFIED
+    conformance_evidence: tests/features/test_scale_free_inputs.py
+    semantic_equality: EQUAL
+    semantic_equality_scope: 'equal in meaning to FM-141 up to the positive per-bar ATR scale: close - value * atr_absolute
+      == source level; FM-141''s own implementation conformance is not re-verified here'
+    economic_validation: NOT_ESTABLISHED
+    source_inputs: *id020
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: the warmup of nearest_active_swing_low_level and of atr_absolute; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis: *id003
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
 rolling_indicators:
   bb_upper:
     id: FM-147

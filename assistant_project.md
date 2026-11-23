@@ -467,3 +467,13 @@ Belief Update / ROI / Goal: Goal: one definition per quantity before choosing fl
 Open Questions: regenerate definition pages?
 Next Step: FM walk-through step 2 (per-candle input classification).
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: FM walk-through step 2: per-candle input sort + scale-free forms FM-315..FM-333 (owner: "Aim for semantic equivalence", "Build")
+Decision/Output: Sort (read-only): 142 live per-candle FMs = 112 scale-free + 10 price-unit with an existing scale-free twin + 20 price-unit with none; 154 not inputs (104 decision-chain, 32 broker/tick, 5 raw OHLCV, 12 deprecated, 1 report). Build: src/features/scale_free.py (size_over_atr = size / atr_absolute; level_distance_atr = signed (close - level) / atr_absolute via smc._geometry.raw_signed_atr_distance), registered in derived_registry; 19 derived_metrics entries FM-315..325 (lengths: FM-001..005, 040, 047, 048, 296, 297, 285) and FM-326..333 (levels: FM-043, 044, 147, 148, 066, 067, 140, 141), each with scale_free_form_of, conversion, implementation_conformance VERIFIED + conformance_evidence, semantic_equality EQUAL + semantic_equality_scope (equal up to the per-bar ATR scale; source conformance not re-verified). FM-287 spread points dropped: points / price-ATR is dimensionally wrong and points x point = FM-285, so it shares FM-325. Z-score rejected (different meaning). Freeze pin: accepted_future_programs += FM-SCALE-FREE-INPUTS-V1; source SHAs NOT refreshed (pin already drifted before this change). Definition pages regenerated (--check OK). Evidence: validate_registry() == [], validate_semantic_registry() == []; tests/features/test_scale_free_inputs.py 16 passed; 60 ontology-reading test files: 44 failed / 1127 passed, and 43 of those 44 also fail with the 3 edited files stashed; the 44th (test_definition_pages) fixed by the rebuild. Not wired into any flow or vector; no series-level (frame) helper yet.
+Belief Update / ROI / Goal: Goal: per-candle flow inputs that mean what their source means. Belief: lengths and levels need different conversions; one blanket rule would change meaning for levels. Knowledge ROI: medium. Action: next walk-through step chooses which inputs a flow consumes.
+Open Questions: frame-level helper for flow use; the E01 pairs and FM-128/129 exclusions.
+Next Step: FM walk-through step 3.
+---

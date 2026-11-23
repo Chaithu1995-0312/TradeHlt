@@ -20,6 +20,7 @@ from features import strategy_context as _strategy_context
 from features.smc import order_block as _smc_order_block
 from features.smc import raw_distance as _smc_raw_distance
 from features.smc import rejection as _smc_rejection
+from features import scale_free as _scale_free
 
 # Declared impl name (derived_metrics.<name>.impl in the ontology) -> explicit callable.
 DERIVED: dict[str, Callable] = {
@@ -103,6 +104,9 @@ DERIVED: dict[str, Callable] = {
        getattr(_smc_raw_distance, f"{name}_distance_direct_atr")
        for name in ("order_block", "fvg", "breaker", "mitigation_block", "pdh", "pdl",
                     "eqh", "eql", "rejection_bull", "rejection_bear")},
+    # FM-315..333 (2026-11-23, FM-SCALE-FREE-INPUTS-V1): price-unit FMs in absolute-ATR units.
+    "features.scale_free.size_over_atr": _scale_free.size_over_atr,
+    "features.scale_free.level_distance_atr": _scale_free.level_distance_atr,
 }
 
 
