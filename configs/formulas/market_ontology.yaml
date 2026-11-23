@@ -3021,8 +3021,12 @@ feature_compositions:
     aliases:
     - upper_wick_over_candle_range
     - upper_wick_to_range_ratio
-    version: 2
-    lifecycle: research
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune; "deprecated" is the feature_compositions
+      lifecycle word for retired). Same quantity as FM-103 upper_wick_ratio, which
+      declares equivalent_definition_of FM-011, is active and has an implementation (features.candle_patterns.upper_wick_ratio)
+      and a stated zero-range policy. Use FM-103. Identity kept so distinct_from references still resolve.'
     numerator: upper_wick
     denominator: candle_range
     bounded:
@@ -3084,8 +3088,12 @@ feature_compositions:
     aliases:
     - lower_wick_over_candle_range
     - lower_wick_to_range_ratio
-    version: 2
-    lifecycle: research
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune; "deprecated" is the feature_compositions
+      lifecycle word for retired). Same quantity as FM-104 lower_wick_ratio, which
+      declares equivalent_definition_of FM-012, is active and has an implementation (features.candle_patterns.lower_wick_ratio)
+      and a stated zero-range policy. Use FM-104. Identity kept so distinct_from references still resolve.'
     numerator: lower_wick
     denominator: candle_range
     bounded:
@@ -7080,8 +7088,9 @@ derived_metrics:
       when stateful
   order_block_distance_raw_atr:
     id: FM-130
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-252 order_block_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-252. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(order_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when order_block_distance is 0.0
       (no zone, or on the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7151,8 +7160,9 @@ derived_metrics:
       when stateful
   fvg_distance_raw_atr:
     id: FM-131
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-253 fvg_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-253. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(fvg_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when fvg_distance is 0.0 (no zone, or on
       the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7224,8 +7234,9 @@ derived_metrics:
       when stateful
   breaker_distance_raw_atr:
     id: FM-132
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-254 breaker_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-254. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(breaker_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when breaker_distance is 0.0 (no zone,
       or on the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7295,8 +7306,9 @@ derived_metrics:
       when stateful
   mitigation_block_distance_raw_atr:
     id: FM-133
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-255 mitigation_block_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-255. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(mitigation_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when mitigation_block_distance
       is 0.0 (no zone, or on the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7367,8 +7379,9 @@ derived_metrics:
       when stateful
   pdh_distance_raw_atr:
     id: FM-134
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-256 pdh_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-256. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(pdh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdh_distance is 0.0 (no zone, or on
       the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7441,8 +7454,9 @@ derived_metrics:
       when stateful
   pdl_distance_raw_atr:
     id: FM-135
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-257 pdl_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-257. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(pdl_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdl_distance is 0.0 (no zone, or on
       the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7515,8 +7529,9 @@ derived_metrics:
       when stateful
   eqh_distance_raw_atr:
     id: FM-136
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-258 eqh_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-258. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(eqh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eqh_distance is 0.0 (no zone, or on
       the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7589,8 +7604,9 @@ derived_metrics:
       when stateful
   eql_distance_raw_atr:
     id: FM-137
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-259 eql_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-259. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(eql_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eql_distance is 0.0 (no zone, or on
       the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7663,8 +7679,9 @@ derived_metrics:
       when stateful
   rejection_bull_distance_raw_atr:
     id: FM-138
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-260 rejection_bull_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-260. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(rejection_bull_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bull_distance is
       0.0 (no zone, or on the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -7741,8 +7758,9 @@ derived_metrics:
       when stateful
   rejection_bear_distance_raw_atr:
     id: FM-139
-    version: 2
-    lifecycle: registered
+    version: 3
+    lifecycle: deprecated
+    retirement_scope: 'Deprecated 2026-11-23 (owner: duplicate prune). Same signed ATR distance as FM-261 rejection_bear_distance_direct_atr, which computes it directly (no tanh round trip). This entry rebuilds it from the tanh slot by atanh: capped at about 8.66 ATR and less precise as |distance| grows. Use FM-261. Identity kept; the impl binding stays for old artifacts.'
     formula: atanh(clip(rejection_bear_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bear_distance is
       0.0 (no zone, or on the edge). |value| capped at ~8.66.
     impl: features.smc.raw_distance.atr_distance_from_tanh
@@ -14055,12 +14073,16 @@ indicator_identities:
 # (dual_engine.trend_strength_threshold / momentum_threshold) that are tuned to the legacy price-scaled
 # magnitudes. NOT iterated by the registry/lineage/lint. The canonical vector is 39-dim (schema v4.0);
 # these add no slot, order unchanged.
+# MIGRATED (recorded 2026-11-23, owner FM duplicate prune): both proposals are now registered under
+# derived_metrics (same ids FM-030 / FM-031, with impl, parity_verified). The records below are kept as the
+# proposal history only (status: migrated, registered_as); the registered entries are the one definition.
 migration_candidates:
   ema_spread_atr:
     id:                 FM-030
     replaces:           FM-022                        # ema_spread (legacy price-scaled)
-    status:             proposed_correction
-    active:             false
+    status:             migrated                      # 2026-11-23 owner prune: the proposal is now the registered entry
+    registered_as:      derived_metrics.ema_spread_atr   # FM-030 there: parity_verified, active, impl derived_math.ema_spread_atr
+    active:             false                         # this PROPOSAL record is never executed; the registered entry is
     semantic_version:   "2.0-atr-absolute"
     formula:            "(ema_fast - ema_slow) / (atr_relative * close) if atr_relative>0 and close>0 else nan"
     units:              dimensionless                 # divides by ABSOLUTE atr_relative (atr_relative*close) -> scale-invariant
@@ -14072,8 +14094,9 @@ migration_candidates:
   momentum_score_atr:
     id:                 FM-031
     replaces:           FM-023                        # momentum_score (legacy price-scaled)
-    status:             proposed_correction
-    active:             false
+    status:             migrated                      # 2026-11-23 owner prune: the proposal is now the registered entry
+    registered_as:      derived_metrics.momentum_score_atr   # FM-031 there: the registered, executed identity
+    active:             false                         # this PROPOSAL record is never executed; the registered entry is
     semantic_version:   "2.0-atr-absolute"
     formula:            "close_delta / (atr_relative * close) if atr_relative>0 and close>0 else nan"
     units:              dimensionless

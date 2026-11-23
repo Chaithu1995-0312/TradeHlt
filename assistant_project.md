@@ -437,3 +437,33 @@ Belief Update / ROI / Goal: Goal: account D pass. Belief: the firm side is now c
 Open Questions: allow automated orders on account D?; G001 performance targets (trades/month, win rate, expectancy) for D?
 Next Step: owner answers; then 2.4 / finding registration.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Design discussion: M15 with multi-timeframe context + which FMs could enter the flow (no build)
+Decision/Output: Read-only grounding. The linked stack design runs each timeframe independently; no M15<-HTF link exists. htf.HTF_FEATURE_COLUMNS carries only candle-shape/volatility (no structure/sweep). Outcome-free count over the 7 option-B train runs (scratch htf_alignment_counts.py, point-in-time: HTF event known at bar close, K=4 HTF bars): 1,140 unique in-window M15 units; same-direction HTF sweep H1 73, H4 74, D1 75, W1 0; any HTF 210 (18%). Prior unused-FM list (2026-11-01 BTC scan, pre schema 11-13, may be stale): swing_high/low, displacement_flag, candle_range, wicks, true_range, trend_strength_raw, session, change_of_character, rsi_state. No R read; nothing written to the repo.
+Belief Update / ROI / Goal: Goal: a M15 entry rule that uses the higher timeframes. Belief: an aligned subset is ~210 units in 21 months, so a multi-TF test only has power as a small pre-registered family; an HTF "with the trend" filter will mostly pick longs in this uptrend, so the long-only and random-entry controls are essential. Knowledge ROI: medium. Action: owner picks the meaning (filter / label / HTF targets), the context set, and the holdout hand-over before any design is written.
+Open Questions: meaning of multi-TF for M15; context set; FM set; family size; hand V1's unspent holdout to the new contract?
+Next Step: owner answers; then write the pre-registration and build.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: FM walk-through, step 1: duplicate census of configs/formulas/market_ontology.yaml (read-only)
+Decision/Output: 296 unique FM ids in 304 entries (8 repeats are distinct_from cross-references or the FM-030/031 migration_candidates listing). semantic_equality = "UNVERIFIED" on all 296. Source of the pasted "157 per-candle / 139 other" split not found in this checkout (UNVERIFIED). Scratch scans (identical formula, shared impl, name/alias collision, pairwise similarity >= 0.92): true duplicate candidates = FM-011~FM-103 (upper_wick_ratio), FM-012~FM-104 (lower_wick_ratio), FM-130..139 (atanh of the tanh slot, capped ~8.66 ATR, lossy) ~ FM-252..261 (direct signed ATR distance); FM-030/031 listed twice. Not duplicates: mirror pairs (upper/lower, bull/bear, h/l), FM-072/073 (same template, different inputs), FM-021/FM-095 (legacy vs E01 gate), shared-impl multi-output functions; FM-197..200 already retired. No repo change.
+Belief Update / ROI / Goal: Goal: a clean FM list before choosing flow inputs. Belief: the registry has few exact duplicates (2 pairs + one 10-FM reconstructed family); most "similar" FMs are mirrored sides. Knowledge ROI: medium. Action: owner rules each group; prune = lifecycle retired + superseded_by, never delete.
+Open Questions: rulings on groups 1-3.
+Next Step: apply the owner's rulings, then step 2 (per-candle input classification).
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: FM duplicate prune applied (owner: "Retire", then "Fix for step 2 and step 3")
+Decision/Output: configs/formulas/market_ontology.yaml: (1) FM-011/FM-012 (feature_compositions, research, no impl) -> lifecycle deprecated (the feature_compositions word; "retired" fails validate_registry), version 3, retirement_scope -> FM-103/FM-104 (which already declare equivalent_definition_of FM-011/012). (2) FM-130..139 (atanh of the tanh slot, capped ~8.66 ATR) -> deprecated, version 3, retirement_scope -> FM-252..261 direct signed ATR distance; impl binding kept for old artifacts. (3) migration_candidates FM-030/031: status proposed_correction -> migrated + registered_as derived_metrics.<name> (the registered parity_verified entries); block comment records it; tests/test_b0b1_feature_semantic_migration.py test renamed and now checks the migrated record and the registered entry. Evidence: validate_registry() == [], validate_semantic_registry() == []; all 25 ontology-reading test files (minus census_closure_85_5 and ontology_config_parity, both red before any edit): 13 failed / 279 passed both before steps 2-3 and after, same 13 ids, each also failing with all edits stashed. Definition pages (build_definition_pages.py) not regenerated.
+Belief Update / ROI / Goal: Goal: one definition per quantity before choosing flow inputs. Belief: the registry had 2 duplicate pairs + one 10-FM reconstructed family + one stale proposal listing; all now point at a single live definition. Knowledge ROI: medium. Action: next walk-through step = which per-candle FMs can be flow inputs.
+Open Questions: regenerate definition pages?
+Next Step: FM walk-through step 2 (per-candle input classification).
+---

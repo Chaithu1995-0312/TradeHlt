@@ -251,14 +251,21 @@ def test_indicator_identities_declare_sma_not_wilder():
     assert ont["indicator_identities"]["atr_relative"]["output"] == "close_relative"
 
 
-def test_migration_candidates_are_proposed_and_inactive():
+def test_migration_candidates_are_migrated_records_of_the_registered_entries():
+    """2026-11-23 (owner FM duplicate prune): the two proposals were registered under derived_metrics with
+    the same ids. The migration_candidates records stay as history (inactive, status migrated) and point at
+    the ONE registered definition, which carries the same ATR-absolute formula."""
     ont = fr.load_ontology()
     for name, fmid, rep in [("ema_spread_atr", "FM-030", "FM-022"),
                             ("momentum_score_atr", "FM-031", "FM-023")]:
         e = ont["migration_candidates"][name]
         assert e["id"] == fmid and e["replaces"] == rep
-        assert e["active"] is False and e["status"] == "proposed_correction"
+        assert e["active"] is False and e["status"] == "migrated"
+        assert e["registered_as"] == f"derived_metrics.{name}"
         assert "atr_relative * close" in e["formula"]   # divides by ABSOLUTE atr
+        reg = ont["derived_metrics"][name]
+        assert reg["id"] == fmid and reg["replaces"] == rep and reg["lifecycle"] == "parity_verified"
+        assert "atr_relative * close" in reg["formula"]
 
 
 def test_rsi_docstring_no_longer_falsely_claims_wilder():
