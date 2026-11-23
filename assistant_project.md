@@ -477,3 +477,13 @@ Belief Update / ROI / Goal: Goal: per-candle flow inputs that mean what their so
 Open Questions: frame-level helper for flow use; the E01 pairs and FM-128/129 exclusions.
 Next Step: FM walk-through step 3.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-23 (IST)
+Topic: Verify the sources of FM-315..FM-333 (owner: "Verify")
+Decision/Output: tests/features/test_scale_free_source_conformance.py (13 tests, synthetic bars, active-config periods): an oracle written from each declared formula, never calling the code it checks. PASS for FM-001..005 (candle_math), FM-040 true_range, FM-074 atr_absolute (column atr_14_raw), FM-147/148 Bollinger (sample std, full window), FM-047/048 MACD (adjust=False EMA), FM-043/044 EMA (to float32 storage, rtol 1e-6), FM-066/067 last swing price (strict pivot, published k bars late), FM-140/141 nearest active level and FM-296/297 sweep overshoot (MKT-L01: SWEPT = strict pierce and close back; else BROKEN = close strictly beyond), plus a hand-built sweep/break case, and FM-285 spread_price. Findings: (1) DOC_DRIFT: FM-045/046/066/067 declare "centered rolling-max", but code since 2026-10-21 (user bug fix) needs a strict extreme (a tie is not a pivot); the declaration was not edited. (2) EMA columns are stored as float32 (about 1e-4 at price 2000), which the declaration does not state. (3) FM-296/297 exist only when sweep_semantics = e01_lifecycle (active config: yes). (4) The test_strategy_price_fm_registration failures are a pre-existing cp1252 read of the active config (the "—" byte was there before 2cbec17f), not a Bollinger value error. implementation_conformance was NOT flipped to VERIFIED: on vector-slot entries (FM-001, 002, 043, 044, 047, 048) that would change what semantic_equivalence lets a model load; that needs an owner decision.
+Belief Update / ROI / Goal: Goal: scale-free inputs whose sources are proven. Belief: all 20 sources compute what they declare, except the undeclared strict-tie rule and float32 storage. Knowledge ROI: medium. Action: owner decides the status flip and the FM-045 text fix.
+Open Questions: flip implementation_conformance; fix the FM-045/046/066/067 formula text; FM-287 vs FM-288 for a per-candle spread; frame-level helper; which "study book" step 3 uses.
+Next Step: owner rulings, then step 3.
+---
