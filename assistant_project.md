@@ -557,3 +557,13 @@ Belief Update / ROI / Goal: Goal: make D1/H4/W1 testable. Belief: either option 
 Open Questions: which option; merging duplicate wall-clock horizons.
 Next Step: owner ruling.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: Stack contract V2 (owner: "Both") built and re-run -> F-138
+Decision/Output: Code 6861ff4d + feb22763: stack_walk.horizons_for (wall-clock, ceil, merged), extend_with (forward bars; first bar of either series may be partial; gap refused), stack_pooled.forward_candles/train_cutoff (train M15 joined, resample-projected, cut 2026-08-20), walk_end_ts on rows, input_selection._purge in leave-one-window-out; CONTRACT_ID -> V2, V1 freeze untouched. First V2 run failed on a real mismatch (W1 forward series' first week partial because the W1 lead-in starts earlier) and was fixed, not bypassed. V2 freeze: rows W1 0, D1 264, H4 2332, H1 10602, M15 31362; family 195, 0 survivors. select crt 21,824/0 (testable cells still M15 84, H1 28); select every_bar 9,636/11 (all net-negative M15 shorts); combine crt 196/1; combine every_bar 76/10. Leads (post-hoc per-window check): M15 CRT long-sweep ridge top +0.24R vs -0.41R h8 n79, 6/7 windows; H4 every-bar long gbm top +0.14R vs -0.08R h3 n293, 6/7 windows. Tests 42 pass (stack_walk/pooled/input_selection); findings tests 17 pass after regenerating data/findings.jsonl (stale since F-137). Plan doc w4-open-items gets a V2 paragraph (DOC_DRIFT: "horizons stay bar counts").
+Belief Update / ROI / Goal: Goal: test the HTF stack honestly. Belief: HTF thinness was mostly CRT entry scarcity, not the walk; with fitting horizons D1/H4 every-bar cells show nothing; two train rankings are the first leads, not results. Knowledge ROI: medium. Action: stop hoping the walk rule unlocks HTF CRT; either lead needs a pre-registered holdout test.
+Open Questions: whether to pre-register one lead for the holdout (one shot for V2); W1 CRT has 0 entries under any rule.
+Next Step: owner decides.
+---
