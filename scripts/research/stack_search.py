@@ -145,6 +145,7 @@ def main(argv=None) -> int:
                         stop_budget_usd=lim["stop_budget_usd"], n_min=N_MIN, q=BH_Q)
         out["top"].to_csv(run.path("top_by_p.csv"), index=False)
         out["payout"].to_csv(run.path("payout.csv"), index=False)
+        out["confirm"].to_csv(run.path("confirm_one_at_a_time.csv"), index=False)
         summary = out["summary"]
         summary.update({"train_windows": sorted(keys), "n_min": N_MIN, "bh_q": BH_Q, "horizon": ss.HORIZON,
                         "roles_approved": roles["approved"], "account": {"id": "D",
@@ -152,8 +153,10 @@ def main(argv=None) -> int:
                         "economic_claims_allowed": False})
         run.path("search_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
         for t, s in summary["tracks"].items():
-            print(f"[search] track {t}: candidates {s['candidates']:>9}  tested {s['tested_n_ge_n_min']:>9}  "
-                  f"survivors {s['survivors']}  min p {s['min_p']}", flush=True)
+            print(f"[search] track {t}: candidates {s['candidates']:>9}  tested {s['tested']:>9}  survivors "
+                  f"{s['bh_survivors']} (+{s['bh_survivors_positive']} / -{s['bh_survivors_negative']})  window rule "
+                  f"{s['positive_survivors_meeting_window_rule']}  confirmed {s['confirmed_one_at_a_time']}  "
+                  f"min p {s['min_p']}", flush=True)
         print(f"[search] payout measured {summary['payout']['measured_candidates']}  min-payout pass "
               f"{summary['payout']['min_payout_pass']}  max single payout {summary['payout']['max_single_payout_usd']}",
               flush=True)

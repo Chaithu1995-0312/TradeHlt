@@ -597,3 +597,13 @@ Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Be
 Open Questions: owner choice between staged search (§7) and a corrected grid (§8.5); de-duplicate role FM forms; holdout still unspent.
 Next Step: owner reviews design doc §7 and §8.5 and picks the next search shape.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-25
+Topic: Corrected full grid (owner "corrected grid") + rotation null control -> F-140, no strategy
+Decision/Output: stack_search search phase rewritten to the design §8.5 rules (no switch; F-139 test replaced): excess net R over the same-window/timeframe/direction baseline (track B every-bar, track A all-CRT), day-clustered tests, duplicate FM forms dropped by identical state codes, window rule (>=5 entries in >=3 windows, excess>0 in >=2/3), one-trade-at-a-time confirmation (plain p <= survivors x q / tests). Synthetic tests 7 (planted edge passes, window drift alone does not, duplicate rows in a day count once; 6.0 s). Run 20261124T192320Z-4224ae: track A 12,072 tested, 3 survivors, 0 confirmed; track B 1,236,194 tested, 2,702 survivors, 118 confirmed (111 net-positive one at a time, median +0.24R, 57 distinct trade sets). Null control (scratch null_control.py: outcomes rotated 5-25 whole days per window): seed 1 72 confirmed / 4,549 survivors, seed 2 97 / 5,100; real 118 / 2,702; p<=0.05 mass the same. F-140 registered; design doc §9.
+Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Belief: with honest baselines the grid finds nothing a rotation null does not also find; persistent HTF states x multi-day gold trends defeat day clusters. Knowledge ROI: high (the null is the right yardstick for any further search). Action: no more grids judged by analytic p-values; thresholds must come from a null, week clusters, or separate selection/test windows.
+Open Questions: owner choice of next step (null-calibrated threshold, staged with window split, or stop the FM-combination route); only two null seeds.
+Next Step: owner decides.
+---

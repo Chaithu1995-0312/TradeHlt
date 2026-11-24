@@ -25,12 +25,19 @@ Phase ``search`` (once, on the pooled frames runs, `search`):
   * candidate = (context FM, timeframe, state) x (setup FM, timeframe) x trigger x direction, per stack
     of the role file; track A's trigger is the CRT entry (its own direction must match), track B's is a
     trigger FM active on the trigger bar;
-  * test: one-sample, mean net R vs 0, two-sided normal p, n >= N_MIN; one BH family (q = BH_Q) PER
-    TRACK (design §2.3). Entries of one candidate can overlap in time (neighbouring bars), so the test
-    overstates independence; the top candidates are re-measured one trade at a time (below);
-  * payout (design §2.4): the top ``PAYOUT_TOP`` candidates per track by p (positive mean only) and every
-    survivor: entries taken one at a time (no new entry before the previous exit), P/L = net R x the
-    account's stop budget, run through `core.firm_rules.payout_goal` on account D.
+  * test (corrected grid, owner 2026-11-25, design §8.5; it replaces the F-139 test vs 0): the outcome is
+    EXCESS net R over a baseline of the same window, timeframe and direction (track B: the every-bar
+    mean; track A: the mean of all CRT entries), so cost and window-level drift cancel; standard errors
+    are clustered by (window, UTC day), so entries that share a day count as one cluster; n >= N_MIN and
+    at least 2 days; one BH family (q = BH_Q) PER TRACK (design §2.3);
+  * FM forms that give the same state codes on the trigger bars (FM-021 / FM-311 ...) are tested once;
+  * a candidate PASSES only if it survives BH with a positive excess mean, meets the window rule (at least
+    WINDOW_MIN_ENTRIES entries in at least WINDOW_MIN_COUNT windows, excess > 0 in at least
+    WINDOW_POSITIVE_SHARE of them) and, taken one trade at a time (no new entry before the previous exit),
+    keeps a positive excess with plain p at or under the family's BH critical value (survivors x q /
+    tests). All fixed before the run;
+  * payout (design §2.4): every passing candidate plus the top ``PAYOUT_TOP`` positive-excess candidates
+    per track by p, one trade at a time, P/L = net R x the account's stop budget, `core.firm_rules.payout_goal`.
 Descriptive, train only, no holdout, no production authority (CLAUDE.md 6.5).
 """
 from __future__ import annotations
@@ -45,7 +52,10 @@ HORIZON = {"M15": 96, "H1": 24}         # one day of wall clock, the sealed M15 
 TRIGGER_TFS = tuple(HORIZON)
 CRT_GEOMETRY = "structural"
 PAYOUT_TOP = 50
-PAYOUT_SURVIVORS_MAX = 200             # survivors beyond this (by p) are counted, not payout-simulated
+CONFIRM_MAX = 1000                     # positive survivors meeting the window rule checked one at a time (by p)
+WINDOW_MIN_ENTRIES = 5                 # a window counts as traded with at least this many entries
+WINDOW_MIN_COUNT = 3                   # traded in at least this many windows
+WINDOW_POSITIVE_SHARE = 2 / 3          # excess > 0 in at least this share of the traded windows
 NEUTRAL_TEXT = {"none", "neutral", "", "nan"}
 MAX_LEVELS = 3
 
@@ -198,22 +208,61 @@ def _layer_codes(windows: list, tf: str, fm: str, code: StateCode, decide_by_win
 
 
 def _test(n, s1, s2, n_min):
-    """mean, p (two-sided normal) per cell; NaN where n < n_min or the variance is 0."""
-    n = n.astype(float)
+    """Plain one-sample test (non-overlapping trades): mean, p (two-sided normal); NaN p where n < n_min
+    or the variance is 0. Used for the one-trade-at-a-time confirmation."""
+    from scipy.special import erfc
+    n = np.asarray(n, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
         mean = s1 / n
         var = (s2 - n * mean * mean) / (n - 1)
         se = np.sqrt(var / n)
         z = mean / se
-    p = np.full(n.shape, np.nan)
     ok = (n >= n_min) & np.isfinite(z) & (se > 0)
-    p[ok] = np.array([math.erfc(abs(v) / math.sqrt(2.0)) for v in z[ok]]) if ok.any() else []
-    mean = np.where(n > 0, mean, np.nan)
-    return mean, p
+    p = np.where(ok, erfc(np.abs(np.where(ok, z, 0.0)) / math.sqrt(2.0)), np.nan)
+    return np.where(n > 0, mean, np.nan), p
+
+
+def _cluster_test(Nd, Sd, n_min: int):
+    """Day-clustered test of mean excess R vs 0 over the last axis (days). Nd = entries per day, Sd = excess
+    R summed per day. var(mean) = G/(G-1) x sum_d (S_d - n_d x mean)^2 / n^2 (cluster-robust), so entries
+    that share a day (and a walk) count as one cluster. Returns (n, mean, p, G)."""
+    from scipy.special import erfc
+    n = Nd.sum(-1).astype(np.float64)
+    S = Sd.sum(-1).astype(np.float64)
+    G = (Nd > 0).sum(-1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mean = S / n
+        ss = (Sd.astype(np.float64) ** 2).sum(-1) - 2.0 * mean * (Sd.astype(np.float64) * Nd).sum(-1) \
+            + mean * mean * (Nd.astype(np.float64) ** 2).sum(-1)
+        var = ss / (n * n) * G / (G - 1)
+        z = mean / np.sqrt(var)
+    ok = (n >= n_min) & (G >= 2) & np.isfinite(z) & (var > 0)
+    p = np.where(ok, erfc(np.abs(np.where(ok, z, 0.0)) / math.sqrt(2.0)), np.nan)
+    return n.astype(np.int32), np.where(n > 0, mean, np.nan).astype(np.float32), p, G.astype(np.int32)
+
+
+def _window_rule(Nw, Sw):
+    """WINDOW_MIN_ENTRIES / WINDOW_MIN_COUNT / WINDOW_POSITIVE_SHARE over the last axis (windows)."""
+    active = Nw >= WINDOW_MIN_ENTRIES
+    cnt = active.sum(-1)
+    pos = (active & (Sw > 0)).sum(-1)
+    return (cnt >= WINDOW_MIN_COUNT) & (pos >= np.ceil(WINDOW_POSITIVE_SHARE * cnt - 1e-9)), cnt.astype(np.int8)
+
+
+def _groups(window: np.ndarray, ts: pd.Series):
+    """Starts of contiguous (window, UTC day) groups and of windows over those groups (rows sorted)."""
+    day = pd.to_datetime(pd.Series(ts)).dt.normalize().to_numpy("datetime64[D]").astype("int64")
+    key = np.asarray(window).astype("int64") * 100000 + day
+    starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]]) if len(key) else np.zeros(0, int)
+    gw = np.asarray(window)[starts]
+    wstarts = np.flatnonzero(np.r_[True, gw[1:] != gw[:-1]]) if len(gw) else np.zeros(0, int)
+    return starts, wstarts
 
 
 def build_universe(windows: list, roles: dict) -> dict:
-    """State codes and, per trigger timeframe, the pooled trigger bars with both directions' outcomes."""
+    """State codes and, per trigger timeframe, the pooled trigger bars with both directions' outcomes and
+    their EXCESS over the baseline: track B = the same-direction every-bar mean of the same window and
+    timeframe; track A = the same-direction mean of all CRT entries of the same window and timeframe."""
     from research.study.fm_roles import by_role
     from research.study.timeframe_stack import STACK
 
@@ -238,9 +287,16 @@ def build_universe(windows: list, roles: dict) -> dict:
                 b[f"y_{d}"] = piv[("y_net", d)].to_numpy() if ("y_net", d) in piv else np.nan
                 b[f"exit_{d}"] = piv[("exit_ts", d)].to_numpy() if ("exit_ts", d) in piv else pd.NaT
             b["window"] = k
+            b = b.sort_values("entry_ts").reset_index(drop=True)
+            b["valid"] = np.isfinite(b["y_long"].to_numpy(float)) & np.isfinite(b["y_short"].to_numpy(float))
+            for d in ("long", "short"):
+                base = float(b.loc[b["valid"], f"y_{d}"].mean()) if b["valid"].any() else np.nan
+                b[f"x_{d}"] = b[f"y_{d}"] - base
+                b[f"base_{d}"] = base
             bars.append(b)
             c = w[f"crt_{T}"].drop_duplicates(["entry_ts", "direction"]).copy()
             c["window"] = k
+            c["x"] = c["y_net"] - c.groupby("direction")["y_net"].transform("mean") if len(c) else c["y_net"]
             crt.append(c)
         B = pd.concat(bars, ignore_index=True)
         decide = [(B.loc[B.window == k, "entry_ts"] + timedelta(minutes=_minutes(T))).to_numpy("datetime64[ns]")
@@ -248,8 +304,12 @@ def build_universe(windows: list, roles: dict) -> dict:
         C = pd.concat(crt, ignore_index=True)
         key = {(int(k), t): i for i, (k, t) in enumerate(zip(B["window"], B["entry_ts"]))}
         C["bar"] = [key.get((int(k), t), -1) for k, t in zip(C["window"], C["entry_ts"])]
-        uni["trig"][T] = {"bars": B, "crt": C[C["bar"] >= 0].reset_index(drop=True),
-                          "crt_unmatched": int((C["bar"] < 0).sum()), "decide": decide}
+        n_all = len(C)
+        C = C[C["bar"] >= 0].sort_values(["window", "entry_ts"]).reset_index(drop=True)
+        uni["trig"][T] = {"bars": B, "crt": C, "decide": decide, "crt_unmatched": int(n_all - len(C)),
+                          "invalid_bars": int((~B["valid"]).sum()),
+                          "baseline": {k: {d: round(float(b[f"base_{d}"].iloc[0]), 4) for d in ("long", "short")}
+                                       for k, b in enumerate(bars) if len(b)}}
     return uni
 
 
@@ -264,75 +324,104 @@ def _layer(uni: dict, windows: list, T: str, tf: str, fm: str) -> np.ndarray | N
 
 
 def stack_options(uni: dict, windows: list, stack: dict) -> dict:
-    """Masks over the stack's trigger bars: context options, setup options, trigger options (track B)."""
+    """Masks over the stack's trigger bars: context options, setup options, trigger options (track B).
+    An FM whose state codes on these bars equal an earlier FM's (same layer and timeframe) is the same
+    test in another form (e.g. FM-021 / FM-311): it is counted once, under the lower id, and listed in
+    ``aliases``."""
     T = stack["trigger"]
-    ctx, setup, trig = [], [], []
-    for tf in stack["context"]:
-        for fm in uni["roles"]["context"]:
+    ctx, setup, trig, aliases = [], [], [], []
+
+    def unique(tf, fms):
+        seen = {}
+        for fm in fms:
             c = _layer(uni, windows, T, tf, fm)
             if c is None:
                 continue
+            h = c.tobytes()
+            if h in seen:
+                aliases.append({"tf": tf, "fm": fm, "same_as": seen[h]})
+                continue
+            seen[h] = fm
+            yield fm, c
+
+    for tf in stack["context"]:
+        for fm, c in unique(tf, uni["roles"]["context"]):
             for s, lab in enumerate(uni["codes"][(tf, fm)].labels):
                 ctx.append(((fm, tf, lab), c == s))
     for tf in stack["setup"]:
-        for fm in uni["roles"]["setup"]:
-            c = _layer(uni, windows, T, tf, fm)
-            if c is not None:
-                setup.append(((fm, tf), np.isin(c, uni["codes"][(tf, fm)].active)))
-    for fm in uni["roles"]["trigger"]:
-        c = _layer(uni, windows, T, T, fm)
-        if c is not None:
-            trig.append(((fm, T), np.isin(c, uni["codes"][(T, fm)].active)))
-    return {"context": ctx, "setup": setup, "trigger": trig}
+        for fm, c in unique(tf, uni["roles"]["setup"]):
+            setup.append(((fm, tf), np.isin(c, uni["codes"][(tf, fm)].active)))
+    for fm, c in unique(T, uni["roles"]["trigger"]):
+        trig.append(((fm, T), np.isin(c, uni["codes"][(T, fm)].active)))
+    return {"context": ctx, "setup": setup, "trigger": trig, "aliases": aliases}
 
 
-def grid(uni: dict, windows: list, stack: dict, n_min: int) -> dict:
-    """Every candidate of one stack, both tracks: {track: {direction: (n, mean, p) arrays}} + option keys."""
+def grid(uni: dict, windows: list, stack: dict, n_min: int, opts: dict | None = None) -> dict:
+    """Every candidate of one stack, both tracks: {track: {direction: dict of arrays}} + option keys.
+    Arrays are shaped (context, setup, trigger) (track A: trigger axis of length 1)."""
     T = stack["trigger"]
-    opts = stack_options(uni, windows, stack)
+    opts = opts or stack_options(uni, windows, stack)
     B, C = uni["trig"][T]["bars"], uni["trig"][T]["crt"]
-    Cm = np.array([m for _, m in opts["context"]], dtype=np.float32).reshape(len(opts["context"]), len(B))
+    valid = B["valid"].to_numpy()
+    Cm = np.array([m for _, m in opts["context"]], dtype=np.float32).reshape(len(opts["context"]), len(B)) * valid
     Um = np.array([m for _, m in opts["setup"]], dtype=np.float32).reshape(len(opts["setup"]), len(B))
     Tm = np.array([m for _, m in opts["trigger"]], dtype=np.float32).reshape(len(opts["trigger"]), len(B))
-    res = {"options": {k: [o for o, _ in v] for k, v in opts.items()}, "B": {}, "A": {}}
+    starts, wstarts = _groups(B["window"].to_numpy(), B["entry_ts"])
+    X = {d: np.where(valid, B[f"x_{d}"].to_numpy(float), 0.0).astype(np.float32) for d in ("long", "short")}
+    shape = (len(Cm), len(Um), len(Tm))
+    res = {"options": {k: [o for o, _ in v] for k, v in opts.items() if k != "aliases"},
+           "aliases": opts["aliases"], "B": {}, "A": {}}
+    out = {d: {"n": np.zeros(shape, np.int32), "mean": np.zeros(shape, np.float32), "p": np.zeros(shape),
+               "G": np.zeros(shape, np.int32), "wpass": np.zeros(shape, bool), "wcount": np.zeros(shape, np.int8)}
+           for d in ("long", "short")}
+    kc = max(1, min(max(1, len(Tm)), int(2.5e7 // max(1, len(Um) * len(B)))))
+    for i in range(len(Cm)):
+        base = Um * Cm[i]
+        for k0 in range(0, len(Tm), kc):
+            Xm = base[:, None, :] * Tm[None, k0:k0 + kc, :]
+            Nd = np.add.reduceat(Xm, starts, axis=2)
+            Nw = np.add.reduceat(Nd, wstarts, axis=2)
+            for d in ("long", "short"):
+                Sd = np.add.reduceat(Xm * X[d], starts, axis=2)
+                n, mean, p, G = _cluster_test(Nd, Sd, n_min)
+                wp, wc = _window_rule(Nw, np.add.reduceat(Sd, wstarts, axis=2))
+                o = out[d]
+                for key, val in (("n", n), ("mean", mean), ("p", p), ("G", G), ("wpass", wp), ("wcount", wc)):
+                    o[key][i, :, k0:k0 + kc] = val
+    res["B"] = out
     for d in ("long", "short"):
-        y = B[f"y_{d}"].to_numpy(float)
-        v = np.isfinite(y).astype(np.float32)
-        y0 = np.where(np.isfinite(y), y, 0.0).astype(np.float32)
-        An, A1, A2 = (Tm * v).T, (Tm * v * y0).T, (Tm * v * y0 * y0).T
-        shape = (len(Cm), len(Um), len(Tm))
-        n, s1, s2 = (np.zeros(shape, np.float64) for _ in range(3))
-        for i in range(len(Cm)):
-            M = Um * Cm[i]
-            n[i], s1[i], s2[i] = M @ An, M @ A1, M @ A2
-        mean, p = _test(n, s1, s2, n_min)
-        res["B"][d] = (n.astype(np.int32), mean, p)
-        # track A: the CRT entries of this direction on this trigger timeframe
         cd = C[C["direction"] == d]
         bi = cd["bar"].to_numpy(int)
-        ya = cd["y_net"].to_numpy(float)
-        Cs, Us = Cm[:, bi].astype(np.float64), Um[:, bi].astype(np.float64)
-        na, a1, a2 = Cs @ Us.T, Cs @ (Us * ya).T, Cs @ (Us * ya * ya).T
-        mean_a, p_a = _test(na, a1, a2, n_min)
-        res["A"][d] = (na.astype(np.int32)[..., None], mean_a[..., None], p_a[..., None])
+        Xa = Cm[:, None, bi] * Um[None, :, bi]                    # (context, setup, rows)
+        if Xa.shape[-1] == 0:
+            Nd = Sd = Nw = Sw = np.zeros(Xa.shape[:2] + (1,), np.float32)
+        else:
+            st, wst = _groups(cd["window"].to_numpy(), cd["entry_ts"])
+            Nd = np.add.reduceat(Xa, st, axis=2)
+            Sd = np.add.reduceat(Xa * cd["x"].to_numpy(np.float32), st, axis=2)
+            Nw, Sw = np.add.reduceat(Nd, wst, axis=2), np.add.reduceat(Sd, wst, axis=2)
+        n, mean, p, G = _cluster_test(Nd, Sd, n_min)
+        wp, wc = _window_rule(Nw, Sw)
+        res["A"][d] = {k: v[..., None] for k, v in (("n", n), ("mean", mean), ("p", p), ("G", G),
+                                                     ("wpass", wp), ("wcount", wc))}
     return res
 
 
 def candidate_entries(uni: dict, windows: list, stack: dict, track: str, ci: int, ui: int, ti: int,
-                      direction: str) -> pd.DataFrame:
-    """The entries of one candidate, time-ordered: (entry_ts, exit_ts, y_net)."""
+                      direction: str, opts: dict | None = None) -> pd.DataFrame:
+    """The entries of one candidate, time-ordered: (entry_ts, exit_ts, y_net, x = excess over baseline, window)."""
     T = stack["trigger"]
-    opts = stack_options(uni, windows, stack)
-    mask = opts["context"][ci][1] & opts["setup"][ui][1]
+    opts = opts or stack_options(uni, windows, stack)
     B = uni["trig"][T]["bars"]
+    mask = opts["context"][ci][1] & opts["setup"][ui][1] & B["valid"].to_numpy()
     if track == "B":
-        m = mask & opts["trigger"][ti][1] & np.isfinite(B[f"y_{direction}"].to_numpy(float))
+        m = mask & opts["trigger"][ti][1]
         e = pd.DataFrame({"entry_ts": B["entry_ts"][m], "exit_ts": B[f"exit_{direction}"][m],
-                          "y_net": B[f"y_{direction}"][m]})
+                          "y_net": B[f"y_{direction}"][m], "x": B[f"x_{direction}"][m], "window": B["window"][m]})
     else:
         C = uni["trig"][T]["crt"]
         cd = C[(C["direction"] == direction) & mask[C["bar"].to_numpy(int)]]
-        e = cd[["entry_ts", "exit_ts", "y_net"]]
+        e = cd[["entry_ts", "exit_ts", "y_net", "x", "window"]]
     return e.sort_values("entry_ts").reset_index(drop=True)
 
 
@@ -346,9 +435,19 @@ def one_at_a_time(entries: pd.DataFrame) -> pd.DataFrame:
     return entries.iloc[keep].reset_index(drop=True)
 
 
+def _payout_row(goal: dict) -> dict:
+    return {k: goal[k] for k in ("paths", "phase_1_pass_paths", "funded_paths", "min_payout_pass", "min_payout_paths",
+                                 "min_payout_path_share", "max_single_payout_usd", "max_total_paid_usd",
+                                 "days_to_first_payout_min")}
+
+
 def search(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, stop_budget_usd: float,
            n_min: int, q: float, payout_top: int = PAYOUT_TOP) -> dict:
-    """The full grid. Returns {summary, top (DataFrame), payout (DataFrame)}."""
+    """The corrected full grid (design §8.5). Returns {summary, top, confirm, payout} (DataFrames but the
+    summary). A candidate PASSES when, all fixed before the run: (1) it survives BH on the day-clustered
+    excess test; (2) its excess mean is > 0; (3) it meets the window rule; (4) taken one trade at a time,
+    its excess mean is > 0 and its plain p is at or under the family's BH critical value at the last
+    surviving rank (survivors x q / tests)."""
     from core.firm_rules import payout_goal
     from research.evidence.context_attribution import benjamini_hochberg_array
     from research.study.fm_roles import search_size
@@ -356,93 +455,125 @@ def search(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, s
     uni = build_universe(windows, roles)
     planned = {(r["pair"], r["track"]): r["candidates"] for r in search_size(roles)["rows"]}
     flat = {"A": [], "B": []}
-    per_stack = []
+    per_stack, opts_by_pair, aliases = [], {}, {}
     for s in roles["stacks"]:
-        g = grid(uni, windows, s, n_min)
-        o = g["options"]
+        opts = opts_by_pair[s["pair"]] = stack_options(uni, windows, s)
+        g = grid(uni, windows, s, n_min, opts)
+        print(f"[search] grid {s['pair']}: {len(opts['context'])} context x {len(opts['setup'])} setup x "
+              f"{len(opts['trigger'])} trigger options, {len(g['aliases'])} duplicate forms dropped", flush=True)
+        aliases[s["pair"]] = g["aliases"]
         for track in ("A", "B"):
             eff = 0
             for d in ("long", "short"):
-                n, mean, p = g[track][d]
-                eff += n.size
-                ci, ui, ti = np.unravel_index(np.arange(n.size), n.shape)
-                flat[track].append(pd.DataFrame({"pair": s["pair"], "direction": d, "ci": ci.astype(np.int32),
-                                                 "ui": ui.astype(np.int32), "ti": ti.astype(np.int32),
-                                                 "n": n.ravel(), "mean_net_r": mean.ravel().astype(np.float32),
-                                                 "p": p.ravel()}))
+                a = g[track][d]
+                eff += a["n"].size
+                ci, ui, ti = np.unravel_index(np.arange(a["n"].size), a["n"].shape)
+                flat[track].append(pd.DataFrame({
+                    "pair": s["pair"], "direction": d, "ci": ci.astype(np.int32), "ui": ui.astype(np.int32),
+                    "ti": ti.astype(np.int32), "n": a["n"].ravel(), "days": a["G"].ravel(),
+                    "mean_excess_r": a["mean"].ravel(), "p": a["p"].ravel(),
+                    "window_rule": a["wpass"].ravel(), "windows_traded": a["wcount"].ravel()}))
             per_stack.append({"pair": s["pair"], "track": track, "planned": planned[(s["pair"], track)],
-                              "effective": eff, "context_options": len(o["context"]),
-                              "setup_options": len(o["setup"]),
-                              "trigger_options": 1 if track == "A" else len(o["trigger"])})
-        s["_options"] = o
-    tables, summary = {}, {"stacks": per_stack, "tracks": {}}
+                              "effective": eff, "context_options": len(opts["context"]),
+                              "setup_options": len(opts["setup"]),
+                              "trigger_options": 1 if track == "A" else len(opts["trigger"]),
+                              "aliases_dropped": len(g["aliases"])})
+    stacks = {s["pair"]: s for s in roles["stacks"]}
+    data_end = max(w[f"every_bar_{T}"]["exit_ts"].max() for w in windows for T in TRIGGER_TFS)
+
+    def label(r, track):
+        o = opts_by_pair[r.pair]
+        c, u = o["context"][int(r.ci)][0], o["setup"][int(r.ui)][0]
+        trig = "CRT" if track == "A" else "@".join(o["trigger"][int(r.ti)][0])
+        return {"context": f"{c[0]}@{c[1]}{c[2]}", "setup": f"{u[0]}@{u[1]}", "trigger": trig}
+
+    def seq_of(r, track):
+        return one_at_a_time(candidate_entries(uni, windows, stacks[r.pair], track, int(r.ci), int(r.ui),
+                                               int(r.ti), r.direction, opts_by_pair[r.pair]))
+
+    summary, tops, confirms, pays = {"stacks": per_stack, "tracks": {}, "aliases": aliases}, [], [], []
     for track in ("A", "B"):
         t = pd.concat(flat[track], ignore_index=True)
         t["survives"] = benjamini_hochberg_array(t["p"].to_numpy(), q)
         tested = t["p"].notna()
+        k_surv, m_tested = int(t["survives"].sum()), int(t["p"].notna().sum())
+        cut = k_surv * q / m_tested if k_surv else None      # BH critical value at the last surviving rank
         pv = t.loc[tested, "p"].to_numpy()
+        stage = t[t["survives"] & (t["mean_excess_r"] > 0) & t["window_rule"]]
+        rows = []
+        for r in stage.nsmallest(CONFIRM_MAX, "p").itertuples():
+            seq = seq_of(r, track)
+            x = seq["x"].to_numpy(float)
+            m, p = _test(np.array([len(x)]), np.array([x.sum()]), np.array([(x * x).sum()]), n_min)
+            ok = bool(len(x) and m[0] > 0 and np.isfinite(p[0]) and cut is not None and p[0] <= cut)
+            rows.append({"track": track, "pair": r.pair, "direction": r.direction, **label(r, track),
+                         "ci": r.ci, "ui": r.ui, "ti": r.ti, "n": int(r.n), "days": int(r.days),
+                         "mean_excess_r": float(r.mean_excess_r), "p": float(r.p),
+                         "windows_traded": int(r.windows_traded), "seq_trades": len(x),
+                         "seq_mean_excess_r": float(m[0]) if len(x) else None,
+                         "seq_mean_net_r": float(seq["y_net"].mean()) if len(x) else None,
+                         "seq_p": None if not len(x) or not np.isfinite(p[0]) else float(p[0]),
+                         "seq_windows": int(seq["window"].nunique()) if len(x) else 0, "passes": ok})
+        conf = pd.DataFrame(rows, columns=["track", "pair", "direction", "context", "setup", "trigger", "ci", "ui",
+                                           "ti", "n", "days", "mean_excess_r", "p", "windows_traded", "seq_trades",
+                                           "seq_mean_excess_r", "seq_mean_net_r", "seq_p", "seq_windows", "passes"])
+        confirms.append(conf)
         summary["tracks"][track] = {
-            "candidates": int(len(t)), "tested_n_ge_n_min": int(tested.sum()),
-            "not_tested": int((~tested).sum()), "survivors": int(t["survives"].sum()),
+            "candidates": int(len(t)), "tested": int(tested.sum()), "not_tested": int((~tested).sum()),
+            "bh_survivors": int(t["survives"].sum()),
+            "bh_survivors_positive": int((t["survives"] & (t["mean_excess_r"] > 0)).sum()),
+            "bh_survivors_negative": int((t["survives"] & (t["mean_excess_r"] < 0)).sum()),
+            "bh_cutoff_p": cut, "bh_first_rank_threshold": q / int(tested.sum()) if tested.any() else None,
             "min_p": float(pv.min()) if len(pv) else None,
-            "bh_first_rank_threshold": q / int(tested.sum()) if tested.any() else None,
-            "p_le_0_05": int((pv <= 0.05).sum()), "p_le_0_01": int((pv <= 0.01).sum()),
-            "p_le_0_001": int((pv <= 0.001).sum()),
-            "expected_p_le_0_05_if_null": round(0.05 * len(pv), 1),
-            "positive_mean_tested": int(((t["mean_net_r"] > 0) & tested).sum())}
-        tables[track] = t
-    stacks = {s["pair"]: s for s in roles["stacks"]}
-    data_end = max(w[f"every_bar_{T}"]["exit_ts"].max() for w in windows for T in TRIGGER_TFS)
-
-    def label(r):
-        o = stacks[r.pair]["_options"]
-        c, u = o["context"][r.ci], o["setup"][r.ui]
-        trig = "CRT" if r.track == "A" else f"{o['trigger'][r.ti][0]}@{o['trigger'][r.ti][1]}"
-        return {"context": f"{c[0]}@{c[1]}{c[2]}", "setup": f"{u[0]}@{u[1]}", "trigger": trig}
-
-    tops, pays = [], []
-    for track in ("A", "B"):
-        t = tables[track].assign(track=track)
-        pos = t[(t["mean_net_r"] > 0) & t["p"].notna()].nsmallest(payout_top, "p")
-        surv = t[t["survives"]].nsmallest(PAYOUT_SURVIVORS_MAX, "p")
-        pick = pd.concat([pos, surv]).drop_duplicates(["pair", "direction", "ci", "ui", "ti"])
-        print(f"[search] track {track}: payout for {len(pick)} candidates "
-              f"({int(t['survives'].sum())} survivors, at most {PAYOUT_SURVIVORS_MAX} taken)", flush=True)
-        tops.append(t[t["p"].notna()].nsmallest(200, "p"))
+            "p_le_0_05": int((pv <= 0.05).sum()), "expected_p_le_0_05_if_null": round(0.05 * len(pv), 1),
+            "positive_survivors_meeting_window_rule": int(len(stage)),
+            "confirmed_one_at_a_time": int(conf["passes"].sum()), "confirm_checked": int(len(conf)),
+            "confirm_cap": CONFIRM_MAX}
+        tt = t[tested].assign(track=track)
+        topp = tt[tt["mean_excess_r"] > 0].nsmallest(200, "p")
+        top = pd.concat([tt.nsmallest(200, "p"), topp]).drop_duplicates(["pair", "direction", "ci", "ui", "ti"])
+        top = pd.concat([top.reset_index(drop=True),
+                         pd.DataFrame([label(r, track) for r in top.itertuples()])], axis=1)
+        tops.append(top)
+        pick = pd.concat([conf[conf["passes"]].assign(passes=True),
+                          topp.head(payout_top).assign(passes=False)]).drop_duplicates(
+            ["pair", "direction", "ci", "ui", "ti"])
+        print(f"[search] track {track}: {summary['tracks'][track]['bh_survivors']} survivors "
+              f"({summary['tracks'][track]['bh_survivors_positive']} positive), {len(stage)} meet the window rule, "
+              f"{summary['tracks'][track]['confirmed_one_at_a_time']} confirmed; payout for {len(pick)}", flush=True)
         for r in pick.itertuples():
-            e = candidate_entries(uni, windows, stacks[r.pair], track, r.ci, r.ui, r.ti, r.direction)
-            seq = one_at_a_time(e)
-            y = seq["y_net"].to_numpy(float)
-            sm, sp = _test(np.array([len(y)]), np.array([y.sum()]), np.array([(y * y).sum()]), n_min)
-            trades = list(zip(seq["entry_ts"], seq["exit_ts"], y * stop_budget_usd))
-            goal = payout_goal(firm, pay, trades, own_daily_cap_usd=own_daily_cap_usd,
-                               stop_budget_usd=stop_budget_usd, data_end=data_end) if trades else None
-            row = {"track": track, "pair": r.pair, "direction": r.direction, **label(r), "n": int(r.n),
-                   "mean_net_r": float(r.mean_net_r), "p": float(r.p), "survives": bool(r.survives),
-                   "seq_trades": len(y), "seq_mean_net_r": float(sm[0]) if len(y) else None,
-                   "seq_p": None if not len(y) or np.isnan(sp[0]) else float(sp[0])}
-            if goal:
-                row.update({k: goal[k] for k in ("paths", "phase_1_pass_paths", "funded_paths", "min_payout_pass",
-                                                  "min_payout_paths", "min_payout_path_share",
-                                                  "max_single_payout_usd", "max_total_paid_usd",
-                                                  "days_to_first_payout_min")})
+            seq = seq_of(r, track)
+            trades = list(zip(seq["entry_ts"], seq["exit_ts"], seq["y_net"].to_numpy(float) * stop_budget_usd))
+            row = {"track": track, "pair": r.pair, "direction": r.direction, **label(r, track),
+                   "passes": bool(r.passes), "p": float(r.p), "mean_excess_r": float(r.mean_excess_r),
+                   "seq_trades": len(seq), "seq_mean_net_r": float(seq["y_net"].mean()) if len(seq) else None,
+                   "seq_mean_excess_r": float(seq["x"].mean()) if len(seq) else None,
+                   "seq_windows": int(seq["window"].nunique()) if len(seq) else 0}
+            if trades:
+                row.update(_payout_row(payout_goal(firm, pay, trades, own_daily_cap_usd=own_daily_cap_usd,
+                                                   stop_budget_usd=stop_budget_usd, data_end=data_end)))
             pays.append(row)
-    top = pd.concat(tops, ignore_index=True)
-    top_lab = pd.DataFrame([label(r) for r in top.itertuples()])
-    top = pd.concat([top.reset_index(drop=True), top_lab], axis=1)
     payout = pd.DataFrame(pays)
     summary["payout"] = {
         "measured_candidates": len(payout),
-        "min_payout_pass": int(payout["min_payout_pass"].fillna(False).sum()) if len(payout) else 0,
+        "min_payout_pass": int(payout["min_payout_pass"].fillna(False).sum()) if "min_payout_pass" in payout else 0,
         "max_single_payout_usd": float(payout["max_single_payout_usd"].max()) if "max_single_payout_usd" in payout else 0.0,
-        "data_end": str(data_end), "basis": f"top {payout_top} positive-mean candidates per track by p, plus survivors; "
-                                          "one trade at a time; P/L = net R x stop budget"}
+        "data_end": str(data_end),
+        "basis": f"every passing candidate plus the top {payout_top} positive-excess candidates per track by p; "
+                 "one trade at a time; P/L = net R x stop budget"}
     summary["trigger_bars"] = {T: int(len(uni["trig"][T]["bars"])) for T in TRIGGER_TFS}
+    summary["invalid_bars"] = {T: uni["trig"][T]["invalid_bars"] for T in TRIGGER_TFS}
     summary["crt_entries"] = {T: int(len(uni["trig"][T]["crt"])) for T in TRIGGER_TFS}
     summary["crt_unmatched"] = {T: uni["trig"][T]["crt_unmatched"] for T in TRIGGER_TFS}
+    summary["every_bar_baseline_net_r"] = {T: uni["trig"][T]["baseline"] for T in TRIGGER_TFS}
+    summary["rules"] = {"test": "day-clustered one-sample test of mean excess net R vs 0",
+                        "baseline": {"A": "same-direction mean of all CRT entries, same window and timeframe",
+                                     "B": "same-direction every-bar mean, same window and timeframe"},
+                        "window_rule": {"min_entries": WINDOW_MIN_ENTRIES, "min_windows": WINDOW_MIN_COUNT,
+                                        "positive_share": WINDOW_POSITIVE_SHARE},
+                        "confirmation": "one trade at a time: excess mean > 0 and plain p <= survivors x q / tests"}
     summary["state_codes"] = {f"{tf}:{fm}": {"kind": c.kind, "labels": c.labels,
                                              "active": [c.labels[i] for i in getattr(c, "active", [])]}
                               for (tf, fm), c in uni["codes"].items()}
-    for s in roles["stacks"]:
-        s.pop("_options", None)
-    return {"summary": summary, "top": top, "payout": payout}
+    return {"summary": summary, "top": pd.concat(tops, ignore_index=True),
+            "confirm": pd.concat(confirms, ignore_index=True), "payout": payout}

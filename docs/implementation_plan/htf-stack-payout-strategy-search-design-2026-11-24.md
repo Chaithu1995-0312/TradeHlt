@@ -283,3 +283,51 @@ strategy pays.
    rule before the run).
 4. Drop duplicate FM forms from the role list (one per quantity) or count them once.
 5. Or switch to the staged search of §7 with the window split (§7.2 A), which also fixes 1–3 per stage.
+
+## 9. Corrected grid — built and run 2026-11-25 (owner: "corrected grid")
+
+Status: **VERIFIED as run; result null** — indistinguishable from a rotation null. Finding F-140.
+
+### 9.1 Rules (fixed before the run; `stack_search` module docstring)
+
+1. Outcome = **excess net R** over a baseline of the same window, timeframe and direction (track B: the
+   every-bar mean; track A: the mean of all CRT entries).
+2. Standard errors **clustered by (window, UTC day)**; n ≥ 30 and ≥ 2 days; BH q 0.10 per track.
+3. **Duplicate FM forms** (identical state codes on the trigger bars) tested once: 24–31 dropped per stack.
+4. **Pass** = BH survivor, excess > 0, **window rule** (≥ 5 entries in ≥ 3 windows, excess > 0 in ≥ 2/3 of
+   them), and **one trade at a time** excess > 0 with plain p ≤ survivors × q / tests.
+
+Search run `results/studies/stack_search/20261124T192320Z-4224ae` (same seven frames runs as §8).
+
+### 9.2 Result and the null control
+
+| | Real | Null seed 1 | Null seed 2 |
+|---|---|---|---|
+| Track A tested / BH survivors / confirmed | 12,072 / 3 / 0 | 12,072 / 0 / 0 | 12,072 / 2 / 1 |
+| Track B tested | 1,236,194 | 1,236,194 | 1,236,194 |
+| Track B tests with p ≤ 0.05 | 76,542 | 70,790 | 77,430 |
+| Track B BH survivors (positive) | 2,702 (1,475) | 4,549 (2,241) | 5,100 (2,227) |
+| Track B meeting the window rule | 821 | 788 | 1,240 |
+| Track B confirmed one at a time | **118** | **72** | **97** |
+
+Null control (scratch `null_control.py`, descriptive): the same frames, roles and rules, with each
+window's trigger-bar outcomes (both directions, with their walk lengths) rotated by a random 5–25 whole
+days, and CRT outcomes rotated within window and direction. Feature states stay in place, so any
+state→outcome link is broken while each series keeps its own persistence. The pipeline then "confirms"
+72 and 97 candidates: the real 118 sit just above two null draws, with fewer BH survivors and about the
+same number of p ≤ 0.05 than the nulls. Two seeds are a small reference set, but nothing in the real run
+stands out from them.
+
+What the real confirmed set looks like (descriptive, scratch `confirmed_check.py`): 111 of 118 have
+positive net R one trade at a time (median +0.24R); they form 57 distinct trade sets (Jaccard > 0.5);
+18 are positive in every window they trade. The null shows that a set like this is what the search makes
+from noise.
+
+### 9.3 Why the corrected test is still too permissive
+
+Higher-timeframe states (W1/D1/H4 context, H4/H1 setup) persist for days to weeks, and gold trends over
+days to weeks. Two persistent series line up by chance far more often than day-level clusters allow, so
+day-clustered p-values are too small; the window rule and the one-trade-at-a-time check do not remove it.
+A valid threshold for this search has to come from the rotation null itself (the null's best p, or the
+null's confirmed count as the false-positive rate), or from week-level clusters, or from testing on
+windows the selection never saw (§7.2 A). Not done: owner decision.

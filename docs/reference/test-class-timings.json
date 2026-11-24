@@ -176,14 +176,14 @@
    "id": "tests/research/test_stack_search.py::TestStackSearch",
    "file": "tests/research/test_stack_search.py",
    "class": "TestStackSearch",
-   "seconds": 1.691,
-   "tests": 4,
+   "seconds": 6.005,
+   "tests": 7,
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-24T18:54:14+00:00",
+   "measured_utc": "2026-11-24T19:23:46+00:00",
    "python": "3.12.14",
-   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
+   "git_commit": "28623e5a9d039a1b9e7e9a40ab0372cb0a1229a7"
   },
   {
    "id": "tests/research/test_stack_walk.py",

@@ -327,6 +327,7 @@ every row to have a block. Add or update the row in the same turn as the block.
 | F-137 | ECON | Inputs scored together (ridge + gradient boosting, leave-one-window-out) do not rank CRT stack entries either (192 tests, 0 survive). On every-bar control entries 15 single-input and 12 combination tests survive BH, but no surviving part makes money: the M15 ones are cost arithmetic (longs) and calm-period drift against shorts in a rising train market, one H1 part (n 79) is non-monotone, and H1/H4 model survivors rank backwards. No input marks a winning entry on train; holdout unspent; no authority | Likely |
 | F-138 | ECON | Stack contract V2 (wall-clock horizons, train walks into later train bars, purged folds) re-runs F-136/F-137: the train freeze has 0 BH survivors (family 195), single inputs still rank no CRT entry (21,824 tests, 0), and D1/H4/W1 CRT cells stay under n 30 because the engine rarely enters there. Two leads appear, both train-only and post-hoc-checked: an M15 CRT long-sweep ranking (top third +0.24R vs -0.41R at h8, n 79, 6/7 windows) and an H4 every-bar long ranking (+0.14R vs -0.08R, n 293, 6/7 windows). Holdout unspent; no authority | Possible |
 | F-139 | ECON | Full-grid stack strategy search (FM roles context/setup/trigger, 4 timeframe pairs, payout goal on account D, owner "full grid"): track A (CRT trigger) 20,704 tested, 65 BH survivors, all losing; track B (trigger FM) 2,145,840 tested, 1,534,756 survivors that mean nothing (93% of tested lose after cost; overlapping entries; test vs 0). The best positive candidates are W1-uptrend longs from 2 windows of the 2025-26 gold rally (drift); one trade at a time none clears the family threshold. Payout path runs on real trades (79 of 356 simulated candidates reach a $20 payout, max $747) but on the same drift. Holdout unspent; no authority | Likely |
+| F-140 | ECON | Corrected full-grid stack search (excess net R over the same-window baseline, day-clustered tests, duplicate FM forms once, window rule, one-trade-at-a-time confirmation): track B confirms 118 candidates, but the same pipeline on outcomes rotated by random whole days confirms 72 and 97 (BH survivors real 2,702 vs null 4,549 / 5,100); track A real 0 vs null 0 / 1. Indistinguishable from noise: persistent HTF states and multi-day gold trends line up by chance beyond what day clusters allow. No strategy; holdout unspent; no authority | Likely |
 
 ---
 
@@ -363,6 +364,21 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 ---
 
 ## Findings (non-terminal)
+
+### F-140 · The corrected full grid "confirms" 118 candidates, but a rotation null confirms 72 and 97: no strategy
+- Type: ECONOMIC
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Likely
+- Validated: 2026-11-25
+- Revalidate-by: 2027-02-23
+- Evidence: `src/research/study/stack_search.py` (`build_universe` baselines, `_cluster_test`, `_window_rule`, `stack_options` aliases, `search`); `scripts/research/stack_search.py`; `tests/research/test_stack_search.py` (planted edge passes, window drift alone does not, duplicate rows in a day count once); design `docs/implementation_plan/htf-stack-payout-strategy-search-design-2026-11-24.md` §9; search run `results/studies/stack_search/20261124T192320Z-4224ae` on the F-139 frames runs (git-ignored); null control scratch `null_control.py` seeds 1 and 2 and `confirmed_check.py` (descriptive, not study runs)
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+Owner 2026-11-25: "corrected grid" (design §8.5). Same frames, roles, stacks, horizon and payout as F-139; the test changed. **Rules, fixed before the run.** Outcome = excess net R over the same-direction baseline of the same window and timeframe (track B every-bar mean, track A mean of all CRT entries); standard errors clustered by (window, UTC day); FM forms with identical state codes tested once (24–31 dropped per stack); BH q 0.10 per track; a candidate passes only with a positive excess, ≥ 5 entries in ≥ 3 windows with excess > 0 in ≥ 2/3 of them, and one trade at a time a positive excess with plain p ≤ survivors × q / tests. **Real run.** Track A: 53,754 candidates, 12,072 tested, 3 BH survivors, 0 confirmed. Track B: 1,720,128 candidates, 1,236,194 tested, 2,702 survivors (1,475 positive), 821 meet the window rule, 118 confirmed (111 with positive net R one trade at a time, median +0.24R; 57 distinct trade sets; 18 positive in every window traded). Payout (descriptive): 157 of 218 simulated candidates reach a $20 payout, max single $1,527.15. **Null control.** Same pipeline with each window's trigger-bar outcomes (both directions, with walk lengths) rotated by a random 5–25 whole days and CRT outcomes rotated within window and direction, feature states left in place: seed 1 confirms 72 (4,549 survivors, 70,790 tests with p ≤ 0.05), seed 2 confirms 97 (5,100; 77,430); real 118 (2,702; 76,542). Track A null 0 and 1 confirmed vs real 0. **Reading.** The real run does not stand out from two null draws: it has fewer survivors than either and the same mass of small p-values. Higher-timeframe states persist for days to weeks and gold trends over days to weeks, so states and outcomes line up by chance more often than day clusters allow; the window rule and the one-at-a-time check do not remove it. The 118 and their payouts are what this search makes from noise. **Limits:** two null seeds only; one horizon; train only; the holdout was not used and stays reserved. **Belief update:** with honest baselines the grid still has no detectable strategy; any further search needs its threshold from a null (rotation counts or the null's best p), week-level clusters, or selection and test on separate windows (staged §7.2 A). No G001, no authority.
 
 ### F-139 · The full-grid stack search finds no strategy: its survivors are losing subsets, overlap and gold-rally drift
 - Type: ECONOMIC

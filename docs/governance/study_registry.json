@@ -4756,7 +4756,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 167,
+   "lines": 170,
    "data_loading": [
     "study_envelope",
     "read_parquet"
