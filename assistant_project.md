@@ -537,3 +537,13 @@ Belief Update / ROI / Goal: Goal: find a per-candle input the flow can filter on
 Open Questions: next walk-through step; whether to use cost/vol inputs for sizing or trade skipping (cost control, not edge); HTF cells too small to test.
 Next Step: owner decides the next step; holdout stays unspent.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: F-137 limits traced through multi_tp_walk (HTF cells small, W1 empty, fixed model settings)
+Decision/Output: HTF small = bars stop at window end + horizons are bar counts (4..480) in each tf's own bars; walk_unit returns None without `horizon` forward bars, so D1 h96/192/480 always dropped (88/88), h40 76/88; H4 h480 all, h192 280/374; CRT HTF entries rare (D1 22, H4 117 over 7 windows). W1 = 26-week lead-in + ~13 in-window weeks; 3/7 windows no weekly sweep (engine NO_EVENTS, features NO_SWEEP_IN_HISTORY), other 4 have 0 in-window entries. GBM settings: small/large variants, 18/18 combos top third net negative; H1/H4 rho flips sign. Recorded as dated addendum on F-137.
+Belief Update / ROI / Goal: Goal: know whether the limits hide a signal. Belief: HTF/W1 untestable by contract design (window-bounded walk, bar-count horizons), not by data error; model settings not the reason for the null. Knowledge ROI: medium. Action: owner decides whether to walk into next window's bars (never past 2026-08-20) or use wall-clock horizons.
+Open Questions: contract change for HTF horizons.
+Next Step: owner ruling on HTF horizon rule.
+---
