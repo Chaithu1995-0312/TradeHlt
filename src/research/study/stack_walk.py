@@ -74,17 +74,23 @@ def horizons_for(tf: str) -> tuple[int, ...]:
 
 def extend_with(tf: str, candles: list, forward: list) -> list:
     """`candles` followed by the `forward` candles after its last bar (V2: a train entry walks on into later
-    train bars). Every forward candle at a timestamp `candles` also holds must agree on OHLC, except
-    `candles[0]`: `research.resample` keeps a leading partial bucket and drops only the trailing one, so a
-    window's first higher-timeframe bar can be partial. Disagreement raises; nothing is mixed silently."""
+    train bars). Every forward candle at a timestamp `candles` also holds must agree on OHLC, except the
+    FIRST bar of either series: `research.resample` keeps a leading partial bucket and drops only the
+    trailing one, so a series' first higher-timeframe bar can be partial (W1's own bars start 26 weeks
+    earlier than the joined M15, so the forward series' first week is partial there). A partial first
+    forward bar is never appended. Disagreement raises; nothing is mixed silently."""
     if not candles:                               # no own bar, no entry to walk
         return []
-    by = {c.timestamp: c for c in forward}
+    if not forward:
+        return list(candles)
+    by = {c.timestamp: c for c in forward[1:]}
     for c in candles[1:]:
         f = by.get(c.timestamp)
         if f is not None and (f.open, f.high, f.low, f.close) != (c.open, c.high, c.low, c.close):
             raise ValueError(f"stack_walk: {tf} bar {c.timestamp} differs between the window and the forward bars")
     last = candles[-1].timestamp
+    if forward[0].timestamp > last:
+        raise ValueError(f"stack_walk: {tf} forward bars start after the window's last bar (a gap)")
     return list(candles) + [c for c in forward if c.timestamp > last]
 
 

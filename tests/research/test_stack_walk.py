@@ -69,7 +69,10 @@ def test_forward_bars_extend_the_window_and_a_disagreeing_bar_is_refused():
     fwd = [mk(0), mk(1), mk(2), mk(3), mk(4)]
     assert [c.timestamp for c in sw.extend_with("H1", own, fwd)] == [t0 + timedelta(hours=i) for i in range(5)]
     with pytest.raises(ValueError, match="differs"):
-        sw.extend_with("H1", own, [mk(1, 101.0), mk(3)])
+        sw.extend_with("H1", own, [mk(0), mk(1, 101.0), mk(3)])
+    assert len(sw.extend_with("H1", own, [mk(1, 101.0), mk(2), mk(3)])) == 4   # forward[0] may be partial
+    with pytest.raises(ValueError, match="gap"):
+        sw.extend_with("H1", own, [mk(3), mk(4)])
     assert sw.extend_with("H1", [], fwd) == []
 
 
