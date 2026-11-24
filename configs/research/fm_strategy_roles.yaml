@@ -1,0 +1,342 @@
+# FM strategy roles: DRAFT by Claude 2026-11-24 for owner approval (design
+# docs/implementation_plan/htf-stack-payout-strategy-search-design-2026-11-24.md §2.2, decision 2).
+# Until `status: APPROVED` no search run may start (research.study.fm_roles.require_approved).
+# Timeframe is NOT stored per FM: an FM runs on any timeframe; the stack decides the timeframe.
+# context_states: how many states the search tries for a context FM (registered states, 2 for a
+# presence flag, 3 = train terciles for a continuous value). Owner edits this file directly.
+schema: fm_strategy_roles.v1
+status: DRAFT
+drafted: 2026-11-24 (Claude, from each FM's registry section, category and semantics.description)
+approved: null
+role_vocabulary: [context, setup, trigger, exit]
+role_meaning:
+  context: "slow state of trend / structure / volatility / location / time: trade or not, which side"
+  setup: "an event or recency that opens a trade window (sweep, break, displacement, retest)"
+  trigger: "a bar-level shape or impulse usable as the entry bar"
+  exit: "an absolute level or size usable for a stop or target"
+# Stacks (owner decision 1, approved 2026-11-24): pair = context timeframe -> trigger timeframe;
+# setup on a timeframe above the trigger and at or below the context; W1 may replace the context
+# timeframe of any pair (context-only layer).
+stacks:
+  - {pair: D1->H1,  context: [D1, W1], setup: [H4],     trigger: H1}
+  - {pair: D1->M15, context: [D1, W1], setup: [H4, H1], trigger: M15}
+  - {pair: H4->M15, context: [H4, W1], setup: [H4, H1], trigger: M15}
+  - {pair: H1->M15, context: [H1, W1], setup: [H1],     trigger: M15}
+directions: [long, short]
+fms:
+  FM-001: {name: body_size, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-002: {name: candle_range, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-003: {name: upper_wick, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-004: {name: lower_wick, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-005: {name: total_wick, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-010: {name: body_ratio, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-011: {name: upper_wick_ratio, roles: [], why: "lifecycle deprecated"}
+  FM-012: {name: lower_wick_ratio, roles: [], why: "lifecycle deprecated"}
+  FM-013: {name: body_to_total_wick_ratio, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-020: {name: disp_strength, roles: [setup, trigger], why: "setup: Volatility; trigger: Volatility"}
+  FM-021: {name: retest_depth, roles: [setup], why: "setup: Retest"}
+  FM-022: {name: ema_spread, roles: [context], context_states: 3, why: "context: Trend"}
+  FM-023: {name: momentum_score, roles: [trigger], why: "trigger: Momentum"}
+  FM-024: {name: volatility_ratio, roles: [trigger], why: "trigger: Volatility"}
+  FM-025: {name: liquidity_distance, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-026: {name: liquidity_proximity_score, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-027: {name: displacement_retrace, roles: [setup], why: "setup: Retest"}
+  FM-028: {name: displacement_atr_ratio, roles: [setup], why: "setup: Volatility"}
+  FM-029: {name: disp_strength_atr_rescale, roles: [], why: "as-wired double ATR rescale (F-061 class); use FM-020"}
+  FM-030: {name: ema_spread_atr, roles: [context], context_states: 3, why: "context: Trend"}
+  FM-031: {name: momentum_score_atr, roles: [trigger], why: "trigger: Momentum"}
+  FM-040: {name: true_range, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-041: {name: atr_relative, roles: [context], context_states: 3, why: "context: Volatility"}
+  FM-042: {name: rsi_14, roles: [context], context_states: 3, why: "context: Momentum"}
+  FM-043: {name: ema_fast, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-044: {name: ema_slow, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-045: {name: swing_high, roles: [setup], why: "setup: MarketStructure"}
+  FM-046: {name: swing_low, roles: [setup], why: "setup: MarketStructure"}
+  FM-047: {name: macd_line, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-048: {name: macd_signal, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-049: {name: macd_hist_raw, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-050: {name: volatility_regime, roles: [context], context_states: 3, why: "context: Volatility"}
+  FM-051: {name: hour_of_day, roles: [context], context_states: 3, why: "context: Time"}
+  FM-052: {name: session, roles: [context], context_states: 5, why: "context: Time"}
+  FM-053: {name: macd_hist_z, roles: [trigger], why: "trigger: Momentum"}
+  FM-054: {name: trend_bias, roles: [context], context_states: 3, why: "context: Trend"}
+  FM-055: {name: higher_high, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-056: {name: lower_low, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-057: {name: break_of_structure, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-058: {name: liquidity_sweep, roles: [setup], why: "setup: Liquidity"}
+  FM-059: {name: sweep_detected, roles: [setup], why: "setup: Liquidity"}
+  FM-060: {name: double_sweep, roles: [setup], why: "setup: Liquidity"}
+  FM-061: {name: retest_flag, roles: [setup], why: "setup: Retest"}
+  FM-062: {name: volume_ratio, roles: [trigger], why: "trigger: Volume"}
+  FM-063: {name: volume_spike, roles: [setup, trigger], why: "setup: Volume; trigger: Volume"}
+  FM-064: {name: ma_slope_z, roles: [context], context_states: 3, why: "context: Trend"}
+  FM-065: {name: candles_since_sweep, roles: [setup], why: "setup: Retest"}
+  FM-066: {name: last_swing_high_price, roles: [exit], why: "exit: MarketStructure"}
+  FM-067: {name: last_swing_low_price, roles: [exit], why: "exit: MarketStructure"}
+  FM-068: {name: rsi_state, roles: [context], context_states: 3, why: "context: Momentum"}
+  FM-069: {name: displacement_flag, roles: [setup, trigger], why: "setup: Volatility; trigger: Volatility"}
+  FM-070: {name: candles_since_retest_state, roles: [setup], why: "setup: Retest"}
+  FM-071: {name: body_commitment, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-072: {name: atr_magnitude, roles: [context], context_states: 3, why: "context: Volatility"}
+  FM-073: {name: momentum_magnitude, roles: [trigger], why: "trigger: Momentum"}
+  FM-074: {name: atr_absolute, roles: [exit], why: "exit: Volatility"}
+  FM-075: {name: order_block_distance, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-076: {name: fvg_distance, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-077: {name: breaker_distance, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-078: {name: mitigation_block_distance, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-079: {name: pdh_distance, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-080: {name: pdl_distance, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-081: {name: eqh_distance, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-082: {name: eql_distance, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-083: {name: change_of_character, roles: [setup], why: "setup: MarketStructure"}
+  FM-084: {name: ma_slope_raw, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-085: {name: open, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-086: {name: high, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-087: {name: low, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-088: {name: close, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-089: {name: volume, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-090: {name: liquidity_sweep_e01, roles: [setup], why: "setup: Liquidity"}
+  FM-091: {name: sweep_detected_e01, roles: [setup], why: "setup: Liquidity"}
+  FM-092: {name: double_sweep_e01, roles: [setup], why: "setup: Liquidity"}
+  FM-093: {name: candles_since_sweep_e01, roles: [setup], why: "setup: Retest"}
+  FM-094: {name: retest_flag_e01, roles: [setup], why: "setup: Retest"}
+  FM-095: {name: retest_depth_e01, roles: [setup], why: "setup: Retest"}
+  FM-096: {name: displacement_retrace_signed, roles: [setup], why: "setup: Retest"}
+  FM-097: {name: order_block_present, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-098: {name: fvg_present, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-099: {name: breaker_present, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-100: {name: mitigation_block_present, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-101: {name: eqh_present, roles: [context], context_states: 2, why: "context: Liquidity"}
+  FM-102: {name: eql_present, roles: [context], context_states: 2, why: "context: Liquidity"}
+  FM-103: {name: upper_wick_ratio, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-104: {name: lower_wick_ratio, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-105: {name: pin_lower, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-106: {name: pin_upper, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-107: {name: hammer, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-108: {name: shooting_star, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-109: {name: doji_material, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-110: {name: dragonfly_doji, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-111: {name: gravestone_doji, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-112: {name: engulfing_bull, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-113: {name: engulfing_bear, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-114: {name: inside_bar, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-115: {name: compression_ratio, roles: [trigger], why: "trigger: Volatility"}
+  FM-116: {name: rejection_intensity_signed, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-117: {name: rejection_intensity_lower, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-118: {name: engulfing_strength, roles: [trigger], why: "trigger: Momentum"}
+  FM-119: {name: rejection_intensity_upper, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-120: {name: morning_star, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-121: {name: higher_low, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-122: {name: lower_high, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-123: {name: sideways, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-124: {name: rejection_bull_present, roles: [context], context_states: 2, why: "context: Liquidity"}
+  FM-125: {name: rejection_bear_present, roles: [context], context_states: 2, why: "context: Liquidity"}
+  FM-126: {name: rejection_bull_distance, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-127: {name: rejection_bear_distance, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-128: {name: wait_for_next_candle, roles: [trigger], why: "trigger: MarketStructure"}
+  FM-129: {name: reward_risk_bracket, roles: [exit], why: "exit: Risk"}
+  FM-130: {name: order_block_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-131: {name: fvg_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-132: {name: breaker_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-133: {name: mitigation_block_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-134: {name: pdh_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-135: {name: pdl_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-136: {name: eqh_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-137: {name: eql_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-138: {name: rejection_bull_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-139: {name: rejection_bear_distance_raw_atr, roles: [], why: "lifecycle deprecated"}
+  FM-140: {name: nearest_active_swing_high_level, roles: [exit], why: "exit: Liquidity"}
+  FM-141: {name: nearest_active_swing_low_level, roles: [exit], why: "exit: Liquidity"}
+  FM-142: {name: active_zone_bounds, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-143: {name: rejection_support, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-144: {name: pattern_evidence_score, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-145: {name: zone_proximity, roles: [setup], why: "setup: MarketStructure"}
+  FM-146: {name: quote_spread_fraction, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-147: {name: bb_upper, roles: [exit], why: "exit: MarketStructure"}
+  FM-148: {name: bb_lower, roles: [exit], why: "exit: MarketStructure"}
+  FM-149: {name: pdh_level, roles: [exit], why: "exit: MarketStructure"}
+  FM-150: {name: pdl_level, roles: [exit], why: "exit: MarketStructure"}
+  FM-151: {name: eqh_level, roles: [exit], why: "exit: MarketStructure"}
+  FM-152: {name: eql_level, roles: [exit], why: "exit: MarketStructure"}
+  FM-153: {name: passive_account_reference, roles: [], why: "report metric, not a market reading"}
+  FM-154: {name: journal_net_r, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-155: {name: confirmation_body_component, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-156: {name: confirmation_displacement_component, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-157: {name: confirmation_momentum_component, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-158: {name: confirmation_distance_component, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-159: {name: volume_range_proxy_ratio, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-160: {name: price_position, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-161: {name: fraction_above_close, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-162: {name: fraction_below_close, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-163: {name: candle_polarity_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-164: {name: engine_trade_risk_stamp, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-165: {name: trade_default_risk_stamp, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-166: {name: live_current_candle_levels, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-167: {name: legacy_engine_approval, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-168: {name: breakout_quality_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-169: {name: sweep_quality_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-170: {name: session_time_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-171: {name: gate_intent_quality, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-172: {name: gate_liquidity_quality, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-173: {name: gate_structure_quality, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-174: {name: gate_volatility_quality, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-175: {name: legacy_backtest_signal_classifier, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-176: {name: planner_entry_price, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-177: {name: planner_intent_classifier, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-178: {name: diagnostic_age_drift, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-179: {name: diagnostic_dwell_summary, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-180: {name: journal_feature_zero_warning, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-181: {name: diagnostic_counterfactual_expansion, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-182: {name: economic_position_admission, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-183: {name: bar_interval_admission, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-184: {name: threshold__engine__approval__double_sweep_bonus, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-185: {name: threshold__engine__approval__off_session_penalty, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-186: {name: threshold__engine__breakout__atr_saturation, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-187: {name: threshold__engine__breakout__atr_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-188: {name: threshold__engine__breakout__body_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-189: {name: threshold__engine__confirmation__displacement_scale, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-190: {name: threshold__engine__intent__breakout__body_min, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-191: {name: threshold__engine__intent__pullback__lower, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-192: {name: threshold__engine__intent__pullback__recency, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-193: {name: threshold__engine__intent__pullback__upper, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-194: {name: threshold__engine__sweep__base_score, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-195: {name: threshold__engine__sweep__proximity_penalty_cap, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-196: {name: threshold__engine__time_score__overlap_count, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-197: {name: threshold__engine__trade__default_risk, roles: [], why: "lifecycle retired"}
+  FM-198: {name: threshold__engine__trade__risk_cap, roles: [], why: "lifecycle retired"}
+  FM-199: {name: threshold__engine__trade__risk_floor, roles: [], why: "lifecycle retired"}
+  FM-200: {name: threshold__engine__trade__risk_gain, roles: [], why: "lifecycle retired"}
+  FM-201: {name: threshold__gate__intent__breakout__body_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-202: {name: threshold__gate__intent__breakout__displacement_scale, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-203: {name: threshold__gate__intent__breakout__displacement_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-204: {name: threshold__gate__intent__pullback__depth_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-205: {name: threshold__gate__intent__pullback__recency_scale, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-206: {name: threshold__gate__intent__pullback__recency_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-207: {name: threshold__gate__intent__sweep__double_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-208: {name: threshold__gate__intent__sweep__single_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-209: {name: threshold__gate__liquidity__sweep_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-210: {name: threshold__gate__liquidity__volume_saturation, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-211: {name: threshold__gate__liquidity__volume_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-212: {name: threshold__gate__structure__alignment_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-213: {name: threshold__gate__structure__displacement_scale, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-214: {name: threshold__gate__structure__displacement_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-215: {name: threshold__gate__volatility__decay_width, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-216: {name: threshold__gate__volatility__peak, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-217: {name: threshold__legacy_backtest__signal__long_cutoff, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-218: {name: threshold__legacy_backtest__signal__short_cutoff, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-219: {name: threshold__planner__entry__sweep_offset, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-220: {name: threshold__planner__intent__breakout__body_min, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-221: {name: threshold__planner__intent__pullback__lower, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-222: {name: threshold__planner__intent__pullback__recency, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-223: {name: threshold__planner__intent__pullback__upper, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-224: {name: threshold__telemetry__age_drift__notice, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-225: {name: threshold__telemetry__age_drift__warning, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-226: {name: threshold__telemetry__dwell__minimum_sample, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-227: {name: threshold__telemetry__feature_zero__warning_divisor, roles: [], why: "lifecycle retired"}
+  FM-228: {name: threshold__telemetry__unbounded__median_multiplier, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-229: {name: threshold__telemetry__unbounded__p95_multiplier, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-230: {name: threshold__telemetry__would_expand__age_scale, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-231: {name: threshold__telemetry__would_expand__age_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-232: {name: threshold__telemetry__would_expand__cutoff, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-233: {name: threshold__telemetry__would_expand__remaining_weight, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-234: {name: threshold__ultron__stop__spread_multiplier, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-235: {name: threshold__validation__bar_interval__minimum_share, roles: [], why: "engine-internal threshold, not a market reading"}
+  FM-236: {name: base_risk_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-237: {name: risk_score_components, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-238: {name: retest_clock_score_decay, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-239: {name: retest_quality_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-240: {name: expansion_distance, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-241: {name: reset_extension_level, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-242: {name: soft_confirmation, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-243: {name: confirmation_approval, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-244: {name: engine_stop, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-245: {name: engine_targets, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-246: {name: engine_trail, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-247: {name: engine_price_pnl, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-248: {name: economic_reward_risk, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-249: {name: broker_lot_size, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-250: {name: usd_quote_cash_pnl, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-251: {name: capital_update, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-252: {name: order_block_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-253: {name: fvg_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-254: {name: breaker_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-255: {name: mitigation_block_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-256: {name: pdh_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-257: {name: pdl_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-258: {name: eqh_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-259: {name: eql_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-260: {name: rejection_bull_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-261: {name: rejection_bear_distance_direct_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-262: {name: bid, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-263: {name: ask, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-264: {name: last, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-265: {name: day_bid_high, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-266: {name: day_bid_low, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-267: {name: day_ask_high, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-268: {name: day_ask_low, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-269: {name: day_last_high, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-270: {name: day_last_low, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-271: {name: bar_trade_volume, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-272: {name: last_deal_volume_integer, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-273: {name: last_deal_volume_precise, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-274: {name: day_volumehigh, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-275: {name: day_volumelow, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-276: {name: day_volumehigh_real, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-277: {name: day_volumelow_real, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-278: {name: session_deal_count, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-279: {name: session_trade_volume, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-280: {name: tick_time_s, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-281: {name: tick_time_ms, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-282: {name: tick_changed_mask, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-283: {name: bar_open_time, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-284: {name: terminal_chart_mode, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-285: {name: spread_price, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-286: {name: spread_points_reported, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-287: {name: spread_points_derived, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-288: {name: bar_spread_points, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-289: {name: price_point, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-290: {name: trade_tick_size, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-291: {name: contract_size, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-292: {name: order_lot_min, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-293: {name: order_lot_max, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-294: {name: order_lot_step, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-295: {name: source_origin, roles: [], why: "raw source / broker field; strategies read it through derived FMs"}
+  FM-296: {name: sweep_upper_overshoot, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-297: {name: sweep_lower_overshoot, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-298: {name: engine_runner_regime, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-299: {name: engine_runner_breakout_vote, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-300: {name: engine_runner_trap_vote, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-301: {name: engine_runner_regime_governor, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-302: {name: crt_transition_timing_admission, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-303: {name: crt_entry_margin_displacement_origin, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-304: {name: higher_high_sequence, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-305: {name: lower_low_sequence, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-306: {name: structure_break_event, roles: [setup], why: "setup: MarketStructure"}
+  FM-307: {name: structure_bias, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-308: {name: break_of_structure_event, roles: [setup], why: "setup: MarketStructure"}
+  FM-309: {name: change_of_character_structure, roles: [setup], why: "setup: MarketStructure"}
+  FM-310: {name: level_retest_flag, roles: [setup], why: "setup: MarketStructure"}
+  FM-311: {name: retest_depth_level, roles: [setup], why: "setup: Retest"}
+  FM-312: {name: mitigation_block_failure_swing_distance, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-313: {name: mitigation_block_failure_swing_present, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-314: {name: sideways_range_bound, roles: [context], context_states: 2, why: "context: MarketStructure"}
+  FM-315: {name: body_size_atr, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-316: {name: candle_range_atr, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-317: {name: upper_wick_atr, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-318: {name: lower_wick_atr, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-319: {name: total_wick_atr, roles: [trigger], why: "trigger: CandleGeometry"}
+  FM-320: {name: true_range_atr, roles: [trigger], why: "trigger: Volatility"}
+  FM-321: {name: macd_line_atr, roles: [trigger], why: "trigger: Momentum"}
+  FM-322: {name: macd_signal_atr, roles: [trigger], why: "trigger: Momentum"}
+  FM-323: {name: sweep_upper_overshoot_atr, roles: [setup], why: "setup: Liquidity"}
+  FM-324: {name: sweep_lower_overshoot_atr, roles: [setup], why: "setup: Liquidity"}
+  FM-325: {name: spread_price_atr, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-326: {name: ema_fast_distance_atr, roles: [context], context_states: 3, why: "context: Trend"}
+  FM-327: {name: ema_slow_distance_atr, roles: [context], context_states: 3, why: "context: Trend"}
+  FM-328: {name: bb_upper_distance_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-329: {name: bb_lower_distance_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-330: {name: last_swing_high_distance_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-331: {name: last_swing_low_distance_atr, roles: [context], context_states: 3, why: "context: MarketStructure"}
+  FM-332: {name: nearest_active_swing_high_distance_atr, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-333: {name: nearest_active_swing_low_distance_atr, roles: [context], context_states: 3, why: "context: Liquidity"}
+  FM-334: {name: bar_spread_atr, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}

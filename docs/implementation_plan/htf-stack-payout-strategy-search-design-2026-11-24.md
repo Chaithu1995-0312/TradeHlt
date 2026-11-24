@@ -1,6 +1,8 @@
 # Timeframe stack + payout goal: strategy search design (DRAFT for owner review)
 
-Date: 2026-11-24 · Status: **PLANNED — design draft, not approved, nothing built**
+Date: 2026-11-24 · Status: **IN_PROGRESS — decisions 1–4 approved by the owner 2026-11-24 ("Approved
+Implement"); payout path, account keys and the role draft built (§6); the search runner waits on the
+role-list approval and the search-size ruling (§6.3)**
 Parent: FM walk-through after F-136 / F-137 / F-138 (`docs/current-findings.md`).
 
 ## 1. Why
@@ -119,3 +121,48 @@ Track B does not add new FMs; it only uses registered ones.
 3. Approve adding `min_withdrawal_usd: 20` and `payout_fee_fraction: 0.035` to account D
    (research account file first; active config only with explicit approval).
 4. Rule on `goal.trades_per_month` in G001 versus the payout goal.
+
+## 6. Implementation log
+
+### 6.1 2026-11-24 — built (owner: "Approved Implement")
+
+| Piece | Where | State |
+|---|---|---|
+| Payout path C0.6: phase 1 → phase 2 → funded cycles, $20 minimum (below it carries), 3.5 % fee, balance back to $6,000 after a paid cycle (assumed) | `src/core/firm_rules.py` `PayoutRules`, `payout_path`; trial loop shared with `replay_trials` (`_trial`, `_breach`, same results) | VERIFIED by `tests/core/test_firm_payout_path.py` (9, synthetic trades, 0.3 s) and the existing firm-rule tests (31 passed) |
+| Payout goal C10.6: one path per firm day with a trade; min payout check, max single payout, max total paid, days to first payout | `core.firm_rules.payout_goal` | VERIFIED on synthetic trades; not run on any strategy |
+| `min_withdrawal_usd: 20`, `payout_fee_fraction: 0.035` (decision 3) | `configs/research/accounts/account_d_stellar_2step_6k.json` `phases.funded`, strict (`ConfigKeyMissingError` when absent) | done; active config NOT changed |
+| Role list draft (decision 2: Claude drafts, owner approves) | `configs/research/fm_strategy_roles.yaml` (`status: DRAFT`), loader `src/research/study/fm_roles.py` | DRAFT; `require_approved` refuses any run until `status: APPROVED` |
+| Stacks (decision 1) | the role file's `stacks`: D1→H1 (context D1/W1, setup H4, trigger H1); D1→M15 (D1/W1, H4/H1, M15); H4→M15 (H4/W1, H4/H1, M15); H1→M15 (H1/W1, H1, M15) | written as a rule the owner can read; `fm_roles.load` checks setup and context sit above the trigger |
+| G001 `trades_per_month` (decision 4) | active config `goal` | NOT changed (active config). For this search the payout goal replaces the trade-count goal; G001 stays `enforce: false` |
+| Equation rows | `docs/architecture/target_state_equation.md` C0.6, C10.6 | added; target page rebuilt |
+
+Design deviation (recorded, not silent): §2.2 said the roles would be an additive field in
+`market_ontology.yaml`. The ontology is `authority: user_approved`, and an unapproved draft must not sit
+inside it, so the draft is a separate file covering every registry id (a test fails when the two drift).
+On approval the owner chooses: keep the file as the role authority, or move the approved roles into the
+ontology under §6.6 (version bump).
+
+### 6.2 Role draft, measured 2026-11-24
+
+316 registry FMs (same count as §2.2): 59 context, 30 setup, 41 trigger, 12 exit (an FM may hold more
+than one role); 177 carry no role — raw source fields (37 in `source_inputs`), engine-internal
+decision-chain formulas and thresholds, deprecated / retired FMs, and price-unit quantities that strategies
+read through their scale-free forms. Context FMs try 162 states in total (registered states; 2 for a
+presence flag; 3 train terciles for a continuous value).
+
+### 6.3 Search size (design §2.5), shown before any run
+
+| Pair | Track A (CRT trigger) | Track B (any trigger FM) |
+|---|---|---|
+| D1→H1 | 19,440 | 797,040 |
+| D1→M15 | 38,880 | 1,594,080 |
+| H4→M15 | 38,880 | 1,594,080 |
+| H1→M15 | 19,440 | 797,040 |
+| **Total** | **116,640** | **4,782,240** |
+
+(context options 324 per pair = 162 states × 2 context timeframes; setup 30 FMs × setup timeframes;
+trigger 1 or 41; × 2 directions.) In a Benjamini–Hochberg family of 4.8 million the first-ranked test needs
+p ≤ 0.10 / 4,782,240 ≈ 2e-8, which train-window trade counts are unlikely to reach (UNVERIFIED until a
+candidate is measured). Before a runner is built the owner rules
+on the search shape: full grid as designed, or a staged search (context alone, then add setup to the
+survivors, then trigger), which keeps each family to hundreds or a few thousand tests. Not decided here.

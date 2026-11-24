@@ -12,6 +12,8 @@ Rules (FundedNext knowledge base, read 2026-11-11; Free Trial rules for account 
                       FundedNext's example: +$5,000 then -$10,000 breaches a $5,000 limit)
   C0.3 overall breach equity < initial - max_loss  (not trailing)
   C0.4                no automated orders while automated_orders_allowed is false
+  C0.6 payout path    phase 1 -> phase 2 -> funded reward cycles with a minimum withdrawal and a
+                      processing fee (``PayoutRules``, ``payout_path``; C10.6 ``payout_goal``)
 The firm's day is the market day of ``day_calendar`` (broker-server day: fx_metals starts 17:00
 New York), never the UTC date.
 
@@ -218,6 +220,46 @@ def trial_status(firm: FirmRules, *, now, trades: Iterable) -> Optional[str]:
     return None
 
 
+def _rows(trades: Iterable) -> list[tuple]:
+    return sorted(((_naive(o), _naive(c), float(p)) for o, c, p in trades), key=lambda r: r[0])
+
+
+def _breach(firm: FirmRules, taken: list, closed_at: datetime) -> Optional[str]:
+    """C0.2 / C0.3 on closed trades, checked when a trade closes."""
+    day_net = math.fsum(x for _, cc, x in taken if firm.day(cc) == firm.day(closed_at))
+    if day_net <= -firm.daily_loss_limit_usd:
+        return "DAILY_BREACH"
+    if math.fsum(x for _, _, x in taken) < -firm.max_loss_usd:
+        return "OVERALL_BREACH"
+    return None
+
+
+def _trial(firm: FirmRules, rows: list[tuple], *, own_daily_cap_usd: float,
+           stop_budget_usd: float) -> tuple[str, list]:
+    """One trial whose first trade is ``rows[0]`` (time-ordered closed trades): PASS / DAILY_BREACH /
+    OVERALL_BREACH / TIMEOUT and the trades it took. TIMEOUT also covers 'the data ended first'."""
+    if not rows:
+        return "TIMEOUT", []
+    taken = []
+    end = rows[0][0] + timedelta(days=firm.period_calendar_days)
+    for o, c, p in rows:
+        if o >= end:
+            break
+        if trial_status(firm, now=o, trades=taken) is not None:
+            break
+        reason, _ = admission(firm, now=o, trades=taken, floating_usd=0.0, stop_budget_usd=stop_budget_usd,
+                              own_daily_cap_usd=own_daily_cap_usd)
+        if reason is not None:
+            continue
+        taken.append((o, c, p))
+        breach = _breach(firm, taken, c)
+        if breach is not None:
+            return breach, taken
+        if trial_status(firm, now=c, trades=taken) == REASON_PASSED:
+            return "PASS", taken
+    return "TIMEOUT", taken
+
+
 def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: float, stop_budget_usd: float) -> dict:
     """C10.1: start one trial at each trade of a time-ordered closed-trade list and run it under the
     firm's rules plus the account's own admission (C8d.1/.2, C8d.3/.4). Closed trades only: a trade's
@@ -226,34 +268,14 @@ def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: fl
     Returns counts of PASS / DAILY_BREACH / OVERALL_BREACH / TIMEOUT over all starts and over starts
     whose full period lies inside the data, plus each trial's outcome.
     """
-    rows = sorted(((_naive(o), _naive(c), float(p)) for o, c, p in trades), key=lambda r: r[0])
+    rows = _rows(trades)
     if not rows:
         return {"starts": 0, "outcomes": [], "all": {}, "full_period": {}}
     last_close = max(c for _, c, _ in rows)
     outcomes = []
     for i, (start, _, _) in enumerate(rows):
-        taken, result = [], "TIMEOUT"
         end = start + timedelta(days=firm.period_calendar_days)
-        for o, c, p in rows[i:]:
-            if o >= end:
-                break
-            if trial_status(firm, now=o, trades=taken) is not None:
-                break
-            reason, _ = admission(firm, now=o, trades=taken, floating_usd=0.0, stop_budget_usd=stop_budget_usd,
-                                  own_daily_cap_usd=own_daily_cap_usd)
-            if reason is not None:
-                continue
-            taken.append((o, c, p))
-            day_net = math.fsum(x for _, cc, x in taken if firm.day(cc) == firm.day(c))
-            if day_net <= -firm.daily_loss_limit_usd:
-                result = "DAILY_BREACH"
-                break
-            if firm.initial_balance_usd + math.fsum(x for _, _, x in taken) < firm.initial_balance_usd - firm.max_loss_usd:
-                result = "OVERALL_BREACH"
-                break
-            if trial_status(firm, now=c, trades=taken) == REASON_PASSED:
-                result = "PASS"
-                break
+        result, taken = _trial(firm, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
         outcomes.append({"start": start.isoformat(), "result": result, "trades": len(taken),
                          "trading_days": len({firm.day(o) for o, _, _ in taken}),
                          "net_usd": round(math.fsum(x for _, _, x in taken), 2), "full_period": end <= last_close})
@@ -265,6 +287,197 @@ def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: fl
     full = [o for o in outcomes if o["full_period"]]
     return {"starts": len(outcomes), "all": tally(outcomes), "full_period_starts": len(full),
             "full_period": tally(full), "outcomes": outcomes}
+
+
+PAYOUT_RULE_KEYS: tuple[str, ...] = (
+    "first_reward_after_days", "then_every_days", "min_withdrawal_usd", "payout_fee_fraction",
+)
+
+
+@dataclass(frozen=True)
+class PayoutRules:
+    """C0.6 the two-step path to a payout: phase 1 target, phase 2 target, then the funded account's
+    reward cycles. Read from a research account record's ``phases`` (strict: every key required).
+
+      phase_k            a fresh trial (``_trial``) on the initial balance with that phase's target and
+                         minimum trading days; the firm's loss limits are the same in every phase
+      funded cycle       the first cycle ends ``first_reward_after_days`` after the funded account's
+                         first trade, later ones every ``then_every_days``
+      settlement         at a cycle end, profit = closed P/L since the last payout; share = profit x
+                         reward_share_fraction; share >= min_withdrawal_usd -> paid = share x (1 - fee),
+                         balance back to the initial (assumed: the profit is withdrawn); share below the
+                         minimum -> nothing paid this cycle, the profit carries to the next
+      funded breach      the firm's daily / overall limit on the funded balance ends the path
+    """
+    phase_targets_usd: tuple[float, ...]
+    phase_min_trading_days: tuple[int, ...]
+    reward_share_fraction: float
+    first_reward_after_days: int
+    then_every_days: int
+    min_withdrawal_usd: float
+    payout_fee_fraction: float
+
+    def __post_init__(self) -> None:
+        if not self.phase_targets_usd or len(self.phase_targets_usd) != len(self.phase_min_trading_days):
+            raise ValueError("payout rules: one target and one minimum-day count per phase")
+        if any(not (math.isfinite(float(t)) and float(t) > 0) for t in self.phase_targets_usd):
+            raise ValueError("payout rules: phase targets must be > 0")
+        if not 0 < float(self.reward_share_fraction) <= 1:
+            raise ValueError("payout rules: reward_share_fraction must be in (0, 1]")
+        if int(self.first_reward_after_days) <= 0 or int(self.then_every_days) <= 0:
+            raise ValueError("payout rules: cycle lengths must be > 0 days")
+        if not float(self.min_withdrawal_usd) >= 0:
+            raise ValueError("payout rules: min_withdrawal_usd must be >= 0")
+        if not 0 <= float(self.payout_fee_fraction) < 1:
+            raise ValueError("payout rules: payout_fee_fraction must be in [0, 1)")
+
+    @classmethod
+    def from_account_record(cls, record: Mapping, firm: FirmRules, *, consumer: str) -> "PayoutRules":
+        phases = record.get("phases")
+        if not isinstance(phases, Mapping):
+            raise ConfigKeyMissingError(["phases"], section="account record", consumer=consumer)
+        names = sorted((k for k in phases if str(k).startswith("phase_")), key=lambda k: int(str(k)[6:]))
+        if not names or "funded" not in phases:
+            raise ConfigKeyMissingError(["phases.phase_1", "phases.funded"], section="account record", consumer=consumer)
+        for n in names:
+            missing = [k for k in ("profit_target_usd", "min_trading_days") if k not in phases[n]]
+            if missing:
+                raise ConfigKeyMissingError(missing, section=f"phases.{n}", consumer=consumer)
+        funded = phases["funded"]
+        missing = [k for k in PAYOUT_RULE_KEYS if k not in funded]
+        if missing:
+            raise ConfigKeyMissingError(missing, section="phases.funded", consumer=consumer)
+        if firm.reward_share_fraction is None:
+            raise ValueError(f"payout rules need firm_rules.reward_share_fraction ({consumer})")
+        if float(phases[names[0]]["profit_target_usd"]) != firm.profit_target_usd:
+            raise ValueError(f"phases.{names[0]} target != firm_rules.profit_target_usd ({consumer})")
+        return cls(phase_targets_usd=tuple(float(phases[n]["profit_target_usd"]) for n in names),
+                   phase_min_trading_days=tuple(int(phases[n]["min_trading_days"]) for n in names),
+                   reward_share_fraction=float(firm.reward_share_fraction),
+                   first_reward_after_days=int(funded["first_reward_after_days"]),
+                   then_every_days=int(funded["then_every_days"]),
+                   min_withdrawal_usd=float(funded["min_withdrawal_usd"]),
+                   payout_fee_fraction=float(funded["payout_fee_fraction"]))
+
+
+def _funded(firm: FirmRules, pay: PayoutRules, rows: list[tuple], *, own_daily_cap_usd: float,
+            stop_budget_usd: float, data_end: datetime) -> dict:
+    """The funded stage from ``rows[0]`` on (C0.6). Settles every cycle end up to ``data_end``."""
+    payouts, taken, end_reason = [], [], "DATA_END"
+    if not rows:
+        return {"payouts": [], "end": end_reason, "unsettled_profit_usd": 0.0, "trades": 0}
+    first = rows[0][0]
+    cycle_end = first + timedelta(days=pay.first_reward_after_days)
+    n_trades = 0
+
+    def settle(at: datetime) -> None:
+        nonlocal taken
+        closed = [t for t in taken if t[1] <= at]
+        profit = math.fsum(x for _, _, x in closed)
+        share = max(profit, 0.0) * pay.reward_share_fraction
+        row = {"cycle_end": at.isoformat(), "profit_usd": round(profit, 2), "share_usd": round(share, 2)}
+        if share > 0 and share >= pay.min_withdrawal_usd:
+            fee = share * pay.payout_fee_fraction
+            row.update(paid_usd=round(share - fee, 2), fee_usd=round(fee, 2), status="PAID")
+            taken = [t for t in taken if t[1] > at]          # profit withdrawn; open trades carry on
+        else:
+            row.update(paid_usd=0.0, fee_usd=0.0, status="CARRIED" if share > 0 else "NO_PROFIT")
+        payouts.append(row)
+
+    for o, c, p in rows:
+        while cycle_end <= o:
+            settle(cycle_end)
+            cycle_end += timedelta(days=pay.then_every_days)
+        reason, _ = admission(firm, now=o, trades=taken, floating_usd=0.0, stop_budget_usd=stop_budget_usd,
+                              own_daily_cap_usd=own_daily_cap_usd)
+        if reason is not None:
+            continue
+        taken.append((o, c, p))
+        n_trades += 1
+        breach = _breach(firm, taken, c)
+        if breach is not None:
+            end_reason = breach
+            break
+    if end_reason == "DATA_END":
+        while cycle_end <= data_end:
+            settle(cycle_end)
+            cycle_end += timedelta(days=pay.then_every_days)
+    return {"payouts": payouts, "end": end_reason, "trades": n_trades,
+            "unsettled_profit_usd": round(math.fsum(x for _, _, x in taken), 2) if end_reason == "DATA_END" else 0.0}
+
+
+def payout_path(firm: FirmRules, pay: PayoutRules, trades: list[tuple], *, own_daily_cap_usd: float,
+                stop_budget_usd: float, data_end) -> dict:
+    """C0.6 one account bought at the first trade of ``trades``: phase 1 -> phase 2 -> funded cycles.
+    A phase starts at the first trade opened after the previous phase's passing trade closed. A breach
+    or the end of the data ends the path; ``data_end`` is the last bar the run walked."""
+    from dataclasses import replace
+    rows, end = _rows(trades), _naive(data_end)
+    out = {"start": rows[0][0].isoformat() if rows else None, "phases": [], "funded": None, "reached_funded": False}
+    i = 0
+    for k, (target, days) in enumerate(zip(pay.phase_targets_usd, pay.phase_min_trading_days), start=1):
+        stage = replace(firm, profit_target_usd=float(target), min_trading_days=int(days))
+        result, taken = _trial(stage, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
+        out["phases"].append({"phase": k, "result": result, "trades": len(taken),
+                              "passed_at": taken[-1][1].isoformat() if result == "PASS" else None})
+        if result != "PASS":
+            return out
+        passed_at = taken[-1][1]
+        while i < len(rows) and rows[i][0] < passed_at:
+            i += 1
+    out["reached_funded"] = True
+    funded_rows = rows[i:]
+    out["funded"] = _funded(firm, pay, funded_rows, own_daily_cap_usd=own_daily_cap_usd,
+                            stop_budget_usd=stop_budget_usd, data_end=end)
+    out["funded"]["start"] = funded_rows[0][0].isoformat() if funded_rows else None
+    return out
+
+
+def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_daily_cap_usd: float,
+                stop_budget_usd: float, data_end) -> dict:
+    """C10.6 the payout goal of one trade list (owner 2026-11-24: "goal for max and min payout"; no
+    trade-count gate). One path per firm day that has a trade, started at that day's first trade (one
+    account bought that day). Measure-only, gates nothing.
+
+      min_payout_pass        at least one path has a PAID cycle (share >= min_withdrawal_usd)
+      min_payout_path_share  share of paths with a PAID cycle
+      max_single_payout_usd  largest paid amount after fee, over all paths
+      max_total_paid_usd     largest total paid by one path
+      days_to_first_payout   from the path's start to its first PAID cycle (min over paths)
+    """
+    rows = _rows(trades)
+    starts, seen = [], set()
+    for idx, (o, _, _) in enumerate(rows):
+        d = firm.day(o)
+        if d not in seen:
+            seen.add(d)
+            starts.append(idx)
+    paths = [payout_path(firm, pay, rows[s:], own_daily_cap_usd=own_daily_cap_usd,
+                         stop_budget_usd=stop_budget_usd, data_end=data_end) for s in starts]
+    paid = []
+    for p in paths:
+        cycles = [c for c in ((p["funded"] or {}).get("payouts") or []) if c["status"] == "PAID"]
+        first = (datetime.fromisoformat(cycles[0]["cycle_end"]) - datetime.fromisoformat(p["start"])).days if cycles else None
+        paid.append({"n_paid": len(cycles), "max_paid": max((c["paid_usd"] for c in cycles), default=0.0),
+                     "total_paid": round(math.fsum(c["paid_usd"] for c in cycles), 2), "days_to_first": first})
+    with_paid = [x for x in paid if x["n_paid"]]
+    return {
+        "schema": "firm_payout_goal.v1",
+        "trades": len(rows), "paths": len(paths),
+        "phase_1_pass_paths": sum(1 for p in paths if p["phases"] and p["phases"][0]["result"] == "PASS"),
+        "funded_paths": sum(1 for p in paths if p["reached_funded"]),
+        "min_withdrawal_usd": pay.min_withdrawal_usd, "payout_fee_fraction": pay.payout_fee_fraction,
+        "min_payout_pass": bool(with_paid),
+        "min_payout_paths": len(with_paid),
+        "min_payout_path_share": round(len(with_paid) / len(paths), 4) if paths else None,
+        "paid_cycles_max": max((x["n_paid"] for x in paid), default=0),
+        "days_to_first_payout_min": min((x["days_to_first"] for x in with_paid), default=None),
+        "max_single_payout_usd": max((x["max_paid"] for x in paid), default=0.0),
+        "max_total_paid_usd": max((x["total_paid"] for x in paid), default=0.0),
+        "paths_detail": paths,
+        "note": "research figure on closed trades; floating loss inside a bar is not seen; payout cycle is the "
+                "account record's assumed option; no economic claim",
+    }
 
 
 def simulate_pass(firm: FirmRules, *, win_rate: float, win_usd: float, loss_usd: float, trades_per_day: int,

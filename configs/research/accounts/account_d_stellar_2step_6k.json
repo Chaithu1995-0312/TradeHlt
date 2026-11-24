@@ -9,7 +9,9 @@
     "phase_2": {"profit_target_usd": 300, "profit_target_pct": 5, "min_trading_days": 5},
     "funded": {"profit_target_usd": null, "reward_share_first": 0.80, "reward_share_after_scale_up": 0.90,
                "payout_option_assumed": "21_days", "first_reward_after_days": 21, "then_every_days": 14,
-               "min_trading_days_21_day_option": 0}
+               "min_trading_days_21_day_option": 0,
+               "min_withdrawal_usd": 20, "payout_fee_fraction": 0.035,
+               "_payout_source": "FundedNext help article 12673935 (read 2026-11-24, page dated 2026-10-12): a cycle below the minimum cannot be requested and carries to the next; crypto/card minimum $20 (owner pick 2026-11-24; RiseWorks $50, bank $1,000); processing fee 'up to 3.5%', taken here as 3.5% (worst case). Owner approved adding both keys here 2026-11-24 (design htf-stack-payout-strategy-search-design-2026-11-24.md decision 3); not in the active config."}
   },
   "firm_rules": {
     "firm": "FundedNext",

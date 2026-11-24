@@ -577,3 +577,13 @@ Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Be
 Open Questions: FM role assignment owner; G001 trades_per_month ruling; config keys for $20 minimum and 3.5% fee.
 Next Step: owner reviews the design doc.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: Implement the approved stack/payout design: payout path in core.firm_rules, account D payout keys, FM role draft, search size
+Decision/Output: Owner "Approved Implement" (all 4 decisions). Built: core.firm_rules PayoutRules / payout_path (C0.6: phase 1 $480 -> phase 2 $300 -> funded cycles 21 then 14 days, share 0.8, $20 minimum else carry forward, 3.5% fee, balance back to initial after a paid cycle [assumed]) and payout_goal (C10.6: min payout check, max single / total paid, days to first payout; one path per firm day; no trade-count gate); replay_trials now shares _trial/_breach (31 existing firm tests pass unchanged). account_d_stellar_2step_6k.json phases.funded += min_withdrawal_usd 20, payout_fee_fraction 0.035 (strict). configs/research/fm_strategy_roles.yaml DRAFT (316 FMs: 59 context, 30 setup, 41 trigger, 12 exit, 177 none) + src/research/study/fm_roles.py (registry coverage check, stack order check, require_approved refuses runs while DRAFT, search_size). Stacks written: D1->H1, D1->M15, H4->M15, H1->M15, W1 as alternative context. Search size: track A 116,640, track B 4,782,240 candidates. Tests: test_firm_payout_path 9 (0.32 s), test_fm_roles 4 (4.39 s), test_firm_rules 21 (5.28 s); timings recorded. target_state_equation.md C0.6 + C10.6 added, target page rebuilt. Active config, ACTIVE_VERSION and G001 unchanged. Deviation recorded: roles in a separate draft file, not yet in market_ontology.yaml (user_approved authority).
+Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Belief: the full grid makes track B's test family too big for any candidate to survive correction; the search shape is now the binding design choice. Knowledge ROI: medium. Action: owner approves the role list and rules full grid vs staged search before the runner is built.
+Open Questions: role list approval (and whether roles move into the ontology); full grid vs staged search; balance-reset-after-payout assumption; fee taken at the 3.5% maximum.
+Next Step: owner reviews configs/research/fm_strategy_roles.yaml and the search-shape ruling in design doc §6.3; then build the search runner on train windows only.
+---

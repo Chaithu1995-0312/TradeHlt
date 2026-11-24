@@ -4,6 +4,32 @@
  "basis": "sum of JUnit test-case times per file::class (setup+call+teardown; excludes import/collection)",
  "rows": [
   {
+   "id": "tests/core/test_firm_payout_path.py::TestPayoutPath",
+   "file": "tests/core/test_firm_payout_path.py",
+   "class": "TestPayoutPath",
+   "seconds": 0.319,
+   "tests": 9,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:19:10+00:00",
+   "python": "3.12.14",
+   "git_commit": "be2c239b94244328a1197811c0372e11d34a1527"
+  },
+  {
+   "id": "tests/core/test_firm_rules.py",
+   "file": "tests/core/test_firm_rules.py",
+   "class": "",
+   "seconds": 5.282,
+   "tests": 21,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:19:10+00:00",
+   "python": "3.12.14",
+   "git_commit": "be2c239b94244328a1197811c0372e11d34a1527"
+  },
+  {
    "id": "tests/research/test_engine_artifacts.py",
    "file": "tests/research/test_engine_artifacts.py",
    "class": "",
@@ -28,6 +54,19 @@
    "measured_utc": "2026-11-21T14:48:45+00:00",
    "python": "3.12.14",
    "git_commit": "c42381b7b176f128636518aea2504d2b0d6eb01a"
+  },
+  {
+   "id": "tests/research/test_fm_roles.py::TestFmRoles",
+   "file": "tests/research/test_fm_roles.py",
+   "class": "TestFmRoles",
+   "seconds": 4.393,
+   "tests": 4,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:19:10+00:00",
+   "python": "3.12.14",
+   "git_commit": "be2c239b94244328a1197811c0372e11d34a1527"
   },
   {
    "id": "tests/research/test_stack_engine.py::TestBarsFileLineage",
