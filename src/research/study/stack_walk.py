@@ -7,8 +7,10 @@ cost model (`research.state_entry.walk`, `execution.primitives.costs`) and are e
 bars and events into those functions and writes the run's outputs.
 
 Contract: the new stack contract id is a DRAFT placeholder (owner names and seals it). Until it is sealed
-the outputs are descriptive only (`economic_claims_allowed: false`). The 70/30 split, N_MIN 30, BH q 0.10
-and the bar-count horizons (each timeframe's own bars) are the sealed M15 contract's. Two choices were
+the outputs are descriptive only (`economic_claims_allowed: false`). The 70/30 split, N_MIN 30 and BH q 0.10
+are the sealed M15 contract's. Horizons (V2, owner 2026-11-24 "Both"): the sealed M15 horizons as the same
+wall-clock span in each timeframe's bars (`horizons_for`); V1 counted them in each timeframe's own bars,
+which put D1's 480 at 480 days. Two choices were
 CONFIRMED by the owner 2026-11-23 (still part of the unsealed draft contract): the embargo is the M15 contract's 1-day gap in each timeframe's bars
 (`embargo_bars_for`), and the BH family is ONE family pooled across all five timeframes, so a cell is
 corrected for every test in the stack, not only its own timeframe's. Horizons longer than a short series
@@ -26,7 +28,7 @@ from pathlib import Path
 
 from research.study.timeframe_stack import STACK
 
-CONTRACT_ID_DRAFT = "MC-STATEENTRY-STACK-XAUUSD-V1"       # placeholder: owner names and seals it
+CONTRACT_ID_DRAFT = "MC-STATEENTRY-STACK-XAUUSD-V2"       # placeholder: owner names and seals it
 OUT_DIR = "entry_walk"
 ENGINES_FILE = "engines.json"                              # {tf: bars_path, events_path}: read by stack_pooled
 
@@ -58,17 +60,50 @@ def embargo_bars_for(tf: str) -> int:
     return max(1, math.ceil(gap_minutes / _TF_MINUTES[tf]))
 
 
-def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost):
-    """One timeframe: bars + engine events -> (rows, bars, units, extract counts, walk drops)."""
+def horizons_for(tf: str) -> tuple[int, ...]:
+    """The sealed M15 horizons (4..480 M15 bars = 1 h .. 5 days) as the same wall-clock span in `tf` bars,
+    rounded up, at least 1, duplicates merged (V2, owner 2026-11-24): M15 4 8 16 40 96 192 480;
+    H1 1 2 4 10 24 48 120; H4 1 3 6 12 30; D1 1 2 5; W1 1. The rule is `embargo_bars_for`'s."""
+    import math
+
+    from data_ingestion.dataset_integrity import _TF_MINUTES
+    from research.state_entry.walk import HORIZONS
+
+    return tuple(sorted({max(1, math.ceil(h * _TF_MINUTES["M15"] / _TF_MINUTES[tf])) for h in HORIZONS}))
+
+
+def extend_with(tf: str, candles: list, forward: list) -> list:
+    """`candles` followed by the `forward` candles after its last bar (V2: a train entry walks on into later
+    train bars). Every forward candle at a timestamp `candles` also holds must agree on OHLC, except
+    `candles[0]`: `research.resample` keeps a leading partial bucket and drops only the trailing one, so a
+    window's first higher-timeframe bar can be partial. Disagreement raises; nothing is mixed silently."""
+    if not candles:                               # no own bar, no entry to walk
+        return []
+    by = {c.timestamp: c for c in forward}
+    for c in candles[1:]:
+        f = by.get(c.timestamp)
+        if f is not None and (f.open, f.high, f.low, f.close) != (c.open, c.high, c.low, c.close):
+            raise ValueError(f"stack_walk: {tf} bar {c.timestamp} differs between the window and the forward bars")
+    last = candles[-1].timestamp
+    return list(candles) + [c for c in forward if c.timestamp > last]
+
+
+def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost, *, forward: list | None = None):
+    """One timeframe: bars + engine events -> (rows, bars, units, extract counts, walk drops).
+    `forward` (V2 pooled train only): candles of this timeframe after the window, see `extend_with`;
+    the returned bars then include them, and entry rows still index the window's own bars."""
     from research.state_entry.extract import bars_from_candles, extract_units, load_events
     from research.state_entry.walk import walk_all
     from runtime.backtest_v2 import CandleLoader
 
-    bars = bars_from_candles(CandleLoader(str(bars_path), instrument, timeframe=tf).stream())
+    candles = list(CandleLoader(str(bars_path), instrument, timeframe=tf).stream())
+    if forward:
+        candles = extend_with(tf, candles, forward)
+    bars = bars_from_candles(candles)
     if events_path is None:                       # NO_SWEEP_IN_HISTORY: engine not run, nothing to extract
         return [], bars, [], {"no_sweep_in_history": 1}, {}
     units, ext_counts = extract_units(load_events(Path(events_path)), bars)
-    rows, drops = walk_all(units, bars, g, cost)
+    rows, drops = walk_all(units, bars, g, cost, horizons=horizons_for(tf))
     for r in rows:
         r["timeframe"] = tf
     return rows, bars, units, ext_counts, drops
@@ -107,7 +142,8 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         finger[tf] = {"status": res.get("status", "OK"), "bars": len(bars), "bars_sha256": _sha(Path(res["bars_path"])),
                       "events_sha256": _sha(Path(res["events_path"])) if res["events_path"] else None,
                       "n_units": len(units),
-                      "embargo_bars": emb, "extract_counts": ext_counts, "walk_drops": drops,
+                      "embargo_bars": emb, "horizons": list(horizons_for(tf)),
+                      "extract_counts": ext_counts, "walk_drops": drops,
                       "n_rows": len(rows)}
     survive = benjamini_hochberg(pooled, q=BH_Q)                 # ONE family across all five timeframes
     metrics: dict[str, dict] = {}

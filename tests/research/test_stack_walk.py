@@ -51,16 +51,37 @@ def test_embargo_is_one_day_in_each_timeframes_bars():
     assert {tf: sw.embargo_bars_for(tf) for tf in STACK} == {"M15": 96, "H1": 24, "H4": 6, "D1": 1, "W1": 1}
 
 
-def test_daily_bars_get_a_one_bar_embargo_and_long_horizons_are_dropped_and_counted(engines_daily_d1, tmp_path):
+def test_horizons_are_the_m15_wall_clock_spans_in_each_timeframes_bars():
+    assert {tf: sw.horizons_for(tf) for tf in STACK} == {
+        "M15": (4, 8, 16, 40, 96, 192, 480), "H1": (1, 2, 4, 10, 24, 48, 120), "H4": (1, 3, 6, 12, 30),
+        "D1": (1, 2, 5), "W1": (1,)}
+
+
+def test_forward_bars_extend_the_window_and_a_disagreeing_bar_is_refused():
+    from datetime import datetime, timedelta
+
+    from config_layer.crt_engine_v2 import Candle
+
+    t0 = datetime(2026, 1, 5)
+    mk = lambda i, c=100.0: Candle(timestamp=t0 + timedelta(hours=i), open=c, high=c + 1, low=c - 1, close=c,
+                                   volume=1.0, index=i)
+    own = [mk(0, 99.0), mk(1), mk(2)]                              # own[0] may be a partial first bar
+    fwd = [mk(0), mk(1), mk(2), mk(3), mk(4)]
+    assert [c.timestamp for c in sw.extend_with("H1", own, fwd)] == [t0 + timedelta(hours=i) for i in range(5)]
+    with pytest.raises(ValueError, match="differs"):
+        sw.extend_with("H1", own, [mk(1, 101.0), mk(3)])
+    assert sw.extend_with("H1", [], fwd) == []
+
+
+def test_daily_bars_get_a_one_bar_embargo_and_wall_clock_horizons(engines_daily_d1, tmp_path):
     sw.walk_stack(tmp_path, engines_daily_d1, "XAUUSD")
     out = tmp_path / sw.OUT_DIR
     metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     fp = json.loads((out / "population_fingerprint.json").read_text(encoding="utf-8"))
     assert metrics["D1"]["split_manifest"]["embargo_bars"] == 1
     assert metrics["M15"]["split_manifest"]["embargo_bars"] == 96
-    drops = fp["timeframes"]["D1"]["walk_drops"]
-    assert drops.get("insufficient_forward_h96", 0) > 0 and drops.get("insufficient_forward_h480", 0) > 0
-    assert "insufficient_forward_h4" not in drops                 # short horizons fit a 64-bar series
+    assert fp["timeframes"]["D1"]["horizons"] == [1, 2, 5]
+    assert not fp["timeframes"]["D1"]["walk_drops"]               # 1, 2 and 5 days fit a 64-bar series
 
 
 def test_the_bh_family_is_pooled_across_the_five_timeframes(engines, tmp_path):

@@ -38,6 +38,11 @@ Step 3b (owner 2026-11-24, "build both parts as described"):
   Spearman(score, y_net) per timeframe x model is reported, not tested (one entry bar appears under
   several horizons, so rows are not independent).
 
+  Stack contract V2 (owner 2026-11-24, "Both"): horizons are wall-clock (`stack_walk.horizons_for`) and
+  train entries walk on into later train bars, never past the day before the holdout. Features still come
+  from each window's own bars. Each row carries ``walk_end_ts``; `oof_scores` purges training rows whose
+  walk reaches into the held-out window.
+
   Every test row of `select` and `combine` also reports, untested, ``diff_gross`` (the same split on
   R before cost) and ``diff_cost_r`` (on the cost charge), so a net-R split that is only the cost
   model's spread/ATR arithmetic can be told from one in the price path.
@@ -139,8 +144,10 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
         if not prim:
             st["status"] = "NO_ROWS"
             continue
-        if len(candles) != len(bars) or any(c.timestamp != b.timestamp or c.close != b.close
-                                             for c, b in zip(candles, bars)):
+        # bars may run on past the window (V2 forward walk); features come from the window's own candles
+        # only, which must be the leading part of the walked bars
+        if len(candles) > len(bars) or any(c.timestamp != b.timestamp or c.close != b.close
+                                            for c, b in zip(candles, bars)):
             raise InputSelectionError(f"{tf}: candles do not line up with the walked bars")
         raw = pd.DataFrame({"timestamp": [c.timestamp for c in candles], "open": [c.open for c in candles],
                             "high": [c.high for c in candles], "low": [c.low for c in candles],
@@ -169,6 +176,7 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
         cols = {"timeframe": tf, "entry_ts": ts,
                 "entry_kind": [r["entry_kind"] for r in prim], "direction": [r["direction"] for r in prim],
                 "geometry": [r["geometry"] for r in prim], "horizon": [r["horizon"] for r in prim],
+                "walk_end_ts": [bars[r["entry_row"] + r["horizon"]].timestamp for r in prim],
                 "y_net": [float(r["y_net"]) for r in prim], "y_gross": [float(r["y_gross"]) for r in prim],
                 "cost_r": [float(r["cost_r"]) for r in prim]}
         for fid, col in measured.items():
@@ -179,18 +187,19 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
     return (pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()), report
 
 
-def every_bar_rows(bars, start, end, g, cost_model) -> tuple[list[dict], dict]:
+def every_bar_rows(bars, start, end, g, cost_model, horizons) -> tuple[list[dict], dict]:
     """The control entry set of one timeframe: rows shaped like `walk_all`'s, entry_kind EVERY_BAR.
 
-    For each horizon h, the in-window bars (UTC date in [start, end], at least ATR_PERIOD bars of
-    history) are taken every h-th bar, long and short, fixed_atr geometry, PRIMARY arm only."""
+    For each horizon h (the timeframe's, `stack_walk.horizons_for`), the in-window bars (UTC date in
+    [start, end], at least ATR_PERIOD bars of history) are taken every h-th bar, long and short,
+    fixed_atr geometry, PRIMARY arm only."""
     from research.state_entry.extract import EntryUnit
-    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, HORIZONS, PRIMARY_ARM, walk_all
+    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, PRIMARY_ARM, walk_all
     from research.study.stack_pooled import _utc
 
     idx = [i for i, b in enumerate(bars) if i >= ATR_PERIOD and start <= _utc(b.timestamp).date() <= end]
     rows, drops = [], {}
-    for h in HORIZONS:
+    for h in horizons:
         units = [EntryUnit(entry_kind=EVERY_BAR, direction=d, entry_row=i, entry_price=bars[i].close,
                            setup_sweep_row=i, sweep_row=i, displacement_row=None, engine_atr=None,
                            event_ts=str(bars[i].timestamp))
@@ -349,11 +358,25 @@ def _fit_predict(model: str, xtr, ytr, xte, cat_mask):
     raise InputSelectionError(f"model {model!r} is not one of {MODELS}")
 
 
+def _purge(train: pd.DataFrame, window: str) -> tuple[pd.DataFrame, int]:
+    """Drop training rows whose outcome overlaps the held-out window: entered before its start, walked to or
+    past it (V2: train walks run on into later train bars). `window` is "YYYY-MM-DD..YYYY-MM-DD"."""
+    start = pd.Timestamp(window.split("..")[0], tz="UTC")
+    entered = pd.to_datetime(train["entry_ts"], utc=True)
+    ended = pd.to_datetime(train["walk_end_ts"], utc=True)
+    overlap = (entered < start) & (ended >= start)
+    return train[~overlap], int(overlap.sum())
+
+
 def oof_scores(rows: pd.DataFrame, fm_ids: list[str], models=MODELS) -> tuple[pd.DataFrame, dict]:
     """Leave-one-window-out scores per timeframe. Returns (rows + one `score_<model>` column each,
-    {tf: {window: status}}). A fold whose training part has fewer than N_MIN rows is not scored."""
+    {tf: {window: status}}). Training rows whose outcome reaches into the held-out window are purged
+    (`_purge`). A fold whose training part has fewer than N_MIN rows is not scored."""
     from research.state_entry.evaluate import N_MIN
 
+    missing = [c for c in ("entry_ts", "walk_end_ts", "window") if c not in rows.columns]
+    if missing:
+        raise InputSelectionError(f"rows lack {missing} (inputs runs before V2: re-run --phase inputs)")
     out = rows.copy()
     for m in models:
         out[f"score_{m}"] = np.nan
@@ -363,7 +386,7 @@ def oof_scores(rows: pd.DataFrame, fm_ids: list[str], models=MODELS) -> tuple[pd
         folds[tf] = {}
         for w in sorted(part["window"].unique()):
             te = part[part["window"] == w]
-            tr = part[part["window"] != w]
+            tr, purged = _purge(part[part["window"] != w], w)
             if len(tr) < N_MIN:
                 folds[tf][w] = f"TRAIN_BELOW_N_MIN ({len(tr)})"
                 continue
@@ -371,7 +394,7 @@ def oof_scores(rows: pd.DataFrame, fm_ids: list[str], models=MODELS) -> tuple[pd
             for m in models:
                 xtr, xte, cat = _design(tr, te, cols, m)
                 out.loc[te.index, f"score_{m}"] = _fit_predict(m, xtr, y, xte, cat)
-            folds[tf][w] = f"SCORED train {len(tr)} test {len(te)}"
+            folds[tf][w] = f"SCORED train {len(tr)} test {len(te)} purged {purged}"
     return out, folds
 
 

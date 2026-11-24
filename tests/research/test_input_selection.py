@@ -87,7 +87,7 @@ class TestEveryBar:
         from research.study.input_selection import EVERY_BAR, every_bar_rows
         g = Geometry(sl_atr_buffer=0.1, tp1_mult=1.0, tp2_mult=2.0, fixed_sl_atr_mult=1.5, partial_fraction=0.5)
         bars = self._bars()
-        rows, drops = every_bar_rows(bars, date(2025, 1, 2), date(2025, 1, 5), g, _NoCost())
+        rows, drops = every_bar_rows(bars, date(2025, 1, 2), date(2025, 1, 5), g, _NoCost(), (4, 16, 96))
         df = pd.DataFrame(rows)
         assert set(df["entry_kind"]) == {EVERY_BAR} and set(df["geometry"]) == {"fixed_atr"}
         for (h, d), cell in df.groupby(["horizon", "direction"]):
@@ -114,9 +114,15 @@ class TestCombine:
         cat = rng.choice(["X", "Y"], n).astype(object)
         a_nan = a.copy()
         a_nan[::17] = np.nan
+        # window i = calendar day i of 2025-01; entries spread over the day, each walked 4 h
+        day = np.repeat(np.arange(windows), per_window)
+        entry = (pd.Timestamp("2025-01-01") + pd.to_timedelta(day, unit="D")
+                 + pd.to_timedelta(np.tile(np.linspace(0, 23.75, per_window), windows), unit="h"))
+        names = [f"2025-01-{i + 1:02d}..2025-01-{i + 1:02d}" for i in range(windows)]
         return pd.DataFrame({"timeframe": "M15", "entry_kind": "EVERY_BAR", "direction": "long",
                              "geometry": "fixed_atr", "horizon": 16, "y_net": y,
-                             "window": np.repeat([f"w{i}" for i in range(windows)], per_window),
+                             "window": np.array(names)[day], "entry_ts": entry.astype(str),
+                             "walk_end_ts": (entry + pd.Timedelta(hours=4)).astype(str),
                              "FM-900": a_nan, "FM-901": b, "FM-902": cat, "FM-903": rng.normal(size=n)})
 
     def test_out_of_fold_scores_find_a_planted_interaction(self):
@@ -136,4 +142,18 @@ class TestCombine:
         from research.study.input_selection import oof_scores
         p = self._pooled(0.0, per_window=50, windows=1)
         scored, folds = oof_scores(p, ["FM-900"])
-        assert scored["score_gbm"].isna().all() and folds["M15"]["w0"].startswith("TRAIN_BELOW_N_MIN")
+        assert scored["score_gbm"].isna().all() and folds["M15"]["2025-01-01..2025-01-01"].startswith("TRAIN_BELOW_N_MIN")
+
+    def test_training_rows_walked_into_the_held_out_window_are_purged(self):
+        from research.study.input_selection import _purge
+        p = self._pooled(0.0, per_window=96, windows=3)
+        tr = p[p["window"] != "2025-01-02..2025-01-02"]
+        kept, purged = _purge(tr, "2025-01-02..2025-01-02")
+        # the last 4 h of day 1 (16 of 96 entries at 15-min spacing, end >= midnight) reach into day 2
+        assert purged == 16 and len(kept) == len(tr) - 16
+        assert (pd.to_datetime(kept["walk_end_ts"]) < "2025-01-02").sum() == 80
+
+    def test_rows_without_walk_end_are_refused(self):
+        from research.study.input_selection import InputSelectionError, oof_scores
+        with pytest.raises(InputSelectionError, match="walk_end_ts"):
+            oof_scores(self._pooled(0.0).drop(columns="walk_end_ts"), ["FM-900"])

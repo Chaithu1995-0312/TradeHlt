@@ -78,16 +78,20 @@ def main(argv=None) -> int:
                 raise isel.InputSelectionError("--source corpus has no spread column (use the spread corpus version)")
             from datetime import date
             eng_path = tr / "entry_walk" / "engines.json"
+            # V2: walk on into later train bars (all of the freeze's train runs), never past the cutoff
+            cutoff = sp.train_cutoff(date.fromisoformat(fz["holdout_window"]["start"]))
+            forward = sp.forward_candles([Path(r["dir"]) / "entry_walk" / "engines.json" for r in fz["train_runs"]],
+                                         instrument, cutoff)
             loaded = sp.load_window_rows(eng_path, date.fromisoformat(rec["start"]), date.fromisoformat(rec["end"]),
-                                         instrument)
+                                         instrument, forward=forward)
             eng = json.loads(eng_path.read_text(encoding="utf-8"))
             from execution.primitives.costs import xau_measured_cost_model
-            from research.study.stack_walk import geometry
+            from research.study.stack_walk import geometry, horizons_for
             g, cost = geometry(), xau_measured_cost_model()
             d0, d1 = date.fromisoformat(rec["start"]), date.fromisoformat(rec["end"])
             rows_by_tf, every_bar = {}, {}
             for tf, (rows, bars) in loaded.items():
-                ctrl, drops = isel.every_bar_rows(bars, d0, d1, g, cost)
+                ctrl, drops = isel.every_bar_rows(bars, d0, d1, g, cost, horizons_for(tf))
                 every_bar[tf] = {"rows": len(ctrl), "drops": drops}
                 rows_by_tf[tf] = (rows + ctrl, bars,
                                   list(CandleLoader(str(eng[tf]["bars_path"]), instrument, timeframe=tf).stream()))
@@ -98,6 +102,7 @@ def main(argv=None) -> int:
             table.to_csv(run.path("inputs.csv"), index=False)
             cands, excluded = isel.candidate_inputs()
             report.update({"train_run": tr.as_posix(), "window": rec, "point": args.point,
+                           "contract_id": fz["contract_id"], "walk_rule": fz.get("walk_rule"),
                            "every_bar_entries": every_bar,
                            "candidates": [c.__dict__ for c in cands], "excluded": excluded})
             run.path("inputs_report.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")

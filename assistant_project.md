@@ -547,3 +547,13 @@ Belief Update / ROI / Goal: Goal: know whether the limits hide a signal. Belief:
 Open Questions: contract change for HTF horizons.
 Next Step: owner ruling on HTF horizon rule.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: HTF horizon options compared by walkable-trade counts (owner quoted both options; counts only, no outcomes read)
+Decision/Output: Scratch count over the 7 train windows (entries with enough forward bars). Wall-clock = M15 duration ceil to tf bars (same rule as stack_walk.embargo_bars_for). CRT entries: D1 max 22 under every option (now h40 3, h96+ 0; next-window h96 17, h480 0; wall-clock 22/22/19); H4 117 max (now h480 0; next-window 89; wall-clock 106); W1 0 under every option. Every-bar D1: now 0 at h96+; wall-clock 700 at h4..h96. Wall-clock collapses horizons on HTF (D1 h4..h96 all 1 bar, W1 all 7 horizons 1 bar) so duplicate cells need merging. Walk-next lets a trade's outcome overlap the next window's bars, which crosses the leave-one-window-out fold boundary.
+Belief Update / ROI / Goal: Goal: make D1/H4/W1 testable. Belief: either option recovers long horizons on H4 and D1 every-bar; neither raises D1 CRT above 22 entries or gives W1 CRT any entry: entry rarity, not the walk, is the binding limit there. Knowledge ROI: medium. Action: owner picks one option; no contract edit yet.
+Open Questions: which option; merging duplicate wall-clock horizons.
+Next Step: owner ruling.
+---

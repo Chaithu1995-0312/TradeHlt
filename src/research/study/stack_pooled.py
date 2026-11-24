@@ -6,9 +6,13 @@ Rule (owner-approved layout, 2026-11-23 chat "Approved both"):
   bar lies inside the window's declared start..end count, so the warmup bars a window pulls back never
   count twice. Train cells (entry_kind x direction x geometry x horizon, per timeframe) with n >= N_MIN form
   ONE BH family (q 0.10) across all five timeframes. The train result is FROZEN: rows hash, family, survivors.
-- GAP: the holdout window starts at least one full calendar day after the last train window ends, and every
-  train row is walked only on its own window's bars (the window file ends at the window end), so no train
-  outcome reaches into the holdout.
+- GAP: the holdout window starts at least one full calendar day after the last train window ends.
+  V2 (owner 2026-11-24, "Both"): a train entry walks on past its window's end into the LATER TRAIN bars
+  (`forward_candles`: the train runs' M15 bars joined, identical where they overlap, projected by the one
+  merging authority `research.resample`), cut at the day before the holdout start (`train_cutoff`), so no
+  train outcome reaches into the holdout. V1 walked each row only on its own window's bars. Each row
+  records `walk_end_ts` (the last bar its horizon spans) so a cross-validation can purge rows whose
+  outcome overlaps a held-out window. Horizons are wall-clock (`stack_walk.horizons_for`).
 - HOLDOUT: one later window, reserved at freeze time, run ONCE (one claim file per contract, created
   exclusively; a second holdout run is refused). Verdicts follow `evaluate_split` on the frozen train rows,
   the frozen survivors and the holdout rows; the random-entry control draws from the holdout window only.
@@ -19,12 +23,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from research.study.timeframe_stack import STACK
 
-CONTRACT_ID = "MC-STATEENTRY-STACK-XAUUSD-V1"
+# V2 (2026-11-24): wall-clock horizons + train walks into later train bars. V1's freeze stays where it is,
+# unclaimed and superseded; this id cannot claim it.
+CONTRACT_ID = "MC-STATEENTRY-STACK-XAUUSD-V2"
 CLAIM_ROOT = Path("results/studies/stack_pooled_claims")
 FREEZE_NAME = "train_freeze.json"
 CLAIM_NAME = "holdout_claim.json"
@@ -51,8 +57,45 @@ def _rows_sha(per_tf: dict) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
-def load_window_rows(engines_file: Path, start: date, end: date, instrument: str) -> dict:
-    """{tf: (rows inside the window, bars)} rebuilt from a stack run's recorded bars + events (deterministic)."""
+def train_cutoff(holdout_start: date) -> date:
+    """The last UTC date a train walk may reach: the day before the holdout starts."""
+    return holdout_start - timedelta(days=1)
+
+
+def forward_candles(engines_files: list, instrument: str, cutoff: date) -> dict:
+    """{tf: candles} of the whole train span: every run's recorded M15 bars joined by timestamp (they must
+    agree where windows overlap, and consecutive runs must overlap, so there is no gap), cut at `cutoff`
+    (UTC date, inclusive), then projected to each higher timeframe by `research.resample` with the
+    instrument's calendar (the projection `timeframe_stack` used; the trailing partial bucket is dropped)."""
+    from features.market_calendar import calendar_for_instrument
+    from research.resample import resample
+    from runtime.backtest_v2 import CandleLoader
+
+    m15: dict = {}
+    spans = []
+    for f in engines_files:
+        eng = json.loads(Path(f).read_text(encoding="utf-8"))
+        cs = list(CandleLoader(str(eng["M15"]["bars_path"]), instrument, timeframe="M15").stream())
+        for c in cs:
+            o = m15.get(c.timestamp)
+            if o is not None and (o.open, o.high, o.low, o.close) != (c.open, c.high, c.low, c.close):
+                raise PooledContractError(f"train runs disagree on the M15 bar {c.timestamp}")
+            m15[c.timestamp] = c
+        spans.append((cs[0].timestamp, cs[-1].timestamp))
+    spans.sort()
+    for (_, a_end), (b_start, _) in zip(spans, spans[1:]):
+        if b_start > a_end:
+            raise PooledContractError(f"train M15 bars have a gap between {a_end} and {b_start}")
+    series = [m15[t] for t in sorted(m15) if _utc(t).date() <= cutoff]
+    cal = calendar_for_instrument(instrument)
+    return {tf: (series if tf == "M15" else resample(series, tf, cal)) for tf in STACK}
+
+
+def load_window_rows(engines_file: Path, start: date, end: date, instrument: str, *,
+                     forward: dict | None = None) -> dict:
+    """{tf: (rows inside the window, bars)} rebuilt from a stack run's recorded bars + events (deterministic).
+    `forward` ({tf: candles}, `forward_candles`) lets the walk run on past the window end; bars then include
+    those later bars. Every row gets `walk_end_ts`, the last bar its horizon spans."""
     from execution.primitives.costs import xau_measured_cost_model
     from research.study.stack_walk import geometry, walk_timeframe
 
@@ -63,8 +106,15 @@ def load_window_rows(engines_file: Path, start: date, end: date, instrument: str
     g, cost = geometry(), xau_measured_cost_model()
     out = {}
     for tf in STACK:
-        rows, bars, *_ = walk_timeframe(tf, eng[tf]["bars_path"], eng[tf]["events_path"], instrument, g, cost)
-        out[tf] = (_in_window(rows, bars, start, end), bars)
+        try:
+            rows, bars, *_ = walk_timeframe(tf, eng[tf]["bars_path"], eng[tf]["events_path"], instrument, g, cost,
+                                            forward=(forward or {}).get(tf))
+        except ValueError as exc:
+            raise PooledContractError(str(exc)) from exc
+        rows = _in_window(rows, bars, start, end)
+        for r in rows:
+            r["walk_end_ts"] = str(bars[r["entry_row"] + r["horizon"]].timestamp)
+        out[tf] = (rows, bars)
     return out
 
 
@@ -89,11 +139,12 @@ def _train_runs(run_dirs: list) -> list:
     return runs
 
 
-def _pooled_train(runs: list, instrument: str) -> dict:
+def _pooled_train(runs: list, instrument: str, holdout_start: date) -> dict:
+    files = [Path(r["dir"]) / "entry_walk" / "engines.json" for r in runs]
+    forward = forward_candles(files, instrument, train_cutoff(holdout_start))
     pooled = {tf: [] for tf in STACK}
-    for r in runs:
-        for tf, (rows, _bars) in load_window_rows(r["dir"] / "entry_walk" / "engines.json",
-                                                   r["start"], r["end"], instrument).items():
+    for r, f in zip(runs, files):
+        for tf, (rows, _bars) in load_window_rows(f, r["start"], r["end"], instrument, forward=forward).items():
             for row in rows:
                 row["window"] = f"{r['start']}..{r['end']}"
             pooled[tf].extend(rows)
@@ -136,7 +187,9 @@ def freeze_train(run_dirs: list, holdout_start: date, holdout_end: date, instrum
                                   f"train window ends ({runs[-1]['end']})")
     if holdout_end < holdout_start:
         raise PooledContractError("holdout window ends before it starts")
-    pooled = _pooled_train(runs, instrument)
+    from research.study.stack_walk import horizons_for
+
+    pooled = _pooled_train(runs, instrument, holdout_start)
     fam = _family(pooled)
     survive = benjamini_hochberg(fam, q=BH_Q)
     metrics = {}
@@ -149,6 +202,10 @@ def freeze_train(run_dirs: list, holdout_start: date, holdout_end: date, instrum
         "contract_id": CONTRACT_ID, "phase": "TRAIN_FROZEN", "instrument": instrument,
         "frozen_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "rule": "option B: pooled train windows, one stack-wide BH family, one later holdout window run once",
+        "walk_rule": {"horizons": {tf: list(horizons_for(tf)) for tf in STACK},
+                      "horizon_rule": "sealed M15 horizons as wall-clock spans, ceil to each timeframe's bars, merged",
+                      "train_forward": "train rows walk on into later train bars (M15 joined, research.resample)",
+                      "train_cutoff_utc_date": str(train_cutoff(holdout_start))},
         "train_runs": [{"run_id": r["run_id"], "dir": r["dir"].as_posix(), "start": str(r["start"]),
                         "end": str(r["end"])} for r in runs],
         "corpus_sha256": runs[0]["corpus_sha256"], "active_version": runs[0]["active_version"],
@@ -195,7 +252,7 @@ def evaluate_holdout(freeze: dict, engines_file: Path, instrument: str) -> dict:
 
     runs = [{"dir": Path(r["dir"]), "run_id": r["run_id"], "start": date.fromisoformat(r["start"]),
              "end": date.fromisoformat(r["end"])} for r in freeze["train_runs"]]
-    pooled = _pooled_train(runs, instrument)
+    pooled = _pooled_train(runs, instrument, date.fromisoformat(freeze["holdout_window"]["start"]))
     if _rows_sha(pooled) != freeze["train_rows_sha256"]:
         raise PooledContractError("train rows no longer match the freeze; nothing is evaluated")
     fam = _family(pooled)
