@@ -567,3 +567,13 @@ Belief Update / ROI / Goal: Goal: test the HTF stack honestly. Belief: HTF thinn
 Open Questions: whether to pre-register one lead for the holdout (one shot for V2); W1 CRT has 0 entries under any rule.
 Next Step: owner decides.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-24
+Topic: Design draft: timeframe stack (context/setup/trigger FM roles) + payout goal, two trigger tracks
+Decision/Output: docs/implementation_plan/htf-stack-payout-strategy-search-design-2026-11-24.md (PLANNED, not approved). Owner rulings: goal = payout, no fixed trade count; min payout = firm minimum withdrawal, crypto/card $20 (FundedNext help article 12673935, read in browser 2026-11-24; KB tool returned Server Error x4); both tracks in parallel (A CRT trigger + HTF filter, B any trigger FM), recorded together, separate test families. Measured: market_ontology.yaml 316 FM ids, 212 with taxonomy.category, none with a strategy role or timeframe; account D has phases/limits/80% share, payout cycle 21/14 only in the research account file, no min-withdrawal or fee key; G001 goal.trades_per_month min 20 conflicts with the payout direction (not changed: active config). Reuse core.firm_rules.replay_trials / payout_split_usd; phase 2 + funded cycle to be added there.
+Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Belief: scoring by simulated payout turns the trade-count blocker into a measured cost instead of a gate. Knowledge ROI: medium. Action: wait for owner approval of the 4 decisions in the doc before any code.
+Open Questions: FM role assignment owner; G001 trades_per_month ruling; config keys for $20 minimum and 3.5% fee.
+Next Step: owner reviews the design doc.
+---
