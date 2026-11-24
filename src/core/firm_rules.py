@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 from datetime import date, datetime, timedelta
 from typing import Iterable, Mapping, Optional
 
@@ -51,6 +52,14 @@ REASON_OVERALL = "firm_max_loss_room"
 REASON_PASSED = "firm_target_reached"
 REASON_PERIOD = "firm_period_ended"
 REASON_NO_AUTOMATION = "firm_automated_orders_not_allowed"
+
+
+@lru_cache(maxsize=1 << 18)
+def _firm_day(calendar_name: str, ts: datetime) -> date:
+    """Pure: the calendar's wall-clock date of one UTC moment (cached; the trial replays ask for the same
+    closed trades' days many times)."""
+    from features.market_calendar import get_calendar
+    return get_calendar(calendar_name).wall(ts).date()
 
 
 def _naive(ts) -> datetime:
@@ -147,8 +156,7 @@ class FirmRules:
 
     def day(self, ts) -> date:
         """The firm's trading day of a UTC moment (broker-server day of ``day_calendar``)."""
-        from features.market_calendar import get_calendar
-        return get_calendar(self.day_calendar).wall(_naive(ts)).date()
+        return _firm_day(self.day_calendar, _naive(ts))
 
     def check_account(self, *, capital_inr: float, usd_inr_rate: float, own_daily_cap_usd: float,
                       stop_budget_usd: float) -> list[str]:

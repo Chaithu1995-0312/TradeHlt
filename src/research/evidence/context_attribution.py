@@ -502,6 +502,27 @@ def benjamini_hochberg(pvals: dict, q: float = BH_Q) -> dict:
     return survive
 
 
+def benjamini_hochberg_array(pvals, q: float = BH_Q):
+    """``benjamini_hochberg`` on a numpy array (NaN = not tested), for families of millions of tests.
+    Same rule: rank the tested p-values, keep every test up to the largest rank i with p <= i/m * q.
+    Ties are ranked in array order, as the dict version ranks them in insertion order."""
+    import numpy as np
+
+    p = np.asarray(pvals, dtype=float)
+    tested = ~np.isnan(p)
+    out = np.zeros(p.shape, dtype=bool)
+    m = int(tested.sum())
+    if m == 0:
+        return out
+    idx = np.flatnonzero(tested)
+    order = idx[np.argsort(p[idx], kind="stable")]
+    ranks = np.arange(1, m + 1)
+    ok = p[order] <= ranks / m * q
+    if ok.any():
+        out[order[: int(np.flatnonzero(ok).max()) + 1]] = True
+    return out
+
+
 # ---------------------------------------------------------------------------------------
 # Measure
 # ---------------------------------------------------------------------------------------

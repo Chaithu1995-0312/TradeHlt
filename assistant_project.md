@@ -587,3 +587,13 @@ Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Be
 Open Questions: role list approval (and whether roles move into the ontology); full grid vs staged search; balance-reset-after-payout assumption; fee taken at the 3.5% maximum.
 Next Step: owner reviews configs/research/fm_strategy_roles.yaml and the search-shape ruling in design doc §6.3; then build the search runner on train windows only.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-25
+Topic: Role list approved; full-grid stack strategy search built and run on the train freeze (F-139, null); staged search written up for review
+Decision/Output: Owner "Approved / And full grid and reviewing staged in detail". fm_strategy_roles.yaml -> APPROVED. Built src/research/study/stack_search.py (frames per train window: role-FM features per timeframe with avail = bar open + length, every-bar long/short walks at a one-day horizon, CRT rows; search: pooled-train state cuts, point-in-time joins to closed HTF bars, matrix grid per stack, one BH family per track, payout_goal on top candidates one trade at a time) + scripts/research/stack_search.py (study envelope, W4 override in study_registry), benjamini_hochberg_array (tested equal to the dict version), input_selection.tf_feature_frame extracted (window_inputs unchanged in behaviour, 18 tests pass), firm day cached in core.firm_rules (payout 13.8 s -> 3.9 s per candidate). Runs: frames 20261124T183430Z-b34bf0..20261124T183936Z-2f3003, search 20261124T185316Z-2ac7c1. Results: track A 20,704 tested, 65 survivors all negative; track B 2,145,840 tested, 1,534,756 survivors that are cost-losing subsets + overlap; best positives = W1-uptrend longs from 2 rally windows; one trade at a time best p 3.0e-6 vs threshold 4.7e-8. Payout: 79 of 356 simulated candidates reach a $20 payout, max $747.27, on the same drift. F-139 registered (Likely, VALIDATED). Design doc §7 staged search detail (window split recommended), §8 grid results + 5 fixes for a meaningful rerun. TestCombine marked slow (14.4 s).
+Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Belief: every-combination HTF context + setup + trigger on train finds nothing that beats cost; the best-looking rules are gold-rally drift; a test vs 0 on overlapping every-bar entries cannot select strategies. Knowledge ROI: high (closes the grid route as designed). Action: stop the vs-0 grid; any rerun uses excess-over-baseline, one-trade-at-a-time, per-window rules fixed in advance, or the staged split search.
+Open Questions: owner choice between staged search (§7) and a corrected grid (§8.5); de-duplicate role FM forms; holdout still unspent.
+Next Step: owner reviews design doc §7 and §8.5 and picks the next search shape.
+---

@@ -22,7 +22,7 @@
   "W10": 53,
   "W2": 27,
   "W3": 17,
-  "W4": 66,
+  "W4": 67,
   "W5": 58,
   "W6": 22,
   "W7": 6,
@@ -1924,7 +1924,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 159,
+   "lines": 165,
    "data_loading": [
     "study_envelope",
     "read_csv"
@@ -4728,6 +4728,49 @@
    "workflow_override": null,
    "notes": "",
    "effective_workflow": "W5"
+  },
+  {
+   "path": "scripts/research/stack_search.py",
+   "scr_id": null,
+   "workflow": "W1",
+   "family": "bar_pipeline",
+   "stages": [
+    "BACKTEST",
+    "COST",
+    "FEATURES",
+    "LOAD",
+    "STATE",
+    "STATS",
+    "TRAIN",
+    "WALK"
+   ],
+   "research_packages": [
+    "bar_pipeline",
+    "evidence",
+    "indicators",
+    "measurement",
+    "provenance",
+    "resample",
+    "state_entry",
+    "study"
+   ],
+   "sibling_scripts": [],
+   "envelope": "ENVELOPE",
+   "lines": 167,
+   "data_loading": [
+    "study_envelope",
+    "read_parquet"
+   ],
+   "engine": [],
+   "uses_ast": false,
+   "reads_results": true,
+   "reads_logs": false,
+   "reads_source": true,
+   "has_main": true,
+   "status": "ACTIVE",
+   "workflow_override": "W4",
+   "notes": "Full-grid stack strategy search (SPEC W4): context/setup/trigger FM roles, payout goal on account D; train windows only.",
+   "effective_workflow": "W4"
   },
   {
    "path": "scripts/research/state_entry_walk.py",

@@ -1,0 +1,90 @@
+"""stack_search on synthetic windows: point-in-time joins, the grid finds a planted edge, BH array = dict."""
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from core.firm_rules import FirmRules, PayoutRules
+from research.evidence.context_attribution import benjamini_hochberg, benjamini_hochberg_array
+from research.study import stack_search as ss
+
+ROOT = Path(__file__).resolve().parents[2]
+REC = json.loads((ROOT / "configs/research/accounts/account_d_stellar_2step_6k.json").read_text(encoding="utf-8"))
+FIRM = FirmRules.from_account(REC, account_id="D", consumer="test")
+PAY = PayoutRules.from_account_record(REC, FIRM, consumer="test")
+
+ROLES = {"status": "APPROVED", "directions": ["long", "short"],
+         "fms": {"FM-1": {"name": "ctx_flag", "roles": ["context"], "context_states": 2},
+                 "FM-2": {"name": "setup_flag", "roles": ["setup"]},
+                 "FM-3": {"name": "trig_value", "roles": ["trigger"]}},
+         "stacks": [{"pair": "H4->M15", "context": ["H4"], "setup": ["H1"], "trigger": "M15"}]}
+
+
+def _frame(start, n, minutes, col, values):
+    ts = pd.Series([start + timedelta(minutes=minutes * i) for i in range(n)])
+    return pd.DataFrame({"ts": ts, "avail": ts + timedelta(minutes=minutes), col: values})
+
+
+def _window(start, rng, *, n15=2000):
+    h4 = _frame(start - timedelta(hours=8), n15 // 16 + 4, 240, "FM-1", rng.integers(0, 2, n15 // 16 + 4).astype(float))
+    h1 = _frame(start - timedelta(hours=2), n15 // 4 + 4, 60, "FM-2", rng.integers(0, 2, n15 // 4 + 4).astype(float))
+    m15 = _frame(start, n15, 15, "FM-3", rng.normal(size=n15))
+    ts = m15["ts"]
+    decide = (ts + timedelta(minutes=15)).to_numpy("datetime64[ns]")
+    c = h4["FM-1"].to_numpy()[np.searchsorted(h4["avail"].to_numpy("datetime64[ns]"), decide, "right") - 1]
+    u = h1["FM-2"].to_numpy()[np.searchsorted(h1["avail"].to_numpy("datetime64[ns]"), decide, "right") - 1]
+    edge = (c == 1) & (u == 1) & (m15["FM-3"].to_numpy() > 0.43)
+    y_long = np.where(edge, 0.6 + rng.normal(0, 0.3, n15), rng.normal(-0.05, 1.0, n15))
+    y_short = rng.normal(-0.05, 1.0, n15)
+    eb = pd.concat([pd.DataFrame({"entry_ts": ts, "direction": d, "y_net": y, "y_gross": y, "cost_r": 0.0,
+                                  "exit_ts": ts + timedelta(hours=2), "entry_kind": "EVERY_BAR"})
+                    for d, y in (("long", y_long), ("short", y_short))], ignore_index=True)
+    crt = eb[eb["direction"] == "long"].iloc[::5].copy()
+    crt["entry_kind"] = "CRT"
+    h1_eb = eb.iloc[:0].copy()
+    return {"frame_H4": h4, "frame_H1": h1, "frame_M15": m15, "every_bar_M15": eb, "crt_M15": crt,
+            "every_bar_H1": h1_eb, "crt_H1": h1_eb.copy()}
+
+
+class TestStackSearch:
+    def test_context_reads_only_closed_bars(self):
+        start = datetime(2025, 1, 6)
+        h4 = _frame(start, 3, 240, "FM-1", [1.0, 0.0, 1.0])
+        code = ss.StateCode(h4["FM-1"], "x")
+        decide = np.array([start + timedelta(hours=3, minutes=45), start + timedelta(hours=4)], dtype="datetime64[ns]")
+        got = ss._layer_codes([{"frame_H4": h4}], "H4", "FM-1", code, [decide])
+        # 03:45: the first H4 bar (00:00-04:00) is still open -> missing; 04:00: it has closed (value 1.0)
+        assert got.tolist() == [-1, code.levels.index(1.0)]
+
+    def test_grid_finds_the_planted_edge(self):
+        rng = np.random.default_rng(7)
+        start = datetime(2025, 1, 6)
+        windows = [_window(start, rng), _window(start + timedelta(days=40), rng)]
+        roles = json.loads(json.dumps(ROLES))
+        out = ss.search(windows, roles, firm=FIRM, pay=PAY, own_daily_cap_usd=270.0, stop_budget_usd=90.0,
+                        n_min=30, q=0.10, payout_top=3)
+        b = out["summary"]["tracks"]["B"]
+        assert b["candidates"] == 2 * 1 * 1 * 2              # context 2 states x 1 setup x 1 trigger x 2 directions
+        assert b["survivors"] >= 1
+        best = out["top"][out["top"]["track"] == "B"].iloc[0]
+        assert (best["context"], best["setup"], best["trigger"], best["direction"]) == \
+            ("FM-1@H4=1.0", "FM-2@H1", "FM-3@M15", "long")
+        pay = out["payout"]
+        assert {"min_payout_pass", "max_single_payout_usd", "seq_trades"} <= set(pay.columns)
+        assert out["summary"]["stacks"][0]["effective"] == 4 and out["summary"]["stacks"][0]["planned"] == 4
+
+    def test_bh_array_matches_dict(self):
+        rng = np.random.default_rng(3)
+        p = np.concatenate([rng.uniform(size=300), rng.uniform(0, 1e-3, 20), [np.nan] * 5])
+        d = benjamini_hochberg({i: (None if np.isnan(v) else float(v)) for i, v in enumerate(p)}, q=0.10)
+        assert benjamini_hochberg_array(p, 0.10).tolist() == [d[i] for i in range(len(p))]
+
+    def test_one_at_a_time(self):
+        t0 = datetime(2025, 1, 6)
+        e = pd.DataFrame({"entry_ts": [t0, t0 + timedelta(hours=1), t0 + timedelta(hours=3)],
+                          "exit_ts": [t0 + timedelta(hours=2), t0 + timedelta(hours=4), t0 + timedelta(hours=5)],
+                          "y_net": [1.0, 2.0, 3.0]})
+        assert ss.one_at_a_time(e)["y_net"].tolist() == [1.0, 3.0]

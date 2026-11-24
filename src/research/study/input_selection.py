@@ -120,6 +120,41 @@ def _column_for(c: Candidate, ontology, columns) -> str | None:
     return vk if isinstance(vk, str) and vk in columns else None
 
 
+def tf_feature_frame(tf: str, candles: list, bars, calendar, *, spread_frame: pd.DataFrame | None, point: float,
+                     ontology, candidates) -> tuple[pd.DataFrame | None, dict, str]:
+    """One timeframe of one window: FeaturePipeline with the timeframe's declared feature section, then
+    `scale_free_frame`; the M15 bar spread joined by timestamp. Returns (frame, {fm_id: column}, status);
+    frame None with status NO_SWEEP_IN_HISTORY when the pipeline finds no sweep to warm up through.
+    ``bars`` (the walked bars, which may run past the window) must start with ``candles``."""
+    from features.feature_pipeline import FeaturePipeline, NoSweepInFrameError
+    from features.scale_free import scale_free_frame
+    from research.study.timeframe_stack import feature_cfg
+
+    # bars may run on past the window (V2 forward walk); features come from the window's own candles
+    # only, which must be the leading part of the walked bars
+    if len(candles) > len(bars) or any(c.timestamp != b.timestamp or c.close != b.close
+                                        for c, b in zip(candles, bars)):
+        raise InputSelectionError(f"{tf}: candles do not line up with the walked bars")
+    raw = pd.DataFrame({"timestamp": [c.timestamp for c in candles], "open": [c.open for c in candles],
+                        "high": [c.high for c in candles], "low": [c.low for c in candles],
+                        "close": [c.close for c in candles], "volume": [c.volume for c in candles]})
+    cfg = feature_cfg(tf)
+    try:
+        enriched, _ = FeaturePipeline(raw, calendar=calendar, timeframe=tf, cfg=cfg,
+                                      warmup_through_first_sweep=tf in THROUGH_FIRST_SWEEP).run()
+    except NoSweepInFrameError:
+        return None, {}, "NO_SWEEP_IN_HISTORY"
+    if tf == "M15" and spread_frame is not None:
+        enriched = enriched.merge(spread_frame[["timestamp", BAR_SPREAD_COLUMN]], on="timestamp",
+                                  how="left", validate="one_to_one")
+    sf = scale_free_frame(enriched, swing_window=int(cfg["swing_window"]),
+                          point=point if BAR_SPREAD_COLUMN in enriched.columns else None, ontology=ontology)
+    frame = pd.concat([enriched.reset_index(drop=True), sf.reset_index(drop=True)], axis=1)
+    frame = frame.loc[:, ~frame.columns.duplicated()]
+    measured = {c.fm_id: col for c in candidates if (col := _column_for(c, ontology, frame.columns))}
+    return frame, measured, "OK"
+
+
 def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | None, point: float,
                   ontology=None) -> tuple[pd.DataFrame, dict]:
     """One train window. ``rows_by_tf`` = {tf: (rows, bars, candles)}: rows and bars from
@@ -127,11 +162,8 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
 
     Returns (one row per PRIMARY-arm train row with the cell, y_net and every measured input;
     {tf: status, measured: {fm_id: column}, unmeasured: [fm ids]})."""
-    from features.feature_pipeline import FeaturePipeline, NoSweepInFrameError
     from features.registry import load_ontology
-    from features.scale_free import scale_free_frame
     from research.state_entry.evaluate import PRIMARY_ARM
-    from research.study.timeframe_stack import feature_cfg
 
     ont = ontology or load_ontology()
     cands, _ = candidate_inputs(ont)
@@ -144,29 +176,11 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
         if not prim:
             st["status"] = "NO_ROWS"
             continue
-        # bars may run on past the window (V2 forward walk); features come from the window's own candles
-        # only, which must be the leading part of the walked bars
-        if len(candles) > len(bars) or any(c.timestamp != b.timestamp or c.close != b.close
-                                            for c, b in zip(candles, bars)):
-            raise InputSelectionError(f"{tf}: candles do not line up with the walked bars")
-        raw = pd.DataFrame({"timestamp": [c.timestamp for c in candles], "open": [c.open for c in candles],
-                            "high": [c.high for c in candles], "low": [c.low for c in candles],
-                            "close": [c.close for c in candles], "volume": [c.volume for c in candles]})
-        cfg = feature_cfg(tf)
-        try:
-            enriched, _ = FeaturePipeline(raw, calendar=calendar, timeframe=tf, cfg=cfg,
-                                          warmup_through_first_sweep=tf in THROUGH_FIRST_SWEEP).run()
-        except NoSweepInFrameError:
-            st["status"] = "NO_SWEEP_IN_HISTORY"
+        frame, measured, status = tf_feature_frame(tf, candles, bars, calendar, spread_frame=spread_frame,
+                                                   point=point, ontology=ont, candidates=cands)
+        if frame is None:
+            st["status"] = status
             continue
-        if tf == "M15" and spread_frame is not None:
-            enriched = enriched.merge(spread_frame[["timestamp", BAR_SPREAD_COLUMN]], on="timestamp",
-                                      how="left", validate="one_to_one")
-        sf = scale_free_frame(enriched, swing_window=int(cfg["swing_window"]),
-                              point=point if BAR_SPREAD_COLUMN in enriched.columns else None, ontology=ont)
-        frame = pd.concat([enriched.reset_index(drop=True), sf.reset_index(drop=True)], axis=1)
-        frame = frame.loc[:, ~frame.columns.duplicated()]
-        measured = {c.fm_id: col for c in cands if (col := _column_for(c, ont, frame.columns))}
         st["measured"] = len(measured)
         st["unmeasured"] = [c.fm_id for c in cands if c.fm_id not in measured]
         report["timeframes"][tf]["columns"] = measured

@@ -1,13 +1,13 @@
-# FM strategy roles: DRAFT by Claude 2026-11-24 for owner approval (design
+# FM strategy roles: drafted by Claude 2026-11-24, APPROVED by the owner 2026-11-24 (design
 # docs/implementation_plan/htf-stack-payout-strategy-search-design-2026-11-24.md §2.2, decision 2).
 # Until `status: APPROVED` no search run may start (research.study.fm_roles.require_approved).
 # Timeframe is NOT stored per FM: an FM runs on any timeframe; the stack decides the timeframe.
 # context_states: how many states the search tries for a context FM (registered states, 2 for a
 # presence flag, 3 = train terciles for a continuous value). Owner edits this file directly.
 schema: fm_strategy_roles.v1
-status: DRAFT
+status: APPROVED
 drafted: 2026-11-24 (Claude, from each FM's registry section, category and semantics.description)
-approved: null
+approved: "2026-11-24 owner (\"Approved\"), list unchanged from the draft"
 role_vocabulary: [context, setup, trigger, exit]
 role_meaning:
   context: "slow state of trend / structure / volatility / location / time: trade or not, which side"

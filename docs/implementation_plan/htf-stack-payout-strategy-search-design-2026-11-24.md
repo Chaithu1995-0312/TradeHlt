@@ -166,3 +166,120 @@ p ≤ 0.10 / 4,782,240 ≈ 2e-8, which train-window trade counts are unlikely to
 candidate is measured). Before a runner is built the owner rules
 on the search shape: full grid as designed, or a staged search (context alone, then add setup to the
 survivors, then trigger), which keeps each family to hundreds or a few thousand tests. Not decided here.
+
+## 7. Staged search — detailed, for owner review (NOT built, NOT run)
+
+Owner 2026-11-25: "full grid and reviewing staged in detail". The full grid (§6.3) is built and run
+(§8). This section lays out the staged alternative so it can be judged against the grid's result.
+
+### 7.1 What a stage is
+
+Each stage adds one layer to the candidates that survived the stage before, and tests only the new
+combinations.
+
+| Stage | Adds | Candidate = | Entries tested | Size (role list as approved) |
+|---|---|---|---|---|
+| 1 | context | (context FM, timeframe, state) × direction, per pair | track A: CRT entries whose context state matches; track B: every trigger bar whose context state matches (no setup, no trigger FM) | 324 options × 2 directions × 4 pairs = **2,592** per track |
+| 2 | setup | stage-1 survivor × (setup FM, timeframe) | the survivor's entries where the setup is active | S1 × 30 or 60 per pair (S1 = stage-1 survivors) |
+| 3 | trigger (track B only) | stage-2 survivor × trigger FM | the survivor's entries where the trigger is active on the trigger bar | S2 × 41 |
+| 4 | payout | stage-3 (B) / stage-2 (A) survivors | one trade at a time, `payout_goal` | survivors only |
+
+Each stage is one Benjamini–Hochberg family per track (q = 0.10, n ≥ 30, the contract's values).
+Example: 5 stage-1 survivors and 4 stage-2 survivors give track B families of 2,592, at most
+5 × 60 = 300 and at most 4 × 41 = 164 tests, against 4,782,240 in one family on the grid.
+
+### 7.2 The catch: selection on the same data
+
+If all three stages test on the same seven train windows, stage 2 only sees context options that
+already looked good on those windows. Its p-values are then conditional on a selection made with the
+same rows, and the per-stage BH no longer controls the false-discovery rate of the whole search
+(selective-inference bias; the survivors are optimistic). Two ways out:
+
+- **A. Split the windows between stages (recommended if staged is chosen).** Stage 1 on windows 1–3
+  (2024-11-21..2025-08-20), stage 2 on windows 4–5 (2025-08-21..2026-02-20), stage 3 on windows 6–7
+  (2026-02-21..2026-08-19). Each stage's test then uses rows the earlier selection never saw, so each BH
+  family is valid on its own. Cost: each stage sees about 2–3 windows of trades, so fewer candidates
+  reach n ≥ 30, and an effect that changes over time can pass stage 1 and fail later — which is also
+  the information the holdout would give.
+- **B. Same windows, conservative accounting.** Run every stage on all seven windows and charge each
+  stage's threshold for the whole tree it came from (stage-2 threshold divided by the stage-1 family
+  size, and so on). This removes most of the gain over the grid; not recommended.
+
+### 7.3 What else staging changes
+
+- **It can miss combinations.** A setup or trigger that only works inside a context that does not pass
+  stage 1 on its own is never tested. The grid tests it (with the full penalty).
+- **Order is a choice.** Context → setup → trigger follows the layer design; another order (trigger
+  first) gives different survivors. The order must be fixed before the run.
+- **Track A has two stages** (its trigger is the CRT entry). Its grid family is already 116,640, so
+  staging helps it less than track B.
+- **Holdout unchanged.** The best staged candidate still competes for the one-shot holdout with the
+  grid's best and the two F-138 leads; the owner picks after train results.
+
+### 7.4 What would be built
+
+`stack_search.search` already builds every mask and test the stages need. Staging adds: a stage
+loop that keeps only survivors' option indices, the window split of §7.2 A as a declared constant,
+and a stage column in the output. No new FM, config key or flag.
+
+## 8. Full grid — built and run 2026-11-25 (owner: "full grid")
+
+Status: **VERIFIED as run; result null** (no candidate credible). Finding F-139.
+
+### 8.1 What ran
+
+`src/research/study/stack_search.py` + `scripts/research/stack_search.py` (study envelope, W4): frames
+phase once per train window (7 runs `results/studies/stack_search/20261124T183430Z-b34bf0` ..
+`20261124T183936Z-2f3003`), search phase once (`20261124T185316Z-2ac7c1`; `--source` = the reserved
+holdout window, NOT read). Runner rules fixed in the module docstring: one-day horizon (M15 96, H1 24),
+PRIMARY close-only arm, fixed_atr for track B and structural for track A, measured cost model, states
+cut on pooled train values, context/setup read only closed higher-timeframe bars, one BH family per
+track, n ≥ 30, payout on the top 50 positive-mean candidates per track plus up to 200 survivors, one
+trade at a time, P/L = net R × $90.
+
+### 8.2 Size actually tested
+
+| Track | Planned (§6.3) | Built | Tested (n ≥ 30) | BH survivors | First-rank threshold |
+|---|---|---|---|---|---|
+| A (CRT trigger) | 116,640 | 86,544 | 20,704 | 65 | 4.8e-6 |
+| B (trigger FM) | 4,782,240 | 2,942,496 | 2,145,840 | 1,534,756 | 4.7e-8 |
+
+Built < planned because W1 features exist in only 4 of 7 windows (3 windows: NO_SWEEP_IN_HISTORY),
+FM-022 / FM-023 are price-unit forms not measured (their scale-free FM-030 / FM-031 are), and some FMs
+have fewer observed states than the role file's `context_states`.
+
+### 8.3 Why the survivor count means nothing
+
+- **The test is against 0, and the baseline loses.** Every-bar entries lose on average after cost
+  (all 7 windows pooled: M15 long −0.24R, short −0.33R; H1 long −0.12R, short −0.34R). 93 % of tested
+  track-B candidates have a negative mean, so most "survivors" are losing subsets significantly below 0.
+- **Entries overlap.** Neighbouring trigger bars share a one-day walk, so n counts the same price move
+  many times and p-values are far too small (min p 4e-137).
+- **Track A:** all 65 survivors have negative means (CRT entries to avoid, not to take). Best
+  positive-mean track-A candidate: p 6.7e-5, above the family threshold.
+- **Track B's positive side is drift.** The 50 best positive-mean candidates are all LONG and all use a
+  W1 context in a weekly-uptrend state (e.g. FM-329 / FM-030 / FM-041 / FM-326 at W1). W1 exists only in
+  windows 4–7. The top candidate by total paid (D1→H1, FM-329@W1 T3, setup FM-311@H4, trigger FM-321@H1)
+  has entries in 2 windows only (2025-08-21..2026-02-20, +1.08R and +0.69R); its context alone loses
+  −0.66R in the next window. Taken one trade at a time it is 39 trades, p 3.2e-4; the best one-at-a-time
+  p among all measured track-B candidates is 3.0e-6, above the 4.7e-8 threshold.
+- **Duplicates.** Several role FMs are two forms of one quantity (FM-021 / FM-311, FM-065 / FM-093,
+  FM-079 / FM-256 give identical results), so the family counts the same test more than once.
+
+### 8.4 Payout figures (descriptive, not a claim)
+
+Of 356 payout-simulated candidates, 79 have at least one path with a paid cycle ≥ $20 (track A 38,
+track B 41). Largest single payout $747.27; largest total paid by one path $1,225.22 (the drift candidate
+above: 23 paths, 19 pass phase 1, 10 reach a payout, first payout after 44 days). These come from the
+same time-clustered trades, so they show the payout machinery works on real trade lists, not that any
+strategy pays.
+
+### 8.5 What would make a grid answer meaningful (owner decision, not done)
+
+1. Test each candidate against the **same-direction every-bar baseline of the same windows** (excess
+   net R), not against 0, so cost and trend drift cancel.
+2. Test on the **one-trade-at-a-time** sequence (no overlap), as the payout already does.
+3. Require the effect in **at least k of the windows it trades in** (the F-138 per-window check made a
+   rule before the run).
+4. Drop duplicate FM forms from the role list (one per quantity) or count them once.
+5. Or switch to the staged search of §7 with the window split (§7.2 A), which also fixes 1–3 per stage.

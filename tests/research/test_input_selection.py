@@ -104,6 +104,7 @@ class TestEveryBar:
             entry_set(p.iloc[:1], "every_bar")
 
 
+@pytest.mark.slow                      # 14.4 s measured 2026-11-24 (record_test_timings)
 class TestCombine:
     @staticmethod
     def _pooled(signal, seed=11, per_window=400, windows=4):

@@ -7,14 +7,14 @@
    "id": "tests/core/test_firm_payout_path.py::TestPayoutPath",
    "file": "tests/core/test_firm_payout_path.py",
    "class": "TestPayoutPath",
-   "seconds": 0.319,
+   "seconds": 0.132,
    "tests": 9,
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-24T18:19:10+00:00",
+   "measured_utc": "2026-11-24T18:54:14+00:00",
    "python": "3.12.14",
-   "git_commit": "be2c239b94244328a1197811c0372e11d34a1527"
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
   },
   {
    "id": "tests/core/test_firm_rules.py",
@@ -59,14 +59,66 @@
    "id": "tests/research/test_fm_roles.py::TestFmRoles",
    "file": "tests/research/test_fm_roles.py",
    "class": "TestFmRoles",
-   "seconds": 4.393,
+   "seconds": 7.529,
+   "tests": 4,
+   "failed": 0,
+   "skipped": 1,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:54:14+00:00",
+   "python": "3.12.14",
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
+  },
+  {
+   "id": "tests/research/test_input_selection.py::TestCandidates",
+   "file": "tests/research/test_input_selection.py",
+   "class": "TestCandidates",
+   "seconds": 0.04,
+   "tests": 7,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:54:14+00:00",
+   "python": "3.12.14",
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
+  },
+  {
+   "id": "tests/research/test_input_selection.py::TestCombine",
+   "file": "tests/research/test_input_selection.py",
+   "class": "TestCombine",
+   "seconds": 14.401,
+   "tests": 5,
+   "failed": 0,
+   "skipped": 0,
+   "slow": true,
+   "measured_utc": "2026-11-24T18:54:14+00:00",
+   "python": "3.12.14",
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
+  },
+  {
+   "id": "tests/research/test_input_selection.py::TestEveryBar",
+   "file": "tests/research/test_input_selection.py",
+   "class": "TestEveryBar",
+   "seconds": 0.071,
+   "tests": 2,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:54:14+00:00",
+   "python": "3.12.14",
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
+  },
+  {
+   "id": "tests/research/test_input_selection.py::TestSelect",
+   "file": "tests/research/test_input_selection.py",
+   "class": "TestSelect",
+   "seconds": 0.124,
    "tests": 4,
    "failed": 0,
    "skipped": 0,
    "slow": false,
-   "measured_utc": "2026-11-24T18:19:10+00:00",
+   "measured_utc": "2026-11-24T18:54:14+00:00",
    "python": "3.12.14",
-   "git_commit": "be2c239b94244328a1197811c0372e11d34a1527"
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
   },
   {
    "id": "tests/research/test_stack_engine.py::TestBarsFileLineage",
@@ -119,6 +171,19 @@
    "measured_utc": "2026-11-22T20:03:10+00:00",
    "python": "3.12.14",
    "git_commit": "9356b298668b6ceec94f6d6a2ff8409a655b792c"
+  },
+  {
+   "id": "tests/research/test_stack_search.py::TestStackSearch",
+   "file": "tests/research/test_stack_search.py",
+   "class": "TestStackSearch",
+   "seconds": 1.691,
+   "tests": 4,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-24T18:54:14+00:00",
+   "python": "3.12.14",
+   "git_commit": "155a93729aa92e7b8fd5298fe2309d68485a3fc0"
   },
   {
    "id": "tests/research/test_stack_walk.py",
