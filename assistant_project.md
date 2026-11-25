@@ -607,3 +607,13 @@ Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Be
 Open Questions: owner choice of next step (null-calibrated threshold, staged with window split, or stop the FM-combination route); only two null seeds.
 Next Step: owner decides.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-25
+Topic: Staged stack search with window split + null-calibrated pass bars (owner chose both) -> F-141, stage 1 passes nothing
+Decision/Output: new src/research/study/stack_staged.py + scripts/research/stack_staged.py (SPEC W4, registry W4), reusing stack_search universe/options/cluster test/one-at-a-time/payout. Rules fixed before the run (design §10.1): context on windows 1-3, setup 4-5, trigger 6-7; pass bar per stage+track = 10% quantile of the null's smallest positive-mean p over the stage family under 200 outcome rotations (seed 20261125); keep <=25 per pair/track/direction; final = stage 3 + one-at-a-time excess > 0. Tests 4 synthetic (planted edge passes every stage, no edge no final pass, roll stays in window, one window per stage; 6.7 s). Run 20261125T043121Z-e72437: stage 1 track B 1,058 tests, threshold 4.2e-11, real best p 0.0024; track A 748 tests, threshold 5.9e-5, real best 0.0060; nothing passes, stages 2-3 empty. Post-run flaw: no day floor, few-day contexts (4-7 days) set the null's tiny p; descriptive day-floor check (>=10/20/30 days) leaves real best p at/above the null median every time. Rotation step is 96 bars/"day" vs ~75 actual (wording fixed in docstring). F-141 registered; design §10.2.
+Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Belief: no HTF context state of the approved role list beats its own rotation null on unseen windows; with F-139/F-140 the FM-combination route over this role list is exhausted. Knowledge ROI: high (closes the route with a valid test). Action: stop FM-combination search; next search needs a different hypothesis or input.
+Open Questions: what replaces the FM-combination route (owner); holdout still unspent; F-138 leads untested on holdout.
+Next Step: owner decides the next hypothesis.
+---

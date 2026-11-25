@@ -186,6 +186,19 @@
    "git_commit": "28623e5a9d039a1b9e7e9a40ab0372cb0a1229a7"
   },
   {
+   "id": "tests/research/test_stack_staged.py::TestStackStaged",
+   "file": "tests/research/test_stack_staged.py",
+   "class": "TestStackStaged",
+   "seconds": 6.737,
+   "tests": 4,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-25T04:37:17+00:00",
+   "python": "3.12.14",
+   "git_commit": "d157c111c1e95993afbe4242224c8bf69b184471"
+  },
+  {
    "id": "tests/research/test_stack_walk.py",
    "file": "tests/research/test_stack_walk.py",
    "class": "",

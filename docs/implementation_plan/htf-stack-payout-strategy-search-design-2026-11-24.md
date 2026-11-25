@@ -331,3 +331,50 @@ day-clustered p-values are too small; the window rule and the one-trade-at-a-tim
 A valid threshold for this search has to come from the rotation null itself (the null's best p, or the
 null's confirmed count as the false-positive rate), or from week-level clusters, or from testing on
 windows the selection never saw (§7.2 A). Not done: owner decision.
+
+## 10. Staged search, window split, null-calibrated pass bars (owner 2026-11-25)
+
+Owner chose both: "Staged search with a window split" and "Null-calibrated grid". Rules below are fixed
+BEFORE the run (`src/research/study/stack_staged.py` constants and docstring).
+
+### 10.1 Rules
+
+1. **Window split** (§7.2 A), train windows in date order: stage 1 *context* on windows 1–3
+   (2024-11-21..2025-08-20), stage 2 *setup* on windows 4–5 (2025-08-21..2026-02-20), stage 3 *trigger*
+   on windows 6–7 (2026-02-21..2026-08-19). Each stage tests only rows the earlier selection never saw.
+2. **Candidates per stage:** stage 1 = context option × direction, per pair and track (no setup, no
+   trigger FM); stage 2 = stage-1 survivor × setup; stage 3 = stage-2 survivor × trigger FM (track B), or
+   the stage-2 survivor itself on stage-3 windows (track A, trigger = CRT entry). A survivor keeps its
+   direction.
+3. **Test** as §9.1: excess net R over the same window/timeframe/direction baseline, day-clustered,
+   n ≥ 30 and ≥ 2 days, positive mean only.
+4. **Pass bar from the null** (replaces BH): for each stage and track, 200 rotations of the stage's
+   outcomes (each window's trigger-bar outcomes and validity rotated by a random 5–25 whole days, shared
+   by every pair and direction on that timeframe; CRT outcomes rotated within window and direction;
+   states stay in place). The stage's threshold is the 10 % quantile of the null's **smallest
+   positive-mean p over the whole stage family** (family-wise error 0.10 per stage and track). A candidate
+   passes the stage when its p is at or under that threshold; at most 25 per (pair, track, direction),
+   best p first. Seed 20261125.
+5. **Final pass** = passes stage 3 and, one trade at a time on windows 6–7, keeps an excess mean > 0.
+   Payout (`payout_goal`, P/L = net R × $90) is measured for final passes on windows 6–7 only
+   (descriptive).
+6. State cuts (terciles) stay those of the pooled train FEATURE values (no outcomes), as §8/§9.
+   Holdout not read.
+
+A stage that passes nothing ends that track: the answer is "no layer beats its own null".
+
+### 10.2 Result (run 2026-11-25, `results/studies/stack_staged/20261125T043121Z-e72437`) — finding F-141
+
+Status: **VERIFIED as run; result null.** Stage 1 passes nothing on either track, so stages 2–3 test nothing.
+
+| Stage 1 | Tests | Null threshold (10%) | Null median best p | Real best p |
+|---|---|---|---|---|
+| Track A (CRT) | 748 | 5.9e-5 | 1.8e-3 | 6.0e-3 |
+| Track B (every bar) | 1,058 | 4.2e-11 | 1.4e-4 | 2.4e-3 (H4→M15 long, FM-098@H4 = 0.0) |
+
+Flaw found after the run: the rules had no minimum day count, so contexts seen on 4–7 days drive the
+null's smallest p (unreliable cluster SE). Descriptive check, 60 rotations: with a floor of 10 / 20 / 30
+days the track-B threshold is 2.1e-4 / 5.8e-4 / 9.7e-4 and the real best p 2.4e-3 / 2.4e-3 / 6.3e-3,
+at or above the null median at every floor. The null result does not depend on the flaw. Rotation step
+note: 96 bars per "day" vs ~75 M15 bars per calendar day in this corpus, so shifts are random bar
+counts, not whole days (valid rotation; wording only).
