@@ -617,3 +617,22 @@ Belief Update / ROI / Goal: Goal: a strategy that reaches FundedNext payouts. Be
 Open Questions: what replaces the FM-combination route (owner); holdout still unspent; F-138 leads untested on holdout.
 Next Step: owner decides the next hypothesis.
 ---
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-29 IST
+Topic: Trace one long trade step by step in the latest engine run with trades
+Decision/Output: Latest engine backtest (run_20261120_122143, active version) had 0 trades. Used the latest study engine run instead: run_20261126_124606 (timeframe_stack 20261126T124428Z-40d2aa, M15, window 2026-05-20..08-19, 4 trades). Traced CRT-0002 LONG: sweep 06-08 22:15 @4322.81 -> displacement 06-09 01:15 (body 0.735, close 4335.50) -> expansion 02:30 -> retest 07:45 (depth 3.31 <= 3.39) -> approved 08:00 score 0.3955 vs 0.30, LONDON -> entry 4331.69 (fill 4331.865), SL 4321.01 (sweep wick - 0.2 ATR), TP1 4347.71 (1.5R), TP2 4353.04 (2R) -> worst -0.71R at 09:15 -> TP1 and TP2 both touched in the 13:45 bar (high 4363.75) -> +2.0R gross, +1.94R net. Read-only.
+Belief Update / ROI / Goal: Goal: show how the engine executes a trade. Belief: unchanged; one winner is an example, not evidence. Observed: the run's input CSV is stamped 3h ahead of engine UTC (broker clock), matching the known clean_labels clock issue; trade row shows reconciliation_status MISMATCH (-4,422.83 INR), not investigated. Knowledge ROI: low. Action: none.
+Open Questions: Why reconciliation MISMATCH on CRT-0002 (tax 3,611 INR?) - not investigated.
+Next Step: owner choice: Holdout-test EXECUTION or Check price zones.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-29 IST
+Topic: Owner "Fix" of two items from the CRT-0002 trace (window CSV clock; reconciliation MISMATCH)
+Decision/Output: (1) Window CSV 3h ahead = INTENTIONAL SEMANTIC SEPARATION, no change: corpus_window.derive_window writes the parent's SOURCE timestamps (clock contract §13) and the .parent.json sidecar carries the clock; the engine converts on load. My earlier direct pandas read bypassed corpus_store.load. (2) CONFIRMED DEFECT (execution_state_equation.md §13 CR-05 contract "TP2 same-session books exactly its admission estimate"): reconciliation re-taxed booked side at ledger rate 0.312 while firm_balance admission is priced at account rate 0.0 (C8a.5) -> every same-session TP2 MISMATCH by its tax. CH-reconciliation-admission-tax-20261129: evaluate_net_target detail gains tax_rate; TradeRecord.admission_tax_rate; check taxes booked pre-tax at that rate. Equal rates = old result. tests/test_cost_reconciliation.py 20 passed (9.3s, +1 new). Required checks 102 pass / 3 fail, none from this change (scale_free.py census WIP x2; F-142..144 untracked evidence). Real re-run of timeframe_stack 20261126T124428Z-40d2aa M15: same 4 trades, all economic fields identical; CRT-0002 -4422.83 and CRT-0003 -4021.95 MISMATCH -> MATCH 0.00. execution_state_equation.md CR-05 + fields row + real-trade note corrected; cite_pins --repoint moved 47 cites (8 mine in backtest_v2, 39 pre-existing crt_engine_v2 drift); both Equation Monitor pages rebuilt locally (drift 0), not republished. Completion manifest BLOCKED (shared uncommitted tree). Not committed.
+Belief Update / ROI / Goal: Goal: trustworthy ledger checks. Belief: the MISMATCH labels on firm_balance runs were a checker defect, not a cost error; booked money and admission agree. Knowledge ROI: medium (removes a false alarm on every winning trade). Action: none further; stored runs keep old labels.
+Open Questions: Republish the Equation Monitor pages (4igPTXjUp38LNXNH5VXWZJ, QM6zqUQPTy2WckTYh6NKij)?
+Next Step: owner choice: Holdout-test EXECUTION or Check price zones.
+---

@@ -36,12 +36,12 @@ def _no_swap_model():
     return ComponentCostModel.from_spec_block(block, instrument="XAUUSD")
 
 
-def _journal(measured: bool = True, model=None):
+def _journal(measured: bool = True, model=None, policy=None):
     from runtime.backtest_v2 import CapitalCurve, SlippageModel, TradeJournal
     cap = CapitalCurve(100_000.0, 0.03, True, instrument="XAUUSD",
                        instrument_specs=SPECS, usd_inr_rate=RATE)
     return TradeJournal("XAUUSD", 0.01, SlippageModel(0.0, 42), cap, sl_atr_buffer=0.2,
-                        net_target_policy=POLICY, instrument_specs=SPECS, usd_inr_rate=RATE,
+                        net_target_policy=policy or POLICY, instrument_specs=SPECS, usd_inr_rate=RATE,
                         tp1_fraction=0.0,
                         cost_model=(model or MODEL) if measured else None,
                         tax_rate=TAX if measured else None,
@@ -147,6 +147,21 @@ def test_a_mismatch_is_flagged():
     rec = _close(j, t, 2020.0, "TP2")
     assert rec.reconciliation_status == "MISMATCH"
     assert rec.reconciliation_diff_inr == pytest.approx(-50.0)
+
+
+def test_admission_priced_before_tax_reconciles_at_its_own_rate():
+    # C8a.5 (firm_balance versions): the account admission is judged before tax while the
+    # ledger still books tax at capital_management's rate. The check compares costs at the
+    # admission's rate, so a same-session TP2 trade still MATCHes (it used to MISMATCH by its tax).
+    import dataclasses
+    j = _journal(policy=dataclasses.replace(POLICY, tax_rate_on_profit=0.0))
+    t = _trade()
+    _open(j, t)
+    assert j.open_trade.admission_tax_rate == 0.0
+    rec = _close(j, t, 2020.0, "TP2")
+    assert rec.tax_inr == pytest.approx(rec.pnl_inr_pre_tax * TAX) and TAX > 0
+    assert rec.reconciliation_status == "MATCH"
+    assert abs(rec.reconciliation_diff_inr) <= 0.01
 
 
 def test_rr_labels_pre_tax_and_after_tax():

@@ -816,7 +816,8 @@ class TradeRecord:
     # commission_pips: both legs (measured basis only; 0 on the simulated basis).
     # pnl_inr_*: booked INR result before tax, the tax deducted, and what reached capital.
     # admission_net_inr: the min-net-target estimate at open (None when the rule is off) —
-    # equal to pnl_inr_net for a same-session TP2 exit on the measured basis.
+    # equal to the booked pre-tax result taxed at admission_tax_rate for a same-session TP2
+    # exit on the measured basis (pnl_inr_net itself when the two tax rates are equal).
     # nights_held / carry_status: rollovers between open and close; NONE | CHARGED | UNMEASURED.
     cost_basis:          str       = COST_BASIS_SIMULATED
     exit_order:          str       = ""
@@ -825,6 +826,9 @@ class TradeRecord:
     tax_inr:             float     = 0.0
     pnl_inr_net:         float     = 0.0
     admission_net_inr:   Optional[float] = None
+    # The tax rate the admission estimate was priced with (the account's, which can differ from
+    # the ledger's capital_management rate; C8a.5). Reconciliation re-applies this rate.
+    admission_tax_rate:  Optional[float] = None
     nights_held:         int       = 0
     carry_status:        str       = "NONE"
     # When the TP1 partial filled (None = no partial yet); its leg carries swap only to here.
@@ -1710,6 +1714,7 @@ class TradeJournal:
         self.open_trade.cost_basis = (COST_BASIS_MEASURED if self.cost_model is not None
                                       else COST_BASIS_SIMULATED)
         self.open_trade.admission_net_inr = _nt_detail.get("net_inr")
+        self.open_trade.admission_tax_rate = _nt_detail.get("tax_rate")
         if _reviewed_trade:
             from config_layer.reviewed_lifecycle import WALK_ID, FILL_ID
             self.open_trade.execution = trade.execution
@@ -1893,15 +1898,14 @@ class TradeJournal:
             rec.pnl_rr_after_tax = (rec.pnl_rr_net * (1.0 - self._tax_rate)
                                     if rec.pnl_inr_pre_tax > 0 else rec.pnl_rr_net)
         # Automatic reconciliation: only where the admission estimate's own assumptions hold.
-        # It checks COSTS, so the booked side uses the admission's own per-trade tax form
-        # (identical to pnl_inr_net under per_winning_trade).
+        # It checks COSTS, so the booked side is put in the admission's own per-trade tax form,
+        # at the rate the admission priced with (the account rate; C8a.5 can set it apart from
+        # the ledger rate). With equal rates this is pnl_inr_net under per_winning_trade.
         if (self.cost_model is not None and rec.admission_net_inr is not None
+                and rec.admission_tax_rate is not None
                 and rec.exit_reason == "TP2" and rec.nights_held == 0):
-            if self._tax_basis == TAX_BASIS_NET_PROFIT_INDIA_FY:
-                booked_admission_form = (rec.pnl_inr_pre_tax * (1.0 - self._tax_rate)
-                                         if rec.pnl_inr_pre_tax > 0 else rec.pnl_inr_pre_tax)
-            else:
-                booked_admission_form = rec.pnl_inr_net
+            booked_admission_form = (rec.pnl_inr_pre_tax * (1.0 - rec.admission_tax_rate)
+                                     if rec.pnl_inr_pre_tax > 0 else rec.pnl_inr_pre_tax)
             rec.reconciliation_diff_inr = booked_admission_form - rec.admission_net_inr
             rec.reconciliation_status = (
                 "MATCH" if abs(rec.reconciliation_diff_inr) <= RECONCILIATION_TOLERANCE_INR

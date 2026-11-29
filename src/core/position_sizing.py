@@ -642,6 +642,8 @@ def evaluate_net_target(
     need = policy.min_net_target_inr(capital_inr)
     detail = {"net_inr": net, "min_net_target_inr": need, "round_trip_cost_per_unit": cost,
               "completed_target": target,
+              # The tax rate net_inr was priced with (the reconciliation re-applies this rate).
+              "tax_rate": float(policy.tax_rate_on_profit),
               # Holding time is unknown at admission: priced as a same-session trade (no swap).
               # The backtest ledger records nights_held / carry_status at close.
               "carry_assumed_nights": 0}
