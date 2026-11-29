@@ -1,0 +1,8 @@
+CRT                    n  838 per day 2.23 gross +0.052 cost 0.071 net -0.019 win 0.368 hold_h 6.3 mean_loss_usd -89.1
+RANDOM                 n  995 per day 2.56 gross -0.114 cost 0.076 net -0.190 win 0.298 hold_h 4.7 mean_loss_usd -90.6
+#223 overlap-skipped CRT trades 603 mean net +0.052  kept 838 mean net -0.019
+{'set': 'CRT', 'n': 838, 'close20': np.float64(0.787), 'eod20': np.float64(0.741), 'P1': 0.419, 'P1_timeout': 0.547, 'breach_any': 0.061, 'paid': 0.095}
+{'set': 'NE-SHIFT (CRT, zero edge)', 'n': 838, 'close20': np.float64(0.776), 'eod20': np.float64(0.709), 'P1': 0.353, 'P1_timeout': 0.61, 'breach_any': 0.052, 'paid': 0.063}
+{'set': 'RANDOM', 'n': 995, 'close20': np.float64(0.688), 'eod20': np.float64(0.586), 'P1': 0.175, 'P1_timeout': 0.803, 'breach_any': 0.026, 'paid': 0.005}
+{'set': 'RANDOM with CRT mean cost', 'n': 995, 'close20': np.float64(0.7), 'eod20': np.float64(0.591), 'P1': 0.169, 'P1_timeout': 0.809, 'breach_any': 0.027, 'paid': 0.005}
+{'set': 'RANDOM zero edge, CRT cost', 'n': 995, 'close20': np.float64(0.771), 'eod20': np.float64(0.706), 'P1': 0.312, 'P1_timeout': 0.659, 'breach_any': 0.038, 'paid': 0.045}

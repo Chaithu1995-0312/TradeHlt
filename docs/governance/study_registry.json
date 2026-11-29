@@ -18,7 +18,7 @@
   "scripts/analysis"
  ],
  "counts": {
-  "W1": 57,
+  "W1": 58,
   "W10": 53,
   "W2": 27,
   "W3": 17,
@@ -1924,7 +1924,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 165,
+   "lines": 164,
    "data_loading": [
     "study_envelope",
     "read_csv"
@@ -4731,7 +4731,7 @@
   },
   {
    "path": "scripts/research/stack_search.py",
-   "scr_id": null,
+   "scr_id": "SCR-544",
    "workflow": "W1",
    "family": "bar_pipeline",
    "stages": [
@@ -4756,7 +4756,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 170,
+   "lines": 172,
    "data_loading": [
     "study_envelope",
     "read_parquet"
@@ -4774,7 +4774,7 @@
   },
   {
    "path": "scripts/research/stack_staged.py",
-   "scr_id": null,
+   "scr_id": "SCR-545",
    "workflow": "W1",
    "family": "bar_pipeline",
    "stages": [
@@ -4814,6 +4814,49 @@
    "workflow_override": "W4",
    "notes": "Staged stack search (SPEC W4): window split per layer, null-calibrated pass bars, payout goal on account D; train windows only.",
    "effective_workflow": "W4"
+  },
+  {
+   "path": "scripts/research/stack_staged_tree.py",
+   "scr_id": "SCR-546",
+   "workflow": "W1",
+   "family": "bar_pipeline",
+   "stages": [
+    "BACKTEST",
+    "COST",
+    "FEATURES",
+    "LOAD",
+    "STATE",
+    "STATS",
+    "TRAIN",
+    "WALK"
+   ],
+   "research_packages": [
+    "bar_pipeline",
+    "evidence",
+    "indicators",
+    "measurement",
+    "provenance",
+    "resample",
+    "state_entry",
+    "study"
+   ],
+   "sibling_scripts": [],
+   "envelope": "ENVELOPE",
+   "lines": 89,
+   "data_loading": [
+    "study_envelope",
+    "read_parquet"
+   ],
+   "engine": [],
+   "uses_ast": false,
+   "reads_results": true,
+   "reads_logs": false,
+   "reads_source": true,
+   "has_main": true,
+   "status": "ACTIVE",
+   "workflow_override": null,
+   "notes": "",
+   "effective_workflow": "W1"
   },
   {
    "path": "scripts/research/state_entry_walk.py",

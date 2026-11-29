@@ -66,6 +66,11 @@ def test_fusion_veto_releases_only_rejected_intents(full_run, monkeypatch, scena
         return original_emit(self, **kwargs)
 
     monkeypatch.setattr(EngineRunner, "run", gate)
+    # This test is about the fusion veto only. The fixture's first trade gaps through its stop; since the
+    # ledger fills such a stop at the bar's open (audit 2026-11-25 m2) it loses -2.76R, and the account's
+    # firm day gate would then (correctly) refuse the second trade. Keep that gate out of this test.
+    import core.firm_rules as _firm_rules
+    monkeypatch.setattr(_firm_rules, "daily_gate", lambda firm, **kw: (None, {}))
     monkeypatch.setattr(CRTBarDriver, "build", classmethod(build))
     monkeypatch.setattr(TradeJournal, "__init__", journal_init)
     monkeypatch.setattr(LayerTraceEmitter, "emit", emit)

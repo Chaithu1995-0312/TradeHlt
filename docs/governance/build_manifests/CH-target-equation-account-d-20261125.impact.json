@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-target-equation-account-d-20261125",
+  "objective": "Describe account D (the active account since 2026-11-16) in Cards 0, 8 and 10 of the target state equation document, keeping the account C record.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "docs/architecture/target_state_equation.md",
+    "tools/equation_monitor/target_template.html",
+    "tools/equation_monitor/last_target_build.json",
+    "HtmlArtifacts/",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore the document and the page template from commit 155a9372 and rebuild the page.",
+  "behavior_change": false,
+  "compatibility": "No src, config, formula, row key, row status or current-state hash changes."
+}

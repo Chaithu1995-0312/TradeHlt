@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-stack-staged-tree-track-a-20261126",
+  "objective": "Owner-approved (2026-11-26) track A staged search: context -> setup -> CRT entry kind on all seven train windows, pass bar from a whole-tree rotation null (charged threshold), W1 gap recorded; new research rule module, runner script, synthetic tests, script registry entry, design section 11. Train only; holdout not read.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/study/stack_staged_tree.py",
+    "scripts/research/stack_staged_tree.py",
+    "tests/research/test_stack_staged_tree.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "docs/governance/study_registry.json",
+    "docs/implementation_plan/htf-stack-payout-strategy-search-design-2026-11-24.md",
+    "docs/governance/build_manifests/CH-stack-staged-tree-track-a-20261126.impact.json",
+    "HtmlArtifacts/",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Archive the three new files (module, script, test) and remove the new registry rows and design section 11; no existing study module, config, ACTIVE_VERSION, formula registry, sealed contract or holdout record is changed.",
+  "behavior_change": false,
+  "compatibility": "Additive. stack_search and stack_staged are imported, not edited; their outputs and F-139..F-141 runs are unchanged. The new study writes only to results/studies/stack_staged_tree/ (git-ignored)."
+}

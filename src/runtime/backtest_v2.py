@@ -1940,16 +1940,10 @@ class TradeJournal:
         return len(self._rollover_weekdays(opened_at, closed_at))
 
     def _rollover_weekdays(self, opened_at: datetime, closed_at: datetime) -> list:
-        """Weekday (0 = Monday) of the wall day that each crossed rollover closes."""
-        d0 = self.calendar.wall(opened_at).date()
-        d1 = self.calendar.wall(closed_at).date()
-        closed = set(getattr(self.calendar.closures, "closed_weekdays", ()) or ())
-        days, d = [], d0
-        while d < d1:
-            if d.weekday() not in closed:   # day d closes (rolls over) at the start of d+1
-                days.append(d.weekday())
-            d += timedelta(days=1)
-        return days
+        """Weekday (0 = Monday) of the wall day that each crossed rollover closes
+        (``features.market_calendar.rollover_weekdays``, shared with research walks)."""
+        from features.market_calendar import rollover_weekdays
+        return rollover_weekdays(self.calendar, opened_at, closed_at)
 
     def _swap_nights(self, opened_at: datetime, closed_at: datetime) -> float:
         """Nights of swap charged: each rollover is one night, except the broker's triple-swap day.
@@ -2291,6 +2285,11 @@ def _resolve_exit(
                 + (1.0 - partial_tp_fraction) * t.sl_price
             )
             return exit_raw, "TP1_BE_STOP"
+        # A resting stop cannot fill better than the market: when the bar OPENS beyond the stop (an
+        # opening gap), the stop fills at that open (audit 2026-11-25 m2).
+        _long = getattr(t.direction, "value", t.direction) == "LONG"
+        if (_long and candle.open < t.sl_price) or ((not _long) and candle.open > t.sl_price):
+            return candle.open, "STOPPED"
         return t.sl_price, "STOPPED"
     if "TP2" in action:
         if trade_status == "TP1" and partial_tp_enabled:
@@ -2350,6 +2349,7 @@ class MetricsEngine:
         trade_ttl_candles: Optional[int] = None,
         entry_semantics: str = "approval_bar_legacy",
         retest_stop_guard: bool = False,
+        span_minutes: Optional[float] = None,
     ) -> BacktestMetrics:
         trades = journal.closed
         m = BacktestMetrics(instrument=self.instrument)
@@ -2375,7 +2375,7 @@ class MetricsEngine:
         m.funnel_counts = dict(state_counts)   # CRT-state funnel for sweep attribution
 
         if not trades:
-            self._roi_block(m, trades, capital, total_candles)   # ROI on zero-trade run
+            self._roi_block(m, trades, capital, total_candles, span_minutes)   # ROI on zero-trade run
             return m
 
         m.wins           = sum(1 for t in trades if t.pnl_rr_net > 0)
@@ -2397,17 +2397,23 @@ class MetricsEngine:
                 m.monthly_pnl[t.opened_at.strftime("%Y-%m")] += t.pnl_rr_net
 
         m.distribution = self.dist.analyse(trades)  # [G5]
-        self._roi_block(m, trades, capital, total_candles)   # ROI / returns telemetry
+        self._roi_block(m, trades, capital, total_candles, span_minutes)   # ROI / returns telemetry
         self._metrics_v2_block(m, trades)                    # [Metrics V2 — Layer B]
         return m
 
     def _roi_block(self, m: BacktestMetrics, trades: list,
-                   cap: "CapitalCurve", total_candles: int) -> None:
+                   cap: "CapitalCurve", total_candles: int,
+                   span_minutes: Optional[float] = None) -> None:
         """Post-hoc ROI / returns telemetry. Additive, measure-only — never gated.
 
         Reads only t.pnl_rr_net per trade. PF uses gross win / |gross loss| in R;
-        when there are no losses the inf-sentinel is used. annualized_return_pct is
-        span-aware (M15 candles → years), so IS/OOS rates are comparable.
+        when there are no losses the inf-sentinel is stored and
+        ``distribution["profit_factor_defined"]`` is False (the report prints "undefined").
+        Rates (annualized return, trades per month / week) use ``span_minutes``, the
+        CALENDAR time the run walked (first bar open to last bar close, weekends included),
+        when the run passes it (audit 2026-11-25 M3: counting trading bars x bar minutes
+        put a 92.8-day window at 61.6 days and inflated per-month rates ~1.5x). A caller
+        without timestamps (unit tests) gets the bar-count span.
         """
         m.gross_win_rr  = sum(t.pnl_rr_net for t in trades if t.pnl_rr_net > 0)
         m.gross_loss_rr = sum(t.pnl_rr_net for t in trades if t.pnl_rr_net <= 0)  # ≤0
@@ -2415,13 +2421,19 @@ class MetricsEngine:
             m.profit_factor = round(m.gross_win_rr / abs(m.gross_loss_rr), 4)
         else:
             m.profit_factor = _ROI_DEFAULTS["profit_factor_inf_sentinel"]
+        if m.distribution is None:
+            m.distribution = {}
+        m.distribution["profit_factor_defined"] = bool(m.gross_loss_rr < 0)
 
         m.total_return_pct = cap.total_return_pct
         max_dd = cap.max_drawdown_pct
         m.return_to_max_dd = round(m.total_return_pct / max_dd, 6) if max_dd > 0 else 0.0
 
-        # span-aware CAGR: years = total_candles × 15 min / minutes-in-a-year
-        years = (total_candles * self.bar_minutes) / (365 * 24 * 60) if total_candles > 0 else 0.0  # structural: 365 d × 24 h × 60 min calendar identity
+        # span-aware CAGR: years = walked calendar minutes / minutes-in-a-year
+        span = (float(span_minutes) if span_minutes is not None and span_minutes > 0
+                else float(total_candles * self.bar_minutes) if total_candles > 0 else 0.0)
+        m.distribution["rate_span_basis"] = "calendar" if span_minutes is not None and span_minutes > 0 else "bar_count"
+        years = span / (365 * 24 * 60)  # structural: 365 d × 24 h × 60 min calendar identity
         if years > 0 and (1.0 + m.total_return_pct) > 0:
             m.annualized_return_pct = (1.0 + m.total_return_pct) ** (1.0 / years) - 1.0
         else:
@@ -2429,7 +2441,7 @@ class MetricsEngine:
 
         # span-derived trade frequency (Goal Layer): trades / calendar-month & week
         months = years * 12.0  # structural: months per year
-        weeks  = (total_candles * self.bar_minutes) / (7 * 24 * 60) if total_candles > 0 else 0.0  # structural: 7 d × 24 h × 60 min calendar identity
+        weeks  = span / (7 * 24 * 60)  # structural: 7 d × 24 h × 60 min calendar identity
         m.trades_per_month = round(m.approved_trades / months, 6) if months > 0 else 0.0
         m.trades_per_week  = round(m.approved_trades / weeks, 6) if weeks > 0 else 0.0
 
@@ -2822,6 +2834,10 @@ class ReportWriter:
             f"  Total PnL raw/net:           {m.total_pnl_rr_raw:>+6.2f}R / {m.total_pnl_rr_net:>+6.2f}R",
             f"  Cost drag:                   {m.total_pnl_rr_raw - m.total_pnl_rr_net:>+10.2f}R",
             f"  TP1 / TP2 hit rate:          {m.tp1_hits/max(m.approved_trades,1):.1%} / {m.tp2_hits/max(m.approved_trades,1):.1%}",
+            # m1 (audit 2026-11-25): with no trades or no losing trade the stored value is the sentinel;
+            # it is printed as undefined, never as a profit factor.
+            f"  Profit factor (net R):       "
+            + (f"{m.profit_factor:>10.2f}" if m.gross_loss_rr < 0 else "  undefined (no losing trade)"),
             "",
             "── RISK ──────────────────────────────────────────────────────",
             f"  Max drawdown (R):            {m.max_drawdown_rr:>10.2f}R",
@@ -2911,6 +2927,12 @@ class ReportWriter:
                     f"{(_rp.get('full_period') or {}).get('DAILY_BREACH', 0) + (_rp.get('full_period') or {}).get('OVERALL_BREACH', 0)} breach, "
                     f"{(_rp.get('full_period') or {}).get('TIMEOUT', 0)} time out",
                 ]
+                _sd = _fg.get("static_drawdown_usd") or {}
+                if _sd:
+                    lines.append(
+                        f"  Loss from start USD    : closed {_show(_sd.get('closed'), '.2f')}, with open loss "
+                        f"{_show(_sd.get('with_open_loss'), '.2f')} (firm max loss {_sd.get('max_loss_usd')})")
+                lines.append("  Ledger above is NOT stopped at the max-loss floor; pass / breach = trial replay")
         _sw = (m.distribution or {}).get("swallowed_errors")
         if _sw:
             lines += ["", "── TOLERATED FAILURES (counted) ──────────────────────────────"]
@@ -5445,6 +5467,9 @@ class BacktestRunner:
             trade_ttl_candles=self.cfg.trade_ttl_candles,           # [STORY-83.11]
             entry_semantics=self.cfg.entry_semantics,               # [entry-chain 2026-10-01]
             retest_stop_guard=self.cfg.retest_stop_guard,           # [entry-chain 2026-10-01]
+            # M3: calendar span walked = first bar open -> last bar close.
+            span_minutes=((_walk_last_ts - _walk_first_ts).total_seconds() / 60.0 + met_eng.bar_minutes
+                          if _walk_first_ts is not None and _walk_last_ts else None),
         )
 
         m.construction_route = self.cfg.construction_route
@@ -5480,9 +5505,20 @@ class BacktestRunner:
         if _firm_limits is not None:
             try:
                 from core.firm_rules import goal_row as _firm_goal_row
+                _spec = getattr(journal.cap, "_spec", None)
+                _rate = _firm_limits["usd_inr_rate"]
+
+                def _worst_open_usd(r):
+                    # Open loss at the trade's adverse extreme (C0.2 / C0.3 count floating loss): price
+                    # excursion vs the raw entry x contract size x lots, in the firm's USD. Costs are
+                    # counted at the close only. No instrument spec (legacy ounce basis): not known.
+                    if _spec is None:
+                        return None
+                    return float(r.path.mae_price) * float(_spec["contract_size"]) * float(r.position_size)
+
                 m.distribution["firm_goal"] = _firm_goal_row(
                     _firm_limits["firm"],
-                    [(r.opened_at, r.closed_at, float(r.pnl_inr_pre_tax) / _firm_limits["usd_inr_rate"])
+                    [(r.opened_at, r.closed_at, float(r.pnl_inr_pre_tax) / _rate, _worst_open_usd(r))
                      for r in journal.closed],
                     own_daily_cap_usd=_firm_limits["own_daily_cap_usd"],
                     stop_budget_usd=_firm_limits["stop_budget_usd"],

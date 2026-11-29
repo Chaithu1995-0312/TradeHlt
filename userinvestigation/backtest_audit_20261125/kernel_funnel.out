@@ -1,0 +1,38 @@
+
+== W1: setups 0  reached {}
+
+== D1: setups 21  reached {'SWEEP': 21, 'DISPLACEMENT': 1}
+      19   90.5%  reset: Session gap detected: #min > #min
+
+== H4: setups 75  reached {'SWEEP': 75, 'DISPLACEMENT': 27, 'EXPANSION': 15}
+      63   84.0%  reset: Session gap detected: #min > #min
+       5    6.7%  reset: #% retrace hit
+       1    1.3%  reset: # extension hit @ #
+
+== H1: setups 198  reached {'SWEEP': 198, 'DISPLACEMENT': 92, 'EXPANSION': 66, 'RETEST': 12, 'EXECUTION': 2, 'OPENED': 2}
+      80   40.4%  reset: Session gap detected: #min > #min
+      63   31.8%  reset: Sweep expired
+      21   10.6%  reset: #% retrace hit
+      11    5.6%  reset: stop_breached
+       6    3.0%  filter_rejected: off_session:OFF_SESSION
+       3    1.5%  reset: # extension hit @ #
+       2    1.0%  TRADE_OPENED
+       1    0.5%  filter_rejected: Not in discount zone
+       1    0.5%  confirmation_failed: Soft confirmation not met within # candles
+       1    0.5%  filter_rejected: off_session:ASIA
+       1    0.5%  sweep_expired: age=# exceeded max_sweep_age_candles=#
+       1    0.5%  filter_rejected: Against parent-timeframe bias
+
+== M15: setups 514  reached {'SWEEP': 514, 'DISPLACEMENT': 297, 'EXPANSION': 198, 'RETEST': 56, 'EXECUTION': 19, 'OPENED': 19}
+     189   36.8%  reset: Sweep expired
+      93   18.1%  reset: Session gap detected: #min > #min
+      86   16.7%  reset: #% retrace hit
+      60   11.7%  reset: stop_breached
+      20    3.9%  reset: # extension hit @ #
+      19    3.7%  TRADE_OPENED
+      18    3.5%  filter_rejected: off_session:OFF_SESSION
+       8    1.6%  filter_rejected: off_session:ASIA
+       4    0.8%  filter_rejected: Against parent-timeframe bias
+       3    0.6%  sweep_expired: age=# exceeded max_sweep_age_candles=#
+       3    0.6%  build: inverted_sl_long
+       2    0.4%  filter_rejected: Not in discount zone

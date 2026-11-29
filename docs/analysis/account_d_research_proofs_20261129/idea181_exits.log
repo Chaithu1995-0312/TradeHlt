@@ -1,0 +1,23 @@
+window 1 done, trades so far 192
+window 2 done, trades so far 446
+window 3 done, trades so far 664
+window 4 done, trades so far 872
+window 5 done, trades so far 1081
+window 6 done, trades so far 1242
+window 7 done, trades so far 1458
+
+R0 reproduces stored y_net: max |diff| 0.00e+00, share > 1e-6: 0.000
+FM-054 agree share: {False: 1004, True: 454}
+mean MFE_R (R0 walk) agree vs disagree: {False: 1.367, True: 1.289}
+{'subset': 'all', 'rule': 'R0', 'n': 838, 'meanR': np.float64(-0.0187), 'gain': np.float64(0.0), 'se': np.float64(0.0), 'z': nan, 'win': np.float64(0.3675), 'p1': 0.419, 'daily': 0.034, 'funded': 0.198, 'payout': 0.095}
+{'subset': 'all', 'rule': 'E1', 'n': 904, 'meanR': np.float64(-0.0625), 'gain': np.float64(-0.0514), 'se': np.float64(0.0282), 'z': np.float64(-1.8207), 'win': np.float64(0.5077), 'p1': 0.309, 'daily': 0.01, 'funded': 0.125, 'payout': 0.044}
+{'subset': 'all', 'rule': 'E2', 'n': 826, 'meanR': np.float64(-0.0517), 'gain': np.float64(-0.0254), 'se': np.float64(0.0171), 'z': np.float64(-1.4878), 'win': np.float64(0.368), 'p1': 0.372, 'daily': 0.003, 'funded': 0.165, 'payout': 0.074}
+{'subset': 'all', 'rule': 'E3', 'n': 904, 'meanR': np.float64(-0.0732), 'gain': np.float64(-0.0621), 'se': np.float64(0.0279), 'z': np.float64(-2.2295), 'win': np.float64(0.4834), 'p1': 0.29, 'daily': 0.04, 'funded': 0.116, 'payout': 0.042}
+{'subset': 'agree', 'rule': 'R0', 'n': 290, 'meanR': np.float64(-0.0015), 'gain': np.float64(0.0), 'se': np.float64(0.0), 'z': nan, 'win': np.float64(0.3793), 'p1': 0.444, 'daily': 0.0, 'funded': 0.223, 'payout': 0.118}
+{'subset': 'agree', 'rule': 'E1', 'n': 303, 'meanR': np.float64(-0.0621), 'gain': np.float64(-0.0412), 'se': np.float64(0.0481), 'z': np.float64(-0.8566), 'win': np.float64(0.5083), 'p1': 0.271, 'daily': 0.001, 'funded': 0.092, 'payout': 0.044}
+{'subset': 'agree', 'rule': 'E2', 'n': 289, 'meanR': np.float64(-0.0302), 'gain': np.float64(-0.0323), 'se': np.float64(0.0276), 'z': np.float64(-1.1707), 'win': np.float64(0.391), 'p1': 0.383, 'daily': 0.002, 'funded': 0.162, 'payout': 0.081}
+{'subset': 'agree', 'rule': 'E3', 'n': 303, 'meanR': np.float64(-0.081), 'gain': np.float64(-0.0601), 'se': np.float64(0.0469), 'z': np.float64(-1.2814), 'win': np.float64(0.4983), 'p1': 0.249, 'daily': 0.001, 'funded': 0.079, 'payout': 0.033}
+{'subset': 'disagree', 'rule': 'R0', 'n': 692, 'meanR': np.float64(-0.0317), 'gain': np.float64(0.0), 'se': np.float64(0.0), 'z': nan, 'win': np.float64(0.3584), 'p1': 0.408, 'daily': 0.032, 'funded': 0.181, 'payout': 0.088}
+{'subset': 'disagree', 'rule': 'E1', 'n': 728, 'meanR': np.float64(-0.0696), 'gain': np.float64(-0.0425), 'se': np.float64(0.0328), 'z': np.float64(-1.2942), 'win': np.float64(0.5014), 'p1': 0.3, 'daily': 0.005, 'funded': 0.102, 'payout': 0.046}
+{'subset': 'disagree', 'rule': 'E2', 'n': 680, 'meanR': np.float64(-0.0683), 'gain': np.float64(-0.0236), 'se': np.float64(0.0198), 'z': np.float64(-1.1941), 'win': np.float64(0.3529), 'p1': 0.331, 'daily': 0.003, 'funded': 0.158, 'payout': 0.073}
+{'subset': 'disagree', 'rule': 'E3', 'n': 728, 'meanR': np.float64(-0.0753), 'gain': np.float64(-0.0481), 'se': np.float64(0.0316), 'z': np.float64(-1.5238), 'win': np.float64(0.4753), 'p1': 0.304, 'daily': 0.035, 'funded': 0.128, 'payout': 0.045}

@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-engine-exit-pricing-20261125",
+  "change_classes": ["RESEARCH_EXECUTION_CHANGE"],
+  "declared_files": [
+    "src/research/state_entry/engine_exit.py",
+    "tests/research/test_engine_exit.py",
+    "docs/governance/build_manifests/CH-engine-exit-pricing-20261125.impact.json",
+    "docs/governance/build_manifests/CH-engine-exit-pricing-20261125.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/research/test_engine_exit.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "Research-only engine-exit adapter. Blocked from COMPLETE only by other uncommitted governed changes in the same working tree."
+}

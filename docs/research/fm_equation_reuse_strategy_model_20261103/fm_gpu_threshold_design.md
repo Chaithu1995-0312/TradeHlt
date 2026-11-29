@@ -1,3 +1,4 @@
+> **SUPERSEDED BY** [../../../multi_llm/design_cards/draft/DC-FM-GPU-02.md](../../../multi_llm/design_cards/draft/DC-FM-GPU-02.md) (GPU plan v2, 25–26 Nov 2026). This 3 Nov 2026 document is retained for history.
 # GPU final phase and threshold-FM reuse review
 
 In the v3 selected state-score equation profile, FM-196 overlap cardinality is fixed by the admitted calendar identity. Its presence among the broader 34 pending review candidates does not make it searchable in that profile. No threshold is search-enabled. See [equation workbook](fm_equation_finalization_workbook.md).

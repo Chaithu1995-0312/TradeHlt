@@ -1,0 +1,275 @@
+[
+  {
+    "ts": "2025-03-25 14:45:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.4149,
+      "ema_momentum_kernel": 0.9264,
+      "feature_cluster_similarity": 0.7091438634367533,
+      "candle_commitment": 1.0,
+      "strategy_consensus": 0.6330839172615722
+    },
+    "regime": "trend",
+    "final": 0.6913
+  },
+  {
+    "ts": "2025-06-18 08:45:00+00:00",
+    "direction": 1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.3,
+      "ema_momentum_kernel": 0.9983,
+      "feature_cluster_similarity": 0.8215150532094436,
+      "candle_commitment": 0.6742
+    },
+    "regime": "range",
+    "final": 0.6652
+  },
+  {
+    "ts": "2025-06-18 14:45:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.205,
+      "ema_momentum_kernel": 0.9986,
+      "feature_cluster_similarity": 0.7056215455460073,
+      "candle_commitment": 0.6803
+    },
+    "regime": "neutral",
+    "final": 0.6236
+  },
+  {
+    "ts": "2025-07-10 08:15:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.3999,
+      "ema_momentum_kernel": 0.9961,
+      "feature_cluster_similarity": 0.6824560535290299,
+      "candle_commitment": 0.9572,
+      "strategy_consensus": 0.6060557653101972
+    },
+    "regime": "range",
+    "final": 0.793
+  },
+  {
+    "ts": "2025-07-18 08:00:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.3204,
+      "ema_momentum_kernel": 0.9491,
+      "feature_cluster_similarity": 0.7548589509706638,
+      "candle_commitment": 1.0
+    },
+    "regime": "trend",
+    "final": 0.6022
+  },
+  {
+    "ts": "2025-07-25 09:30:00+00:00",
+    "direction": 1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.1782,
+      "ema_momentum_kernel": 0.9996,
+      "feature_cluster_similarity": 0.655088203226904,
+      "candle_commitment": 0.6935
+    },
+    "regime": "range",
+    "final": 0.6236
+  },
+  {
+    "ts": "2025-08-12 07:45:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.1977,
+      "ema_momentum_kernel": 0.9998,
+      "feature_cluster_similarity": 0.798958067803522,
+      "candle_commitment": 0.6381,
+      "strategy_consensus": 0.7731838187454465
+    },
+    "regime": "neutral",
+    "final": 0.6366
+  },
+  {
+    "ts": "2025-09-22 13:30:00+00:00",
+    "direction": -1,
+    "decision": "reject",
+    "reason": "low_score",
+    "engines": {
+      "crt": 0.2489,
+      "ema_momentum_kernel": 0.9238,
+      "feature_cluster_similarity": 0.8281119297239559,
+      "candle_commitment": 0.8246
+    },
+    "regime": "trend",
+    "final": 0.5436
+  },
+  {
+    "ts": "2025-10-29 14:00:00+00:00",
+    "direction": -1,
+    "decision": "reject",
+    "reason": "low_score",
+    "engines": {
+      "crt": 0.3668,
+      "ema_momentum_kernel": 0.9734,
+      "feature_cluster_similarity": 0.7333470490159186,
+      "candle_commitment": 0.5098
+    },
+    "regime": "trend",
+    "final": 0.524
+  },
+  {
+    "ts": "2025-11-14 08:30:00+00:00",
+    "direction": -1,
+    "decision": "reject",
+    "reason": "low_score",
+    "engines": {
+      "crt": 0.2669,
+      "ema_momentum_kernel": 0.9667,
+      "feature_cluster_similarity": 0.7777125557879472,
+      "candle_commitment": 0.6221
+    },
+    "regime": "trend",
+    "final": 0.5125
+  },
+  {
+    "ts": "2025-11-17 13:45:00+00:00",
+    "direction": 1,
+    "decision": "reject",
+    "reason": "weak_setup",
+    "engines": {
+      "crt": 0.2499,
+      "ema_momentum_kernel": 0.9818,
+      "feature_cluster_similarity": 0.8111644793506416,
+      "candle_commitment": 0.584,
+      "strategy_consensus": 0.7244401933817736
+    },
+    "regime": "trend",
+    "final": 0.5779
+  },
+  {
+    "ts": "2026-02-13 08:00:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.6923,
+      "ema_momentum_kernel": 0.9896,
+      "feature_cluster_similarity": 0.7393403472401872,
+      "candle_commitment": 0.5893,
+      "strategy_consensus": 0.6143932188665524
+    },
+    "regime": "neutral",
+    "final": 0.7578
+  },
+  {
+    "ts": "2026-03-25 09:00:00+00:00",
+    "direction": 1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.1438,
+      "ema_momentum_kernel": 0.9802,
+      "feature_cluster_similarity": 0.8551253064268947,
+      "candle_commitment": 0.5991
+    },
+    "regime": "neutral",
+    "final": 0.6218
+  },
+  {
+    "ts": "2026-04-17 08:45:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.2016,
+      "ema_momentum_kernel": 0.9983,
+      "feature_cluster_similarity": 0.8270860706718606,
+      "candle_commitment": 0.8419
+    },
+    "regime": "range",
+    "final": 0.6903
+  },
+  {
+    "ts": "2026-06-08 15:45:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.1704,
+      "ema_momentum_kernel": 0.994,
+      "feature_cluster_similarity": 0.8027255284837282,
+      "candle_commitment": 0.648
+    },
+    "regime": "neutral",
+    "final": 0.6299
+  },
+  {
+    "ts": "2026-06-09 08:00:00+00:00",
+    "direction": 1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.2487,
+      "ema_momentum_kernel": 0.9683,
+      "feature_cluster_similarity": 0.7869324965774365,
+      "candle_commitment": 0.6844,
+      "strategy_consensus": 0.75
+    },
+    "regime": "neutral",
+    "final": 0.6503
+  },
+  {
+    "ts": "2026-06-22 14:00:00+00:00",
+    "direction": -1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.3776,
+      "ema_momentum_kernel": 0.9679,
+      "feature_cluster_similarity": 0.7834419011035698,
+      "candle_commitment": 0.6771,
+      "strategy_consensus": 0.6497724711401959
+    },
+    "regime": "neutral",
+    "final": 0.6865
+  },
+  {
+    "ts": "2026-07-16 14:00:00+00:00",
+    "direction": 1,
+    "decision": "execute",
+    "reason": "all_conditions_met",
+    "engines": {
+      "crt": 0.1803,
+      "ema_momentum_kernel": 0.9993,
+      "feature_cluster_similarity": 0.7121136048783412,
+      "candle_commitment": 0.8085
+    },
+    "regime": "range",
+    "final": 0.6612
+  },
+  {
+    "ts": "2026-08-07 07:00:00+00:00",
+    "direction": -1,
+    "decision": "reject",
+    "reason": "weak_setup",
+    "engines": {
+      "crt": 0.2883,
+      "ema_momentum_kernel": 0.9581,
+      "feature_cluster_similarity": 0.7581280178797718,
+      "candle_commitment": 0.8721
+    },
+    "regime": "trend",
+    "final": 0.5666
+  }
+]

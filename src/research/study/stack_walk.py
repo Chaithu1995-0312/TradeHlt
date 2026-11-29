@@ -28,23 +28,54 @@ from pathlib import Path
 
 from research.study.timeframe_stack import STACK
 
-CONTRACT_ID_DRAFT = "MC-STATEENTRY-STACK-XAUUSD-V2"       # placeholder: owner names and seals it
+CONTRACT_ID_DRAFT = "MC-STATEENTRY-STACK-XAUUSD-V4"       # placeholder: owner names and seals it
 OUT_DIR = "entry_walk"
 ENGINES_FILE = "engines.json"                              # {tf: bars_path, events_path}: read by stack_pooled
 
+# The stack contract's exit object (audit 2026-11-25 C1/C2/M2, owner "fix research walker" 2026-11-26).
+# The stack contract is an unsealed DRAFT, so it declares its own basis; the SEALED MC-STATEENTRY-XAUUSD-
+# M15-V1 keeps `walk.PRIMARY_ARM` (close_only) and its own geometry/cost (scripts/research/state_entry_walk.py).
+#   arm       sl_first: a resting broker stop, real high/low, stop first on a spanning bar, an opening gap
+#             fills at the open (the close_only arm let a stop fill past -1R at a close: -9.84R seen)
+#   target    TP2 only: the TP1 partial is read through `core.position_sizing.tp1_fraction_from_execution_
+#             planner`, which is 0 when the partial is off (it is off in every config, `require_tp2_final`)
+#   cost      the ACTIVE config's measured cost block, overnight swap included (`cost_model`), charged per
+#             rollover crossed (`walk.swap_nights`, the backtest ledger's rule)
+STACK_ARM = "sl_first"
 
-def geometry():
-    """The production trade geometry from the ACTIVE config (as `scripts/research/state_entry_walk.py`)."""
+
+def geometry(version: str | None = None):
+    """The production trade geometry from the ACTIVE config, or from ``version`` when given (as
+    `scripts/research/state_entry_walk.py`), with the TP1 share the ledger uses (0 when the partial is
+    off: TP2 is the only target)."""
     from config_layer.production_config import get_prod_section
+    from core.position_sizing import require_tp2_final, tp1_fraction_from_execution_planner
     from research.state_entry.walk import Geometry
 
-    crt = get_prod_section("crt_engine")
+    crt = get_prod_section("crt_engine", version=version)
+    planner = get_prod_section("execution_planner", version=version)
+    require_tp2_final(planner, consumer="research.study.stack_walk.geometry")
     return Geometry(
         sl_atr_buffer=float(crt["sl_atr_buffer"]),
         tp1_mult=float(crt["tp1_atr_multiplier"]),
         tp2_mult=float(crt["tp2_atr_multiplier"]),
-        fixed_sl_atr_mult=float(get_prod_section("sl_tp_comparison")["legacy_sl_atr_mult"]),
-        partial_fraction=float(get_prod_section("execution_planner")["partial_tp_fraction"]))
+        fixed_sl_atr_mult=float(get_prod_section("sl_tp_comparison", version=version)["legacy_sl_atr_mult"]),
+        partial_fraction=tp1_fraction_from_execution_planner(planner, consumer="research.study.stack_walk.geometry"))
+
+
+def cost_model(instrument: str = "XAUUSD", version: str | None = None):
+    """The ACTIVE config's (or ``version``'s) measured round-trip cost block for ``instrument`` (swap
+    included), strict."""
+    from config_layer.production_config import get_prod_section
+    from execution.primitives.costs import ComponentCostModel
+
+    block = get_prod_section("instrument_specs", version=version)[instrument]["round_trip_cost"]
+    return ComponentCostModel.from_spec_block(block, instrument=instrument)
+
+
+def calendar(instrument: str = "XAUUSD"):
+    from features.market_calendar import calendar_for_instrument
+    return calendar_for_instrument(instrument)
 
 
 def embargo_bars_for(tf: str) -> int:
@@ -94,10 +125,13 @@ def extend_with(tf: str, candles: list, forward: list) -> list:
     return list(candles) + [c for c in forward if c.timestamp > last]
 
 
-def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost, *, forward: list | None = None):
+def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost, *, forward: list | None = None,
+                   cost_rules=None):
     """One timeframe: bars + engine events -> (rows, bars, units, extract counts, walk drops).
     `forward` (V2 pooled train only): candles of this timeframe after the window, see `extend_with`;
-    the returned bars then include them, and entry rows still index the window's own bars."""
+    the returned bars then include them, and entry rows still index the window's own bars.
+    `cost_rules` (`research.study.cost_rules.CostRules.for_version`): the version's research cost rules,
+    passed to `walk_all`; None = the version declares none."""
     from research.state_entry.extract import bars_from_candles, extract_units, load_events
     from research.state_entry.walk import walk_all
     from runtime.backtest_v2 import CandleLoader
@@ -109,7 +143,8 @@ def walk_timeframe(tf: str, bars_path, events_path, instrument: str, g, cost, *,
     if events_path is None:                       # NO_SWEEP_IN_HISTORY: engine not run, nothing to extract
         return [], bars, [], {"no_sweep_in_history": 1}, {}
     units, ext_counts = extract_units(load_events(Path(events_path)), bars)
-    rows, drops = walk_all(units, bars, g, cost, horizons=horizons_for(tf))
+    rows, drops = walk_all(units, bars, g, cost, horizons=horizons_for(tf), calendar=calendar(instrument),
+                           cost_rules=cost_rules)
     for r in rows:
         r["timeframe"] = tf
     return rows, bars, units, ext_counts, drops
@@ -119,20 +154,24 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
+def walk_stack(run_dir: Path, engines: dict, instrument: str, version: str | None = None) -> dict:
     """Walk and evaluate every timeframe in `engines` ({tf: stack_engine.run_engine result}).
-    Raises when a timeframe of STACK is missing (no partial stack). Returns a small summary."""
+    Raises when a timeframe of STACK is missing (no partial stack). Returns a small summary.
+    `version` (None = ACTIVE): the config version whose geometry, cost block and research cost rules
+    (`research_cost_rules`, optional) the walk uses."""
     if instrument != "XAUUSD":
         raise ValueError(f"stack_walk: the measured cost model is XAUUSD only, got {instrument!r}")
     missing = [tf for tf in STACK if tf not in engines]
     if missing:
         raise ValueError(f"stack_walk: no engine result for {missing}; a partial stack is never walked")
     from config_layer.production_config import get_active_version
-    from execution.primitives.costs import xau_measured_cost_model
     from research.evidence.context_attribution import benjamini_hochberg
     from research.state_entry.evaluate import BH_Q, evaluate, train_family
 
-    g, cost = geometry(), xau_measured_cost_model()
+    from research.study.cost_rules import CostRules
+
+    g, cost, cal = geometry(version), cost_model(instrument, version), calendar(instrument)
+    rules = CostRules.for_version(version)
     all_rows: list[dict] = []
     per_tf: dict[str, tuple] = {}
     finger: dict[str, dict] = {}
@@ -140,11 +179,12 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
     for tf in STACK:
         res = engines[tf]
         rows, bars, units, ext_counts, drops = walk_timeframe(tf, res["bars_path"], res["events_path"],
-                                                              instrument, g, cost)
+                                                              instrument, g, cost, cost_rules=rules)
         all_rows.extend(rows)
         emb = embargo_bars_for(tf)
         per_tf[tf] = (rows, bars, emb)
-        pooled.update({(tf, *k): p for k, p in train_family(rows, len(bars), embargo_bars=emb).items()})
+        pooled.update({(tf, *k): p for k, p in train_family(rows, len(bars), embargo_bars=emb,
+                                                             arm=STACK_ARM).items()})
         finger[tf] = {"status": res.get("status", "OK"), "bars": len(bars), "bars_sha256": _sha(Path(res["bars_path"])),
                       "events_sha256": _sha(Path(res["events_path"])) if res["events_path"] else None,
                       "n_units": len(units),
@@ -157,7 +197,7 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         rows, bars, emb = per_tf[tf]
         mine = {k[1:]: v for k, v in survive.items() if k[0] == tf}
         metrics[tf] = evaluate(rows, bars, g, cost, embargo_bars=emb, survive=mine,
-                               family_scope=f"stack_pooled:{len(pooled)}")
+                               family_scope=f"stack_pooled:{len(pooled)}", arm=STACK_ARM, calendar=cal)
     out = Path(run_dir) / OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
     if all_rows:
@@ -176,7 +216,10 @@ def walk_stack(run_dir: Path, engines: dict, instrument: str) -> dict:
         "contract_id_draft": CONTRACT_ID_DRAFT, "economic_claims_allowed": False,
         "bh_family": {"scope": "pooled_across_stack", "size": len(pooled), "q": BH_Q,
                       "survivors": sum(1 for v in survive.values() if v)},
-        "active_version": get_active_version(), "geometry": g.__dict__,
+        "active_version": get_active_version(), "walked_version": version or get_active_version(),
+        "research_cost_rules": rules.__dict__ if rules is not None else None,
+        "geometry": g.__dict__, "arm": STACK_ARM,
+        "swap": "charged per rollover (walk.swap_nights)",
         "cost_model": cost.provenance(),                       # ComponentCostModel; no fallback
         "timeframes": finger}, indent=2, default=str), encoding="utf-8")
     return {"contract_id_draft": CONTRACT_ID_DRAFT, "rows": len(all_rows),

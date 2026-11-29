@@ -1,0 +1,6 @@
+set,n,close20,eod20,P1,P1_timeout,breach_any,paid
+CRT,838,0.787,0.741,0.419,0.547,0.061,0.095
+"NE-SHIFT (CRT, zero edge)",838,0.776,0.709,0.353,0.61,0.052,0.063
+RANDOM,995,0.688,0.586,0.175,0.803,0.026,0.005
+RANDOM with CRT mean cost,995,0.7,0.591,0.169,0.809,0.027,0.005
+"RANDOM zero edge, CRT cost",995,0.771,0.706,0.312,0.659,0.038,0.045

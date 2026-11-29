@@ -1,0 +1,25 @@
+{
+  "change_id": "CH-reconciliation-admission-tax-20261129",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/core/position_sizing.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_cost_reconciliation.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-reconciliation-admission-tax-20261129.impact.json",
+    "docs/governance/build_manifests/CH-reconciliation-admission-tax-20261129.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_cost_reconciliation.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "tests/test_cost_reconciliation.py 20 passed (9.3s; new test_admission_priced_before_tax_reconciles_at_its_own_rate). Required checks 102 passed, 3 failed (5m11s), none caused by this change: test_geometry_census_is_fresh and test_adjudication_closed_against_fresh_census fail on an unregistered derivation in src/features/scale_free.py (another session's uncommitted file); test_findings_evidence_paths_resolve fails on the pre-existing untracked evidence cited by F-142..F-144. Parity: the M15 engine re-run of results/studies/timeframe_stack/20261126T124428Z-40d2aa (window 2026-05-20..08-19, active version) gives the same 4 trades with every economic field identical; only reconciliation changed (CRT-0002 -4422.83 and CRT-0003 -4021.95 MISMATCH -> MATCH 0.00) plus crt_package_sha256 (source hash). BLOCKED also because the shared working tree holds other sessions' uncommitted governed changes, so the repo-hash binding cannot isolate this change. Not committed."
+}

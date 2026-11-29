@@ -1,0 +1,58 @@
+{'direction': 'long', 'gate': 'none', 'pool': 'CRT', 'n': 441, 'days': 244, 'meanR': np.float64(-0.0451), 'se': np.float64(0.0651), 'win': np.float64(0.3605), 'p1': 0.381, 'daily': 0.013, 'funded': 0.179, 'payout': 0.093}
+{'direction': 'long', 'gate': 'none', 'pool': 'RANDOM', 'n': 521, 'days': 248, 'meanR': np.float64(-0.1207), 'se': np.float64(0.0629), 'win': np.float64(0.3244), 'p1': 0.253, 'daily': 0.003, 'funded': 0.087, 'payout': 0.029}
+{'direction': 'long', 'gate': 'W1', 'pool': 'CRT', 'n': 374, 'days': 209, 'meanR': np.float64(-0.0177), 'se': np.float64(0.0732), 'win': np.float64(0.3717), 'p1': 0.453, 'daily': 0.008, 'funded': 0.233, 'payout': 0.119}
+{'direction': 'long', 'gate': 'W1', 'pool': 'RANDOM', 'n': 442, 'days': 212, 'meanR': np.float64(-0.1101), 'se': np.float64(0.072), 'win': np.float64(0.3303), 'p1': 0.282, 'daily': 0.0, 'funded': 0.11, 'payout': 0.034}
+{'direction': 'long', 'gate': 'D1', 'pool': 'CRT', 'n': 268, 'days': 148, 'meanR': np.float64(-0.038), 'se': np.float64(0.0876), 'win': np.float64(0.3619), 'p1': 0.385, 'daily': 0.007, 'funded': 0.173, 'payout': 0.074}
+{'direction': 'long', 'gate': 'D1', 'pool': 'RANDOM', 'n': 319, 'days': 151, 'meanR': np.float64(-0.1201), 'se': np.float64(0.0832), 'win': np.float64(0.3197), 'p1': 0.247, 'daily': 0.0, 'funded': 0.074, 'payout': 0.028}
+{'direction': 'long', 'gate': 'H4', 'pool': 'CRT', 'n': 189, 'days': 107, 'meanR': np.float64(0.0574), 'se': np.float64(0.1041), 'win': np.float64(0.3968), 'p1': 0.494, 'daily': 0.007, 'funded': 0.259, 'payout': 0.16}
+{'direction': 'long', 'gate': 'H4', 'pool': 'RANDOM', 'n': 210, 'days': 115, 'meanR': np.float64(-0.0269), 'se': np.float64(0.1054), 'win': np.float64(0.3524), 'p1': 0.325, 'daily': 0.0, 'funded': 0.137, 'payout': 0.061}
+{'direction': 'long', 'gate': 'H1', 'pool': 'CRT', 'n': 184, 'days': 122, 'meanR': np.float64(-0.0954), 'se': np.float64(0.1079), 'win': np.float64(0.3533), 'p1': 0.324, 'daily': 0.01, 'funded': 0.117, 'payout': 0.059}
+{'direction': 'long', 'gate': 'H1', 'pool': 'RANDOM', 'n': 246, 'days': 155, 'meanR': np.float64(-0.1241), 'se': np.float64(0.0951), 'win': np.float64(0.3252), 'p1': 0.259, 'daily': 0.0, 'funded': 0.077, 'payout': 0.025}
+{'direction': 'long', 'gate': 'M15', 'pool': 'CRT', 'n': 152, 'days': 124, 'meanR': np.float64(0.0439), 'se': np.float64(0.1107), 'win': np.float64(0.4079), 'p1': 0.539, 'daily': 0.0, 'funded': 0.312, 'payout': 0.203}
+{'direction': 'long', 'gate': 'M15', 'pool': 'RANDOM', 'n': 259, 'days': 161, 'meanR': np.float64(-0.1109), 'se': np.float64(0.0921), 'win': np.float64(0.332), 'p1': 0.313, 'daily': 0.0, 'funded': 0.126, 'payout': 0.056}
+{'direction': 'short', 'gate': 'none', 'pool': 'CRT', 'n': 505, 'days': 259, 'meanR': np.float64(-0.0366), 'se': np.float64(0.0656), 'win': np.float64(0.3604), 'p1': 0.393, 'daily': 0.05, 'funded': 0.178, 'payout': 0.091}
+{'direction': 'short', 'gate': 'none', 'pool': 'RANDOM', 'n': 596, 'days': 273, 'meanR': np.float64(-0.2), 'se': np.float64(0.0589), 'win': np.float64(0.2953), 'p1': 0.25, 'daily': 0.028, 'funded': 0.072, 'payout': 0.02}
+{'direction': 'short', 'gate': 'W1', 'pool': 'CRT', 'n': 46, 'days': 31, 'meanR': np.float64(0.3802), 'se': np.float64(0.2789), 'win': np.float64(0.5), 'p1': 0.695, 'daily': 0.239, 'funded': 0.447, 'payout': 0.165}
+{'direction': 'short', 'gate': 'W1', 'pool': 'RANDOM', 'n': 69, 'days': 31, 'meanR': np.float64(-0.1211), 'se': np.float64(0.1751), 'win': np.float64(0.3043), 'p1': 0.235, 'daily': 0.018, 'funded': 0.025, 'payout': 0.001}
+{'direction': 'short', 'gate': 'D1', 'pool': 'CRT', 'n': 150, 'days': 84, 'meanR': np.float64(-0.0326), 'se': np.float64(0.1241), 'win': np.float64(0.3733), 'p1': 0.428, 'daily': 0.128, 'funded': 0.19, 'payout': 0.085}
+{'direction': 'short', 'gate': 'D1', 'pool': 'RANDOM', 'n': 177, 'days': 88, 'meanR': np.float64(-0.2916), 'se': np.float64(0.104), 'win': np.float64(0.2712), 'p1': 0.114, 'daily': 0.107, 'funded': 0.011, 'payout': 0.002}
+{'direction': 'short', 'gate': 'H4', 'pool': 'CRT', 'n': 156, 'days': 84, 'meanR': np.float64(0.1006), 'se': np.float64(0.1167), 'win': np.float64(0.4167), 'p1': 0.625, 'daily': 0.004, 'funded': 0.387, 'payout': 0.281}
+{'direction': 'short', 'gate': 'H4', 'pool': 'RANDOM', 'n': 177, 'days': 91, 'meanR': np.float64(-0.3008), 'se': np.float64(0.0918), 'win': np.float64(0.2599), 'p1': 0.079, 'daily': 0.001, 'funded': 0.008, 'payout': 0.002}
+{'direction': 'short', 'gate': 'H1', 'pool': 'CRT', 'n': 159, 'days': 102, 'meanR': np.float64(0.1485), 'se': np.float64(0.1157), 'win': np.float64(0.434), 'p1': 0.684, 'daily': 0.097, 'funded': 0.458, 'payout': 0.343}
+{'direction': 'short', 'gate': 'H1', 'pool': 'RANDOM', 'n': 216, 'days': 131, 'meanR': np.float64(-0.2455), 'se': np.float64(0.0932), 'win': np.float64(0.2778), 'p1': 0.146, 'daily': 0.003, 'funded': 0.029, 'payout': 0.011}
+{'direction': 'short', 'gate': 'M15', 'pool': 'CRT', 'n': 144, 'days': 127, 'meanR': np.float64(-0.04), 'se': np.float64(0.1106), 'win': np.float64(0.3681), 'p1': 0.363, 'daily': 0.0, 'funded': 0.144, 'payout': 0.067}
+{'direction': 'short', 'gate': 'M15', 'pool': 'RANDOM', 'n': 252, 'days': 164, 'meanR': np.float64(-0.3816), 'se': np.float64(0.0854), 'win': np.float64(0.2381), 'p1': 0.081, 'daily': 0.039, 'funded': 0.007, 'payout': 0.0}
+{'direction': 'both', 'gate': 'none', 'pool': 'CRT', 'n': 838, 'days': 375, 'meanR': np.float64(-0.0187), 'se': np.float64(0.0481), 'win': np.float64(0.3675), 'p1': 0.419, 'daily': 0.034, 'funded': 0.198, 'payout': 0.095}
+{'direction': 'both', 'gate': 'none', 'pool': 'RANDOM', 'n': 995, 'days': 388, 'meanR': np.float64(-0.1899), 'se': np.float64(0.044), 'win': np.float64(0.2985), 'p1': 0.175, 'daily': 0.019, 'funded': 0.046, 'payout': 0.005}
+{'direction': 'both', 'gate': 'W1', 'pool': 'CRT', 'n': 421, 'days': 240, 'meanR': np.float64(0.0305), 'se': np.float64(0.072), 'win': np.float64(0.3872), 'p1': 0.507, 'daily': 0.055, 'funded': 0.282, 'payout': 0.159}
+{'direction': 'both', 'gate': 'W1', 'pool': 'RANDOM', 'n': 511, 'days': 243, 'meanR': np.float64(-0.1116), 'se': np.float64(0.0665), 'win': np.float64(0.3268), 'p1': 0.307, 'daily': 0.002, 'funded': 0.115, 'payout': 0.044}
+{'direction': 'both', 'gate': 'D1', 'pool': 'CRT', 'n': 414, 'days': 228, 'meanR': np.float64(-0.047), 'se': np.float64(0.0715), 'win': np.float64(0.3623), 'p1': 0.364, 'daily': 0.045, 'funded': 0.14, 'payout': 0.068}
+{'direction': 'both', 'gate': 'D1', 'pool': 'RANDOM', 'n': 495, 'days': 239, 'meanR': np.float64(-0.1856), 'se': np.float64(0.0642), 'win': np.float64(0.301), 'p1': 0.187, 'daily': 0.041, 'funded': 0.047, 'payout': 0.005}
+{'direction': 'both', 'gate': 'H4', 'pool': 'CRT', 'n': 338, 'days': 182, 'meanR': np.float64(0.0924), 'se': np.float64(0.0783), 'win': np.float64(0.4112), 'p1': 0.573, 'daily': 0.068, 'funded': 0.374, 'payout': 0.228}
+{'direction': 'both', 'gate': 'H4', 'pool': 'RANDOM', 'n': 387, 'days': 198, 'meanR': np.float64(-0.1595), 'se': np.float64(0.0725), 'win': np.float64(0.3075), 'p1': 0.232, 'daily': 0.0, 'funded': 0.063, 'payout': 0.017}
+{'direction': 'both', 'gate': 'H1', 'pool': 'CRT', 'n': 342, 'days': 207, 'meanR': np.float64(0.0314), 'se': np.float64(0.0782), 'win': np.float64(0.3947), 'p1': 0.515, 'daily': 0.061, 'funded': 0.276, 'payout': 0.145}
+{'direction': 'both', 'gate': 'H1', 'pool': 'RANDOM', 'n': 461, 'days': 258, 'meanR': np.float64(-0.1846), 'se': np.float64(0.0687), 'win': np.float64(0.3015), 'p1': 0.255, 'daily': 0.001, 'funded': 0.068, 'payout': 0.019}
+{'direction': 'both', 'gate': 'M15', 'pool': 'CRT', 'n': 289, 'days': 225, 'meanR': np.float64(0.0155), 'se': np.float64(0.0779), 'win': np.float64(0.3945), 'p1': 0.463, 'daily': 0.001, 'funded': 0.239, 'payout': 0.138}
+{'direction': 'both', 'gate': 'M15', 'pool': 'RANDOM', 'n': 499, 'days': 270, 'meanR': np.float64(-0.2357), 'se': np.float64(0.0659), 'win': np.float64(0.2886), 'p1': 0.168, 'daily': 0.033, 'funded': 0.044, 'payout': 0.005}
+
+                 meanR             n            p1        payout       
+pool              CRT RANDOM    CRT RANDOM    CRT RANDOM    CRT RANDOM
+direction gate                                                        
+both      D1   -0.047 -0.186  414.0  495.0  0.364  0.187  0.068  0.005
+          H1    0.031 -0.185  342.0  461.0  0.515  0.255  0.145  0.019
+          H4    0.092 -0.160  338.0  387.0  0.573  0.232  0.228  0.017
+          M15   0.016 -0.236  289.0  499.0  0.463  0.168  0.138  0.005
+          W1    0.031 -0.112  421.0  511.0  0.507  0.307  0.159  0.044
+          none -0.019 -0.190  838.0  995.0  0.419  0.175  0.095  0.005
+long      D1   -0.038 -0.120  268.0  319.0  0.385  0.247  0.074  0.028
+          H1   -0.095 -0.124  184.0  246.0  0.324  0.259  0.059  0.025
+          H4    0.057 -0.027  189.0  210.0  0.494  0.325  0.160  0.061
+          M15   0.044 -0.111  152.0  259.0  0.539  0.313  0.203  0.056
+          W1   -0.018 -0.110  374.0  442.0  0.453  0.282  0.119  0.034
+          none -0.045 -0.121  441.0  521.0  0.381  0.253  0.093  0.029
+short     D1   -0.033 -0.292  150.0  177.0  0.428  0.114  0.085  0.002
+          H1    0.149 -0.246  159.0  216.0  0.684  0.146  0.343  0.011
+          H4    0.101 -0.301  156.0  177.0  0.625  0.079  0.281  0.002
+          M15  -0.040 -0.382  144.0  252.0  0.363  0.081  0.067  0.000
+          W1    0.380 -0.121   46.0   69.0  0.695  0.235  0.165  0.001
+          none -0.037 -0.200  505.0  596.0  0.393  0.250  0.091  0.020

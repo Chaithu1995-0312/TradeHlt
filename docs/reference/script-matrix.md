@@ -12,7 +12,7 @@ python scripts/analysis/generate_script_matrix.py
 Authority: **inventory only** (no promote power). Thin-wrapper purity is **not**
 CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` only.
 
-**Records:** 540
+**Records:** 549
 
 | ID | Category | Lifecycle | Impl status | Path | Purpose |
 |---|---|---|---|---|---|
@@ -556,6 +556,15 @@ CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` onl
 | `SCR-538` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/run_candidate_comparison.py` | Thin CLI over research.candidate_comparison.run: prices every-bar, structural... |
 | `SCR-539` | GOVERNANCE | ACTIVE | EXTRACTED_TO_SRC | `scripts/analysis/research_workflow_census.py` | Regenerate/check the study registry: every research, training and analysis sc... |
 | `SCR-540` | MAINTENANCE | ACTIVE | EXTRACTED_TO_SRC | `scripts/maintenance/record_test_timings.py` | Measure per-test-class run time from pytest JUnit output and record it in doc... |
+| `SCR-541` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/timeframe_stack.py` | The five-timeframe bar and feature set (W1 D1 H4 H1 M15) of one study window:... |
+| `SCR-542` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/timeframe_stack_pooled.py` | Option-B train/holdout for the five-timeframe stack: train phase reads only t... |
+| `SCR-543` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/fm_input_selection.py` | FM walk-through step 3: which per-candle inputs separate better trades from w... |
+| `SCR-544` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/stack_search.py` | Full-grid strategy search over the timeframe stack (context, setup, trigger) ... |
+| `SCR-545` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/stack_staged.py` | Staged stack search (window split, null-calibrated pass bars) over stack_sear... |
+| `SCR-546` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/stack_staged_tree.py` | Track A staged search (context, setup, CRT entry kind) on all train windows w... |
+| `SCR-547` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/buy_the_dip_probe.py` | BTD-20261129 one-shot probe: first dip of the day inside a D1/W1 uptrend vs t... |
+| `SCR-548` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/day_open_trend_probe.py` | DOT-20261129 one-shot probe: long at the day open in a D1 uptrend with a D1-s... |
+| `SCR-549` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/timing_flow_entry_probe.py` | TFE-20261129 one-shot probe: gold daily-timing-flow entries vs the every-bar ... |
 
 ---
 

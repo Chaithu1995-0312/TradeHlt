@@ -1,0 +1,28 @@
+CRT: next-bar fill unusable (open beyond stop) 2 of 1458; pool gross close-fill +0.081 next-bar +0.082; cost 0.069 -> 0.069
+  #273 CRT close fill ALL: kept +0.052 (n 838) skipped +0.119 (n 620) gap +0.067
+  #273 CRT close fill M15: kept +0.082 (n 622) skipped +0.072 (n 461) gap -0.010
+  #273 CRT close fill H1: kept -0.033 (n 216) skipped +0.256 (n 159) gap +0.289
+  #273 CRT next-bar fill ALL: kept +0.050 (n 837) skipped +0.125 (n 619) gap +0.075
+  #273 CRT next-bar fill M15: kept +0.079 (n 621) skipped +0.080 (n 460) gap +0.001
+  #273 CRT next-bar fill H1: kept -0.033 (n 216) skipped +0.256 (n 159) gap +0.289
+{'name': 'CRT close fill (baseline)', 'n': 838, 'gross': np.float64(0.052), 'gross_se': np.float64(0.048), 'net': np.float64(-0.019), 'cost': np.float64(0.071), 'p1_PASS': 0.453, 'P1': 0.453, 'funded': 0.235, 'breach_any': 0.131, 'paid': 0.128, 'p1_OVERALL_BREACH': 0.03, 'p1_TIMEOUT': 0.476, 'p1_DAILY_BREACH': 0.041}
+{'name': 'CRT next-bar fill', 'n': 837, 'gross': np.float64(0.049), 'gross_se': np.float64(0.048), 'net': np.float64(-0.022), 'cost': np.float64(0.071), 'p1_OVERALL_BREACH': 0.036, 'P1': 0.46, 'funded': 0.259, 'breach_any': 0.142, 'paid': 0.109, 'p1_TIMEOUT': 0.459, 'p1_PASS': 0.46, 'p1_DAILY_BREACH': 0.045}
+RANDOM: next-bar fill unusable (open beyond stop) 0 of 1458; pool gross close-fill -0.080 next-bar -0.080; cost 0.081 -> 0.079
+  #273 RANDOM close fill ALL: kept -0.114 (n 995) skipped -0.008 (n 463) gap +0.106
+  #273 RANDOM close fill M15: kept -0.117 (n 731) skipped -0.031 (n 352) gap +0.086
+  #273 RANDOM close fill H1: kept -0.107 (n 264) skipped +0.064 (n 111) gap +0.171
+  #273 RANDOM next-bar fill ALL: kept -0.113 (n 995) skipped -0.008 (n 463) gap +0.106
+  #273 RANDOM next-bar fill M15: kept -0.107 (n 731) skipped -0.031 (n 352) gap +0.077
+  #273 RANDOM next-bar fill H1: kept -0.130 (n 264) skipped +0.064 (n 111) gap +0.194
+{'name': 'RANDOM close fill (baseline)', 'n': 995, 'gross': np.float64(-0.114), 'gross_se': np.float64(0.044), 'net': np.float64(-0.19), 'cost': np.float64(0.076), 'p1_PASS': 0.195, 'P1': 0.195, 'funded': 0.056, 'breach_any': 0.105, 'paid': 0.008, 'p1_TIMEOUT': 0.722, 'p1_OVERALL_BREACH': 0.057, 'p1_DAILY_BREACH': 0.026}
+{'name': 'RANDOM next-bar fill', 'n': 995, 'gross': np.float64(-0.113), 'gross_se': np.float64(0.044), 'net': np.float64(-0.187), 'cost': np.float64(0.074), 'p1_OVERALL_BREACH': 0.064, 'P1': 0.197, 'funded': 0.061, 'breach_any': 0.11, 'paid': 0.008, 'p1_PASS': 0.197, 'p1_TIMEOUT': 0.714, 'p1_DAILY_BREACH': 0.025}
+#272 matched CRT trades 1458 of 1458; median feature distance 0.29
+  #272 pool: CRT gross +0.081 vs twin m_stored_g -0.043  diff +0.123 +- 0.049
+  #272 pool: CRT gross +0.081 vs twin m_stopmatch_g -0.020  diff +0.101 +- 0.048
+     pool long: CRT +0.088 stop-matched twin +0.019 diff +0.070 +- 0.071
+     pool short: CRT +0.074 stop-matched twin -0.054 diff +0.128 +- 0.071
+  #272 kept: CRT gross +0.052 vs twin m_stored_g -0.061  diff +0.114 +- 0.056
+  #272 kept: CRT gross +0.052 vs twin m_stopmatch_g -0.067  diff +0.119 +- 0.056
+     kept long: CRT +0.067 stop-matched twin -0.027 diff +0.094 +- 0.083
+     kept short: CRT +0.040 stop-matched twin -0.099 diff +0.139 +- 0.077
+{'name': 'stop-matched twin book (CRT timing)', 'n': 838, 'gross': np.float64(-0.067), 'gross_se': np.float64(0.029), 'net': np.float64(-0.144), 'cost': np.float64(0.078), 'p1_TIMEOUT': 0.79, 'P1': 0.086, 'funded': 0.011, 'breach_any': 0.131, 'paid': 0.003, 'p1_PASS': 0.086, 'p1_DAILY_BREACH': 0.051, 'p1_OVERALL_BREACH': 0.073}

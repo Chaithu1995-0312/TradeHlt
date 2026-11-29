@@ -1,0 +1,23 @@
+  M15 volume join match 0.136
+  H1 volume join match 0.136
+window 1 done, trades 192
+  M15 volume join match 0.154
+  H1 volume join match 0.154
+window 2 done, trades 446
+  M15 volume join match 0.193
+  H1 volume join match 0.193
+window 3 done, trades 664
+  M15 volume join match 0.244
+  H1 volume join match 0.244
+window 4 done, trades 872
+  M15 volume join match 0.318
+  H1 volume join match 0.318
+window 5 done, trades 1081
+  M15 volume join match 0.464
+  H1 volume join match 0.464
+window 6 done, trades 1242
+  M15 volume join match 0.935
+  H1 volume join match 0.935
+window 7 done, trades 1458
+R0 reproduces stored y_net: max |diff| 0.00e+00; entry == signal-bar close share 1.000
+W skip counts: {'': 1233, 'sl': 176, 'tp': 49}

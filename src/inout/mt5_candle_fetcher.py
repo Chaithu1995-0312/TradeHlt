@@ -106,8 +106,8 @@ class MT5CandleFetcher:
     Fetches historical OHLCV candles from a running MetaTrader 5 terminal and
     writes a Tradelatest-compatible CSV.
 
-    A single `copy_rates_range` call covers the whole window (2yr M15 ≈ 52k bars,
-    well within MT5 limits). Output CSV columns: timestamp, open, high, low,
+    One `copy_rates_range` call covers the whole window when the terminal serves it; a span
+    it refuses is requested in `_RANGE_CHUNK_DAYS` pieces (`_range_rates`). Output CSV columns: timestamp, open, high, low,
     close, volume, spread — timestamp is UTC `YYYY-MM-DD HH:MM:SS`, volume is
     tick_volume, spread is rates.spread (terminal points).
 
@@ -174,9 +174,7 @@ class MT5CandleFetcher:
             # round away float64 representation noise so the CSV matches the canonical files.
             info = mt5.symbol_info(self._cfg.symbol)
             digits = int(info.digits) if info is not None else None
-            rates = mt5.copy_rates_range(
-                self._cfg.symbol, self._tf_const, start_dt, end_dt
-            )
+            rates = self._range_rates(start_dt, end_dt)
         finally:
             mt5.shutdown()
 
@@ -287,6 +285,34 @@ class MT5CandleFetcher:
             mt5.shutdown()
 
     # ── Private helpers ───────────────────────────────────────────────────────
+
+    # The terminal refuses one copy_rates_range call over a long span even when the bar count is
+    # under "Max bars in chart" (XAUUSD M15, 2026-11-26: 2024-05-22 -> 2026-11-21 = 59,268 bars
+    # served; any start before ~2024-05 -> (-2, 'Invalid params') with maxbars 100000). When the
+    # one call returns nothing, the same [start, end) is requested in pieces of this many days and
+    # joined; _rows_from_rates sorts, de-dupes and applies the window as before.
+    _RANGE_CHUNK_DAYS = 365
+
+    def _range_rates(self, start_dt, end_dt):
+        """Rates for [start_dt, end_dt): one copy_rates_range call; if it returns nothing, the
+        same span in `_RANGE_CHUNK_DAYS` pieces. None/empty when every piece is empty."""
+        rates = mt5.copy_rates_range(self._cfg.symbol, self._tf_const, start_dt, end_dt)
+        if rates is not None and len(rates) > 0:
+            return rates
+        parts, s = [], start_dt
+        step = datetime.timedelta(days=self._RANGE_CHUNK_DAYS)
+        while s < end_dt:
+            e = min(s + step, end_dt)
+            part = mt5.copy_rates_range(self._cfg.symbol, self._tf_const, s, e)
+            if part is not None and len(part) > 0:
+                parts.append(part)
+            s = e
+        if not parts:
+            return rates
+        import numpy as _np
+        logger.info("MT5CandleFetcher: one-call range empty; joined %d pieces of %d days",
+                    len(parts), self._RANGE_CHUNK_DAYS)
+        return _np.concatenate(parts)
 
     def _rows_from_rates(self, rates, digits: Optional[int], window) -> List[dict]:
         """Convert MT5 rates -> sorted, de-duped row dicts. `window`=(start_dt,end_dt) applies

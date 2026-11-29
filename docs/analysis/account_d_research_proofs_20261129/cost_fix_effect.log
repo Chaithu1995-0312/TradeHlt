@@ -1,0 +1,8 @@
+
+=== CRT: one-at-a-time trades 838, mean cost_r 0.071; net OLD $-1409 NEW $-523; mean loss OLD $-95.8 NEW $-89.1; losses beyond -$90 OLD 97.7% NEW 0.8%
+  OLD: phase 1 PASS 0.417, DAILY_BREACH 0.060, OVERALL_BREACH 0.005, TIMEOUT 0.516 | funded 0.202 | any $20 payout 0.090
+  NEW: phase 1 PASS 0.420, DAILY_BREACH 0.035, OVERALL_BREACH 0.001, TIMEOUT 0.545 | funded 0.206 | any $20 payout 0.093
+
+=== RANDOM matched: one-at-a-time trades 995, mean cost_r 0.076; net OLD $-17002 NEW $-15247; mean loss OLD $-97.4 NEW $-90.6; losses beyond -$90 OLD 99.7% NEW 1.0%
+  OLD: phase 1 PASS 0.194, DAILY_BREACH 0.024, OVERALL_BREACH 0.009, TIMEOUT 0.773 | funded 0.053 | any $20 payout 0.011
+  NEW: phase 1 PASS 0.188, DAILY_BREACH 0.019, OVERALL_BREACH 0.003, TIMEOUT 0.790 | funded 0.051 | any $20 payout 0.007

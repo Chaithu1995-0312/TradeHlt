@@ -1,0 +1,46 @@
+{
+  "change_id": "CH-audit-defect-fixes-20261126",
+  "objective": "Fix the 2026-11-25 backtest audit defects the owner selected (kernel measurement, research walker, search statistics): open loss against firm limits, static drawdown, calendar-span rates, undefined profit factor, gap-through stop fill, TP2-only resting-stop walk with overnight swap for the unsealed stack contract, day-clustered t test with a minimum day count, payout breach share.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/firm_rules.py",
+    "src/runtime/backtest_v2.py",
+    "src/analytics/metrics_oracle.py",
+    "src/features/market_calendar.py",
+    "src/research/state_entry/walk.py",
+    "src/research/state_entry/evaluate.py",
+    "src/research/state_entry/engine_exit.py",
+    "src/research/study/stack_walk.py",
+    "src/research/study/stack_pooled.py",
+    "src/research/study/stack_search.py",
+    "src/research/study/input_selection.py",
+    "scripts/research/fm_input_selection.py",
+    "tests/research/test_audit_fixes_20261126.py",
+    "tests/analytics/test_metrics_oracle_parity.py",
+    "tests/core/test_fusion_veto_lifecycle.py",
+    "docs/architecture/target_state_equation.md",
+    "docs/topics/metrics-layer.md",
+    "userinvestigation/backtest_audit_20261125/",
+    "HtmlArtifacts/",
+    "assistant_project.md",
+    "scripts/research/stack_search.py",
+    "tests/research/test_stack_pooled.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore the listed src, script and test files from commit 70216ad8 (plus the uncommitted engine_exit.py of CH-engine-exit-pricing-20261125) and archive the new test file; no config, ACTIVE_VERSION, formula registry, sealed contract or holdout record changes.",
+  "behavior_change": true,
+  "compatibility": "Ledger: a stop whose bar opens beyond it now fills at that open (worse than before), so a run with such a bar books a larger loss and the day gate may then refuse a later trade. Trade selection, sizing and the engine are unchanged. Rates (trades per month, annualized return) are now on the calendar span. Firm replay with open loss can turn a closed-only PASS/TIMEOUT into a breach. The sealed MC-STATEENTRY-XAUUSD-M15-V1 keeps close_only, its geometry and its cost; the unsealed stack contract (MC-STATEENTRY-STACK-XAUUSD-V2) now walks sl_first, TP2 only, with swap, so its existing train freeze no longer matches re-derived rows and evaluate_holdout refuses until a new freeze is made. Stored study outputs (F-139..F-141 runs) were produced under the old basis and are not recomputed by this change."
+}

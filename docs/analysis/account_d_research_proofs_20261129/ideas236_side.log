@@ -1,0 +1,11 @@
+feature join share 1.0
+kept     n 838 gross +0.052±0.048 net -0.019 tie 0.008 hold_h 6.3 stop/ATR 1.33 H1 share 0.258 rng_ratio med 1.65 vol_ratio med 0.96 London(7-12) 0.276 NY(13-17) 0.245 Asia(0-6) 0.335
+skipped  n 620 gross +0.119±0.056 net +0.053 tie 0.006 hold_h 9.7 stop/ATR 1.88 H1 share 0.256 rng_ratio med 1.57 vol_ratio med 0.94 London(7-12) 0.281 NY(13-17) 0.221 Asia(0-6) 0.355
+M15: kept 622 gross +0.082  skipped 461 gross +0.072
+H1: kept 216 gross -0.033  skipped 159 gross +0.256
+                n  cp_max  gross  gross_se    tie  hold_h
+third                                                    
+weak close    280   0.639  0.060     0.085  0.025   2.578
+mid           279   0.879  0.026     0.084  0.000   7.260
+strong close  279   1.000  0.071     0.083  0.000   9.089
+#243 kept n 838 days 375 day-clustered SE 0.048; MDE 80% power two-sided 5% = 0.133R; one-sided = 0.119R

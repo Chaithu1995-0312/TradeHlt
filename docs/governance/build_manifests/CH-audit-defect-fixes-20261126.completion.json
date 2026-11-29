@@ -1,0 +1,49 @@
+{
+  "change_id": "CH-audit-defect-fixes-20261126",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/core/firm_rules.py",
+    "src/runtime/backtest_v2.py",
+    "src/analytics/metrics_oracle.py",
+    "src/features/market_calendar.py",
+    "src/research/state_entry/walk.py",
+    "src/research/state_entry/evaluate.py",
+    "src/research/state_entry/engine_exit.py",
+    "src/research/study/stack_walk.py",
+    "src/research/study/stack_pooled.py",
+    "src/research/study/stack_search.py",
+    "src/research/study/input_selection.py",
+    "scripts/research/fm_input_selection.py",
+    "tests/research/test_audit_fixes_20261126.py",
+    "tests/analytics/test_metrics_oracle_parity.py",
+    "tests/core/test_fusion_veto_lifecycle.py",
+    "tests/runtime/test_backtest_admission_trace.py",
+    "docs/architecture/target_state_equation.md",
+    "docs/architecture/execution_state_equation.md",
+    "docs/topics/metrics-layer.md",
+    "tools/equation_monitor/citation_pins.json",
+    "docs/governance/build_manifests/CH-audit-defect-fixes-20261126.impact.json",
+    "docs/governance/build_manifests/CH-audit-defect-fixes-20261126.completion.json",
+    "scripts/research/stack_search.py",
+    "tests/research/test_stack_pooled.py"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/research/test_audit_fixes_20261126.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "Broad run: 3352 passed, 49 failed, 40 errors; 48 failures and all 40 errors also fail on the pre-change code (missing BNBUSDT/SOLUSDT instrument_specs, registry diffs and others, incl. 2 in tests/test_geometry_census.py); the 1 new failure (admission-trace fixture, day gate after a gap fill) is fixed. BLOCKED: required check tests/test_geometry_census.py has 2 pre-existing failures, and earlier uncommitted governed changes share the working tree."
+}

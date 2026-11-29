@@ -340,3 +340,5 @@ fms:
   FM-332: {name: nearest_active_swing_high_distance_atr, roles: [context], context_states: 3, why: "context: Liquidity"}
   FM-333: {name: nearest_active_swing_low_distance_atr, roles: [context], context_states: 3, why: "context: Liquidity"}
   FM-334: {name: bar_spread_atr, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
+  FM-335: {name: research_entry_cost_r, roles: [], why: "research cost rule (walk admission), not a market reading"}
+  FM-336: {name: research_bars_before_rollover, roles: [], why: "research cost rule (walk length), not a market reading"}

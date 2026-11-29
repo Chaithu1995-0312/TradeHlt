@@ -1,0 +1,85 @@
+2026-11-27 00:00:27,962  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+2026-11-27 00:00:28,506  DEBUG     LlamaGate  Loaded .env from D:\Tradelatest\.env
+labelled 1458 {('H1', 'LOSER'): 215, ('H1', 'SAME_BAR'): 1, ('H1', 'STOPPED_FIRST'): 55, ('H1', 'WINNER'): 104, ('M15', 'LOSER'): 368, ('M15', 'SAME_BAR'): 10, ('M15', 'STOPPED_FIRST'): 328, ('M15', 'WINNER'): 377}
+
+=== M15: pool 1083 trades, winner rate 0.348, mean net +0.004R
+step                  trades  winners  win rate  mean net stopped1st
+pool                    1083      377     0.348    +0.004        328
+context:contains        1083      377     0.348    +0.004        328
+context:tested          1083      377     0.348    +0.004        328
+context:kept            1083      377     0.348    +0.004        328
+setup:contains          1000      355     0.355    +0.026        286
+setup:tested            1000      355     0.355    +0.026        286
+setup:kept               875      323     0.369    +0.073        249
+trigger:contains         875      323     0.369    +0.073        249
+trigger:tested           461      185     0.401    +0.138        154
+trigger:under_bar          0        0       nan      +nan          0
+winners outside every kept context: 0 of 377
+             trades  win_rate  stopped_first  mean_net  mean_cost
+stop_band                                                        
+[0.0, 0.5)       83     0.410          0.361     0.042      0.187
+[0.5, 1.0)      235     0.391          0.434     0.071      0.103
+[1.0, 1.5)      180     0.311          0.417    -0.143      0.057
+[1.5, 2.0)      255     0.345          0.267    -0.016      0.060
+[2.0, 99.0)     330     0.324          0.161     0.041      0.044
+                          trades  win_rate  mean_net
+entry_kind                                          
+ENTER_DISPLACEMENT           296     0.334    -0.021
+ENTER_EXPANSION              197     0.340     0.091
+ENTER_RETEST                  38     0.368    -0.045
+ENTER_SWEEP                  511     0.350    -0.036
+EXECUTION_LEGACY              19     0.526     0.629
+REJECTED_AT_CONFIRMATION      22     0.364     0.027
+per window win rate / mean net / stopped-first share:
+        trades  win_rate  stopped_first  mean_net
+window                                           
+0          129     0.434          0.310     0.207
+1          195     0.328          0.333    -0.071
+2          164     0.287          0.372    -0.214
+3          164     0.348          0.238     0.060
+4          154     0.370          0.260     0.090
+5          118     0.314          0.305    -0.031
+6          159     0.371          0.296     0.039
+
+=== H1: pool 375 trades, winner rate 0.277, mean net +0.035R
+step                  trades  winners  win rate  mean net stopped1st
+pool                     375      104     0.277    +0.035         55
+context:contains         375      104     0.277    +0.035         55
+context:tested           375      104     0.277    +0.035         55
+context:kept             375      104     0.277    +0.035         55
+setup:contains           286       77     0.269    +0.034         43
+setup:tested             201       54     0.269    +0.043         30
+setup:kept               187       53     0.283    +0.101         28
+trigger:contains         187       53     0.283    +0.101         28
+trigger:tested             0        0       nan      +nan          0
+trigger:under_bar          0        0       nan      +nan          0
+winners outside every kept context: 0 of 104
+             trades  win_rate  stopped_first  mean_net  mean_cost
+stop_band                                                        
+[0.0, 0.5)       38     0.605          0.237     0.747      0.069
+[0.5, 1.0)       93     0.301          0.280    -0.164      0.067
+[1.0, 1.5)       63     0.238          0.175    -0.226      0.045
+[1.5, 2.0)       71     0.254          0.099     0.043      0.054
+[2.0, 99.0)     110     0.182          0.018     0.103      0.044
+                          trades  win_rate  mean_net
+entry_kind                                          
+ENTER_DISPLACEMENT            91     0.264     0.063
+ENTER_EXPANSION               65     0.154     0.183
+ENTER_RETEST                  11     0.455     0.364
+ENTER_SWEEP                  197     0.310    -0.062
+EXECUTION_LEGACY               2     0.500     0.462
+REJECTED_AT_CONFIRMATION       9     0.333     0.338
+per window win rate / mean net / stopped-first share:
+        trades  win_rate  stopped_first  mean_net
+window                                           
+0           63     0.365          0.190     0.235
+1           59     0.169          0.085    -0.334
+2           54     0.278          0.111     0.073
+3           44     0.136          0.182    -0.433
+4           55     0.345          0.164     0.278
+5           43     0.302          0.163     0.335
+6           57     0.316          0.140     0.063
+
+check A M15: every-bar trades 82018, winners 27257 (0.332); winner bars that are also a CRT entry (same bar, direction): 358 (0.0131)
+
+check A H1: every-bar trades 20520, winners 6843 (0.333); winner bars that are also a CRT entry (same bar, direction): 124 (0.0181)

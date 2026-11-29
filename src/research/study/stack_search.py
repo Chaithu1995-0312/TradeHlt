@@ -11,9 +11,15 @@ Phase ``frames`` (one study run per train window, `window_frames`):
     ``avail`` = bar open + the timeframe's length (a bar is used only once it is closed; for a bar that
     closes early, e.g. before a weekend, this is later than the true close, never earlier);
   * trigger timeframes (M15, H1): every in-window bar entered long and short at its close, fixed_atr
-    geometry, PRIMARY arm, horizon ``HORIZON`` (one day of wall clock), walked with the production
-    kernel and the measured cost model (`state_entry.walk.walk_all`) -> track B outcomes; and the
-    engine's CRT entries on that timeframe at the same horizon and arm, structural geometry -> track A.
+    geometry, the stack contract's arm (`stack_walk.STACK_ARM`: resting stop, TP2 only), horizon
+    ``HORIZON`` (one day of wall clock), walked with the production kernel and the active config's
+    measured cost model with overnight swap (`state_entry.walk.walk_all`) -> track B outcomes; and the
+    CRT EVENT POOL of that timeframe at the same horizon and arm, structural geometry -> track A: every
+    entry kind of `state_entry.extract.extract_units` (sweep, shadow pending, displacement, expansion,
+    retest, opened trade, rejected at confirmation), NOT only trades the engine opened. `build_universe`
+    keeps one row per (time, direction), the first in walk order, so an opened trade keeps its
+    EXECUTION_LEGACY price and its EXECUTION_AT_APPROVAL row is dropped. "CRT entry" below means a row
+    of this pool.
 
 Phase ``search`` (once, on the pooled frames runs, `search`):
   * states: per (timeframe, FM), cut on the pooled train values: at most 3 distinct values -> each value
@@ -27,9 +33,11 @@ Phase ``search`` (once, on the pooled frames runs, `search`):
     trigger FM active on the trigger bar;
   * test (corrected grid, owner 2026-11-25, design §8.5; it replaces the F-139 test vs 0): the outcome is
     EXCESS net R over a baseline of the same window, timeframe and direction (track B: the every-bar
-    mean; track A: the mean of all CRT entries), so cost and window-level drift cancel; standard errors
+    mean; track A: the mean of the whole CRT event pool), so cost and window-level drift cancel; standard errors
     are clustered by (window, UTC day), so entries that share a day count as one cluster; n >= N_MIN and
-    at least 2 days; one BH family (q = BH_Q) PER TRACK (design §2.3);
+    at least CLUSTER_MIN_DAYS days, p from Student's t with (days - 1) degrees of freedom (audit 2026-11-25
+    M5: a normal p on 2-3 day clusters gave p = 0 on 8 candidates); one BH family (q = BH_Q) PER TRACK
+    (design §2.3);
   * FM forms that give the same state codes on the trigger bars (FM-021 / FM-311 ...) are tested once;
   * a candidate PASSES only if it survives BH with a positive excess mean, meets the window rule (at least
     WINDOW_MIN_ENTRIES entries in at least WINDOW_MIN_COUNT windows, excess > 0 in at least
@@ -56,6 +64,7 @@ CONFIRM_MAX = 1000                     # positive survivors meeting the window r
 WINDOW_MIN_ENTRIES = 5                 # a window counts as traded with at least this many entries
 WINDOW_MIN_COUNT = 3                   # traded in at least this many windows
 WINDOW_POSITIVE_SHARE = 2 / 3          # excess > 0 in at least this share of the traded windows
+CLUSTER_MIN_DAYS = 20                  # a clustered test needs at least this many day clusters (audit M5)
 NEUTRAL_TEXT = {"none", "neutral", "", "nan"}
 MAX_LEVELS = 3
 
@@ -86,6 +95,14 @@ def walk_rows_frame(rows: list, bars) -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(columns=["entry_ts", "direction", "y_net", "y_gross", "cost_r", "exit_ts", "entry_kind"])
     last = len(bars) - 1
+    from research.state_entry.extract import ts_key
+    late = [r for r in rows if r.get("entry_ts") and ts_key(r["entry_ts"]) != ts_key(bars[r["entry_row"]].timestamp)]
+    if late:
+        # the entry kind is decided by its own event; that event must be on the entry bar (no later knowledge)
+        r = late[0]
+        raise StackSearchError(f"{len(late)} walk rows have an event time != entry bar time (entry_kind not known "
+                               f"at entry): first {r.get('entry_kind')} event {r['entry_ts']} vs bar "
+                               f"{bars[r['entry_row']].timestamp}")
     return pd.DataFrame({
         "entry_ts": _ts([bars[r["entry_row"]].timestamp for r in rows]),
         "direction": [r["direction"] for r in rows],
@@ -95,18 +112,20 @@ def walk_rows_frame(rows: list, bars) -> pd.DataFrame:
         "entry_kind": [r["entry_kind"] for r in rows]})
 
 
-def every_bar_outcomes(bars, start, end, g, cost_model, horizon: int) -> tuple[pd.DataFrame, dict]:
-    """Track B entries of one trigger timeframe: every in-window bar, long and short, at its close."""
+def every_bar_outcomes(bars, start, end, g, cost_model, horizon: int, calendar) -> tuple[pd.DataFrame, dict]:
+    """Track B entries of one trigger timeframe: every in-window bar, long and short, at its close, walked on
+    the stack contract's arm with overnight swap (`stack_walk.STACK_ARM`, `walk.swap_nights`)."""
     from research.state_entry.extract import EntryUnit
-    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, PRIMARY_ARM, walk_all
+    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, walk_all
     from research.study.stack_pooled import _utc
+    from research.study.stack_walk import STACK_ARM
 
     idx = [i for i, b in enumerate(bars) if i >= ATR_PERIOD and start <= _utc(b.timestamp).date() <= end]
     units = [EntryUnit(entry_kind="EVERY_BAR", direction=d, entry_row=i, entry_price=bars[i].close,
                        setup_sweep_row=i, sweep_row=i, displacement_row=None, engine_atr=None,
                        event_ts=str(bars[i].timestamp)) for i in idx for d in ("long", "short")]
-    rows, drops = walk_all(units, bars, g, cost_model, horizons=(horizon,), arms=(PRIMARY_ARM,),
-                           geometries=(GEOM_FIXED_ATR,))
+    rows, drops = walk_all(units, bars, g, cost_model, horizons=(horizon,), arms=(STACK_ARM,),
+                           geometries=(GEOM_FIXED_ATR,), calendar=calendar)
     return walk_rows_frame(rows, bars), {"bars": len(idx), "rows": len(rows), "drops": drops}
 
 
@@ -114,17 +133,16 @@ def window_frames(loaded: dict, candles_by_tf: dict, calendar, roles: dict, *, s
                   spread_frame: pd.DataFrame | None, point: float) -> tuple[dict, dict]:
     """One train window -> ({name: DataFrame}, report). ``loaded`` = `stack_pooled.load_window_rows`
     output {tf: (in-window rows, walked bars)}; ``candles_by_tf`` = each timeframe's window bars with volume."""
-    from execution.primitives.costs import xau_measured_cost_model
+    from features.market_calendar import calendar_for_instrument
     from features.registry import load_ontology
-    from research.state_entry.walk import PRIMARY_ARM
     from research.study.input_selection import candidate_inputs, tf_feature_frame
-    from research.study.stack_walk import geometry
+    from research.study.stack_walk import STACK_ARM, cost_model, geometry
     from research.study.timeframe_stack import STACK
 
     ont = load_ontology()
     cands, _ = candidate_inputs(ont)
     want = role_fms(roles)
-    g, cost = geometry(), xau_measured_cost_model()
+    g, cost, swap_cal = geometry(), cost_model("XAUUSD"), calendar_for_instrument("XAUUSD")
     out, report = {}, {"timeframes": {}}
     for tf in STACK:
         rows, bars = loaded[tf]
@@ -140,9 +158,9 @@ def window_frames(loaded: dict, candles_by_tf: dict, calendar, roles: dict, *, s
             st.update(rows=len(f), role_fms_measured=len(keep), role_fms_unmeasured=sorted(set(want) - set(keep)))
         if tf in TRIGGER_TFS:
             h = HORIZON[tf]
-            eb, rep = every_bar_outcomes(bars, start, end, g, cost, h)
+            eb, rep = every_bar_outcomes(bars, start, end, g, cost, h, swap_cal)
             out[f"every_bar_{tf}"] = eb
-            crt = [r for r in rows if r["arm"] == PRIMARY_ARM and r["horizon"] == h and r["geometry"] == CRT_GEOMETRY]
+            crt = [r for r in rows if r["arm"] == STACK_ARM and r["horizon"] == h and r["geometry"] == CRT_GEOMETRY]
             out[f"crt_{tf}"] = walk_rows_frame(crt, bars)
             st.update(every_bar=rep, crt_rows=len(crt), horizon=h)
     return out, report
@@ -222,11 +240,13 @@ def _test(n, s1, s2, n_min):
     return np.where(n > 0, mean, np.nan), p
 
 
-def _cluster_test(Nd, Sd, n_min: int):
+def _cluster_test(Nd, Sd, n_min: int, min_days: int = CLUSTER_MIN_DAYS):
     """Day-clustered test of mean excess R vs 0 over the last axis (days). Nd = entries per day, Sd = excess
     R summed per day. var(mean) = G/(G-1) x sum_d (S_d - n_d x mean)^2 / n^2 (cluster-robust), so entries
-    that share a day (and a walk) count as one cluster. Returns (n, mean, p, G)."""
-    from scipy.special import erfc
+    that share a day (and a walk) count as one cluster. Two-sided p from Student's t with G - 1 degrees of
+    freedom (the cluster count, not the entry count, is the sample size); NaN p (not tested) unless
+    n >= n_min and G >= min_days. Returns (n, mean, p, G)."""
+    from scipy.stats import t as student_t
     n = Nd.sum(-1).astype(np.float64)
     S = Sd.sum(-1).astype(np.float64)
     G = (Nd > 0).sum(-1)
@@ -236,9 +256,10 @@ def _cluster_test(Nd, Sd, n_min: int):
             + mean * mean * (Nd.astype(np.float64) ** 2).sum(-1)
         var = ss / (n * n) * G / (G - 1)
         z = mean / np.sqrt(var)
-    ok = (n >= n_min) & (G >= 2) & np.isfinite(z) & (var > 0)
-    p = np.where(ok, erfc(np.abs(np.where(ok, z, 0.0)) / math.sqrt(2.0)), np.nan)
-    return n.astype(np.int32), np.where(n > 0, mean, np.nan).astype(np.float32), p, G.astype(np.int32)
+    ok = (n >= n_min) & (G >= max(2, int(min_days))) & np.isfinite(z) & (var > 0)
+    df = np.where(ok, G - 1, 1).astype(np.float64)
+    p = np.where(ok, 2.0 * student_t.sf(np.abs(np.where(ok, z, 0.0)), df), np.nan)
+    return n.astype(np.int32), np.where(n > 0, mean, np.nan), p, G.astype(np.int32)   # mean float64
 
 
 def _window_rule(Nw, Sw):
@@ -262,7 +283,7 @@ def _groups(window: np.ndarray, ts: pd.Series):
 def build_universe(windows: list, roles: dict) -> dict:
     """State codes and, per trigger timeframe, the pooled trigger bars with both directions' outcomes and
     their EXCESS over the baseline: track B = the same-direction every-bar mean of the same window and
-    timeframe; track A = the same-direction mean of all CRT entries of the same window and timeframe."""
+    timeframe; track A = the same-direction mean of the whole CRT event pool of the same window and timeframe."""
     from research.study.fm_roles import by_role
     from research.study.timeframe_stack import STACK
 
@@ -281,10 +302,12 @@ def build_universe(windows: list, roles: dict) -> dict:
         bars, crt = [], []
         for k, w in enumerate(windows):
             eb = w[f"every_bar_{T}"]
-            piv = eb.pivot_table(index="entry_ts", columns="direction", values=["y_net", "exit_ts"], aggfunc="first")
+            piv = eb.pivot_table(index="entry_ts", columns="direction", values=["y_net", "exit_ts", "cost_r"],
+                                 aggfunc="first")
             b = pd.DataFrame({"entry_ts": piv.index})
             for d in ("long", "short"):
                 b[f"y_{d}"] = piv[("y_net", d)].to_numpy() if ("y_net", d) in piv else np.nan
+                b[f"cost_{d}"] = piv[("cost_r", d)].to_numpy() if ("cost_r", d) in piv else np.nan
                 b[f"exit_{d}"] = piv[("exit_ts", d)].to_numpy() if ("exit_ts", d) in piv else pd.NaT
             b["window"] = k
             b = b.sort_values("entry_ts").reset_index(drop=True)
@@ -367,14 +390,14 @@ def grid(uni: dict, windows: list, stack: dict, n_min: int, opts: dict | None = 
     Um = np.array([m for _, m in opts["setup"]], dtype=np.float32).reshape(len(opts["setup"]), len(B))
     Tm = np.array([m for _, m in opts["trigger"]], dtype=np.float32).reshape(len(opts["trigger"]), len(B))
     starts, wstarts = _groups(B["window"].to_numpy(), B["entry_ts"])
-    X = {d: np.where(valid, B[f"x_{d}"].to_numpy(float), 0.0).astype(np.float32) for d in ("long", "short")}
+    X = {d: np.where(valid, B[f"x_{d}"].to_numpy(float), 0.0) for d in ("long", "short")}   # float64 R
     shape = (len(Cm), len(Um), len(Tm))
     res = {"options": {k: [o for o, _ in v] for k, v in opts.items() if k != "aliases"},
            "aliases": opts["aliases"], "B": {}, "A": {}}
-    out = {d: {"n": np.zeros(shape, np.int32), "mean": np.zeros(shape, np.float32), "p": np.zeros(shape),
+    out = {d: {"n": np.zeros(shape, np.int32), "mean": np.zeros(shape), "p": np.zeros(shape),
                "G": np.zeros(shape, np.int32), "wpass": np.zeros(shape, bool), "wcount": np.zeros(shape, np.int8)}
            for d in ("long", "short")}
-    kc = max(1, min(max(1, len(Tm)), int(2.5e7 // max(1, len(Um) * len(B)))))
+    kc = max(1, min(max(1, len(Tm)), int(1.25e7 // max(1, len(Um) * len(B)))))   # float64 products: half the chunk
     for i in range(len(Cm)):
         base = Um * Cm[i]
         for k0 in range(0, len(Tm), kc):
@@ -392,13 +415,15 @@ def grid(uni: dict, windows: list, stack: dict, n_min: int, opts: dict | None = 
     for d in ("long", "short"):
         cd = C[C["direction"] == d]
         bi = cd["bar"].to_numpy(int)
-        Xa = Cm[:, None, bi] * Um[None, :, bi]                    # (context, setup, rows)
+        xa = cd["x"].to_numpy(float)
+        ok_x = np.isfinite(xa)                                    # a missing outcome is masked, not 0R
+        Xa = Cm[:, None, bi] * Um[None, :, bi] * ok_x.astype(np.float32)   # (context, setup, rows)
         if Xa.shape[-1] == 0:
             Nd = Sd = Nw = Sw = np.zeros(Xa.shape[:2] + (1,), np.float32)
         else:
             st, wst = _groups(cd["window"].to_numpy(), cd["entry_ts"])
             Nd = np.add.reduceat(Xa, st, axis=2)
-            Sd = np.add.reduceat(Xa * cd["x"].to_numpy(np.float32), st, axis=2)
+            Sd = np.add.reduceat(Xa * np.where(ok_x, xa, 0.0), st, axis=2)   # float64 R
             Nw, Sw = np.add.reduceat(Nd, wst, axis=2), np.add.reduceat(Sd, wst, axis=2)
         n, mean, p, G = _cluster_test(Nd, Sd, n_min)
         wp, wc = _window_rule(Nw, Sw)
@@ -409,7 +434,8 @@ def grid(uni: dict, windows: list, stack: dict, n_min: int, opts: dict | None = 
 
 def candidate_entries(uni: dict, windows: list, stack: dict, track: str, ci: int, ui: int, ti: int,
                       direction: str, opts: dict | None = None) -> pd.DataFrame:
-    """The entries of one candidate, time-ordered: (entry_ts, exit_ts, y_net, x = excess over baseline, window)."""
+    """The entries of one candidate, time-ordered: (entry_ts, exit_ts, y_net, x = excess over baseline, window,
+    cost_r = the trade's round-trip cost in R, used only for the payout dollars)."""
     T = stack["trigger"]
     opts = opts or stack_options(uni, windows, stack)
     B = uni["trig"][T]["bars"]
@@ -417,12 +443,26 @@ def candidate_entries(uni: dict, windows: list, stack: dict, track: str, ci: int
     if track == "B":
         m = mask & opts["trigger"][ti][1]
         e = pd.DataFrame({"entry_ts": B["entry_ts"][m], "exit_ts": B[f"exit_{direction}"][m],
-                          "y_net": B[f"y_{direction}"][m], "x": B[f"x_{direction}"][m], "window": B["window"][m]})
+                          "y_net": B[f"y_{direction}"][m], "x": B[f"x_{direction}"][m], "window": B["window"][m],
+                          "cost_r": B[f"cost_{direction}"][m]})
     else:
         C = uni["trig"][T]["crt"]
-        cd = C[(C["direction"] == direction) & mask[C["bar"].to_numpy(int)]]
-        e = cd[["entry_ts", "exit_ts", "y_net", "x", "window"]]
+        cd = C[(C["direction"] == direction) & mask[C["bar"].to_numpy(int)] & np.isfinite(C["x"].to_numpy(float))]
+        e = cd[["entry_ts", "exit_ts", "y_net", "x", "window", "cost_r"]]
     return e.sort_values("entry_ts").reset_index(drop=True)
+
+
+def payout_trades(seq: pd.DataFrame, stop_budget_usd: float) -> list:
+    """(entry_ts, exit_ts, usd) for core.firm_rules, with the cost INSIDE the stop budget as production sizes
+    (research.hand_execution.size_for_account: lots on stop distance + stop cost). One R of risk plus the
+    trade's round-trip cost is the budget, so usd = y_net x budget / (1 + cost_r) and a stop loses the budget.
+    Exact for a stop exit without swap; other exits carry their own cost_r (no stop slippage on a target,
+    swap on a held trade), which is the documented approximation of the stored frames (no risk distance)."""
+    cost = seq["cost_r"].to_numpy(float)
+    if len(cost) and not (np.isfinite(cost).all() and (cost >= 0).all()):
+        raise ValueError("payout_trades: every trade needs a finite, non-negative cost_r")
+    usd = seq["y_net"].to_numpy(float) * float(stop_budget_usd) / (1.0 + cost)
+    return list(zip(seq["entry_ts"], seq["exit_ts"], usd))
 
 
 def one_at_a_time(entries: pd.DataFrame) -> pd.DataFrame:
@@ -437,8 +477,8 @@ def one_at_a_time(entries: pd.DataFrame) -> pd.DataFrame:
 
 def _payout_row(goal: dict) -> dict:
     return {k: goal[k] for k in ("paths", "phase_1_pass_paths", "funded_paths", "min_payout_pass", "min_payout_paths",
-                                 "min_payout_path_share", "max_single_payout_usd", "max_total_paid_usd",
-                                 "days_to_first_payout_min")}
+                                 "min_payout_path_share", "breach_paths", "breach_path_share",
+                                 "max_single_payout_usd", "max_total_paid_usd", "days_to_first_payout_min")}
 
 
 def search(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, stop_budget_usd: float,
@@ -543,7 +583,7 @@ def search(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, s
               f"{summary['tracks'][track]['confirmed_one_at_a_time']} confirmed; payout for {len(pick)}", flush=True)
         for r in pick.itertuples():
             seq = seq_of(r, track)
-            trades = list(zip(seq["entry_ts"], seq["exit_ts"], seq["y_net"].to_numpy(float) * stop_budget_usd))
+            trades = payout_trades(seq, stop_budget_usd)
             row = {"track": track, "pair": r.pair, "direction": r.direction, **label(r, track),
                    "passes": bool(r.passes), "p": float(r.p), "mean_excess_r": float(r.mean_excess_r),
                    "seq_trades": len(seq), "seq_mean_net_r": float(seq["y_net"].mean()) if len(seq) else None,
@@ -554,20 +594,34 @@ def search(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, s
                                                    stop_budget_usd=stop_budget_usd, data_end=data_end)))
             pays.append(row)
     payout = pd.DataFrame(pays)
+
+    def _share_stats(col):
+        if col not in payout or not payout[col].notna().any():
+            return None
+        s = payout[col].dropna().astype(float)
+        return {"median": round(float(s.median()), 4), "max": round(float(s.max()), 4), "min": round(float(s.min()), 4)}
+
     summary["payout"] = {
         "measured_candidates": len(payout),
-        "min_payout_pass": int(payout["min_payout_pass"].fillna(False).sum()) if "min_payout_pass" in payout else 0,
+        # M6 (audit 2026-11-25): "any one start date paid" is true for almost every trade list (157 of 218);
+        # it is kept for continuity but is not a pass count. Judge by the per-candidate path shares.
+        "any_path_paid_candidates": int(payout["min_payout_pass"].fillna(False).sum()) if "min_payout_pass" in payout else 0,
+        "paid_path_share": _share_stats("min_payout_path_share"),
+        "breach_path_share": _share_stats("breach_path_share"),
+        "candidates_paid_share_above_breach_share": (
+            int((payout["min_payout_path_share"].fillna(0) > payout["breach_path_share"].fillna(0)).sum())
+            if "breach_path_share" in payout else 0),
         "max_single_payout_usd": float(payout["max_single_payout_usd"].max()) if "max_single_payout_usd" in payout else 0.0,
         "data_end": str(data_end),
         "basis": f"every passing candidate plus the top {payout_top} positive-excess candidates per track by p; "
-                 "one trade at a time; P/L = net R x stop budget"}
+                 "one trade at a time; P/L = net R x stop budget; one account path per trading day"}
     summary["trigger_bars"] = {T: int(len(uni["trig"][T]["bars"])) for T in TRIGGER_TFS}
     summary["invalid_bars"] = {T: uni["trig"][T]["invalid_bars"] for T in TRIGGER_TFS}
     summary["crt_entries"] = {T: int(len(uni["trig"][T]["crt"])) for T in TRIGGER_TFS}
     summary["crt_unmatched"] = {T: uni["trig"][T]["crt_unmatched"] for T in TRIGGER_TFS}
     summary["every_bar_baseline_net_r"] = {T: uni["trig"][T]["baseline"] for T in TRIGGER_TFS}
     summary["rules"] = {"test": "day-clustered one-sample test of mean excess net R vs 0",
-                        "baseline": {"A": "same-direction mean of all CRT entries, same window and timeframe",
+                        "baseline": {"A": "same-direction mean of the whole CRT event pool, same window and timeframe",
                                      "B": "same-direction every-bar mean, same window and timeframe"},
                         "window_rule": {"min_entries": WINDOW_MIN_ENTRIES, "min_windows": WINDOW_MIN_COUNT,
                                         "positive_share": WINDOW_POSITIVE_SHARE},

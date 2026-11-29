@@ -186,3 +186,21 @@ def calendar_name_for_instrument(symbol: Optional[str]) -> str:
 
 def calendar_for_instrument(symbol: Optional[str]) -> CalendarSpec:
     return get_calendar(calendar_name_for_instrument(symbol))
+
+
+def rollover_weekdays(calendar: CalendarSpec, opened_at: datetime, closed_at: datetime) -> list:
+    """Weekday (0 = Monday) of the wall day that each market-day rollover crossed while a position was
+    open closes. A rollover is the close of a TRADING day (fx_metals: 17:00 New York = the start of the
+    next wall day); the start of wall day d is a rollover only when day d-1 was open, so closed weekdays
+    add none (a Friday-to-Monday hold crosses ONE). The one rule for the backtest ledger
+    (``TradeJournal._rollover_weekdays``) and research walks; a swap charge weights each by the cost
+    model's ``swap_night_weight`` (broker triple-swap day)."""
+    d0 = calendar.wall(opened_at).date()
+    d1 = calendar.wall(closed_at).date()
+    closed = set(getattr(calendar.closures, "closed_weekdays", ()) or ())
+    days, d = [], d0
+    while d < d1:
+        if d.weekday() not in closed:   # day d closes (rolls over) at the start of d+1
+            days.append(d.weekday())
+        d += timedelta(days=1)
+    return days

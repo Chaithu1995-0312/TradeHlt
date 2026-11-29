@@ -1,13 +1,16 @@
 {
  "_doc": "F-049 Gate-2B FAMILY + IMPLEMENTATION_VARIANT registries (derived from the adjudication artifact).",
  "family_count": 22,
- "variant_count": 123,
+ "variant_count": 126,
  "families": {
   "FAM-12-F2-RANGE": {
    "family_id": "FAM-12-F2-RANGE",
    "member_site_ids": [
     "GEO-D-8a09b98126",
     "GEO-D-11d525bf85",
+    "GEO-D-da74a07578",
+    "GEO-D-015183dc6c",
+    "GEO-D-03dbb5ed97",
     "GEO-D-e7eb9b83c8",
     "GEO-D-ead4b47bae",
     "GEO-D-c617bc2178",
@@ -72,6 +75,11 @@
      "GEO-D-8a09b98126",
      "GEO-D-11d525bf85",
      "GEO-D-f80cc5f083"
+    ],
+    "V-archived-research-replica": [
+     "GEO-D-da74a07578",
+     "GEO-D-015183dc6c",
+     "GEO-D-03dbb5ed97"
     ],
     "V-archived-vector-range": [
      "GEO-D-e7eb9b83c8",
@@ -270,6 +278,25 @@
     "V-frozen-study-pandas-TR": [
      "GEO-D-1ef217f34e",
      "GEO-D-4de1227e4a"
+    ]
+   }
+  },
+  "FAM-23-F8-LOWER-RATIO": {
+   "family_id": "FAM-23-F8-LOWER-RATIO",
+   "member_site_ids": [
+    "GEO-D-6cd92ea58f",
+    "GEO-D-be276363fc",
+    "GEO-D-23f98c873f"
+   ],
+   "variants": {
+    "V-archived-research-replica": [
+     "GEO-D-6cd92ea58f"
+    ],
+    "V-guard0-research": [
+     "GEO-D-be276363fc"
+    ],
+    "V-independent-audit-vector": [
+     "GEO-D-23f98c873f"
     ]
    }
   },
@@ -723,6 +750,7 @@
     "GEO-D-ed1543cd29",
     "GEO-D-b835c51454",
     "GEO-D-9fd8587764",
+    "GEO-D-2241fd21bf",
     "GEO-D-8587152f8e"
    ],
    "variants": {
@@ -733,6 +761,9 @@
     "V-probe-replica-clip0": [
      "GEO-D-ed1543cd29",
      "GEO-D-b835c51454"
+    ],
+    "V-vectorized-sum-of-canonical-columns": [
+     "GEO-D-2241fd21bf"
     ],
     "V-routed-call": [
      "GEO-D-8587152f8e"
@@ -975,21 +1006,6 @@
     ],
     "V-independent-audit-vector": [
      "GEO-D-c830f84cfd"
-    ]
-   }
-  },
-  "FAM-23-F8-LOWER-RATIO": {
-   "family_id": "FAM-23-F8-LOWER-RATIO",
-   "member_site_ids": [
-    "GEO-D-be276363fc",
-    "GEO-D-23f98c873f"
-   ],
-   "variants": {
-    "V-guard0-research": [
-     "GEO-D-be276363fc"
-    ],
-    "V-independent-audit-vector": [
-     "GEO-D-23f98c873f"
     ]
    }
   }

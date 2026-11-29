@@ -1,0 +1,26 @@
+2026-11-28 21:48:13 [DEBUG] LlamaGate | Loaded .env from D:\Tradelatest\.env
+window 0 7114
+window 1 14223
+window 2 21468
+window 3 28710
+window 4 35841
+window 5 42860
+window 6 49999
+T    kind                    
+H1   ENTER_DISPLACEMENT             91
+     ENTER_EXPANSION                65
+     ENTER_RETEST                   11
+     ENTER_SWEEP                   197
+     EVERY_BAR                   20520
+     EXECUTION_AT_APPROVAL           2
+     EXECUTION_LEGACY                2
+     REJECTED_AT_CONFIRMATION        9
+M15  ENTER_DISPLACEMENT            296
+     ENTER_EXPANSION               197
+     ENTER_RETEST                   38
+     ENTER_SWEEP                   511
+     EVERY_BAR                   28000
+     EXECUTION_AT_APPROVAL          19
+     EXECUTION_LEGACY               19
+     REJECTED_AT_CONFIRMATION       22
+dtype: int64

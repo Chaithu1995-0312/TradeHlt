@@ -1,0 +1,6 @@
+floor 600.0 target 480.0 period days 365
+world span days median 635
+STUCK_AT_FLOOR: 0.535 net $ median -460 (p10 -502, p90 -430) trades median 14
+PASS: 0.419
+DAILY_BREACH: 0.034
+PERIOD_END: 0.012 net $ median +536 (p10 +494, p90 +595) trades median 22

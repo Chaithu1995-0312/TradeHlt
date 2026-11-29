@@ -1,0 +1,23 @@
+{
+  "change_id": "CH-current-equation-account-d-20261125",
+  "objective": "Describe account D in the current-state equation document, repoint its stale code line citations, and re-record the target document's current-row hashes for the rows re-checked.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "tools/equation_monitor/citation_pins.json",
+    "tools/equation_monitor/last_build.json",
+    "tools/equation_monitor/last_target_build.json",
+    "HtmlArtifacts/",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore the two documents and the citation pins from commit 155a9372 and rebuild both pages (this also reverts the earlier target-document change).",
+  "behavior_change": false,
+  "compatibility": "No src, config or formula change; row keys and statuses unchanged."
+}

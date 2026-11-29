@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-stack-null-prerun-fixes-20261126",
+  "objective": "Owner-approved (2026-11-26) pre-run fixes of the staged searches, from DC-BITNET-ROLE-GPU-01 section 6: (1) rotation floor of at least 5 days of wall clock for track A pool rows and track B bars, with a fold so no shift wraps round to about 0; (2) bars per day measured per window instead of a nominal 96; (3) a missing outcome is masked out of n and the mean (it was counted as 0R), and sums are float64 in stack_staged, stack_staged_tree and the stack_search grid (owner chose to include the grid); (4) walk_rows_frame raises when an entry kind's event is not on its entry bar; (5) synthetic null-calibration tests. Then train-only re-runs of the V4 staged search and the V4 grid search phase. Owner decisions recorded: D-A = retrain BitNet in every null replicate (not implemented; no learned stage exists), D-B = V4 frames for the tree run.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/study/stack_staged.py",
+    "src/research/study/stack_staged_tree.py",
+    "src/research/study/stack_search.py",
+    "tests/research/test_stack_null_calibration.py",
+    "docs/implementation_plan/htf-stack-payout-strategy-search-design-2026-11-24.md",
+    "docs/current-findings.md",
+    "multi_llm/design_cards/draft/DC-BITNET-ROLE-GPU-01.md",
+    "multi_llm/design_cards/draft/DC-FM-GPU-02.md",
+    "docs/governance/build_manifests/CH-stack-null-prerun-fixes-20261126.impact.json",
+    "HtmlArtifacts/",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the edits in the three study modules and archive the new test file; the re-run outputs live in git-ignored results/studies/ and the old F-141/F-142 runs are untouched. No config, ACTIVE_VERSION, formula registry, sealed contract or holdout record is changed.",
+  "behavior_change": true,
+  "compatibility": "Research-only behaviour change: the staged null (rotation step and floor), validity masking and float64 sums change p-values and thresholds of stack_staged / stack_staged_tree / stack_search. Earlier F-139..F-142 runs were made under the old rules; their re-runs are recorded as addenda, never overwriting the old numbers."
+}

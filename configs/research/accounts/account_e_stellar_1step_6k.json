@@ -1,0 +1,40 @@
+{
+  "_comment": "ASSUMED account E (owner 2026-11-28: 'One per program: E at 6K'). FundedNext Stellar 1-Step 6K, firm rules only (no user-side limits). Not purchased, no login, not in any production config: research ledger only. Values from the FundedNext knowledge base and plan catalog read 2026-11-28.",
+  "account_id": "E",
+  "label": "ASSUMED FundedNext Stellar 1-Step 6K (not purchased)",
+  "total_capital_inr": 504000,
+  "usd_to_inr_rate": 84,
+  "phases": {
+    "phase_1": {
+      "profit_target_usd": 600,
+      "profit_target_pct": 10,
+      "min_trading_days": 2
+    },
+    "funded": {
+      "profit_target_usd": null,
+      "reward_share_first": 0.8,
+      "reward_share_after_scale_up": 0.9,
+      "payout_option_assumed": "standard",
+      "first_reward_after_days": 7,
+      "then_every_days": 7,
+      "min_withdrawal_usd": 20,
+      "payout_fee_fraction": 0.035,
+      "_payout_source": "Article 9428239: each FundedNext trading cycle spans 5 business days (taken as 7 calendar days); 'if you've made enough growth' is not quantified there (UNVERIFIED extra condition). Article 9929008: a cycle not in profit is extended by 5 business days. min_withdrawal_usd 20 and payout_fee_fraction 0.035 carried from account D's record (article 12673935, firm-wide; not re-read for 1-Step). Article 10701585: 1-Step pays a reward share from the Challenge Phase too (not modelled; payout_path pays funded cycles only)."
+    }
+  },
+  "firm_rules": {
+    "firm": "FundedNext",
+    "program": "Stellar 1-Step (assumed) - Challenge",
+    "initial_balance_usd": 6000,
+    "profit_target_usd": 600,
+    "daily_loss_limit_usd": 180,
+    "max_loss_usd": 360,
+    "max_loss_buffer_usd": 0,
+    "min_trading_days": 2,
+    "period_calendar_days": 365,
+    "day_calendar": "fx_metals",
+    "automated_orders_allowed": true,
+    "reward_share_fraction": 0.8,
+    "_source": "FundedNext knowledge base read 2026-11-28: profit target 10% of the starting balance, no time limit (8030875), so period_calendar_days 365 is a stand-in for 'none'; daily loss 3% of the initial balance, closed + floating (8019914, 17252927); maximum loss 6% of the initial balance, not trailing (8019812); minimum 2 trading days (8030880; the plan catalog entry says '5 Trading Days', the knowledge base wins); EAs allowed below $50,000 (8020763, 17252927); 80% reward share on the FundedNext account, 90% after scale-up (8030881). max_loss_buffer_usd 0: no user-side margin (owner 2026-11-28, no dual contracts). Plan catalog 2026-11-28: plan ids 38 / 69, price $65.99 / $55.99, reset $59.39 / $50.39."
+  }
+}

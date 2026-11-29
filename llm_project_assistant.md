@@ -304,3 +304,13 @@ Belief Update / ROI / Goal: Goal: >=20 trades/month with positive net R. Belief:
 Open Questions: Codex's candidate remains uncommitted/blocked; its 0.5R rule untested out of sample.
 Next Step: user decides whether to pre-register the 0.5R structural buffer for a forward-only test (as for S10).
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-26
+Topic: Orient after compaction: checked the pasted carry-over against the repository
+Decision/Output: Confirmed: HEAD 70216ad8 (F-141), 36 modified tracked + 14 untracked status lines, nothing staged; audit report HTML exists; CH-audit-defect-fixes-20261126 completion_status BLOCKED; docs/current-findings.md has F-139..F-141 and does not mention the V3 stack contract ID. Not re-checked: test counts, rejection funnel, result table (the table matches the filed V3 re-run log entry where that entry states a figure). No code, config or findings change; no tests run.
+Belief Update / ROI / Goal: none
+Open Questions: mark F-139..F-141 as measured on the old basis and record the audit results (owner approval needed).
+Next Step: owner decides.
+---

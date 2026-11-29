@@ -28,6 +28,10 @@ def test_l8_follows_successful_journal_admission(full_run, monkeypatch, reject_s
 
     monkeypatch.setattr(TradeJournal, "on_trade_opened", observe_open)
     monkeypatch.setattr(LayerTraceEmitter, "emit", observe_emit)
+    # About the L8 trace only. The fixture's first trade gaps through its stop; filled at the bar's open
+    # (audit 2026-11-25 m2) it loses -2.82R, and the firm day gate would then refuse the second trade.
+    import core.firm_rules as _firm_rules
+    monkeypatch.setattr(_firm_rules, "daily_gate", lambda firm, **kw: (None, {}))
     if reject_size:
         monkeypatch.setattr(CapitalCurve, "position_size", lambda *args, **kwargs: 0.0)
     _select(fixture)

@@ -1,0 +1,33 @@
+{
+  "change_id": "20261128-research-cost-rules",
+  "objective": "Owner 2026-11-28: build cost rules A (close before the first overnight swap rollover) and B (refuse an entry whose stop-exit round trip exceeds 0.10R) into a new inactive research version, consumed by the research stack walk only (owner: 'Research walk only'). Not the backtest engine, not UltronRiskGate, not live; ACTIVE_VERSION untouched.",
+  "change_classes": ["FORMULA_CHANGE", "PRODUCTION_CONFIG_CHANGE"],
+  "affected_files": [
+    "src/research/study/cost_rules.py",
+    "src/research/state_entry/walk.py",
+    "src/research/study/stack_walk.py",
+    "src/research/study/stack_pooled.py",
+    "docs/governance/build_manifests/20261128-research-cost-rules.impact.json",
+    "configs/formulas/market_ontology.yaml",
+    "configs/research/fm_strategy_roles.yaml",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11.json",
+    "tests/research/test_cost_rules.py",
+    "docs/topics/research-measurement-contract.md",
+    "docs/current-findings.md",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_config_reachability.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_active_models_registry.py",
+    "tests/research/test_cost_rules.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the inactive version file, cost_rules.py, FM-335/FM-336 and the optional cost_rules / max_forward / version keywords. Every existing version omits research_cost_rules, so their walks are unchanged."
+}

@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-stack-payout-cost-inside-stop-20261127",
+  "objective": "Align the stack-search payout conversion from R to account-D dollars with production sizing (research.hand_execution.size_for_account): the round-trip cost sits inside the $90 stop budget, so a stopped trade loses the budget, not budget x (1 + cost_r). One shared helper stack_search.payout_trades, used by the three payout call sites (stack_search.search, stack_staged.staged, stack_staged_tree.staged_tree). Owner choice 2026-11-27: cost fix only; no open-risk check in core.firm_rules.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/study/stack_search.py",
+    "src/research/study/stack_staged.py",
+    "src/research/study/stack_staged_tree.py",
+    "tests/research/test_stack_payout_cost_inside_stop.py",
+    "docs/architecture/target_state_equation.md",
+    "docs/current-findings.md",
+    "HtmlArtifacts/",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-stack-payout-cost-inside-stop-20261127.impact.json",
+    "docs/governance/build_manifests/CH-stack-payout-cost-inside-stop-20261127.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore the three study modules from the working tree before this change (payout trades = y_net x stop_budget_usd) and archive the new test file; no config, ACTIVE_VERSION, formula registry, walker, cost model, firm_rules, sealed contract or holdout change.",
+  "behavior_change": true,
+  "compatibility": "Payout dollars only: usd = y_net x stop_budget_usd / (1 + cost_r), with cost_r the trade's own round-trip cost in R. Exact for a stop exit without overnight swap (loses exactly the budget, as production sizes on distance + stop cost). For a target exit the trade's cost_r omits stop slippage and for a swap-bearing trade it includes swap, so the size differs from production's stop-cost sizing by that share (documented approximation: the saved frames carry cost_r but not the risk distance, so production's stop cost in R cannot be rebuilt). Search statistics, null calibration, pass/fail and seq_mean_net_r stay in R and are unchanged; only payout_goal inputs move. Stored F-139..F-143 payout tables were produced with costs outside the stop and are not rewritten."
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day-open trend long</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b6470;--line:#d9d6cf;--card:#fff;--accent:#8a5a00;--ok:#1a7f37;--wait:#9a6700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#e6e6e6;--muted:#9aa3ad;--line:#33373d;--card:#1d2024;--accent:#e0a84a;--ok:#4ac26b;--wait:#d4a72c}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#e6e6e6;--muted:#9aa3ad;--line:#33373d;--card:#1d2024;--accent:#e0a84a;--ok:#4ac26b;--wait:#d4a72c}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:860px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;color:var(--accent)}
+.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}.s-plan{color:var(--wait);font-weight:600}.s-done{color:var(--ok);font-weight:600}
+</style></head><body><main>
+<h1>Long at the day open in a D1 uptrend, D1-sized exit, swap-matched control</h1>
+<div class="muted">DOT-20261129 · task status <b>VERIFIED</b> (one-shot test run: FAIL) · parent goal: pass FundedNext account D, not reached · previous: F-146 · last updated 2026-11-29 IST</div>
+<h2>Goal and scope</h2>
+<div class="card">The lead from F-146: long at the first M15 bar of the market day when the last D1 close is above its SMA50. It made +0.145R net per trade, but it was found on the training windows, with a small M15 exit, against a baseline that paid extra swap. This test fixes all three:
+<ul><li><b>Exit:</b> a stop of 1× D1 ATR, a 2× target and a 480-bar horizon.</li>
+<li><b>Control:</b> the same bar on trend-off days, so it pays the same swap.</li>
+<li><b>Data:</b> a one-shot test on 2023-07..2024-11-19, which this rule family has never touched. The training windows are description only, and the holdout stays sealed.</li></ul></div>
+<h2>Acceptance criteria</h2>
+<div class="card">The test passes only if all of these hold:
+<ul><li>the trend-on minus trend-off mean net R is at or under p 0.05 against 1,000 trend-flag rotations (each shifted at least 20 days);</li>
+<li>the trend-on mean net R is above 0;</li>
+<li>it is still above 0 one trade at a time.</li></ul>
+Asking for the holdout also needs about +0.19R net per trade and a clearly better account-D path than the control. Power: the standard error is about 0.13R, so a FAIL is weak evidence and a PASS is meaningful.<br>
+Full rules: <a href="../docs/implementation_plan/day-open-d1-trend-long-prereg-2026-11-29.md">day-open-d1-trend-long-prereg-2026-11-29.md</a></div>
+<h2>Action items</h2>
+<div class="wrap"><table><tr><th>step</th><th>status</th><th>depends on</th><th>next</th></tr>
+<tr><td>Pre-registration</td><td class="s-done">COMPLETE</td><td>—</td><td>Approved unchanged 2026-11-29.</td></tr>
+<tr><td>Tracked probe, window-1 slice</td><td class="s-done">VERIFIED</td><td>—</td><td>Stop = 1.000× D1 ATR, every D1 read point-in-time, entries at 22:00/23:00 UTC.</td></tr>
+<tr><td>Train-window description</td><td class="s-done">VERIFIED</td><td>—</td><td>Treated +0.437R vs control −0.055R; D +0.49, p 0.065 (seen bars).</td></tr>
+<tr><td>One-shot test 2023-07..2024-11</td><td class="s-done">FAIL</td><td>—</td><td>D −0.081R, p 0.63. Treated +0.123R net, one at a time +0.084R.</td></tr>
+<tr><td>Holdout request</td><td class="s-plan">NOT ELIGIBLE</td><td>—</td><td>The test failed, so the holdout stays sealed.</td></tr></table></div>
+<h2>Validation evidence</h2>
+<div class="wrap"><table><tr><th>period</th><th>group</th><th>n</th><th>net R</th><th>one at a time</th><th>$20 share</th></tr>
+<tr><td><b>test 2023-07..2024-11</b></td><td>D1 uptrend</td><td>261</td><td>+0.123</td><td>+0.084 (65)</td><td>0.046</td></tr>
+<tr><td></td><td>other days</td><td>89</td><td>+0.205</td><td>−0.254 (27)</td><td>0.000</td></tr>
+<tr><td></td><td>all days</td><td>350</td><td>+0.144</td><td>+0.044 (87)</td><td>0.356</td></tr>
+<tr><td>train (seen)</td><td>D1 uptrend</td><td>299</td><td>+0.437</td><td>+0.287 (83)</td><td>0.530</td></tr>
+<tr><td></td><td>other days</td><td>144</td><td>−0.055</td><td>−0.048 (38)</td><td>0.000</td></tr></table></div>
+<div class="card"><b>Verdict: FAIL.</b> On unseen 2023–24 bars the trend-on minus trend-off gap is −0.08R (p 0.63), so the D1 trend filter adds nothing. Both periods share gold's rise: being long at the day open with a D1 exit made +0.14R (test) and +0.28R (train) per trade, but only +0.04R and +0.16R one trade at a time, still below D's +0.19R. 2023-07..2024-11 is now spent for this rule family. Full tables: prereg §10.</div>
+<h2>Blockers and unknowns</h2>
+<div class="card"><ul><li>Power is low (se about 0.13R).</li><li>Not registered as a finding yet.</li><li>Not committed.</li></ul></div>
+<h2>History</h2>
+<div class="card">2026-11-29: F-146 registered, and this pre-registration and page created. Later the same day: approved, then the slice, the train description and the one-shot test were run. Result: FAIL.</div>
+</main></body></html>

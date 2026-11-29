@@ -108,9 +108,14 @@ def total_return_pct(final_capital: float, initial_capital: float) -> float:
     return (final_capital - initial_capital) / initial_capital if initial_capital else 0.0
 
 
-def cagr(total_return: float, total_candles: int, bar_minutes: int = _BAR_MINUTES_M15) -> float:
-    """Span-aware CAGR: (1+ret)^(1/years) − 1, years from candle span."""
-    years = (total_candles * bar_minutes) / _MINUTES_PER_YEAR if total_candles > 0 else 0.0
+def cagr(total_return: float, total_candles: int, bar_minutes: int = _BAR_MINUTES_M15,
+         span_minutes: float | None = None) -> float:
+    """Span-aware CAGR: (1+ret)^(1/years) − 1. Years from ``span_minutes`` (calendar time walked) when
+    given, else from candle count x bar minutes (the production rule, audit 2026-11-25 M3)."""
+    if span_minutes is not None and span_minutes > 0:
+        years = span_minutes / _MINUTES_PER_YEAR
+    else:
+        years = (total_candles * bar_minutes) / _MINUTES_PER_YEAR if total_candles > 0 else 0.0
     if years > 0 and (1.0 + total_return) > 0:
         return (1.0 + total_return) ** (1.0 / years) - 1.0
     return 0.0
@@ -185,6 +190,7 @@ def recompute(
     total_candles: int = 0,
     bar_minutes: int = _BAR_MINUTES_M15,
     inf_sentinel: float = PF_INF_SENTINEL,
+    span_minutes: float | None = None,
 ) -> OracleResult:
     """Recompute every headline metric from the ledger. Capital (%) metrics are
     computed only when `equity_curve` / `initial_capital` / `final_capital` are
@@ -204,7 +210,7 @@ def recompute(
         max_drawdown_rr=max_drawdown_rr(rr),
         max_drawdown_pct=mdd_pct,
         total_return_pct=tr,
-        cagr=cagr(tr, total_candles, bar_minutes),
+        cagr=cagr(tr, total_candles, bar_minutes, span_minutes),
         return_to_max_dd=return_to_max_dd(tr, mdd_pct),
         sharpe=sharpe(rr),
         recovery_factor=recovery_factor(rr),

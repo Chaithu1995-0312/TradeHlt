@@ -1,0 +1,10 @@
+#272 matched CRT trades 1458 of 1458; median feature distance 0.29
+  #272 pool: CRT gross +0.081 vs twin m_stored_g -0.043  diff +0.123 +- 0.049
+  #272 pool: CRT gross +0.081 vs twin m_stopmatch_g -0.020  diff +0.101 +- 0.048
+     pool long: CRT +0.088 stop-matched twin +0.019 diff +0.070 +- 0.071
+     pool short: CRT +0.074 stop-matched twin -0.054 diff +0.128 +- 0.071
+  #272 kept: CRT gross +0.052 vs twin m_stored_g -0.061  diff +0.114 +- 0.056
+  #272 kept: CRT gross +0.052 vs twin m_stopmatch_g -0.067  diff +0.119 +- 0.056
+     kept long: CRT +0.067 stop-matched twin -0.027 diff +0.094 +- 0.083
+     kept short: CRT +0.040 stop-matched twin -0.099 diff +0.139 +- 0.077
+{'name': 'stop-matched twin book (CRT timing)', 'n': 838, 'gross': np.float64(-0.067), 'gross_se': np.float64(0.029), 'net': np.float64(-0.144), 'cost': np.float64(0.078), 'p1_TIMEOUT': 0.867, 'P1': 0.084, 'funded': 0.011, 'breach_any': 0.05, 'paid': 0.003, 'p1_PASS': 0.084, 'p1_DAILY_BREACH': 0.043, 'p1_OVERALL_BREACH': 0.006}

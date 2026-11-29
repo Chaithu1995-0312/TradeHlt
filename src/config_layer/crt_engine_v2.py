@@ -68,6 +68,7 @@ from config_layer.retest_geometry import (  # noqa: E402  [STORY-83.11a] shared 
     FAIL_OVEREXTENDED_DISPLACEMENT,
     evaluate_pullback_retest,
     evaluate_retest_geometry,
+    retest_depth_band,
     retest_reference_for,
 )
 from config_layer.state_identity import CRTState, Direction, RejectReason, VALID_TRANSITIONS, CRTConfig
@@ -2392,14 +2393,15 @@ class UltronRiskEngine:
             raise ValueError('retest score requires valid direction, range and positive price ATR')
         if not math.isfinite(retest_candle.close):
             raise ValueError('retest close must be finite')
-        if direction == Direction.LONG:
-            depth_abs = retest_candle.close - active_range.l_ref
-        else:
-            depth_abs = active_range.h_ref - retest_candle.close
-
-        static_ceiling  = self.config.retest_depth_max * active_range.size
-        atr_ceiling      = self.config.retest_atr_depth_fraction * atr if atr > 0 else static_ceiling
-        adaptive_ceiling = max(static_ceiling, atr_ceiling)
+        # The band is the RETEST transition's own (config_layer.retest_geometry.retest_depth_band).
+        band = retest_depth_band(
+            is_long=(direction == Direction.LONG), close=retest_candle.close,
+            h_ref=active_range.h_ref, l_ref=active_range.l_ref, atr=atr,
+            retest_depth_max=self.config.retest_depth_max,
+            retest_atr_depth_fraction=self.config.retest_atr_depth_fraction,
+            retest_min_depth_atr_fraction=self.config.retest_min_depth_atr_fraction,
+        )
+        depth_abs, adaptive_ceiling = band.depth_abs, band.adaptive_ceiling
 
         if not math.isfinite(adaptive_ceiling) or adaptive_ceiling <= 0:
             raise ValueError('positive retest depth ceiling required')
@@ -2566,13 +2568,17 @@ class UltronRiskEngine:
         f_mom = max(0.0, min(1.0, mom_delta / state.atr_abs))
 
         # 3. Non-linear distance decay — Gaussian penalty for late entries
-        static_ceiling  = self.config.retest_depth_max * rng.size
-        atr_ceiling     = self.config.retest_atr_depth_fraction * state.atr_abs
-        adaptive_ceiling = max(static_ceiling, atr_ceiling)
-        if state.direction == Direction.LONG:
-            depth = abs(candle.close - rng.l_ref)
-        else:
-            depth = abs(rng.h_ref - candle.close)
+        # Same band as the RETEST transition (retest_depth_band); ATR > 0 is checked above. The
+        # distance term is unsigned.
+        band = retest_depth_band(
+            is_long=(state.direction == Direction.LONG), close=candle.close,
+            h_ref=rng.h_ref, l_ref=rng.l_ref, atr=state.atr_abs,
+            retest_depth_max=self.config.retest_depth_max,
+            retest_atr_depth_fraction=self.config.retest_atr_depth_fraction,
+            retest_min_depth_atr_fraction=self.config.retest_min_depth_atr_fraction,
+        )
+        adaptive_ceiling = band.adaptive_ceiling
+        depth = abs(band.depth_abs)
         if not math.isfinite(adaptive_ceiling) or adaptive_ceiling <= 0:
             raise ConfirmationInputUnavailable("confirmation distance ceiling must be finite and positive")
         f_dist = math.exp(-((depth / adaptive_ceiling) ** 2))

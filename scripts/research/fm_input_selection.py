@@ -85,13 +85,12 @@ def main(argv=None) -> int:
             loaded = sp.load_window_rows(eng_path, date.fromisoformat(rec["start"]), date.fromisoformat(rec["end"]),
                                          instrument, forward=forward)
             eng = json.loads(eng_path.read_text(encoding="utf-8"))
-            from execution.primitives.costs import xau_measured_cost_model
-            from research.study.stack_walk import geometry, horizons_for
-            g, cost = geometry(), xau_measured_cost_model()
+            from research.study.stack_walk import calendar, cost_model, geometry, horizons_for
+            g, cost, swap_cal = geometry(), cost_model(instrument), calendar(instrument)
             d0, d1 = date.fromisoformat(rec["start"]), date.fromisoformat(rec["end"])
             rows_by_tf, every_bar = {}, {}
             for tf, (rows, bars) in loaded.items():
-                ctrl, drops = isel.every_bar_rows(bars, d0, d1, g, cost, horizons_for(tf))
+                ctrl, drops = isel.every_bar_rows(bars, d0, d1, g, cost, horizons_for(tf), calendar=swap_cal)
                 every_bar[tf] = {"rows": len(ctrl), "drops": drops}
                 rows_by_tf[tf] = (rows + ctrl, bars,
                                   list(CandleLoader(str(eng[tf]["bars_path"]), instrument, timeframe=tf).stream()))

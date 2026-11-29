@@ -4,12 +4,12 @@
 
   Train (reads only the train runs; reserves the holdout window, never runs it):
     venv\Scripts\python.exe scripts\research\timeframe_stack_pooled.py --phase train ^
-        --source corpus:data/mt5/XAUUSD_M15_2024-05-22_to_2026-11-20/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
+        --source corpus:data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
         --train-runs results/studies/timeframe_stack/<run1> results/studies/timeframe_stack/<run2> ...
 
   Holdout (once per contract; claims first, then runs the stack on the holdout window and evaluates):
     venv\Scripts\python.exe scripts\research\timeframe_stack_pooled.py --phase holdout ^
-        --source corpus:data/mt5/XAUUSD_M15_2024-05-22_to_2026-11-20/XAUUSD_M15.csv@2026-08-21..2026-11-20
+        --source corpus:data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv@2026-08-21..2026-11-20
 
 Rule and guards: `research.study.stack_pooled`. Research only; no production authority (CLAUDE.md 6.5).
 """

@@ -1,0 +1,376 @@
+{
+ "W1": {
+  "sweeps": 0,
+  "reached": {},
+  "ends": [],
+  "by_stage": []
+ },
+ "D1": {
+  "sweeps": 21,
+  "reached": {
+   "SWEEP": 21,
+   "DISPLACEMENT": 1
+  },
+  "ends": [
+   [
+    "reset: Session gap detected: #min > #min",
+    19
+   ]
+  ],
+  "by_stage": [
+   [
+    "SWEEP",
+    "reset: Session gap detected: #min > #min",
+    18
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: Session gap detected: #min > #min",
+    1
+   ]
+  ]
+ },
+ "H4": {
+  "sweeps": 75,
+  "reached": {
+   "SWEEP": 75,
+   "DISPLACEMENT": 27,
+   "EXPANSION": 15
+  },
+  "ends": [
+   [
+    "reset: Session gap detected: #min > #min",
+    63
+   ],
+   [
+    "reset: #% retrace hit",
+    5
+   ],
+   [
+    "reset: # extension hit @ #",
+    1
+   ]
+  ],
+  "by_stage": [
+   [
+    "SWEEP",
+    "reset: Session gap detected: #min > #min",
+    44
+   ],
+   [
+    "EXPANSION",
+    "reset: Session gap detected: #min > #min",
+    14
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: Session gap detected: #min > #min",
+    5
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: #% retrace hit",
+    5
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: # extension hit @ #",
+    1
+   ]
+  ]
+ },
+ "H1": {
+  "sweeps": 198,
+  "reached": {
+   "SWEEP": 198,
+   "DISPLACEMENT": 92,
+   "EXPANSION": 66,
+   "RETEST": 12,
+   "EXECUTION": 2,
+   "OPENED": 2
+  },
+  "ends": [
+   [
+    "reset: Session gap detected: #min > #min",
+    80
+   ],
+   [
+    "reset: Sweep expired",
+    63
+   ],
+   [
+    "reset: #% retrace hit",
+    21
+   ],
+   [
+    "reset: stop_breached",
+    11
+   ],
+   [
+    "filter_rejected: off_session:OFF_SESSION",
+    6
+   ],
+   [
+    "reset: # extension hit @ #",
+    3
+   ],
+   [
+    "TRADE_OPENED",
+    2
+   ],
+   [
+    "filter_rejected: Not in discount zone",
+    1
+   ],
+   [
+    "confirmation_failed: Soft confirmation not met within # candles",
+    1
+   ],
+   [
+    "filter_rejected: off_session:ASIA",
+    1
+   ],
+   [
+    "sweep_expired: age=# exceeded max_sweep_age_candles=#",
+    1
+   ],
+   [
+    "filter_rejected: Against parent-timeframe bias",
+    1
+   ]
+  ],
+  "by_stage": [
+   [
+    "SWEEP",
+    "reset: Sweep expired",
+    63
+   ],
+   [
+    "SWEEP",
+    "reset: Session gap detected: #min > #min",
+    39
+   ],
+   [
+    "EXPANSION",
+    "reset: Session gap detected: #min > #min",
+    39
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: #% retrace hit",
+    21
+   ],
+   [
+    "EXPANSION",
+    "reset: stop_breached",
+    11
+   ],
+   [
+    "RETEST",
+    "filter_rejected: off_session:OFF_SESSION",
+    6
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: # extension hit @ #",
+    3
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: Session gap detected: #min > #min",
+    2
+   ],
+   [
+    "EXECUTION",
+    "TRADE_OPENED",
+    2
+   ],
+   [
+    "RETEST",
+    "filter_rejected: Not in discount zone",
+    1
+   ],
+   [
+    "RETEST",
+    "confirmation_failed: Soft confirmation not met within # candles",
+    1
+   ],
+   [
+    "RETEST",
+    "filter_rejected: off_session:ASIA",
+    1
+   ],
+   [
+    "SWEEP",
+    "sweep_expired: age=# exceeded max_sweep_age_candles=#",
+    1
+   ],
+   [
+    "RETEST",
+    "filter_rejected: Against parent-timeframe bias",
+    1
+   ]
+  ]
+ },
+ "M15": {
+  "sweeps": 514,
+  "reached": {
+   "SWEEP": 514,
+   "DISPLACEMENT": 297,
+   "EXPANSION": 198,
+   "RETEST": 56,
+   "EXECUTION": 19,
+   "OPENED": 19
+  },
+  "ends": [
+   [
+    "reset: Sweep expired",
+    189
+   ],
+   [
+    "reset: Session gap detected: #min > #min",
+    93
+   ],
+   [
+    "reset: #% retrace hit",
+    86
+   ],
+   [
+    "reset: stop_breached",
+    60
+   ],
+   [
+    "reset: # extension hit @ #",
+    20
+   ],
+   [
+    "TRADE_OPENED",
+    19
+   ],
+   [
+    "filter_rejected: off_session:OFF_SESSION",
+    18
+   ],
+   [
+    "filter_rejected: off_session:ASIA",
+    8
+   ],
+   [
+    "filter_rejected: Against parent-timeframe bias",
+    4
+   ],
+   [
+    "sweep_expired: age=# exceeded max_sweep_age_candles=#",
+    3
+   ],
+   [
+    "build: inverted_sl_long",
+    3
+   ],
+   [
+    "filter_rejected: Not in discount zone",
+    2
+   ],
+   [
+    "filter_rejected: Not in premium zone",
+    1
+   ],
+   [
+    "build: inverted_sl_short",
+    1
+   ]
+  ],
+  "by_stage": [
+   [
+    "SWEEP",
+    "reset: Sweep expired",
+    189
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: #% retrace hit",
+    82
+   ],
+   [
+    "EXPANSION",
+    "reset: Session gap detected: #min > #min",
+    69
+   ],
+   [
+    "EXPANSION",
+    "reset: stop_breached",
+    60
+   ],
+   [
+    "SWEEP",
+    "reset: Session gap detected: #min > #min",
+    21
+   ],
+   [
+    "EXECUTION",
+    "TRADE_OPENED",
+    19
+   ],
+   [
+    "RETEST",
+    "filter_rejected: off_session:OFF_SESSION",
+    18
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: # extension hit @ #",
+    14
+   ],
+   [
+    "RETEST",
+    "filter_rejected: off_session:ASIA",
+    8
+   ],
+   [
+    "EXPANSION",
+    "reset: # extension hit @ #",
+    6
+   ],
+   [
+    "RETEST",
+    "filter_rejected: Against parent-timeframe bias",
+    4
+   ],
+   [
+    "EXPANSION",
+    "reset: #% retrace hit",
+    4
+   ],
+   [
+    "DISPLACEMENT",
+    "reset: Session gap detected: #min > #min",
+    3
+   ],
+   [
+    "SWEEP",
+    "sweep_expired: age=# exceeded max_sweep_age_candles=#",
+    3
+   ],
+   [
+    "RETEST",
+    "build: inverted_sl_long",
+    3
+   ],
+   [
+    "RETEST",
+    "filter_rejected: Not in discount zone",
+    2
+   ],
+   [
+    "RETEST",
+    "filter_rejected: Not in premium zone",
+    1
+   ],
+   [
+    "RETEST",
+    "build: inverted_sl_short",
+    1
+   ]
+  ]
+ }
+}

@@ -118,5 +118,23 @@ class TestW1LeadIn:
 
         monkeypatch.setattr(htf, "build_htf_frame", spy)
         monkeypatch.setattr(ts, "STACK", ("W1",))
-        _, stats = ts.build_stack(candles[:2000], cal, w1_candles=candles)   # synthetic W1 has no sweep: carried
+        _, stats = ts.build_stack(candles[:2000], cal, lead_candles={"W1": candles})   # synthetic W1: no sweep, carried
         assert seen["W1"] == len(candles) and stats["W1"]["status"] == ts.NO_SWEEP_STATUS
+        assert stats["W1"]["lead_in_weeks"] == ts.LEAD_IN_WEEKS["W1"] == 78
+
+    def test_d1_reads_its_own_lead_in_and_others_do_not(self, synth, monkeypatch):
+        """V4: D1 also gets a longer history (26 weeks); H4/H1/M15 stay on the window candles."""
+        candles, cal = synth
+        seen = {}
+        import research.bar_pipeline.htf as htf
+        real = htf.build_htf_frame
+
+        def spy(c, tf, calendar, **kw):
+            seen[tf] = len(c)
+            return real(c, tf, calendar, **kw)
+
+        monkeypatch.setattr(htf, "build_htf_frame", spy)
+        monkeypatch.setattr(ts, "STACK", ("D1", "H4"))
+        _, stats = ts.build_stack(candles[:3000], cal, lead_candles={"D1": candles})
+        assert seen == {"D1": len(candles), "H4": 3000}
+        assert stats["D1"]["lead_in_weeks"] == 26 and stats["H4"]["lead_in_weeks"] == 0

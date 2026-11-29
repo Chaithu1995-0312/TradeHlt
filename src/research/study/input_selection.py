@@ -160,17 +160,17 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
     """One train window. ``rows_by_tf`` = {tf: (rows, bars, candles)}: rows and bars from
     `stack_pooled.load_window_rows`, candles = the same bars file streamed with volume (CandleLoader).
 
-    Returns (one row per PRIMARY-arm train row with the cell, y_net and every measured input;
-    {tf: status, measured: {fm_id: column}, unmeasured: [fm ids]})."""
+    Returns (one row per stack-arm (`stack_walk.STACK_ARM`) train row with the cell, y_net and every
+    measured input; {tf: status, measured: {fm_id: column}, unmeasured: [fm ids]})."""
     from features.registry import load_ontology
-    from research.state_entry.evaluate import PRIMARY_ARM
+    from research.study.stack_walk import STACK_ARM
 
     ont = ontology or load_ontology()
     cands, _ = candidate_inputs(ont)
     parts, report = [], {"timeframes": {}}
     for tf in STACK:
         rows, bars, candles = rows_by_tf[tf]
-        prim = [r for r in rows if r["arm"] == PRIMARY_ARM]
+        prim = [r for r in rows if r["arm"] == STACK_ARM]
         st = {"rows": len(prim), "status": "OK"}
         report["timeframes"][tf] = st
         if not prim:
@@ -201,15 +201,17 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
     return (pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()), report
 
 
-def every_bar_rows(bars, start, end, g, cost_model, horizons) -> tuple[list[dict], dict]:
+def every_bar_rows(bars, start, end, g, cost_model, horizons, *, calendar=None) -> tuple[list[dict], dict]:
     """The control entry set of one timeframe: rows shaped like `walk_all`'s, entry_kind EVERY_BAR.
 
     For each horizon h (the timeframe's, `stack_walk.horizons_for`), the in-window bars (UTC date in
     [start, end], at least ATR_PERIOD bars of history) are taken every h-th bar, long and short,
-    fixed_atr geometry, PRIMARY arm only."""
+    fixed_atr geometry, the stack arm (`stack_walk.STACK_ARM`) only; ``calendar`` charges overnight swap
+    as `walk.walk_all` does (pass the one the CRT rows used)."""
     from research.state_entry.extract import EntryUnit
-    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, PRIMARY_ARM, walk_all
+    from research.state_entry.walk import ATR_PERIOD, GEOM_FIXED_ATR, walk_all
     from research.study.stack_pooled import _utc
+    from research.study.stack_walk import STACK_ARM
 
     idx = [i for i, b in enumerate(bars) if i >= ATR_PERIOD and start <= _utc(b.timestamp).date() <= end]
     rows, drops = [], {}
@@ -218,8 +220,8 @@ def every_bar_rows(bars, start, end, g, cost_model, horizons) -> tuple[list[dict
                            setup_sweep_row=i, sweep_row=i, displacement_row=None, engine_atr=None,
                            event_ts=str(bars[i].timestamp))
                  for i in idx[::h] for d in ("long", "short")]
-        got, dr = walk_all(units, bars, g, cost_model, horizons=(h,), arms=(PRIMARY_ARM,),
-                           geometries=(GEOM_FIXED_ATR,))
+        got, dr = walk_all(units, bars, g, cost_model, horizons=(h,), arms=(STACK_ARM,),
+                           geometries=(GEOM_FIXED_ATR,), calendar=calendar)
         rows.extend(got)
         for k, v in dr.items():
             drops[k] = drops.get(k, 0) + v

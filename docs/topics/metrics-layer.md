@@ -5,7 +5,7 @@
 > code it covers, how it's reached, what tests it, what's still open — **without loading the
 > rest of the codebase**. Link, don't inline.
 >
-> Created: 2026-06-14 · Updated: 2026-11-20 · Status: living
+> Created: 2026-06-14 · Updated: 2026-11-26 · Status: living
 
 ## In plain language
 The Metrics Layer is the second-order measurement surface that lets us judge *whether a change
@@ -85,3 +85,5 @@ measured against G001 — not before Oracle V2 parity is green.
 - **2026-09-03 — spine citation pass:** named 5 previously unreferenced spine paths under Code covered (path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.).
 
 - **2026-11-20 — kernel primitives migration.** Canonical costs/contracts/walk paths now use `execution.primitives`; legacy research imports remain compatibility aliases. No formula or trading behavior changed.
+
+- **2026-11-26 — audit fixes (owner "fix defects").** `MetricsEngine._roi_block` takes the walked calendar span (first bar open to last bar close) for annualized return and trades per month / week (`distribution.rate_span_basis`); the bar-count span over-stated a 92.8-day window as 61.6 days. `metrics_oracle.cagr` / `recompute` accept the same `span_minutes`, and the parity test passes it. A run with no losing trade still stores the PF sentinel but flags `distribution.profit_factor_defined = false`, and the report prints "undefined". The firm goal row adds the loss from the starting balance (closed and with open loss). The ledger fills a stop whose bar opens beyond it at that open.

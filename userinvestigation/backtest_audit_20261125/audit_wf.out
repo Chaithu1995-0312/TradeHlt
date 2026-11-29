@@ -1,0 +1,43 @@
+2026-11-25 12:49:21,002  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+frames 2024-11-21..2025-02-20 20261124T183430Z-b34bf0
+frames 2025-02-21..2025-05-20 20261124T183521Z-d0bdb2
+frames 2025-05-21..2025-08-20 20261124T183609Z-2d947c
+frames 2025-08-21..2025-11-20 20261124T183652Z-35ff4a
+frames 2025-11-21..2026-02-20 20261124T183747Z-f669ab
+frames 2026-02-21..2026-05-20 20261124T183840Z-c94254
+frames 2026-05-21..2026-08-19 20261124T183936Z-2f3003
+fold 3 A tested 2681 picked 20
+fold 3 B tested 553432 picked 20
+fold 4 A tested 3762 picked 20
+fold 4 B tested 816684 picked 20
+fold 5 A tested 6100 picked 20
+fold 5 B tested 993198 picked 20
+fold 6 A tested 8532 picked 20
+fold 6 B tested 1121332 picked 20
+
+== WALK-FORWARD
+track A top1: rules 4 IS net 0.5712 IS excess 0.7639 | OOS unique trades 26 net -0.0214 CI [-0.5673, 0.4847] excess -0.1035 CI [-0.6543, 0.3998] | rules with OOS net>0: 2/4
+   by fold net {3: {'count': 8, 'mean': 0.7695}, 4: {'count': 6, 'mean': -0.7697}, 5: {'count': 3, 'mean': 0.3265}, 6: {'count': 9, 'mean': -0.3417}}
+track A top20: rules 80 IS net 0.4470 IS excess 0.6062 | OOS unique trades 192 net 0.0501 CI [-0.1659, 0.2528] excess 0.1923 CI [-0.0232, 0.3915] | rules with OOS net>0: 41/74
+   by fold net {3: {'count': 44, 'mean': 0.1891}, 4: {'count': 55, 'mean': 0.1091}, 5: {'count': 43, 'mean': 0.1318}, 6: {'count': 50, 'mean': -0.2072}}
+track B top1: rules 4 IS net 0.8335 IS excess 1.0697 | OOS unique trades 3 net -0.8109 CI [-1.3211, 0.1022] excess -0.4860 CI [-0.9835, 0.4017] | rules with OOS net>0: 1/2
+   by fold net {5: {'count': 1, 'mean': 0.1022}, 6: {'count': 2, 'mean': -1.2675}}
+track B top20: rules 80 IS net 0.6789 IS excess 0.9651 | OOS unique trades 201 net -0.2472 CI [-0.4208, -0.0561] excess 0.0441 CI [-0.1234, 0.2319] | rules with OOS net>0: 21/61
+   by fold net {3: {'count': 17, 'mean': 0.2184}, 4: {'count': 71, 'mean': -0.2945}, 5: {'count': 28, 'mean': -0.4017}, 6: {'count': 85, 'mean': -0.2499}}
+
+== PBO sample size 6000 tries 35943
+net: splits 70 PBO 0.214 | IS-best mean 0.5490 -> OOS mean -0.0121 | OOS net of that pick -0.0121, share splits OOS net>0 0.571 | median candidate net -0.2754
+excess: splits 70 PBO 0.271 | IS-best mean 0.6465 -> OOS mean 0.1828 | OOS net of that pick -0.0633, share splits OOS net>0 0.471 | median candidate net -0.2754
+
+== DSR  passed track B 118 | positive net one-at-a-time 111
+best: D1->H1 long FM-332@D1T3 FM-020@H4 FM-053@H1 n 41 meanR 0.779 sd 1.0017 SR/trade 0.7777 skew -1.137 kurt 2.759
+V[SR] across 1498 random candidates 0.00832 mean SR -0.1929
+N=1 SR0=0.0000 z=3.354 DSR=0.9996
+N=100 SR0=0.2309 z=2.359 DSR=0.9908
+N=10000 SR0=0.3522 z=1.835 DSR=0.9668
+N=1248266 SR0=0.4481 z=1.422 DSR=0.9224
+  top D1->H1 long FM-332@D1T3 FM-020@H4 FM-053@H1 n 41 meanR 0.779
+  top D1->H1 long FM-041@W1T1 FM-021@H4 FM-322@H1 n 39 meanR 0.799
+  top D1->H1 long FM-079@W1T1 FM-021@H4 FM-322@H1 n 38 meanR 0.741
+  top H4->M15 short FM-327@H4T1 FM-063@H1 FM-108@M15 n 30 meanR 0.637
+  top D1->H1 long FM-330@D1T3 FM-046@H4 FM-118@H1 n 35 meanR 0.651

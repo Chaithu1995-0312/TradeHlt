@@ -1,4 +1,5 @@
 # BitNet Design Specification — Evidence Consumer
+> See [../../multi_llm/design_cards/draft/DC-BITNET-ROLE-GPU-01.md](../../multi_llm/design_cards/draft/DC-BITNET-ROLE-GPU-01.md) for GPU/null/roles; this spec remains PROPOSED.
 
 > **What this is.** A **proposal** to move BitNet from a raw-feature gate embedded inside the CRT
 > state machine to a consumer of specialist evidence at L3. It changes **what BitNet looks at**

@@ -10,7 +10,7 @@ layer reads. Every FM id in the registry must appear in the file (roles may be e
 multiple-testing family before the run (design §2.5):
   context options = sum over context FMs of context_states x context timeframes
   setup options   = setup FMs x setup timeframes
-  trigger options = 1 (track A, the engine's CRT entry) or trigger FMs (track B)
+  trigger options = 1 (track A, the CRT event pool, see `stack_search`) or trigger FMs (track B)
   candidates      = context x setup x trigger x directions
 """
 from __future__ import annotations

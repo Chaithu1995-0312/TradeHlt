@@ -1,0 +1,243 @@
+window 0 done, rows 5906
+window 1 done, rows 11871
+window 2 done, rows 17803
+window 3 done, rows 23725
+window 4 done, rows 29648
+window 5 done, rows 35522
+window 6 done, rows 41452
+
+== sanity: outcome kinds by set / timeframe
+kind           LOSS  STOPPED_FIRST  TIMEOUT   WIN
+set       T                                      
+CRT       H1    143             56       72   104
+          M15   337            338       31   377
+EVERY_BAR H1   8982           4031      299  6683
+          M15  4995           8294       10  6700
+CRT M15 WIN vs production TP_HIT: 377 vs 377
+CRT H1: n 375  2R rate 0.277  stopped-first share 0.149  mean final gross R +0.093
+CRT M15: n 1083  2R rate 0.348  stopped-first share 0.312  mean final gross R +0.083
+EVERY_BAR H1: n 19995  2R rate 0.334  stopped-first share 0.202  mean final gross R +0.025
+EVERY_BAR M15: n 19999  2R rate 0.335  stopped-first share 0.415  mean final gross R +0.006
+
+== CRT H1
+  CRT H1 k=1: open 311 (0.83 of trades), P(2R) open 0.296, hold-exit all +0.056
+     c (-0.5, -0.25]   n     41  P(2R) 0.073 ( -3.1 err)  hold-exit -0.029 ±0.147
+     c (-0.25, 0.0]    n     77  P(2R) 0.195 ( -1.9 err)  hold-exit +0.056 ±0.139
+     c (0.0, 0.25]     n     78  P(2R) 0.256 ( -0.8 err)  hold-exit +0.011 ±0.143
+     c (0.25, 0.5]     n     35  P(2R) 0.314 ( +0.2 err)  hold-exit +0.011 ±0.217
+     c (0.5, 1.0]      n     38  P(2R) 0.605 ( +4.2 err)  hold-exit +0.221 ±0.225
+     c (1.0, 2.0]      n     24  P(2R) 0.750 ( +4.9 err)  hold-exit +0.105 ±0.229
+  CRT H1 k=1: open 311 (0.83 of trades), P(2R) open 0.296, hold-exit all +0.056
+     mfe (-0.001, 0.25]  n    118  P(2R) 0.144 ( -3.6 err)  hold-exit +0.051 ±0.102
+     mfe (0.25, 0.5]     n     75  P(2R) 0.267 ( -0.6 err)  hold-exit +0.099 ±0.145
+     mfe (0.5, 1.0]      n     66  P(2R) 0.288 ( -0.1 err)  hold-exit -0.144 ±0.149
+     mfe (1.0, 2.0]      n     52  P(2R) 0.692 ( +6.3 err)  hold-exit +0.260 ±0.177
+  CRT H1 k=2: open 264 (0.70 of trades), P(2R) open 0.269, hold-exit all -0.028
+     c (-0.5, -0.25]   n     34  P(2R) 0.088 ( -2.4 err)  hold-exit +0.095 ±0.176
+     c (-0.25, 0.0]    n     56  P(2R) 0.089 ( -3.0 err)  hold-exit -0.189 ±0.136
+     c (0.0, 0.25]     n     53  P(2R) 0.226 ( -0.7 err)  hold-exit -0.008 ±0.167
+     c (0.25, 0.5]     n     38  P(2R) 0.289 ( +0.3 err)  hold-exit -0.096 ±0.213
+     c (0.5, 1.0]      n     40  P(2R) 0.475 ( +2.9 err)  hold-exit +0.022 ±0.208
+     c (1.0, 2.0]      n     27  P(2R) 0.778 ( +6.0 err)  hold-exit +0.203 ±0.199
+  CRT H1 k=2: open 264 (0.70 of trades), P(2R) open 0.269, hold-exit all -0.028
+     mfe (-0.001, 0.25]  n     78  P(2R) 0.115 ( -3.1 err)  hold-exit +0.105 ±0.115
+     mfe (0.25, 0.5]     n     58  P(2R) 0.190 ( -1.4 err)  hold-exit +0.015 ±0.148
+     mfe (0.5, 1.0]      n     65  P(2R) 0.231 ( -0.7 err)  hold-exit -0.289 ±0.150
+     mfe (1.0, 2.0]      n     63  P(2R) 0.571 ( +5.4 err)  hold-exit +0.040 ±0.148
+  CRT H1 k=4: open 214 (0.57 of trades), P(2R) open 0.238, hold-exit all -0.083
+     c (-0.5, -0.25]   n     26  P(2R) 0.038 ( -2.4 err)  hold-exit -0.145 ±0.171
+     c (-0.25, 0.0]    n     39  P(2R) 0.077 ( -2.4 err)  hold-exit +0.050 ±0.154
+     c (0.0, 0.25]     n     38  P(2R) 0.211 ( -0.4 err)  hold-exit -0.033 ±0.204
+     c (0.25, 0.5]     n     22  P(2R) 0.318 ( +0.9 err)  hold-exit +0.129 ±0.268
+     c (0.5, 1.0]      n     44  P(2R) 0.409 ( +2.7 err)  hold-exit -0.040 ±0.187
+     c (1.0, 2.0]      n     28  P(2R) 0.500 ( +3.3 err)  hold-exit -0.485 ±0.248
+  CRT H1 k=4: open 214 (0.57 of trades), P(2R) open 0.238, hold-exit all -0.083
+     mfe (-0.001, 0.25]  n     49  P(2R) 0.041 ( -3.2 err)  hold-exit +0.006 ±0.126
+     mfe (0.25, 0.5]     n     34  P(2R) 0.147 ( -1.2 err)  hold-exit +0.167 ±0.183
+     mfe (0.5, 1.0]      n     63  P(2R) 0.222 ( -0.3 err)  hold-exit -0.052 ±0.136
+     mfe (1.0, 2.0]      n     68  P(2R) 0.441 ( +3.9 err)  hold-exit -0.303 ±0.160
+  CRT H1 k=8: open 153 (0.41 of trades), P(2R) open 0.222, hold-exit all +0.112
+     c (-0.5, -0.25]   n     20  P(2R) 0.100 ( -1.3 err)  hold-exit +0.180 ±0.219
+     c (-0.25, 0.0]    n     26  P(2R) 0.154 ( -0.8 err)  hold-exit +0.055 ±0.230
+     c (0.5, 1.0]      n     38  P(2R) 0.395 ( +2.6 err)  hold-exit +0.087 ±0.182
+  CRT H1 k=8: open 153 (0.41 of trades), P(2R) open 0.222, hold-exit all +0.112
+     mfe (-0.001, 0.25]  n     29  P(2R) 0.000 ( -2.9 err)  hold-exit +0.195 ±0.156
+     mfe (0.25, 0.5]     n     25  P(2R) 0.080 ( -1.7 err)  hold-exit +0.119 ±0.188
+     mfe (0.5, 1.0]      n     38  P(2R) 0.158 ( -1.0 err)  hold-exit -0.074 ±0.174
+     mfe (1.0, 2.0]      n     61  P(2R) 0.426 ( +3.8 err)  hold-exit +0.185 ±0.157
+
+== CRT M15
+  CRT M15 k=1: open 922 (0.85 of trades), P(2R) open 0.369, hold-exit all +0.078
+     c (-1.001, -0.5]  n     62  P(2R) 0.129 ( -3.9 err)  hold-exit +0.082 ±0.129
+     c (-0.5, -0.25]   n    154  P(2R) 0.208 ( -4.1 err)  hold-exit +0.007 ±0.097
+     c (-0.25, 0.0]    n    234  P(2R) 0.329 ( -1.3 err)  hold-exit +0.148 ±0.092
+     c (0.0, 0.25]     n    205  P(2R) 0.366 ( -0.1 err)  hold-exit +0.038 ±0.100
+     c (0.25, 0.5]     n    128  P(2R) 0.453 ( +2.0 err)  hold-exit +0.068 ±0.130
+     c (0.5, 1.0]      n     99  P(2R) 0.556 ( +3.9 err)  hold-exit +0.016 ±0.148
+     c (1.0, 2.0]      n     40  P(2R) 0.875 ( +6.6 err)  hold-exit +0.339 ±0.158  <-- hold-exit
+  CRT M15 k=1: open 922 (0.85 of trades), P(2R) open 0.369, hold-exit all +0.078
+     mfe (-0.001, 0.25]  n    382  P(2R) 0.262 ( -4.3 err)  hold-exit +0.059 ±0.067
+     mfe (0.25, 0.5]     n    239  P(2R) 0.360 ( -0.3 err)  hold-exit +0.101 ±0.091
+     mfe (0.5, 1.0]      n    193  P(2R) 0.425 ( +1.6 err)  hold-exit +0.021 ±0.104
+     mfe (1.0, 2.0]      n    108  P(2R) 0.667 ( +6.4 err)  hold-exit +0.199 ±0.124
+  CRT M15 k=2: open 799 (0.74 of trades), P(2R) open 0.375, hold-exit all +0.080
+     c (-1.001, -0.5]  n     81  P(2R) 0.123 ( -4.7 err)  hold-exit +0.053 ±0.110
+     c (-0.5, -0.25]   n    125  P(2R) 0.264 ( -2.6 err)  hold-exit +0.208 ±0.118
+     c (-0.25, 0.0]    n    178  P(2R) 0.247 ( -3.5 err)  hold-exit -0.070 ±0.098
+     c (0.0, 0.25]     n    155  P(2R) 0.471 ( +2.5 err)  hold-exit +0.362 ±0.118  <-- hold-exit
+     c (0.25, 0.5]     n    102  P(2R) 0.431 ( +1.2 err)  hold-exit -0.045 ±0.147
+     c (0.5, 1.0]      n    108  P(2R) 0.519 ( +3.1 err)  hold-exit -0.077 ±0.142
+     c (1.0, 2.0]      n     50  P(2R) 0.800 ( +6.2 err)  hold-exit +0.057 ±0.167
+  CRT M15 k=2: open 799 (0.74 of trades), P(2R) open 0.375, hold-exit all +0.080
+     mfe (-0.001, 0.25]  n    248  P(2R) 0.230 ( -4.7 err)  hold-exit +0.024 ±0.079
+     mfe (0.25, 0.5]     n    205  P(2R) 0.332 ( -1.3 err)  hold-exit +0.150 ±0.096
+     mfe (0.5, 1.0]      n    215  P(2R) 0.447 ( +2.2 err)  hold-exit +0.077 ±0.101
+     mfe (1.0, 2.0]      n    131  P(2R) 0.603 ( +5.4 err)  hold-exit +0.079 ±0.118
+  CRT M15 k=4: open 617 (0.57 of trades), P(2R) open 0.399, hold-exit all +0.079
+     c (-1.001, -0.5]  n     61  P(2R) 0.131 ( -4.3 err)  hold-exit +0.110 ±0.130
+     c (-0.5, -0.25]   n     81  P(2R) 0.259 ( -2.6 err)  hold-exit +0.229 ±0.147
+     c (-0.25, 0.0]    n    116  P(2R) 0.267 ( -2.9 err)  hold-exit -0.006 ±0.122
+     c (0.0, 0.25]     n    114  P(2R) 0.404 ( +0.1 err)  hold-exit +0.219 ±0.135
+     c (0.25, 0.5]     n     84  P(2R) 0.464 ( +1.2 err)  hold-exit +0.102 ±0.160
+     c (0.5, 1.0]      n    101  P(2R) 0.574 ( +3.6 err)  hold-exit +0.007 ±0.147
+     c (1.0, 2.0]      n     60  P(2R) 0.717 ( +5.0 err)  hold-exit -0.166 ±0.169
+  CRT M15 k=4: open 617 (0.57 of trades), P(2R) open 0.399, hold-exit all +0.079
+     mfe (-0.001, 0.25]  n    123  P(2R) 0.187 ( -4.8 err)  hold-exit +0.029 ±0.102
+     mfe (0.25, 0.5]     n    148  P(2R) 0.345 ( -1.3 err)  hold-exit +0.219 ±0.114
+     mfe (0.5, 1.0]      n    187  P(2R) 0.433 ( +1.0 err)  hold-exit +0.122 ±0.105
+     mfe (1.0, 2.0]      n    159  P(2R) 0.572 ( +4.5 err)  hold-exit -0.062 ±0.111
+  CRT M15 k=8: open 425 (0.39 of trades), P(2R) open 0.431, hold-exit all +0.117
+     c (-1.001, -0.5]  n     40  P(2R) 0.125 ( -3.9 err)  hold-exit +0.072 ±0.158
+     c (-0.5, -0.25]   n     45  P(2R) 0.200 ( -3.1 err)  hold-exit +0.152 ±0.184
+     c (-0.25, 0.0]    n     67  P(2R) 0.269 ( -2.7 err)  hold-exit +0.089 ±0.161
+     c (0.0, 0.25]     n     65  P(2R) 0.400 ( -0.5 err)  hold-exit +0.210 ±0.175
+     c (0.25, 0.5]     n     61  P(2R) 0.459 ( +0.4 err)  hold-exit +0.122 ±0.188
+     c (0.5, 1.0]      n     95  P(2R) 0.653 ( +4.4 err)  hold-exit +0.257 ±0.142
+     c (1.0, 2.0]      n     52  P(2R) 0.673 ( +3.5 err)  hold-exit -0.224 ±0.187
+  CRT M15 k=8: open 425 (0.39 of trades), P(2R) open 0.431, hold-exit all +0.117
+     mfe (-0.001, 0.25]  n     51  P(2R) 0.157 ( -3.9 err)  hold-exit +0.005 ±0.158
+     mfe (0.25, 0.5]     n     75  P(2R) 0.333 ( -1.7 err)  hold-exit +0.250 ±0.152
+     mfe (0.5, 1.0]      n    144  P(2R) 0.410 ( -0.5 err)  hold-exit +0.148 ±0.117
+     mfe (1.0, 2.0]      n    155  P(2R) 0.587 ( +3.9 err)  hold-exit +0.060 ±0.109
+
+== EVERY_BAR H1
+  EVERY_BAR H1 k=1: open 17011 (0.85 of trades), P(2R) open 0.369, hold-exit all +0.025
+     c (-1.001, -0.5]  n   1556  P(2R) 0.125 (-20.0 err)  hold-exit +0.041 ±0.025
+     c (-0.5, -0.25]   n   2497  P(2R) 0.229 (-14.5 err)  hold-exit +0.073 ±0.025  <-- hold-exit
+     c (-0.25, 0.0]    n   3523  P(2R) 0.287 (-10.1 err)  hold-exit +0.016 ±0.023
+     c (0.0, 0.25]     n   3508  P(2R) 0.376 ( +0.9 err)  hold-exit +0.032 ±0.024
+     c (0.25, 0.5]     n   2653  P(2R) 0.442 ( +7.8 err)  hold-exit -0.005 ±0.029
+     c (0.5, 1.0]      n   2411  P(2R) 0.565 (+19.9 err)  hold-exit +0.014 ±0.030
+     c (1.0, 2.0]      n    863  P(2R) 0.751 (+23.2 err)  hold-exit -0.009 ±0.043
+  EVERY_BAR H1 k=1: open 17011 (0.85 of trades), P(2R) open 0.369, hold-exit all +0.025
+     mfe (-0.001, 0.25]  n   5445  P(2R) 0.254 (-17.6 err)  hold-exit +0.065 ±0.017  <-- hold-exit
+     mfe (0.25, 0.5]     n   4749  P(2R) 0.328 ( -5.8 err)  hold-exit +0.010 ±0.020
+     mfe (0.5, 1.0]      n   4726  P(2R) 0.428 ( +8.4 err)  hold-exit +0.001 ±0.021
+     mfe (1.0, 2.0]      n   2091  P(2R) 0.627 (+24.5 err)  hold-exit +0.010 ±0.030
+  EVERY_BAR H1 k=2: open 13886 (0.69 of trades), P(2R) open 0.400, hold-exit all +0.032
+     c (-1.001, -0.5]  n   1373  P(2R) 0.128 (-20.6 err)  hold-exit +0.062 ±0.027  <-- hold-exit
+     c (-0.5, -0.25]   n   1831  P(2R) 0.211 (-16.5 err)  hold-exit +0.027 ±0.029
+     c (-0.25, 0.0]    n   2288  P(2R) 0.295 (-10.3 err)  hold-exit +0.043 ±0.029
+     c (0.0, 0.25]     n   2367  P(2R) 0.377 ( -2.3 err)  hold-exit +0.046 ±0.030
+     c (0.25, 0.5]     n   2096  P(2R) 0.454 ( +5.1 err)  hold-exit +0.033 ±0.032
+     c (0.5, 1.0]      n   2647  P(2R) 0.564 (+17.2 err)  hold-exit +0.006 ±0.028
+     c (1.0, 2.0]      n   1284  P(2R) 0.765 (+26.7 err)  hold-exit +0.014 ±0.035
+  EVERY_BAR H1 k=2: open 13886 (0.69 of trades), P(2R) open 0.400, hold-exit all +0.032
+     mfe (-0.001, 0.25]  n   2484  P(2R) 0.226 (-17.7 err)  hold-exit +0.044 ±0.025
+     mfe (0.25, 0.5]     n   3140  P(2R) 0.310 (-10.4 err)  hold-exit +0.056 ±0.024  <-- hold-exit
+     mfe (0.5, 1.0]      n   4819  P(2R) 0.403 ( +0.4 err)  hold-exit +0.013 ±0.020
+     mfe (1.0, 2.0]      n   3443  P(2R) 0.605 (+24.5 err)  hold-exit +0.030 ±0.023
+  EVERY_BAR H1 k=4: open 9390 (0.47 of trades), P(2R) open 0.440, hold-exit all +0.041
+     c (-1.001, -0.5]  n    792  P(2R) 0.098 (-19.4 err)  hold-exit -0.010 ±0.032
+     c (-0.5, -0.25]   n    986  P(2R) 0.244 (-12.4 err)  hold-exit +0.133 ±0.041  <-- hold-exit
+     c (-0.25, 0.0]    n   1328  P(2R) 0.290 (-11.0 err)  hold-exit +0.045 ±0.037
+     c (0.0, 0.25]     n   1445  P(2R) 0.373 ( -5.1 err)  hold-exit +0.055 ±0.038
+     c (0.25, 0.5]     n   1312  P(2R) 0.441 ( +0.1 err)  hold-exit +0.009 ±0.041
+     c (0.5, 1.0]      n   2085  P(2R) 0.581 (+13.0 err)  hold-exit +0.056 ±0.032
+     c (1.0, 2.0]      n   1442  P(2R) 0.761 (+24.6 err)  hold-exit -0.001 ±0.032
+  EVERY_BAR H1 k=4: open 9390 (0.47 of trades), P(2R) open 0.440, hold-exit all +0.041
+     mfe (-0.001, 0.25]  n    679  P(2R) 0.214 (-11.9 err)  hold-exit +0.071 ±0.047
+     mfe (0.25, 0.5]     n   1326  P(2R) 0.283 (-11.5 err)  hold-exit +0.058 ±0.036
+     mfe (0.5, 1.0]      n   3167  P(2R) 0.376 ( -7.2 err)  hold-exit +0.045 ±0.025
+     mfe (1.0, 2.0]      n   4218  P(2R) 0.574 (+17.5 err)  hold-exit +0.029 ±0.021
+  EVERY_BAR H1 k=8: open 4568 (0.23 of trades), P(2R) open 0.468, hold-exit all +0.065
+     c (-1.001, -0.5]  n    314  P(2R) 0.096 (-13.2 err)  hold-exit -0.031 ±0.051
+     c (-0.5, -0.25]   n    407  P(2R) 0.243 ( -9.1 err)  hold-exit +0.181 ±0.064  <-- hold-exit
+     c (-0.25, 0.0]    n    530  P(2R) 0.270 ( -9.2 err)  hold-exit +0.031 ±0.058
+     c (0.0, 0.25]     n    611  P(2R) 0.363 ( -5.2 err)  hold-exit +0.072 ±0.058
+     c (0.25, 0.5]     n    634  P(2R) 0.446 ( -1.1 err)  hold-exit +0.072 ±0.058
+     c (0.5, 1.0]      n   1080  P(2R) 0.573 ( +6.9 err)  hold-exit +0.103 ±0.043  <-- hold-exit
+     c (1.0, 2.0]      n    992  P(2R) 0.749 (+17.7 err)  hold-exit +0.016 ±0.038
+  EVERY_BAR H1 k=8: open 4568 (0.23 of trades), P(2R) open 0.468, hold-exit all +0.065
+     mfe (-0.001, 0.25]  n     78  P(2R) 0.205 ( -4.7 err)  hold-exit +0.107 ±0.132
+     mfe (0.25, 0.5]     n    241  P(2R) 0.311 ( -4.9 err)  hold-exit +0.218 ±0.087  <-- hold-exit
+     mfe (0.5, 1.0]      n   1174  P(2R) 0.337 ( -9.0 err)  hold-exit +0.068 ±0.039
+     mfe (1.0, 2.0]      n   3075  P(2R) 0.537 ( +7.7 err)  hold-exit +0.051 ±0.024  <-- hold-exit
+
+== EVERY_BAR M15
+  EVERY_BAR M15 k=1: open 16974 (0.85 of trades), P(2R) open 0.373, hold-exit all +0.001
+     c (-1.001, -0.5]  n   1596  P(2R) 0.127 (-20.3 err)  hold-exit +0.040 ±0.025
+     c (-0.5, -0.25]   n   2411  P(2R) 0.220 (-15.5 err)  hold-exit +0.026 ±0.025
+     c (-0.25, 0.0]    n   3376  P(2R) 0.287 (-10.3 err)  hold-exit -0.016 ±0.023
+     c (0.0, 0.25]     n   3478  P(2R) 0.384 ( +1.4 err)  hold-exit +0.030 ±0.025
+     c (0.25, 0.5]     n   2634  P(2R) 0.448 ( +8.0 err)  hold-exit -0.022 ±0.029
+     c (0.5, 1.0]      n   2592  P(2R) 0.564 (+20.2 err)  hold-exit -0.012 ±0.029
+     c (1.0, 2.0]      n    887  P(2R) 0.727 (+21.8 err)  hold-exit -0.078 ±0.044
+  EVERY_BAR M15 k=1: open 16974 (0.85 of trades), P(2R) open 0.373, hold-exit all +0.001
+     mfe (-0.001, 0.25]  n   5204  P(2R) 0.244 (-19.2 err)  hold-exit +0.015 ±0.018
+     mfe (0.25, 0.5]     n   4624  P(2R) 0.329 ( -6.1 err)  hold-exit -0.003 ±0.020
+     mfe (0.5, 1.0]      n   4986  P(2R) 0.443 (+10.3 err)  hold-exit +0.009 ±0.021
+     mfe (1.0, 2.0]      n   2160  P(2R) 0.613 (+23.1 err)  hold-exit -0.044 ±0.030
+  EVERY_BAR M15 k=2: open 13860 (0.69 of trades), P(2R) open 0.401, hold-exit all -0.014
+     c (-1.001, -0.5]  n   1305  P(2R) 0.120 (-20.8 err)  hold-exit +0.014 ±0.027
+     c (-0.5, -0.25]   n   1773  P(2R) 0.209 (-16.5 err)  hold-exit -0.003 ±0.029
+     c (-0.25, 0.0]    n   2237  P(2R) 0.286 (-11.1 err)  hold-exit -0.022 ±0.029
+     c (0.0, 0.25]     n   2349  P(2R) 0.368 ( -3.3 err)  hold-exit -0.016 ±0.030
+     c (0.25, 0.5]     n   2168  P(2R) 0.448 ( +4.4 err)  hold-exit -0.030 ±0.032
+     c (0.5, 1.0]      n   2631  P(2R) 0.575 (+18.1 err)  hold-exit +0.005 ±0.029
+     c (1.0, 2.0]      n   1397  P(2R) 0.751 (+26.6 err)  hold-exit -0.046 ±0.034
+  EVERY_BAR M15 k=2: open 13860 (0.69 of trades), P(2R) open 0.401, hold-exit all -0.014
+     mfe (-0.001, 0.25]  n   2305  P(2R) 0.213 (-18.4 err)  hold-exit -0.032 ±0.025
+     mfe (0.25, 0.5]     n   3059  P(2R) 0.303 (-11.1 err)  hold-exit +0.010 ±0.024
+     mfe (0.5, 1.0]      n   4899  P(2R) 0.410 ( +1.2 err)  hold-exit +0.002 ±0.020
+     mfe (1.0, 2.0]      n   3597  P(2R) 0.594 (+23.6 err)  hold-exit -0.043 ±0.023
+  EVERY_BAR M15 k=4: open 9618 (0.48 of trades), P(2R) open 0.433, hold-exit all -0.016
+     c (-1.001, -0.5]  n    860  P(2R) 0.106 (-19.4 err)  hold-exit -0.026 ±0.031
+     c (-0.5, -0.25]   n   1048  P(2R) 0.217 (-14.1 err)  hold-exit +0.019 ±0.038
+     c (-0.25, 0.0]    n   1333  P(2R) 0.295 (-10.2 err)  hold-exit +0.008 ±0.037
+     c (0.0, 0.25]     n   1408  P(2R) 0.382 ( -3.9 err)  hold-exit +0.023 ±0.039
+     c (0.25, 0.5]     n   1370  P(2R) 0.461 ( +2.0 err)  hold-exit +0.007 ±0.040
+     c (0.5, 1.0]      n   2180  P(2R) 0.566 (+12.5 err)  hold-exit -0.037 ±0.032
+     c (1.0, 2.0]      n   1419  P(2R) 0.742 (+23.5 err)  hold-exit -0.088 ±0.034  <-- hold-exit
+  EVERY_BAR M15 k=4: open 9618 (0.48 of trades), P(2R) open 0.433, hold-exit all -0.016
+     mfe (-0.001, 0.25]  n    730  P(2R) 0.193 (-13.1 err)  hold-exit -0.047 ±0.043
+     mfe (0.25, 0.5]     n   1407  P(2R) 0.285 (-11.2 err)  hold-exit +0.015 ±0.035
+     mfe (0.5, 1.0]      n   3358  P(2R) 0.387 ( -5.5 err)  hold-exit +0.010 ±0.024
+     mfe (1.0, 2.0]      n   4123  P(2R) 0.564 (+17.0 err)  hold-exit -0.043 ±0.022
+  EVERY_BAR M15 k=8: open 5190 (0.26 of trades), P(2R) open 0.461, hold-exit all -0.014
+     c (-1.001, -0.5]  n    401  P(2R) 0.095 (-14.7 err)  hold-exit -0.050 ±0.044
+     c (-0.5, -0.25]   n    485  P(2R) 0.200 (-11.6 err)  hold-exit -0.025 ±0.054
+     c (-0.25, 0.0]    n    611  P(2R) 0.304 ( -7.8 err)  hold-exit +0.037 ±0.056
+     c (0.0, 0.25]     n    727  P(2R) 0.388 ( -4.0 err)  hold-exit +0.038 ±0.054
+     c (0.25, 0.5]     n    724  P(2R) 0.475 ( +0.7 err)  hold-exit +0.052 ±0.056
+     c (0.5, 1.0]      n   1250  P(2R) 0.554 ( +6.5 err)  hold-exit -0.077 ±0.042
+     c (1.0, 2.0]      n    992  P(2R) 0.762 (+19.0 err)  hold-exit -0.034 ±0.040
+  EVERY_BAR M15 k=8: open 5190 (0.26 of trades), P(2R) open 0.461, hold-exit all -0.014
+     mfe (-0.001, 0.25]  n    127  P(2R) 0.173 ( -6.5 err)  hold-exit -0.098 ±0.098
+     mfe (0.25, 0.5]     n    378  P(2R) 0.280 ( -7.1 err)  hold-exit +0.061 ±0.067
+     mfe (0.5, 1.0]      n   1443  P(2R) 0.366 ( -7.3 err)  hold-exit +0.011 ±0.036
+     mfe (1.0, 2.0]      n   3242  P(2R) 0.536 ( +8.6 err)  hold-exit -0.031 ±0.024
+
+== flagged cells (|hold - exit| > 2 errors): 12
+   ('CRT M15', 1, 'c', '(1.0, 2.0]', 40, np.float64(0.339), np.float64(0.158))
+   ('CRT M15', 2, 'c', '(0.0, 0.25]', 155, np.float64(0.362), np.float64(0.118))
+   ('EVERY_BAR H1', 1, 'c', '(-0.5, -0.25]', 2497, np.float64(0.073), np.float64(0.025))
+   ('EVERY_BAR H1', 1, 'mfe', '(-0.001, 0.25]', 5445, np.float64(0.065), np.float64(0.017))
+   ('EVERY_BAR H1', 2, 'c', '(-1.001, -0.5]', 1373, np.float64(0.062), np.float64(0.027))
+   ('EVERY_BAR H1', 2, 'mfe', '(0.25, 0.5]', 3140, np.float64(0.056), np.float64(0.024))
+   ('EVERY_BAR H1', 4, 'c', '(-0.5, -0.25]', 986, np.float64(0.133), np.float64(0.041))
+   ('EVERY_BAR H1', 8, 'c', '(-0.5, -0.25]', 407, np.float64(0.181), np.float64(0.064))
+   ('EVERY_BAR H1', 8, 'c', '(0.5, 1.0]', 1080, np.float64(0.103), np.float64(0.043))
+   ('EVERY_BAR H1', 8, 'mfe', '(0.25, 0.5]', 241, np.float64(0.218), np.float64(0.087))
+   ('EVERY_BAR H1', 8, 'mfe', '(1.0, 2.0]', 3075, np.float64(0.051), np.float64(0.024))
+   ('EVERY_BAR M15', 4, 'c', '(1.0, 2.0]', 1419, np.float64(-0.088), np.float64(0.034))

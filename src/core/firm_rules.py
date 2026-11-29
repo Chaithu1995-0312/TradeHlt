@@ -229,11 +229,35 @@ def trial_status(firm: FirmRules, *, now, trades: Iterable) -> Optional[str]:
 
 
 def _rows(trades: Iterable) -> list[tuple]:
-    return sorted(((_naive(o), _naive(c), float(p)) for o, c, p in trades), key=lambda r: r[0])
+    """Time-ordered (opened_at, closed_at, pnl_usd, worst_open_usd).
+
+    A trade is (opened_at, closed_at, pnl_usd) or (opened_at, closed_at, pnl_usd, worst_open_usd), where
+    worst_open_usd is the trade's lowest open P/L while it was open (its adverse extreme, <= 0). The firm
+    counts open loss (C0.2 / C0.3), so a trade that recovered before closing can still breach. A 3-value
+    trade carries no open-path information: its worst open P/L is its closed result (closed-only basis)."""
+    out = []
+    for t in trades:
+        o, c, p = t[0], t[1], float(t[2])
+        w = min(p, float(t[3])) if len(t) > 3 and t[3] is not None else p
+        out.append((_naive(o), _naive(c), p, w))
+    return sorted(out, key=lambda r: r[0])
 
 
-def _breach(firm: FirmRules, taken: list, closed_at: datetime) -> Optional[str]:
-    """C0.2 / C0.3 on closed trades, checked when a trade closes."""
+def _breach(firm: FirmRules, taken: list, closed_at: datetime, *, opened_at: Optional[datetime] = None,
+            worst_open_usd: Optional[float] = None) -> Optional[str]:
+    """C0.2 / C0.3 for the last trade in ``taken`` (3-tuples, time-ordered).
+
+    Open loss first: while the trade was open, equity was at worst (earlier closed P/L) + worst_open_usd.
+    Its moment inside the trade is unknown (OHLC), so it is checked against the firm day it opened on AND
+    the day it closed on. Then the closed result, as before."""
+    if worst_open_usd is not None and worst_open_usd < 0:
+        prior = taken[:-1]
+        days = {firm.day(closed_at)} | ({firm.day(opened_at)} if opened_at is not None else set())
+        for d in days:
+            if math.fsum(x for _, cc, x in prior if firm.day(cc) == d) + worst_open_usd <= -firm.daily_loss_limit_usd:
+                return "DAILY_BREACH"
+        if math.fsum(x for _, _, x in prior) + worst_open_usd < -firm.max_loss_usd:
+            return "OVERALL_BREACH"
     day_net = math.fsum(x for _, cc, x in taken if firm.day(cc) == firm.day(closed_at))
     if day_net <= -firm.daily_loss_limit_usd:
         return "DAILY_BREACH"
@@ -250,7 +274,7 @@ def _trial(firm: FirmRules, rows: list[tuple], *, own_daily_cap_usd: float,
         return "TIMEOUT", []
     taken = []
     end = rows[0][0] + timedelta(days=firm.period_calendar_days)
-    for o, c, p in rows:
+    for o, c, p, w in rows:
         if o >= end:
             break
         if trial_status(firm, now=o, trades=taken) is not None:
@@ -260,7 +284,7 @@ def _trial(firm: FirmRules, rows: list[tuple], *, own_daily_cap_usd: float,
         if reason is not None:
             continue
         taken.append((o, c, p))
-        breach = _breach(firm, taken, c)
+        breach = _breach(firm, taken, c, opened_at=o, worst_open_usd=w)
         if breach is not None:
             return breach, taken
         if trial_status(firm, now=c, trades=taken) == REASON_PASSED:
@@ -270,8 +294,9 @@ def _trial(firm: FirmRules, rows: list[tuple], *, own_daily_cap_usd: float,
 
 def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: float, stop_budget_usd: float) -> dict:
     """C10.1: start one trial at each trade of a time-ordered closed-trade list and run it under the
-    firm's rules plus the account's own admission (C8d.1/.2, C8d.3/.4). Closed trades only: a trade's
-    P/L counts on the day it closes (no intrabar floating, so a floating breach is not seen).
+    firm's rules plus the account's own admission (C8d.1/.2, C8d.3/.4). A trade's closed P/L counts on
+    the day it closes; a trade that carries worst_open_usd (``_rows``) is also checked at that open-loss
+    extreme, so a floating breach is seen. A 3-value trade is judged on its close only.
 
     Returns counts of PASS / DAILY_BREACH / OVERALL_BREACH / TIMEOUT over all starts and over starts
     whose full period lies inside the data, plus each trial's outcome.
@@ -279,9 +304,9 @@ def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: fl
     rows = _rows(trades)
     if not rows:
         return {"starts": 0, "outcomes": [], "all": {}, "full_period": {}}
-    last_close = max(c for _, c, _ in rows)
+    last_close = max(r[1] for r in rows)
     outcomes = []
-    for i, (start, _, _) in enumerate(rows):
+    for i, (start, _, _, _) in enumerate(rows):
         end = start + timedelta(days=firm.period_calendar_days)
         result, taken = _trial(firm, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
         outcomes.append({"start": start.isoformat(), "result": result, "trades": len(taken),
@@ -392,7 +417,7 @@ def _funded(firm: FirmRules, pay: PayoutRules, rows: list[tuple], *, own_daily_c
             row.update(paid_usd=0.0, fee_usd=0.0, status="CARRIED" if share > 0 else "NO_PROFIT")
         payouts.append(row)
 
-    for o, c, p in rows:
+    for o, c, p, w in rows:
         while cycle_end <= o:
             settle(cycle_end)
             cycle_end += timedelta(days=pay.then_every_days)
@@ -402,7 +427,7 @@ def _funded(firm: FirmRules, pay: PayoutRules, rows: list[tuple], *, own_daily_c
             continue
         taken.append((o, c, p))
         n_trades += 1
-        breach = _breach(firm, taken, c)
+        breach = _breach(firm, taken, c, opened_at=o, worst_open_usd=w)
         if breach is not None:
             end_reason = breach
             break
@@ -447,15 +472,18 @@ def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_dail
     trade-count gate). One path per firm day that has a trade, started at that day's first trade (one
     account bought that day). Measure-only, gates nothing.
 
-      min_payout_pass        at least one path has a PAID cycle (share >= min_withdrawal_usd)
+      min_payout_pass        at least one path has a PAID cycle (share >= min_withdrawal_usd). With one
+                             path per trading day this is true for almost any trade list: it is NOT a
+                             pass verdict; judge a candidate by the two shares below
       min_payout_path_share  share of paths with a PAID cycle
+      breach_path_share      share of paths that end in a daily or overall breach (any phase or funded)
       max_single_payout_usd  largest paid amount after fee, over all paths
       max_total_paid_usd     largest total paid by one path
       days_to_first_payout   from the path's start to its first PAID cycle (min over paths)
     """
     rows = _rows(trades)
     starts, seen = [], set()
-    for idx, (o, _, _) in enumerate(rows):
+    for idx, (o, _, _, _) in enumerate(rows):
         d = firm.day(o)
         if d not in seen:
             seen.add(d)
@@ -469,6 +497,12 @@ def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_dail
         paid.append({"n_paid": len(cycles), "max_paid": max((c["paid_usd"] for c in cycles), default=0.0),
                      "total_paid": round(math.fsum(c["paid_usd"] for c in cycles), 2), "days_to_first": first})
     with_paid = [x for x in paid if x["n_paid"]]
+
+    def _breached(p) -> bool:
+        ends = [ph["result"] for ph in p["phases"]] + ([p["funded"]["end"]] if p["funded"] else [])
+        return any(e in ("DAILY_BREACH", "OVERALL_BREACH") for e in ends)
+
+    breach_paths = sum(1 for p in paths if _breached(p))
     return {
         "schema": "firm_payout_goal.v1",
         "trades": len(rows), "paths": len(paths),
@@ -478,13 +512,15 @@ def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_dail
         "min_payout_pass": bool(with_paid),
         "min_payout_paths": len(with_paid),
         "min_payout_path_share": round(len(with_paid) / len(paths), 4) if paths else None,
+        "breach_paths": breach_paths,
+        "breach_path_share": round(breach_paths / len(paths), 4) if paths else None,
         "paid_cycles_max": max((x["n_paid"] for x in paid), default=0),
         "days_to_first_payout_min": min((x["days_to_first"] for x in with_paid), default=None),
         "max_single_payout_usd": max((x["max_paid"] for x in paid), default=0.0),
         "max_total_paid_usd": max((x["total_paid"] for x in paid), default=0.0),
         "paths_detail": paths,
-        "note": "research figure on closed trades; floating loss inside a bar is not seen; payout cycle is the "
-                "account record's assumed option; no economic claim",
+        "note": "research figure; open loss is seen only for trades that carry worst_open_usd; payout cycle is "
+                "the account record's assumed option; no economic claim",
     }
 
 
@@ -566,8 +602,9 @@ def goal_row(firm: FirmRules, trades: Iterable, *, own_daily_cap_usd: float, sto
       avg_win_usd, avg_loss_usd, breakeven_win_rate = avg_loss / (avg_win + avg_loss)
       replay              C10.1 (``replay_trials``): one trial started at each trade, with the gates
     A run shorter than one period has no full-period window; the row then says so instead of a share."""
-    rows = sorted(((_naive(o), _naive(c), float(p)) for o, c, p in trades if o is not None and c is not None),
-                  key=lambda r: r[0])
+    trades = [t for t in trades if t[0] is not None and t[1] is not None]
+    full_rows = _rows(trades)
+    rows = [(o, c, p) for o, c, p, _ in full_rows]
     span_days = None
     if span_start is not None and span_end is not None:
         span_days = (_naive(span_end) - _naive(span_start)).total_seconds() / 86400.0
@@ -575,7 +612,15 @@ def goal_row(firm: FirmRules, trades: Iterable, *, own_daily_cap_usd: float, sto
     losses = [-p for _, _, p in rows if p <= 0]
     avg_win = math.fsum(wins) / len(wins) if wins else None
     avg_loss = math.fsum(losses) / len(losses) if losses else None
-    replay = replay_trials(firm, rows, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
+    replay = replay_trials(firm, full_rows, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
+    # Firm-style drawdown (C0.3 basis): loss from the STARTING balance, not from a moving peak, at the
+    # closed equity and at each trade's open-loss extreme. Whole run, not one trial.
+    equity, low_closed, low_open = 0.0, 0.0, 0.0
+    for _, _, p, w in sorted(full_rows, key=lambda r: r[1]):
+        low_open = min(low_open, equity + w)
+        equity += p
+        low_closed = min(low_closed, equity)
+    has_open_path = any(len(t) > 3 and t[3] is not None for t in trades)
     # A window is fully observed when its whole period lies inside the bars the run walked.
     # ``replay_trials`` only knows the last trade's close, so with the run's own end known the
     # full-period set is re-counted against it (a quiet tail after the last trade still counts).
@@ -605,9 +650,17 @@ def goal_row(firm: FirmRules, trades: Iterable, *, own_daily_cap_usd: float, sto
         "breakeven_win_rate": (round(avg_loss / (avg_win + avg_loss), 4)
                                if avg_win is not None and avg_loss is not None and avg_win + avg_loss > 0 else None),
         "net_usd": round(math.fsum(p for _, _, p in rows), 2),
-        "replay": {"basis": "one trial started at each closed trade; windows with the full period inside the run",
+        "static_drawdown_usd": {"closed": round(-low_closed, 2),
+                                "with_open_loss": round(-low_open, 2) if has_open_path else None,
+                                "max_loss_usd": firm.max_loss_usd,
+                                "basis": "loss from the starting balance (firm C0.3), whole run; with_open_loss "
+                                         "adds each trade's worst open P/L"},
+        "replay": {"basis": "one trial started at each closed trade; windows with the full period inside the run; "
+                            + ("open loss checked at each trade's adverse extreme" if has_open_path
+                               else "closed results only"),
                    "starts": int(replay.get("starts") or 0), "full_period_starts": full_starts,
                    "full_period": dict(full),
                    "pass_share": round(full.get("PASS", 0) / full_starts, 4) if full_starts else None},
-        "note": "research figure on closed trades; floating loss inside a bar is not seen; no economic claim",
+        "note": ("research figure; the run's own ledger is not stopped at the max-loss floor (a run spans many "
+                 "trials), so pass / breach come from the trial replay; no economic claim"),
     }

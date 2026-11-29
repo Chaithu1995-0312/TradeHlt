@@ -1,0 +1,44 @@
+{
+  "_comment": "ASSUMED account F (owner 2026-11-28: 'One per program: ... F at 5K'). FundedNext Stellar Lite 5K, firm rules only (no user-side limits). Not purchased, no login, not in any production config: research ledger only. Values from the FundedNext knowledge base and plan catalog read 2026-11-28, for an account bought on or after 2026-10-12.",
+  "account_id": "F",
+  "label": "ASSUMED FundedNext Stellar Lite 5K (not purchased)",
+  "total_capital_inr": 420000,
+  "usd_to_inr_rate": 84,
+  "phases": {
+    "phase_1": {
+      "profit_target_usd": 400,
+      "profit_target_pct": 8,
+      "min_trading_days": 2
+    },
+    "phase_2": {
+      "profit_target_usd": 200,
+      "profit_target_pct": 4,
+      "min_trading_days": 2
+    },
+    "funded": {
+      "profit_target_usd": null,
+      "reward_share_first": 0.8,
+      "payout_option_assumed": "default (Stellar Lite Modified, 10-business-day cycles)",
+      "first_reward_after_days": 14,
+      "then_every_days": 14,
+      "min_withdrawal_usd": 20,
+      "payout_fee_fraction": 0.035,
+      "_payout_source": "Article 17253939 and the FundedNext policy note of 2026-10-12: accounts bought or reset on or after 2026-10-12 on the default payout option run every cycle, the first included, on 10 business days (taken as 14 calendar days); older accounts had a 21-day first cycle then 14 days (9428112). min_withdrawal_usd 20 and payout_fee_fraction 0.035 carried from account D's record (article 12673935, firm-wide; not re-read for Lite). Stellar Lite pays no reward share in the challenge phases (10701585)."
+    }
+  },
+  "firm_rules": {
+    "firm": "FundedNext",
+    "program": "Stellar Lite (assumed) - Phase 1",
+    "initial_balance_usd": 5000,
+    "profit_target_usd": 400,
+    "daily_loss_limit_usd": 200,
+    "max_loss_usd": 400,
+    "max_loss_buffer_usd": 0,
+    "min_trading_days": 2,
+    "period_calendar_days": 365,
+    "day_calendar": "fx_metals",
+    "automated_orders_allowed": true,
+    "reward_share_fraction": 0.8,
+    "_source": "FundedNext knowledge base read 2026-11-28 (17253939): Phase 1 target 8%, Phase 2 4%, daily loss 4%, maximum loss 8% (not trailing), 2 minimum trading days per phase for accounts bought or reset on or after 2026-10-12 (8019803; older ones 5), no time limit (9133001), 80% reward share on the FundedNext account. CONFLICTS: the plan catalog lists the 5K Lite (ids 44 / 75) as '3% Daily Drawdown, 4% Overall Drawdown, 5 Trading Days' and article 10701585 shows a 'Reward share: 90%' line for one payout option; the knowledge base TL;DR values are used. EAs allowed below $50,000 (8020763). max_loss_buffer_usd 0: no user-side margin (owner 2026-11-28, no dual contracts). Plan catalog: price $32.99, reset $29.69."
+  }
+}

@@ -50,7 +50,14 @@ M15_MINUTES = 15
 # weekly candles and often no sweep, so W1 features cannot clear their warmup inside it. The W1 bars are
 # built from this many weeks of earlier M15 history plus the window (point-in-time: nothing after the
 # window end). The study period stays the window; this is warmup lead-in only, and is recorded.
-W1_LEAD_IN_WEEKS = 26
+# Contract V4 (owner 2026-11-26, "Yes, do the fix"): W1 26 -> 78 weeks, and D1 gets a lead-in of 26 weeks.
+# Measured 2026-11-26 on XAUUSD (broker M15 from 2023-05-01): the first W1 sweep of the 2024-05-22 corpus
+# is the week of 2025-08-24, so 26 weeks left W1 with no feature row in train windows 1-3; 52 weeks still
+# failed window 3; 78 weeks gives W1 features on every weekly bar of all 7 train windows. D1 with no
+# lead-in had no sweep in window 4; 26 weeks gives it one. Needs the corpus to reach 78 weeks before the
+# first window (data/mt5/XAUUSD_M15_spread_20261126, from 2023-05-01).
+LEAD_IN_WEEKS: dict[str, int] = {"W1": 78, "D1": 26}
+W1_LEAD_IN_WEEKS = LEAD_IN_WEEKS["W1"]
 
 
 class StackError(RuntimeError):
@@ -100,10 +107,10 @@ def lead_in_candles(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
     return list(CandleLoader(cut["path"], data.instrument).stream())
 
 
-def lead_in_window(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
+def lead_in_window(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS, tf: str = "W1"):
     """The M15 window from `weeks` before the window start to the window end, cut by the one window
-    authority (`derive_window`) into the run folder (`derive_window`'s result dict, `path` set);
-    None for a non-corpus (synthetic) source."""
+    authority (`derive_window`) into the run folder `inputs/<tf>_lead_in` (`derive_window`'s result
+    dict, `path` set); None for a non-corpus (synthetic) source."""
     from datetime import datetime, timedelta
 
     if data.identity.get("kind") != "CORPUS":
@@ -119,20 +126,25 @@ def lead_in_window(run, data, cfg, weeks: int = W1_LEAD_IN_WEEKS):
         cut = derive_window(
             parent, data.instrument, start, datetime.fromisoformat(win["end"]),
             warmup_bars=int(cfg.warmup_candles), htf_bars=int(cfg.htf_candles_per_range),
-            htf_clock_basis=str(cfg.htf_clock_basis), out_dir=run.dir / "inputs" / "w1_lead_in",
-            selection_rule=f"study {run.spec.study_id} W1 lead-in: {weeks} weeks before the window start (warmup only)")
+            htf_clock_basis=str(cfg.htf_clock_basis), out_dir=run.dir / "inputs" / f"{tf.lower()}_lead_in",
+            selection_rule=f"study {run.spec.study_id} {tf} lead-in: {weeks} weeks before the window start (warmup only)")
     except WindowError as exc:
-        raise StudySourceError(f"W1 lead-in: {exc}") from exc
+        raise StudySourceError(f"{tf} lead-in: {exc}") from exc
+    first = datetime.fromisoformat(str(cut["first_utc"])) if cut.get("first_utc") else None
+    if first is not None and first > start + timedelta(days=7):
+        raise StudySourceError(f"{tf} lead-in: the corpus starts {first}, more than a week after the "
+                               f"{weeks}-week lead-in start {start}; use a corpus that reaches back that far")
     from pathlib import Path as _P
     for p in (_P(cut["path"]), _P(cut["path"]).with_suffix(".parent.json")):
         run.path(p.resolve().relative_to(run.dir.resolve()).as_posix())
     return cut
 
 
-def build_stack(candles: list, calendar, *, w1_candles: list | None = None) -> tuple[dict, dict]:
+def build_stack(candles: list, calendar, *, lead_candles: dict | None = None) -> tuple[dict, dict]:
     """({tf: frame}, {tf: stats}) for every timeframe in STACK. Raises StackError if any is missing
-    or carries no feature row. `w1_candles` (M15, longer history ending at the same last bar) feeds W1
-    only; see W1_LEAD_IN_WEEKS."""
+    or carries no feature row. `lead_candles` = {tf: M15 candles, longer history ending at the same last
+    bar} feeds that timeframe only (W1 / D1); see LEAD_IN_WEEKS."""
+    lead_candles = lead_candles or {}
     from features.feature_pipeline import required_warmup_rows
     from research.bar_pipeline.htf import build_htf_frame
 
@@ -145,7 +157,7 @@ def build_stack(candles: list, calendar, *, w1_candles: list | None = None) -> t
             if tf == "M15":
                 frames[tf], st = _m15_frame(candles, calendar)
             else:
-                frames[tf], st = build_htf_frame(w1_candles if (tf == "W1" and w1_candles) else candles, tf, calendar,
+                frames[tf], st = build_htf_frame(lead_candles.get(tf) or candles, tf, calendar,
                                               cfg=feature_cfg(tf),
                                               through_first_sweep=tf in THROUGH_FIRST_SWEEP)
         except StackError:
@@ -165,7 +177,7 @@ def build_stack(candles: list, calendar, *, w1_candles: list | None = None) -> t
                    "status": NO_SWEEP_STATUS if no_sweep else "OK",
                    "derived_warmup_rows": required_warmup_rows(feature_cfg(tf)),
                    "window_identity": window_identity(tf), "through_first_sweep": tf in THROUGH_FIRST_SWEEP,
-                   "lead_in_weeks": W1_LEAD_IN_WEEKS if (tf == "W1" and w1_candles) else 0,
+                   "lead_in_weeks": LEAD_IN_WEEKS[tf] if lead_candles.get(tf) else 0,
                    "first": str(frame["timestamp"].iloc[0]), "last": str(frame["timestamp"].iloc[-1])})
         stats[tf] = st
     return frames, stats

@@ -30,7 +30,12 @@ from research.study.timeframe_stack import STACK
 
 # V2 (2026-11-24): wall-clock horizons + train walks into later train bars. V1's freeze stays where it is,
 # unclaimed and superseded; this id cannot claim it.
-CONTRACT_ID = "MC-STATEENTRY-STACK-XAUUSD-V2"
+# V3 (2026-11-26, owner "Re-run it"): the audit-fixed exit basis (`stack_walk.STACK_ARM` resting stop, TP2
+# only, config cost with overnight swap). V2's freeze likewise stays, unclaimed and superseded.
+# V4 (2026-11-26, owner "Yes, do the fix"): W1 lead-in 78 weeks + D1 lead-in 26 weeks
+# (`timeframe_stack.LEAD_IN_WEEKS`) on the corpus data/mt5/XAUUSD_M15_spread_20261126 (from 2023-05-01), so
+# W1 and D1 have feature rows in every train window. V3's freeze stays, unclaimed and superseded.
+CONTRACT_ID = "MC-STATEENTRY-STACK-XAUUSD-V4"
 CLAIM_ROOT = Path("results/studies/stack_pooled_claims")
 FREEZE_NAME = "train_freeze.json"
 CLAIM_NAME = "holdout_claim.json"
@@ -92,23 +97,24 @@ def forward_candles(engines_files: list, instrument: str, cutoff: date) -> dict:
 
 
 def load_window_rows(engines_file: Path, start: date, end: date, instrument: str, *,
-                     forward: dict | None = None) -> dict:
+                     forward: dict | None = None, version: str | None = None) -> dict:
     """{tf: (rows inside the window, bars)} rebuilt from a stack run's recorded bars + events (deterministic).
     `forward` ({tf: candles}, `forward_candles`) lets the walk run on past the window end; bars then include
-    those later bars. Every row gets `walk_end_ts`, the last bar its horizon spans."""
-    from execution.primitives.costs import xau_measured_cost_model
-    from research.study.stack_walk import geometry, walk_timeframe
+    those later bars. Every row gets `walk_end_ts`, the last bar its horizon spans. `version` (None = ACTIVE):
+    the config version whose geometry, cost block and optional `research_cost_rules` the walk uses."""
+    from research.study.cost_rules import CostRules
+    from research.study.stack_walk import cost_model, geometry, walk_timeframe
 
     eng = json.loads(Path(engines_file).read_text(encoding="utf-8"))
     missing = [tf for tf in STACK if tf not in eng]
     if missing:
         raise PooledContractError(f"{engines_file}: no engine record for {missing}")
-    g, cost = geometry(), xau_measured_cost_model()
+    g, cost, rules = geometry(version), cost_model(instrument, version), CostRules.for_version(version)
     out = {}
     for tf in STACK:
         try:
             rows, bars, *_ = walk_timeframe(tf, eng[tf]["bars_path"], eng[tf]["events_path"], instrument, g, cost,
-                                            forward=(forward or {}).get(tf))
+                                            forward=(forward or {}).get(tf), cost_rules=rules)
         except ValueError as exc:
             raise PooledContractError(str(exc)) from exc
         rows = _in_window(rows, bars, start, end)
@@ -152,14 +158,16 @@ def _pooled_train(runs: list, instrument: str, holdout_start: date) -> dict:
 
 
 def _family(pooled: dict) -> dict:
-    """{(tf, *cell): p} across the stack: every PRIMARY-arm train cell with n >= N_MIN (as `evaluate`)."""
-    from research.state_entry.evaluate import N_MIN, PRIMARY_ARM, cell_key, summarize
+    """{(tf, *cell): p} across the stack: every stack-arm (`stack_walk.STACK_ARM`) train cell with n >= N_MIN
+    (as `evaluate`)."""
+    from research.state_entry.evaluate import N_MIN, cell_key, summarize
+    from research.study.stack_walk import STACK_ARM
 
     fam = {}
     for tf in STACK:
         by: dict = {}
         for r in pooled[tf]:
-            if r["arm"] == PRIMARY_ARM:
+            if r["arm"] == STACK_ARM:
                 by.setdefault(cell_key(r), []).append(r["y_net"])
         fam.update({(tf, *k): summarize(ys)["p_one_sided"] for k, ys in by.items() if len(ys) >= N_MIN})
     return fam
@@ -174,6 +182,7 @@ def freeze_train(run_dirs: list, holdout_start: date, holdout_end: date, instrum
     """Pool the train windows, run the stack-wide BH on train, reserve the holdout window, write the freeze."""
     from research.evidence.context_attribution import benjamini_hochberg
     from research.state_entry.evaluate import BH_Q, evaluate_split
+    from research.study.stack_walk import STACK_ARM
 
     if instrument != "XAUUSD":
         raise PooledContractError("the measured cost model is XAUUSD only")
@@ -197,7 +206,7 @@ def freeze_train(run_dirs: list, holdout_start: date, holdout_end: date, instrum
         mine = {k[1:]: v for k, v in survive.items() if k[0] == tf}
         metrics[tf] = evaluate_split(pooled[tf], [], [], None, None, hold_start=0,
                                      manifest={"train_windows": [f"{r['start']}..{r['end']}" for r in runs]},
-                                     survive=mine, family_scope=f"stack_pooled_train:{len(fam)}")
+                                     survive=mine, family_scope=f"stack_pooled_train:{len(fam)}", arm=STACK_ARM)
     freeze = {
         "contract_id": CONTRACT_ID, "phase": "TRAIN_FROZEN", "instrument": instrument,
         "frozen_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -247,8 +256,7 @@ def claim_holdout(window_start: date, window_end: date, run_id: str, *, claim_ro
 def evaluate_holdout(freeze: dict, engines_file: Path, instrument: str) -> dict:
     """Frozen train rows (re-derived, hash checked) + holdout rows -> verdicts with the frozen survivors."""
     from research.state_entry.evaluate import evaluate_split
-    from research.study.stack_walk import geometry
-    from execution.primitives.costs import xau_measured_cost_model
+    from research.study.stack_walk import STACK_ARM, calendar, cost_model, geometry
 
     runs = [{"dir": Path(r["dir"]), "run_id": r["run_id"], "start": date.fromisoformat(r["start"]),
              "end": date.fromisoformat(r["end"])} for r in freeze["train_runs"]]
@@ -259,7 +267,7 @@ def evaluate_holdout(freeze: dict, engines_file: Path, instrument: str) -> dict:
     surv = {tuple(k) for k in freeze["survivors"]}
     hs, he = (date.fromisoformat(freeze["holdout_window"][k]) for k in ("start", "end"))
     hold = load_window_rows(engines_file, hs, he, instrument)
-    g, cost = geometry(), xau_measured_cost_model()
+    g, cost = geometry(), cost_model(instrument)
     metrics = {}
     for tf in STACK:
         rows, bars = hold[tf]
@@ -267,6 +275,7 @@ def evaluate_holdout(freeze: dict, engines_file: Path, instrument: str) -> dict:
         mine = {k[1:]: (k in surv) for k in fam if k[0] == tf}
         metrics[tf] = evaluate_split(pooled[tf], rows, bars, g, cost, hold_start=start_idx,
                                      manifest={"holdout_window": freeze["holdout_window"], "holdout_start_row": start_idx},
-                                     survive=mine, family_scope=f"stack_pooled_train:{len(fam)}")
+                                     survive=mine, family_scope=f"stack_pooled_train:{len(fam)}", arm=STACK_ARM,
+                                     calendar=calendar(instrument))
     return {"metrics": metrics, "holdout_rows": {tf: len(hold[tf][0]) for tf in STACK},
             "verdicts": {tf: metrics[tf]["verdict_counts"] for tf in STACK}}

@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-stack-payout-cost-inside-stop-20261127",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "declared_files": [
+    "src/research/study/stack_search.py",
+    "src/research/study/stack_staged.py",
+    "src/research/study/stack_staged_tree.py",
+    "tests/research/test_stack_payout_cost_inside_stop.py",
+    "docs/architecture/target_state_equation.md",
+    "docs/current-findings.md",
+    "HtmlArtifacts/",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-stack-payout-cost-inside-stop-20261127.impact.json",
+    "docs/governance/build_manifests/CH-stack-payout-cost-inside-stop-20261127.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/research/test_stack_payout_cost_inside_stop.py",
+    "tests/research/test_stack_search.py",
+    "tests/research/test_stack_staged.py",
+    "tests/research/test_stack_staged_tree.py",
+    "tests/research/test_stack_null_calibration.py",
+    "tests/research/test_audit_fixes_20261126.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "Required checks 103 passed; stack tests 48 passed (new file 10). BLOCKED only by the shared working tree: earlier uncommitted governed changes (CH-audit-defect-fixes-20261126, CH-stack-staged-tree-track-a-20261126 and others) touch the same files and nothing is committed, so the repo-hash binding cannot isolate this change. tests/test_current_findings.py::test_findings_evidence_paths_resolve fails on the pre-existing untracked citation of stack_staged_tree.py by F-143, not caused by this change."
+}

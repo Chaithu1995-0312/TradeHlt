@@ -1,0 +1,84 @@
+2026-11-25 12:49:49 [DEBUG] LlamaGate | Loaded .env from D:\Tradelatest\.env
+loaded window 0
+loaded window 1
+loaded window 2
+loaded window 3
+loaded window 4
+loaded window 5
+loaded window 6
+audit_tp2_body:92: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+audit_tp2_body:93: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+audit_tp2_body:93: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+audit_tp2_body:93: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+research cost model swap: None None config swap: {'long': 1.07151, 'short': 0.46917}
+
+== EXPECTANCY pool rows, 1-day horizon, structural
+close_only W1 n=0
+close_only D1 n=22 win=0.5000 avg_w=0.5662 avg_l=0.5283 E=0.0189 lo=-0.3491 hi=0.3645 sd=0.8687 pos_windows=2/6
+   gross 0.0257 cost 0.0068 swap_missing 0.0225 overnight 1.000 net_with_swap -0.0035
+   one-at-a-time n=22 win=0.5000 avg_w=0.5662 avg_l=0.5283 E=0.0189 lo=-0.3448 hi=0.3565 sd=0.8687 pos_windows=2/6
+   full_stop_share 0.045 avg_full_stop_netR -2.634 worst -2.63 share_below_-1.5R 0.045
+close_only H4 n=117 win=0.4957 avg_w=0.9969 avg_l=1.0480 E=-0.0343 lo=-0.2770 hi=0.1962 sd=1.2919 pos_windows=4/7
+   gross -0.0211 cost 0.0132 swap_missing 0.0299 overnight 0.821 net_with_swap -0.0642
+   one-at-a-time n=101 win=0.4851 avg_w=1.0657 avg_l=1.1251 E=-0.0622 lo=-0.3227 hi=0.2014 sd=1.3622 pos_windows=3/7
+   full_stop_share 0.282 avg_full_stop_netR -1.644 worst -4.52 share_below_-1.5R 0.137
+close_only H1 n=375 win=0.4667 avg_w=1.5192 avg_l=1.3820 E=-0.0281 lo=-0.2213 hi=0.1596 sd=1.6147 pos_windows=4/7
+   gross -0.0008 cost 0.0273 swap_missing 0.0332 overnight 0.507 net_with_swap -0.0613
+   one-at-a-time n=263 win=0.4335 avg_w=1.6600 avg_l=1.4641 E=-0.1099 lo=-0.3165 hi=0.0926 sd=1.6962 pos_windows=3/7
+   full_stop_share 0.440 avg_full_stop_netR -1.594 worst -5.15 share_below_-1.5R 0.179
+close_only M15 n=1083 win=0.4229 avg_w=1.8444 avg_l=1.5291 E=-0.1024 lo=-0.2339 hi=0.0327 sd=1.7893 pos_windows=2/7
+   gross -0.0445 cost 0.0580 swap_missing 0.0185 overnight 0.186 net_with_swap -0.1209
+   one-at-a-time n=682 win=0.4340 avg_w=1.8781 avg_l=1.5743 E=-0.0759 lo=-0.2247 hi=0.0737 sd=1.8426 pos_windows=3/7
+   full_stop_share 0.566 avg_full_stop_netR -1.551 worst -9.84 share_below_-1.5R 0.185
+sl_first W1 n=0
+sl_first D1 n=22 win=0.5000 avg_w=0.5662 avg_l=0.4205 E=0.0728 lo=-0.2005 hi=0.3852 sd=0.7087 pos_windows=2/6
+   gross 0.0799 cost 0.0071 swap_missing 0.0225 overnight 1.000 net_with_swap 0.0504
+   one-at-a-time n=22 win=0.5000 avg_w=0.5662 avg_l=0.4205 E=0.0728 lo=-0.2018 hi=0.3766 sd=0.7087 pos_windows=2/6
+   full_stop_share 0.091 avg_full_stop_netR -1.028 worst -1.03 share_below_-1.5R 0.000
+sl_first H4 n=117 win=0.4017 avg_w=1.0196 avg_l=0.7609 E=-0.0457 lo=-0.2393 hi=0.1438 sd=1.0231 pos_windows=2/7
+   gross -0.0318 cost 0.0138 swap_missing 0.0257 overnight 0.726 net_with_swap -0.0714
+   one-at-a-time n=102 win=0.3725 avg_w=1.0718 avg_l=0.8039 E=-0.1051 lo=-0.3060 hi=0.1006 sd=1.0497 pos_windows=2/7
+   full_stop_share 0.385 avg_full_stop_netR -1.024 worst -1.11 share_below_-1.5R 0.000
+sl_first H1 n=375 win=0.4053 avg_w=1.5625 avg_l=0.9615 E=0.0616 lo=-0.0904 hi=0.2192 sd=1.3221 pos_windows=5/7
+   gross 0.0897 cost 0.0281 swap_missing 0.0262 overnight 0.427 net_with_swap 0.0354
+   one-at-a-time n=279 win=0.3835 avg_w=1.6202 avg_l=0.9845 E=0.0144 lo=-0.1366 hi=0.1680 sd=1.3360 pos_windows=3/7
+   full_stop_share 0.531 avg_full_stop_netR -1.040 worst -2.12 share_below_-1.5R 0.003
+sl_first M15 n=1083 win=0.3703 avg_w=1.8681 avg_l=1.0691 E=0.0184 lo=-0.0811 hi=0.1185 sd=1.4427 pos_windows=4/7
+   gross 0.0775 cost 0.0591 swap_missing 0.0147 overnight 0.150 net_with_swap 0.0037
+   one-at-a-time n=746 win=0.3727 avg_w=1.8926 avg_l=1.0735 E=0.0318 lo=-0.0728 hi=0.1341 sd=1.4529 pos_windows=5/7
+   full_stop_share 0.623 avg_full_stop_netR -1.075 worst -4.43 share_below_-1.5R 0.006
+
+== ENGINE LEDGER n=14 win=0.4286 avg_w=1.4518 avg_l=0.6761 E=0.2358 lo=-0.3713 hi=0.9384 sd=1.2213 pos_windows=3/5 sumR 3.302 sumUSD 302.4
+t-interval -0.4693 0.941 p 0.4828
+E without best 2 -0.0462 without best 4 -0.4196
+USD per trade min/max -89.9 168.8
+
+== MONTE CARLO account D phase 1 (10000 runs, 5-weekday blocks, 260-weekday cap); FX days 455
+engine_ledger gated trades 14 {'PASS': 0.1695, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.0238, 'TIMEOUT': 0.8067, 'median_days_to_pass': 188.0}
+engine_ledger raw trades 14 {'PASS': 0.1691, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0053, 'FROZEN': 0.0, 'TIMEOUT': 0.8256, 'median_days_to_pass': 189.0}
+engine_ledger phase2 gated {'PASS': 0.3628, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.0242, 'TIMEOUT': 0.613, 'median_days_to_pass': 172.0}
+pool_close_only_D1 gated trades 22 {'PASS': 0.0625, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0061, 'FROZEN': 0.0683, 'TIMEOUT': 0.8631, 'median_days_to_pass': 186.0}
+pool_close_only_D1 raw trades 22 {'PASS': 0.0613, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0263, 'FROZEN': 0.0, 'TIMEOUT': 0.9124, 'median_days_to_pass': 188.0}
+pool_close_only_D1 phase2 gated {'PASS': 0.2055, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0048, 'FROZEN': 0.0693, 'TIMEOUT': 0.7204, 'median_days_to_pass': 155.0}
+pool_close_only_H4 gated trades 101 {'PASS': 0.3562, 'DAILY_BREACH': 0.1689, 'MAX_BREACH': 0.0128, 'FROZEN': 0.4462, 'TIMEOUT': 0.0159, 'median_days_to_pass': 60.0}
+pool_close_only_H4 raw trades 101 {'PASS': 0.3923, 'DAILY_BREACH': 0.2085, 'MAX_BREACH': 0.3562, 'FROZEN': 0.0, 'TIMEOUT': 0.043, 'median_days_to_pass': 65.0}
+pool_close_only_H4 phase2 gated {'PASS': 0.4663, 'DAILY_BREACH': 0.1266, 'MAX_BREACH': 0.0119, 'FROZEN': 0.3918, 'TIMEOUT': 0.0034, 'median_days_to_pass': 39.0}
+pool_close_only_H1 gated trades 263 {'PASS': 0.3219, 'DAILY_BREACH': 0.2907, 'MAX_BREACH': 0.0105, 'FROZEN': 0.3769, 'TIMEOUT': 0.0, 'median_days_to_pass': 17.0}
+pool_close_only_H1 raw trades 263 {'PASS': 0.3387, 'DAILY_BREACH': 0.4496, 'MAX_BREACH': 0.2117, 'FROZEN': 0.0, 'TIMEOUT': 0.0, 'median_days_to_pass': 18.0}
+pool_close_only_H1 phase2 gated {'PASS': 0.4079, 'DAILY_BREACH': 0.2394, 'MAX_BREACH': 0.0099, 'FROZEN': 0.3428, 'TIMEOUT': 0.0, 'median_days_to_pass': 13.0}
+pool_close_only_M15 gated trades 682 {'PASS': 0.3582, 'DAILY_BREACH': 0.2393, 'MAX_BREACH': 0.0073, 'FROZEN': 0.3952, 'TIMEOUT': 0.0, 'median_days_to_pass': 10.0}
+pool_close_only_M15 raw trades 682 {'PASS': 0.301, 'DAILY_BREACH': 0.6387, 'MAX_BREACH': 0.0603, 'FROZEN': 0.0, 'TIMEOUT': 0.0, 'median_days_to_pass': 9.0}
+pool_close_only_M15 phase2 gated {'PASS': 0.4176, 'DAILY_BREACH': 0.2066, 'MAX_BREACH': 0.0056, 'FROZEN': 0.3702, 'TIMEOUT': 0.0, 'median_days_to_pass': 9.0}
+pool_sl_first_D1 gated trades 22 {'PASS': 0.0657, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.011, 'TIMEOUT': 0.9233, 'median_days_to_pass': 193.0}
+pool_sl_first_D1 raw trades 22 {'PASS': 0.0662, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0008, 'FROZEN': 0.0, 'TIMEOUT': 0.933, 'median_days_to_pass': 193.0}
+pool_sl_first_D1 phase2 gated {'PASS': 0.2199, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.0098, 'TIMEOUT': 0.7703, 'median_days_to_pass': 157.0}
+pool_sl_first_H4 gated trades 102 {'PASS': 0.2368, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.7178, 'TIMEOUT': 0.0454, 'median_days_to_pass': 69.0}
+pool_sl_first_H4 raw trades 102 {'PASS': 0.2583, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.6289, 'FROZEN': 0.0, 'TIMEOUT': 0.1128, 'median_days_to_pass': 79.0}
+pool_sl_first_H4 phase2 gated {'PASS': 0.3533, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.6344, 'TIMEOUT': 0.0123, 'median_days_to_pass': 45.0}
+pool_sl_first_H1 gated trades 279 {'PASS': 0.4677, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.5323, 'TIMEOUT': 0.0, 'median_days_to_pass': 24.0}
+pool_sl_first_H1 raw trades 279 {'PASS': 0.563, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.4363, 'FROZEN': 0.0, 'TIMEOUT': 0.0007, 'median_days_to_pass': 30.0}
+pool_sl_first_H1 phase2 gated {'PASS': 0.5438, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.4562, 'TIMEOUT': 0.0, 'median_days_to_pass': 16.0}
+pool_sl_first_M15 gated trades 746 {'PASS': 0.4812, 'DAILY_BREACH': 0.0245, 'MAX_BREACH': 0.0001, 'FROZEN': 0.4942, 'TIMEOUT': 0.0, 'median_days_to_pass': 11.0}
+pool_sl_first_M15 raw trades 746 {'PASS': 0.4543, 'DAILY_BREACH': 0.3374, 'MAX_BREACH': 0.2083, 'FROZEN': 0.0, 'TIMEOUT': 0.0, 'median_days_to_pass': 11.0}
+pool_sl_first_M15 phase2 gated {'PASS': 0.5479, 'DAILY_BREACH': 0.0187, 'MAX_BREACH': 0.0003, 'FROZEN': 0.4331, 'TIMEOUT': 0.0, 'median_days_to_pass': 9.0}
+ledger gated, 520 weekdays {'PASS': 0.453, 'DAILY_BREACH': 0.0, 'MAX_BREACH': 0.0, 'FROZEN': 0.0644, 'TIMEOUT': 0.4826, 'median_days_to_pass': 310.0}

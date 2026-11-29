@@ -10,13 +10,16 @@ Rules, all fixed before the run:
     selection never saw;
   * stage 1 candidate = context option x direction, per pair and track; stage 2 = stage-1 survivor x setup
     option; stage 3 = stage-2 survivor x trigger FM (track B) or the stage-2 survivor itself on the
-    stage-3 windows (track A, trigger = the CRT entry). A survivor keeps its direction;
+    stage-3 windows (track A, trigger = a row of the CRT event pool, see `stack_search`). A survivor keeps its direction;
   * test: `stack_search._cluster_test` on excess net R (same window / timeframe / direction baseline),
     clustered by (window, UTC day), n >= N_MIN, >= 2 days, positive mean only;
   * pass bar from the null (it replaces BH): ``NULL_ROTATIONS`` rotations of the stage's outcomes (each
-    window's trigger-bar outcomes and validity rolled by a random ``SHIFT_DAYS`` x ``BARS_PER_DAY`` bars
-    (a nominal day; gold has fewer bars per calendar day, so this is a random bar count), shared by
-    every pair and direction on that timeframe; CRT outcomes rolled within window and direction; states
+    window's trigger-bar outcomes and validity rolled by a random ``SHIFT_DAYS`` x the window's measured bars
+    per UTC day (`bars_per_day`, about 75 M15 bars on gold; 2026-11-26 pre-run fix, it was a nominal 96),
+    and never less than ``SHIFT_DAYS[0]`` days of wall clock, shared by every pair and direction on that
+    timeframe; CRT outcomes rolled within window and direction by a row shift that keeps every row at least
+    ``SHIFT_DAYS[0]`` days of wall clock from its partner (`min_row_shift`; it was any shift >= 1 row);
+    a missing outcome is masked out of n and the mean (it was counted as 0R); sums in float64; states
     stay in place). Threshold = the ``NULL_ALPHA`` quantile of the null's smallest positive-mean p over
     the whole stage family of the track (family-wise error NULL_ALPHA per stage and track); a rotation
     with no positive-mean test counts as p = 1. Pass = p <= threshold, at most ``KEEP_MAX`` per
@@ -39,22 +42,69 @@ NULL_ALPHA = 0.10
 SHIFT_DAYS = (5, 25)
 KEEP_MAX = 25
 SEED = 20261125
-BARS_PER_DAY = {"M15": 96, "H1": 24}
 DIRECTIONS = ("long", "short")
 
 
-def rotation_shifts(uni: dict, n_windows: int, rng, rotations: int) -> dict:
-    """Shift per rotation: ("B", T, window) -> bars (whole days); ("A", T, window, direction) -> CRT rows."""
+def bars_per_day(ts) -> float:
+    """Bars per UTC calendar day that has bars, measured on the window itself (gold: about 75 M15 bars, not 96)."""
+    t = pd.to_datetime(pd.Series(ts))
+    days = t.dt.normalize().nunique()
+    return len(t) / days if days else 0.0
+
+
+def min_row_shift(ts, days: float) -> int:
+    """Smallest circular row shift k that puts every row's partner at least ``days`` of wall clock away:
+    k >= the largest number of rows inside any half-open ``days`` span starting at a row (rows sorted)."""
+    t = pd.to_datetime(pd.Series(ts)).to_numpy("datetime64[ns]")
+    if not len(t):
+        return 0
+    end = np.searchsorted(t, t + np.timedelta64(int(days * 86400), "s"), side="left")
+    return int((end - np.arange(len(t))).max())
+
+
+def rotation_shifts(uni: dict, n_windows: int, rng, rotations: int, report: dict | None = None) -> dict:
+    """Shift per rotation: ("B", T, window) -> bars; ("A", T, window, direction) -> CRT pool rows.
+
+    Track B: a random whole number of days in ``SHIFT_DAYS`` x the window's measured bars per day
+    (`bars_per_day`), folded into [k_min, n - k_min] (k_min = the bar shift that is ``SHIFT_DAYS[0]`` days of
+    wall clock), so no shift wraps round to (almost) zero on a short window.
+    Track A: a row shift drawn from [k_min, m - k_min], k_min = `min_row_shift` at ``SHIFT_DAYS[0]`` days, so
+    every pool row is paired with a row at least that far away in both roll directions. A pool too short for
+    that (m < 2 k_min + 1) gets shift 0, i.e. the null equals the real outcomes there (conservative), and is
+    listed in ``report["rotation_infeasible"]``; ``report["bars_per_day"]`` records the measured counts."""
     out = {}
+    rep = report if report is not None else {}
+    rep.setdefault("rotation_infeasible", [])
+    rep.setdefault("bars_per_day", {})
+    lo_days = SHIFT_DAYS[0]
     for T, tr in uni["trig"].items():
         B, C = tr["bars"], tr["crt"]
         for k in range(n_windows):
-            n = int((B["window"] == k).sum())
+            bw = B["window"].to_numpy() == k
+            n = int(bw.sum())
+            ts_b = B.loc[bw, "entry_ts"]
+            bpd = bars_per_day(ts_b)
+            rep["bars_per_day"][f"{T}:{k}"] = round(bpd, 2)
             days = rng.integers(SHIFT_DAYS[0], SHIFT_DAYS[1] + 1, rotations)
-            out[("B", T, k)] = (days * BARS_PER_DAY[T]) % max(1, n)
+            kmin_b = max(1, min_row_shift(ts_b, lo_days))
+            kb = np.rint(days * bpd).astype(int)
+            if n >= 2 * kmin_b + 1:
+                # fold into [kmin, n - kmin]: a shift near a whole window length would wrap to ~0 (same rows)
+                out[("B", T, k)] = kmin_b + (np.maximum(kb, kmin_b) - kmin_b) % (n - 2 * kmin_b + 1)
+            else:
+                out[("B", T, k)] = np.zeros(rotations, int)
+                if n:
+                    rep["rotation_infeasible"].append(f"B:{T}:{k}")
             for d in DIRECTIONS:
-                m = int(((C["window"] == k) & (C["direction"] == d)).sum())
-                out[("A", T, k, d)] = rng.integers(1, m, rotations) if m > 1 else np.zeros(rotations, int)
+                cw = ((C["window"] == k) & (C["direction"] == d)).to_numpy()
+                m = int(cw.sum())
+                kmin = max(1, min_row_shift(C.loc[cw, "entry_ts"], lo_days))
+                if m >= 2 * kmin + 1:
+                    out[("A", T, k, d)] = rng.integers(kmin, m - kmin + 1, rotations)
+                else:
+                    out[("A", T, k, d)] = np.zeros(rotations, int)
+                    if m:
+                        rep["rotation_infeasible"].append(f"A:{T}:{k}:{d}")
     return out
 
 
@@ -80,8 +130,8 @@ def _eval(M: np.ndarray, x: np.ndarray, valid, starts: np.ndarray, n_min: int):
     k = M.shape[0]
     if k == 0 or M.shape[1] == 0 or not len(starts):
         return np.zeros(k, np.int32), np.full(k, np.nan, np.float32), np.full(k, np.nan)
-    W = M if valid is None else M * valid.astype(np.float32)
-    xx = x if valid is None else np.where(valid, x, 0.0).astype(np.float32)
+    W = M if valid is None else M * valid.astype(M.dtype)
+    xx = np.asarray(x, np.float64) if valid is None else np.where(valid, x, 0.0).astype(np.float64)
     Nd = np.add.reduceat(W, starts, axis=1)
     Sd = np.add.reduceat(W * xx, starts, axis=1)
     n, mean, p, _ = ss._cluster_test(Nd, Sd, n_min)
@@ -138,8 +188,9 @@ def _block(uni, stack, opts, track, d, keys, wins) -> _Block:
     if track == "B":
         idx = np.flatnonzero(np.isin(B["window"].to_numpy(), wins))
         M = np.array([_mask(opts, k)[idx] for k in keys], dtype=np.float32).reshape(len(keys), len(idx))
-        x = np.nan_to_num(B[f"x_{d}"].to_numpy(float)[idx]).astype(np.float32)
-        win, ts, valid = B["window"].to_numpy()[idx], B["entry_ts"].iloc[idx], bvalid[idx]
+        xr = B[f"x_{d}"].to_numpy(float)[idx]
+        x = np.where(np.isfinite(xr), xr, 0.0)                  # float64; a missing outcome is masked, not 0R
+        win, ts, valid = B["window"].to_numpy()[idx], B["entry_ts"].iloc[idx], bvalid[idx] & np.isfinite(xr)
         segs, sw = _segments(win)
         skeys = [("B", T, int(k)) for k in sw]
     else:
@@ -147,8 +198,9 @@ def _block(uni, stack, opts, track, d, keys, wins) -> _Block:
         cd = C[(C["direction"] == d) & C["window"].isin(wins)]
         bi = cd["bar"].to_numpy(int)
         M = np.array([(_mask(opts, k) & bvalid)[bi] for k in keys], dtype=np.float32).reshape(len(keys), len(bi))
-        x = np.nan_to_num(cd["x"].to_numpy(float)).astype(np.float32)
-        win, ts, valid = cd["window"].to_numpy(), cd["entry_ts"], None
+        xr = cd["x"].to_numpy(float)
+        x = np.where(np.isfinite(xr), xr, 0.0)                  # float64; a missing outcome is masked, not 0R
+        win, ts, valid = cd["window"].to_numpy(), cd["entry_ts"], np.isfinite(xr)
         segs, sw = _segments(win)
         skeys = [("A", T, int(k), d) for k in sw]
     starts = ss._groups(win, ts)[0] if len(win) else np.zeros(0, int)
@@ -184,7 +236,8 @@ def staged(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, s
     uni = ss.build_universe(windows, roles)
     stacks = {s["pair"]: s for s in roles["stacks"]}
     opts = {p: ss.stack_options(uni, windows, s) for p, s in stacks.items()}
-    sh = rotation_shifts(uni, len(windows), np.random.default_rng(seed), rotations)
+    rot_report = {}
+    sh = rotation_shifts(uni, len(windows), np.random.default_rng(seed), rotations, rot_report)
     alive = {(p, t, d): [()] for p in stacks for t in ("A", "B") for d in DIRECTIONS}
     rows, summary = [], {"stages": {}, "aliases": {p: o["aliases"] for p, o in opts.items()}}
     for stage in STAGES:
@@ -244,7 +297,7 @@ def staged(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, s
                    "seq_mean_net_r": float(seq["y_net"].mean()) if len(seq) else None, "final_pass": ok}
             final.append(row)
             if ok and payout:
-                trades = list(zip(seq["entry_ts"], seq["exit_ts"], seq["y_net"].to_numpy(float) * stop_budget_usd))
+                trades = ss.payout_trades(seq, stop_budget_usd)
                 pays.append({**row, **ss._payout_row(payout_goal(
                     firm, pay, trades, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd,
                     data_end=data_end))})
@@ -252,6 +305,8 @@ def staged(windows: list, roles: dict, *, firm, pay, own_daily_cap_usd: float, s
                                             "seq_trades", "seq_mean_excess_r", "seq_mean_net_r", "final_pass"])
     summary["final"] = {t: int(final_df.loc[final_df["track"] == t, "final_pass"].sum()) for t in ("A", "B")}
     summary["rules"] = {"stage_windows": {s: list(sw[s]) for s in STAGES}, "rotations": rotations,
-                        "alpha": alpha, "shift_days": list(SHIFT_DAYS), "keep_max": keep_max, "seed": seed,
+                        "alpha": alpha, "shift_days": list(SHIFT_DAYS), "min_shift_days": SHIFT_DAYS[0],
+                        "bars_per_day": rot_report["bars_per_day"],
+                        "rotation_infeasible": rot_report["rotation_infeasible"], "keep_max": keep_max, "seed": seed,
                         "n_min": n_min, "test": "day-clustered excess net R vs 0, positive mean, p <= null threshold"}
     return {"summary": summary, "stages": pd.DataFrame(rows), "final": final_df, "payout": pd.DataFrame(pays)}

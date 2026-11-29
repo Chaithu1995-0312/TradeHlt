@@ -1,0 +1,21 @@
+2026-11-28 19:21:03 [DEBUG] LlamaGate | Loaded .env from D:\Tradelatest\.env
+  ACTIVE window 0 done, pool rows 192
+  ACTIVE window 1 done, pool rows 446
+  ACTIVE window 2 done, pool rows 664
+  ACTIVE window 3 done, pool rows 872
+  ACTIVE window 4 done, pool rows 1081
+  ACTIVE window 5 done, pool rows 1242
+  ACTIVE window 6 done, pool rows 1458
+
+1. ACTIVE parity: canonical 1458 vs scratch pool 1458; matched 1458; max |dy| 0.00e+00; max |dc| 0.00e+00; only one side {'both': np.int64(1458), 'left_only': np.int64(0), 'right_only': np.int64(0)}
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 0 done, pool rows 130
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 1 done, pool rows 339
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 2 done, pool rows 518
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 3 done, pool rows 702
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 4 done, pool rows 898
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 5 done, pool rows 1054
+  v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11 window 6 done, pool rows 1261
+
+2. version v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_cost_2026_11: pool rows 1261; exit causes {'WALK': 948, 'ROLLOVER_CAP': 313}; mean net +0.037; mean cost 0.033; max entry cost R 0.100
+  ACTIVE (canonical)         trades 838  net R -0.019 ±0.049  cost R 0.071  $/trade -0.62  passed_all 0.241  paid 0.127  mean paid $86
+  cost version (canonical)   trades 797  net R -0.011 ±0.046  cost R 0.035  $/trade -0.46  passed_all 0.294  paid 0.163  mean paid $100

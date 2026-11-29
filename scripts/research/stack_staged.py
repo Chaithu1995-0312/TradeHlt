@@ -5,7 +5,7 @@ Rule: `research.study.stack_staged`. Design: docs/implementation_plan/htf-stack-
 runs of the train freeze; --source is the freeze's reserved holdout window and is NOT read:
 
     venv\Scripts\python.exe scripts\research\stack_staged.py ^
-        --source corpus:data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
+        --source corpus:data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
         --frames-runs results/studies/stack_search/<run1> ...
 
 Research only; no production authority (CLAUDE.md 6.5).

@@ -1,0 +1,94 @@
+2026-11-28 07:38:18 [DEBUG] LlamaGate | Loaded .env from D:\Tradelatest\.env
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 1/7 rows 384 every-bar 14594
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 2/7 rows 892 every-bar 28864
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 3/7 rows 1328 every-bar 43956
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 4/7 rows 1744 every-bar 59102
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 5/7 rows 2162 every-bar 73686
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 6/7 rows 2484 every-bar 87952
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_pool.py:49: RuntimeWarning: Mean of empty slice
+  volr=getattr(b, "volume", np.nan) / (np.nanmean(v0) if v0 else np.nan),
+dir 7/7 rows 2916 every-bar 102538
+reproduces ideas236 y_prod: 0.0
+random stored y_net reproduced: 0.0

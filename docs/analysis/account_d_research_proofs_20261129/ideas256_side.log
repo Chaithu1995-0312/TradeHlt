@@ -1,0 +1,23 @@
+#263 gross by stop third x kept
+                n  gross  sl_atr
+third kept                     
+tight False  150  0.340   0.681
+      True   336  0.074   0.681
+mid   False  168 -0.103   1.568
+      True   318  0.070   1.543
+wide  False  302  0.133   2.428
+      True   184 -0.019   2.285
+#264 stop prod: n 838 stop 0.618 target 0.326 timeout 0.056 timeout mean gross +0.411
+#264 stop S0.5: n 1121 stop 0.676 target 0.323 timeout 0.001 timeout mean gross +0.160
+#264 stop S0.75: n 965 stop 0.654 target 0.325 timeout 0.021 timeout mean gross +0.457
+#264 stop S1.5: n 660 stop 0.553 target 0.312 timeout 0.135 timeout mean gross +0.310
+#264 stop S2.0: n 560 stop 0.523 target 0.279 timeout 0.198 timeout mean gross +0.279
+#268 training weekdays 454 kept 838 rate 1.846/weekday; holdout weekdays 66 expected trades 122; se train 0.048 -> holdout 0.125; MDE 80% power 2-sided 0.350R, 1-sided 0.311R; power for +0.052: z=0.42
+#271 $/trade mean -0.62 sd 119.4; trades 838 over 454 weekdays; whole-span drift -523$ spread 3457$; trades for 1 sd = $480: 16; at zero drift with a -$600 floor
+{'name': 'CRT kept (baseline)', 'n': 838, 'gross': np.float64(0.052), 'p1_PASS': 0.419, 'P1': 0.419, 'funded': 0.198, 'breach_any': 0.061, 'paid': 0.095, 'p1_TIMEOUT': 0.547, 'p1_DAILY_BREACH': 0.034}
+{'name': 'half of kept trades draw 0', 'n': 419, 'gross': np.float64(0.057), 'p1_TIMEOUT': 0.518, 'P1': 0.43, 'funded': 0.227, 'breach_any': 0.094, 'paid': 0.125, 'p1_PASS': 0.43, 'p1_DAILY_BREACH': 0.052}
+{'name': 'half of kept trades draw 1', 'n': 419, 'gross': np.float64(0.152), 'p1_PASS': 0.555, 'P1': 0.555, 'funded': 0.337, 'breach_any': 0.108, 'paid': 0.228, 'p1_TIMEOUT': 0.399, 'p1_DAILY_BREACH': 0.046}
+{'name': 'half of kept trades draw 2', 'n': 419, 'gross': np.float64(0.009), 'p1_TIMEOUT': 0.603, 'P1': 0.349, 'funded': 0.154, 'breach_any': 0.072, 'paid': 0.07, 'p1_PASS': 0.349, 'p1_DAILY_BREACH': 0.048}
+{'name': 'half of kept trades draw 3', 'n': 419, 'gross': np.float64(-0.027), 'p1_TIMEOUT': 0.715, 'P1': 0.283, 'funded': 0.104, 'breach_any': 0.002, 'paid': 0.052, 'p1_PASS': 0.283, 'p1_OVERALL_BREACH': 0.001, 'p1_DAILY_BREACH': 0.001}
+{'name': 'half of kept trades draw 4', 'n': 419, 'gross': np.float64(0.019), 'p1_TIMEOUT': 0.609, 'P1': 0.356, 'funded': 0.16, 'breach_any': 0.054, 'paid': 0.072, 'p1_PASS': 0.356, 'p1_DAILY_BREACH': 0.035}
+{'name': 'every signal, overlap allowed', 'n': 1458, 'gross': np.float64(0.081), 'p1_DAILY_BREACH': 0.316, 'P1': 0.371, 'funded': 0.161, 'breach_any': 0.532, 'paid': 0.03, 'p1_PASS': 0.371, 'p1_TIMEOUT': 0.305, 'p1_OVERALL_BREACH': 0.008}

@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-target-equation-account-d-20261125",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/architecture/target_state_equation.md",
+    "tools/equation_monitor/target_template.html",
+    "tools/equation_monitor/last_target_build.json",
+    "docs/governance/build_manifests/CH-target-equation-account-d-20261125.impact.json",
+    "docs/governance/build_manifests/CH-target-equation-account-d-20261125.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "Documentation of account D in the target state equation. The documentation checks pass; completion stays BLOCKED while earlier uncommitted src changes sit in the same working tree."
+}

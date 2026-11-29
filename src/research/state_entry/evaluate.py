@@ -23,11 +23,14 @@ from typing import Sequence
 from research.evidence.context_attribution import benjamini_hochberg
 from research.state_entry.walk import (
     ARM_CLOSE_ONLY,
+    ARM_SL_FIRST,
+    ARMS,
     PRIMARY_ARM,
     Geometry,
     Levels,
     atr_at,
     close_only_bars,
+    swap_nights,
     walk_unit,
 )
 from research.state_entry.extract import Bar, EntryUnit
@@ -100,34 +103,49 @@ def _cell_key(r: dict) -> tuple:
 cell_key = _cell_key                                        # public name for pooled callers (stack_pooled)
 
 
+def arm_view(bars: Sequence[Bar], arm: str) -> list:
+    """The bars an arm walks: collapsed to closes for close_only, real high/low for sl_first."""
+    if arm not in ARMS:
+        raise ValueError(f"evaluate: unknown arm {arm!r}")
+    return close_only_bars(bars) if arm == ARM_CLOSE_ONLY else list(bars)
+
+
 def _walk_synthetic(bars_view: Sequence[Bar], row: int, direction: str, risk: float,
-                    g: Geometry, horizon: int, cost_model):
-    """A control trade: same stop distance and R multiples, any bar, any direction."""
+                    g: Geometry, horizon: int, cost_model, *, arm: str = PRIMARY_ARM, calendar=None):
+    """A control trade: same stop distance and R multiples, any bar, any direction, walked and charged
+    like the cell it controls (same arm; overnight swap when a calendar is given)."""
     entry = bars_view[row].close
     sign = 1.0 if direction == "long" else -1.0
     lv = Levels(entry, entry - sign * risk, entry + sign * g.tp1_mult * risk,
                 entry + sign * g.tp2_mult * risk, 0.0)
     unit = EntryUnit(entry_kind="CONTROL", direction=direction, entry_row=row, entry_price=entry,
                      setup_sweep_row=row, sweep_row=row, displacement_row=None, engine_atr=None)
-    o = walk_unit(unit, lv, bars_view, arm=ARM_CLOSE_ONLY, horizon=horizon,
+    o = walk_unit(unit, lv, bars_view, arm=arm, horizon=horizon,
                   partial_fraction=g.partial_fraction)
     if o is None:
         return None
-    return o.rr_gross - cost_model.cost_r(entry, risk, exit_kind=o.exit_kind, direction=direction)
+    if calendar is None:
+        return o.rr_gross - cost_model.cost_r(entry, risk, exit_kind=o.exit_kind, direction=direction)
+    exit_row = min(row + int(o.duration_candles), len(bars_view) - 1)
+    nights = swap_nights(calendar, cost_model, bars_view[row].timestamp, bars_view[exit_row].timestamp)
+    return o.rr_gross - cost_model.cost_r(entry, risk, exit_kind=o.exit_kind, direction=direction,
+                                          nights_held=nights)
 
 
-def long_only_mean(hold_rows: Sequence[dict], bars_view, g: Geometry, cost_model) -> float | None:
+def long_only_mean(hold_rows: Sequence[dict], bars_view, g: Geometry, cost_model, *,
+                   arm: str = PRIMARY_ARM, calendar=None) -> float | None:
     ys = []
     for r in hold_rows:
         y = _walk_synthetic(bars_view, r["entry_row"], "long", abs(r["entry"] - r["sl"]),
-                            g, r["horizon"], cost_model)
+                            g, r["horizon"], cost_model, arm=arm, calendar=calendar)
         if y is not None:
             ys.append(y)
     return sum(ys) / len(ys) if ys else None
 
 
 def random_entry_beats(hold_rows: Sequence[dict], cell_mean: float, bars, bars_view,
-                       hold_start: int, g: Geometry, cost_model) -> tuple[int, list[float]]:
+                       hold_start: int, g: Geometry, cost_model, *, arm: str = PRIMARY_ARM,
+                       calendar=None) -> tuple[int, list[float]]:
     """Seeds (of 100) whose matched random draw the cell beats. Matched on direction,
     hour-of-day and stop distance in ATR units; ATR taken at the DRAWN bar."""
     horizon = hold_rows[0]["horizon"]
@@ -148,7 +166,7 @@ def random_entry_beats(hold_rows: Sequence[dict], cell_mean: float, bars, bars_v
             if not a > 0:
                 continue
             y = _walk_synthetic(bars_view, row, r["direction"], r["sl_atr"] * a,
-                                g, horizon, cost_model)
+                                g, horizon, cost_model, arm=arm, calendar=calendar)
             if y is not None:
                 ys.append(y)
         m = sum(ys) / len(ys) if ys else None
@@ -165,12 +183,13 @@ def _group(rs):
     return out
 
 
-def train_family(rows: Sequence[dict], n_bars: int, *, embargo_bars: int = EMBARGO_BARS) -> dict:
+def train_family(rows: Sequence[dict], n_bars: int, *, embargo_bars: int = EMBARGO_BARS,
+                 arm: str = PRIMARY_ARM) -> dict:
     """{cell key: train one-sided p} for the cells with train n >= N_MIN: the BH family `evaluate`
-    tests. Exposed so a caller can pool several families into one correction."""
+    tests on ``arm``. Exposed so a caller can pool several families into one correction."""
     train, _, _ = split_rows(rows, n_bars, embargo_bars=embargo_bars)
     out = {}
-    for k, t_rows in _group(train)[PRIMARY_ARM].items():
+    for k, t_rows in _group(train)[arm].items():
         s = summarize([r["y_net"] for r in t_rows])
         if s["n"] >= N_MIN:
             out[k] = s["p_one_sided"]
@@ -179,31 +198,35 @@ def train_family(rows: Sequence[dict], n_bars: int, *, embargo_bars: int = EMBAR
 
 def evaluate(rows: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model, *,
              embargo_bars: int = EMBARGO_BARS, survive: dict | None = None,
-             family_scope: str = "this_call") -> dict:
-    """All cells, both arms. Tests and verdicts on the PRIMARY arm only.
+             family_scope: str = "this_call", arm: str = PRIMARY_ARM, calendar=None) -> dict:
+    """All cells, both arms. Tests and verdicts on ``arm`` only (default: the sealed contract's
+    PRIMARY arm); the other arm is reported beside it. ``calendar``: controls are charged overnight
+    swap like the rows (`walk.walk_all`).
 
     `survive` ({cell key: bool}) replaces this call's own BH when the family is pooled outside it
     (the five-timeframe stack corrects across all timeframes); it must cover exactly this call's
-    family. With neither keyword the result is the sealed M15 contract's."""
+    family. With no keyword the result is the sealed M15 contract's."""
     train, hold, manifest = split_rows(rows, len(bars), embargo_bars=embargo_bars)
     return evaluate_split(train, hold, bars, g, cost_model, hold_start=manifest["holdout_start_row"],
-                          manifest=manifest, survive=survive, family_scope=family_scope)
+                          manifest=manifest, survive=survive, family_scope=family_scope, arm=arm,
+                          calendar=calendar)
 
 
 def evaluate_split(train: Sequence[dict], hold: Sequence[dict], bars: Sequence[Bar], g: Geometry, cost_model, *,
                    hold_start: int, manifest: dict, survive: dict | None = None,
-                   family_scope: str = "this_call") -> dict:
+                   family_scope: str = "this_call", arm: str = PRIMARY_ARM, calendar=None) -> dict:
     """The verdict ladder on an explicit train / holdout split. `bars` are the bars the HOLDOUT rows
     index (the random-entry control draws from `bars[hold_start:]`). `evaluate` is this after its own
     70/30 split; the pooled option-B contract passes rows from separate train and holdout windows."""
-    view = close_only_bars(bars)
+    view = arm_view(bars, arm)
+    ref = ARM_SL_FIRST if arm == ARM_CLOSE_ONLY else ARM_CLOSE_ONLY
 
     tr, ho = _group(train), _group(hold)
-    keys = sorted(set(tr[PRIMARY_ARM]) | set(ho[PRIMARY_ARM]))
+    keys = sorted(set(tr[arm]) | set(ho[arm]))
 
     cells = {}
     for k in keys:
-        t_rows, h_rows = tr[PRIMARY_ARM].get(k, []), ho[PRIMARY_ARM].get(k, [])
+        t_rows, h_rows = tr[arm].get(k, []), ho[arm].get(k, [])
         cells[k] = {
             "train_net": summarize([r["y_net"] for r in t_rows]),
             "train_gross": summarize([r["y_gross"] for r in t_rows]),
@@ -211,9 +234,9 @@ def evaluate_split(train: Sequence[dict], hold: Sequence[dict], bars: Sequence[B
             "hold_gross": summarize([r["y_gross"] for r in h_rows]),
             "train_overlap": overlap_count(t_rows),
             "hold_overlap": overlap_count(h_rows),
-            "reference_sl_first": {
-                "train_net_mean": summarize([r["y_net"] for r in tr["sl_first"].get(k, [])])["mean"],
-                "hold_net_mean": summarize([r["y_net"] for r in ho["sl_first"].get(k, [])])["mean"],
+            f"reference_{ref}": {
+                "train_net_mean": summarize([r["y_net"] for r in tr[ref].get(k, [])])["mean"],
+                "hold_net_mean": summarize([r["y_net"] for r in ho[ref].get(k, [])])["mean"],
             },
         }
 
@@ -239,11 +262,13 @@ def evaluate_split(train: Sequence[dict], hold: Sequence[dict], bars: Sequence[B
         elif hn["mean"] <= 0:
             c["verdict"] = HOLDOUT_FAIL
         else:
-            h_rows = ho[PRIMARY_ARM][k]
+            h_rows = ho[arm][k]
             # Forcing a LONG unit long reproduces it, so long_only judges SHORT cells only;
             # a long cell's passive-drift control is the random LONG draw below (contract (4)).
-            lo = long_only_mean(h_rows, view, g, cost_model) if k[1] == "short" else None
-            beats, _ = random_entry_beats(h_rows, hn["mean"], bars, view, hold_start, g, cost_model)
+            lo = (long_only_mean(h_rows, view, g, cost_model, arm=arm, calendar=calendar)
+                  if k[1] == "short" else None)
+            beats, _ = random_entry_beats(h_rows, hn["mean"], bars, view, hold_start, g, cost_model,
+                                          arm=arm, calendar=calendar)
             c["control_long_only_hold_mean"] = lo
             c["control_random_beats_of_100"] = beats
             ok = (lo is None or hn["mean"] > lo) and beats >= RANDOM_BEAT_MIN
@@ -256,6 +281,7 @@ def evaluate_split(train: Sequence[dict], hold: Sequence[dict], bars: Sequence[B
         "split_manifest": manifest,
         "family_size": len(family),
         "family_scope": family_scope,
+        "arm": arm,
         "bh_q": BH_Q,
         "verdict_counts": dict(tally),
         "cells": {"|".join(map(str, k)): v for k, v in cells.items()},

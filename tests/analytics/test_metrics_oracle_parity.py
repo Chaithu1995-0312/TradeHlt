@@ -73,12 +73,16 @@ def run_result():
     rr, equity, init, final = _read_ledger(trades_csv)
     if len(rr) < 5:
         pytest.skip(f"too few trades for a meaningful parity check ({len(rr)})")
+    from datetime import datetime
+    # M3 (audit 2026-11-25): the run's rates use the calendar span walked, first bar open to last bar close.
+    span = (datetime.fromisoformat(m.corpus_end) - datetime.fromisoformat(m.corpus_start)).total_seconds() / 60.0 + 15
     oracle = mo.recompute(
         rr,
         equity_curve=equity,
         initial_capital=init,
         final_capital=final,
         total_candles=_N_CANDLES,
+        span_minutes=span,
     )
     return m, oracle, rr
 

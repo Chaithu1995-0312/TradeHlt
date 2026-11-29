@@ -1,0 +1,18 @@
+firm Stellar 2-Step (assumed) - Phase 1 target 480.0 daily 300.0 max 600.0 own cap 270.0 stop budget 90.0 phases (480.0, 300.0) min withdrawal 20.0
+CRT trades 1458 (net $1555); matched random 1458 (net $-21148); unmatched 0
+
+=== CRT: real order -> {'phase1': 'DAILY_BREACH', 'phase2': None, 'funded': False, 'paid': False, 'paid_usd': 0, 'breach': 'DAILY_BREACH', 'phase1_net': -167.69989036192968, 'phase1_trades': 17} ===
+2000 worlds | phase 1: DAILY_BREACH 0.311, TIMEOUT 0.318, PASS 0.357, OVERALL_BREACH 0.013
+phase 2 (of phase-1 passes 715): PASS 0.372, DAILY_BREACH 0.302, TIMEOUT 0.317, OVERALL_BREACH 0.008
+reached funded 0.133 | any $20+ payout 0.025 | breach anywhere 0.517 (daily 0.498, overall 0.019) | mean paid $23, median $0
+phase-1 TIMEOUT worlds 635: median phase-1 net $-473, share ending below -$400 (stuck near the floor) 0.939, median trades taken 11
+P(phase-1 target before breach) 0.357 +/- 0.011 (Monte Carlo error)
+real-order payout_goal: paths 367, paid share 0.0599, breach share 0.4114, phase-1 passes 128
+
+=== RANDOM matched: real order -> {'phase1': 'TIMEOUT', 'phase2': None, 'funded': False, 'paid': False, 'paid_usd': 0, 'breach': None, 'phase1_net': -500.4983739315661, 'phase1_trades': 5} ===
+2000 worlds | phase 1: PASS 0.185, DAILY_BREACH 0.143, TIMEOUT 0.640, OVERALL_BREACH 0.032
+phase 2 (of phase-1 passes 370): PASS 0.195, TIMEOUT 0.608, OVERALL_BREACH 0.068, DAILY_BREACH 0.130
+reached funded 0.036 | any $20+ payout 0.004 | breach anywhere 0.222 (daily 0.176, overall 0.045) | mean paid $2, median $0
+phase-1 TIMEOUT worlds 1280: median phase-1 net $-480, share ending below -$400 (stuck near the floor) 0.975, median trades taken 11
+P(phase-1 target before breach) 0.185 +/- 0.009 (Monte Carlo error)
+real-order payout_goal: paths 378, paid share 0.0132, breach share 0.2063, phase-1 passes 80

@@ -1,0 +1,9 @@
+M15 37047  H4 bars 2424  2023-04-30 21:00:00 .. 2024-11-19 18:00:00; median ATR $9.7
+theta 3: 119 pivots; stop median 2.99 ATR
+  with     n   39  2R rate 0.231  mean R -0.034 ±0.206
+  against  n   39  2R rate 0.256  mean R +0.331 ±0.197
+  all      n  116  2R rate 0.233  mean R +0.094 ±0.118
+  random   n 4000  2R rate 0.251  mean R +0.045 ±0.020
+PRIMARY with - random -0.079 ±0.207 (-0.38 errors); with mean R -0.034
+  -> FAIL (pre-registered: diff > 2 errors AND with mean R > 0)
+secondary with - against -0.365 ±0.285

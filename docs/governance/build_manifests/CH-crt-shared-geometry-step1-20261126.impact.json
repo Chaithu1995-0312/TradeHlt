@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-crt-shared-geometry-step1-20261126",
+  "objective": "Owner request (2026-11-26, 'Yes, start step 1'): remove re-implemented copies of shared CRT geometry without changing behaviour. The retest depth band (swept-edge depth, static/ATR/adaptive ceiling, minimum depth) gets one pure function in retest_geometry that evaluate_retest_geometry, UltronRiskEngine.score_retest and UltronRiskEngine.compute_soft_confirmation all call. (Revised in the same change: the planned switch of the two midpoints to the range's stored equilibrium was withdrawn; the range object is mutable and 46 tests move h_ref after construction, so the stored value can be stale.)",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/retest_geometry.py",
+    "src/config_layer/crt_engine_v2.py",
+    "docs/topics/crt-spine.md",
+    "docs/governance/build_manifests/CH-crt-shared-geometry-step1-20261126.impact.json",
+    "docs/governance/build_manifests/CH-crt-shared-geometry-step1-20261126.completion.json",
+    "HtmlArtifacts/crt_instruction_layer_20261126.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore src/config_layer/retest_geometry.py and crt_engine_v2.py from commit 70216ad8 (neither had uncommitted edits before this change). No config, ACTIVE_VERSION, formula registry, research copy (src/research/visual_crt/retest.py) or holdout change.",
+  "behavior_change": false,
+  "compatibility": "Every replaced expression is the same floating-point expression on the same inputs: range size is h_ref - l_ref; the soft-confirmation ATR term had no zero fallback but its caller already rejects ATR <= 0; its unsigned depth equals abs() of the shared signed depth. Out of scope and unchanged: the two session-window boundaries (merging them would change 1-minute bars at :59), the unused approve() path, the engine ATR (step 2)."
+}

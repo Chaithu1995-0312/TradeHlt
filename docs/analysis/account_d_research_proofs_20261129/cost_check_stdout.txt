@@ -1,0 +1,42 @@
+2026-11-28 17:59:33 [DEBUG] LlamaGate | Loaded .env from D:\Tradelatest\.env
+window 0 done
+window 1 done
+window 2 done
+window 3 done
+window 4 done
+window 5 done
+window 6 done
+
+== Part 1: CRT pool cost split (R per trade), n 1458
+all: cost 0.069 = fixed 0.051 + swap 0.018;  gross +0.081  net +0.012
+share holding >= 1 rollover: 0.221; mean swap R when held: 0.080
+        n   cost  fixed   swap  gross    net
+T                                           
+H1    375  0.054  0.028  0.026  0.090  0.035
+M15  1083  0.074  0.059  0.015  0.078  0.004
+             n   cost  fixed   swap  gross    net
+direction                                        
+long       678  0.074  0.049  0.025  0.088  0.014
+short      780  0.064  0.053  0.011  0.074  0.010
+           n   cost  fixed   swap  gross    net
+k_prod                                         
+SL_HIT   874  0.073  0.059  0.014 -1.008 -1.081
+TIMEOUT  103  0.056  0.010  0.046  0.357  0.300
+TP_HIT   481  0.064  0.045  0.019  2.000  1.936
+by stop in $/oz:
+                       n   cost  fixed   swap  gross    net
+band                                                       
+(0.0, 2.0]            72  0.284  0.273  0.011  0.125 -0.159
+(2.0, 3.5]           118  0.119  0.116  0.004  0.144  0.025
+(3.5, 5.0]           142  0.101  0.074  0.027  0.331  0.230
+(5.0, 8.0]           268  0.070  0.050  0.020  0.028 -0.042
+(8.0, 1000000000.0]  858  0.038  0.020  0.018  0.043  0.005
+$ cost per trade at $90 risk: mean $5.33  (fixed $4.03, swap $1.30)
+
+Rule A re-walk: net +0.025 (prod +0.012); cost 0.052; exit kinds {'SL_HIT': 741, 'TP_HIT': 395, 'TIMEOUT': 315, 'NO_TRADE_ROLLOVER': 7}
+
+== Part 2: account D, 1,000 worlds
+  as is           trades  838  net R -0.019 ±0.049  cost R 0.071  $/trade  -0.62  passed_all 0.241  paid 0.127  mean paid $86
+  A NO_OVERNIGHT  trades  957  net R -0.014 ±0.043  cost R 0.059  $/trade  -0.16  passed_all 0.298  paid 0.145  mean paid $97
+  B MIN_STOP      trades  732  net R +0.023 ±0.052  cost R 0.053  $/trade  +2.36  passed_all 0.321  paid 0.187  mean paid $156
+  A+B             trades  823  net R +0.047 ±0.046  cost R 0.037  $/trade  +4.34  passed_all 0.373  paid 0.237  mean paid $195

@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-reconciliation-admission-tax-20261129",
+  "objective": "Owner 'Fix' (2026-11-29): the booked-vs-admission reconciliation flagged every same-session TP2 trade MISMATCH by exactly its tax on the active firm_balance version, because the admission is priced at the account tax rate (accounts.C.tax_rate_on_profit = 0.0, C8a.5 user decision 2026-11-11) while the reconciliation re-taxed the booked side at the ledger rate (capital_management.tax_rate_on_profit = 0.312). evaluate_net_target now reports the tax rate it priced with; the ledger keeps it on the trade and reconciles at that rate. Second reported item (window CSV stamped in broker time) is the clock contract §13 design (derived windows keep the parent's source representation; the .parent.json sidecar carries the clock) and is not changed.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/position_sizing.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_cost_reconciliation.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore src/core/position_sizing.py, src/runtime/backtest_v2.py and tests/test_cost_reconciliation.py to their pre-change working-tree state; no config, ACTIVE_VERSION, formula registry or sealed record changes.",
+  "behavior_change": true,
+  "compatibility": "Only reconciliation_status / reconciliation_diff_inr change, and only when the admission tax rate differs from the ledger tax rate (the active firm_balance version: account C 0.0 vs ledger 0.312). Where the two rates are equal (every earlier version) the booked admission form is algebraically identical to before. Trade admission, sizing, fills, tax booked, capital and every R/INR result are unchanged. evaluate_net_target's detail dict gains one key (tax_rate); its pass/fail and reason are unchanged. Stored runs keep their recorded MISMATCH labels; they are not recomputed."
+}

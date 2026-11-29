@@ -1,0 +1,135 @@
+{
+  "ledger_trades": 14,
+  "matched": 14,
+  "approval_units": 19,
+  "anchor_formula_max_abs_diff": 0.0,
+  "passed": true,
+  "rows": [
+    {
+      "opened_at": "2025-03-25T14:45:00",
+      "match": true,
+      "reason": "STOPPED_STRUCTURAL",
+      "ledger_reason": "STOPPED_STRUCTURAL",
+      "gross_r": 0.112,
+      "ledger_gross_r": 0.112,
+      "failed": ""
+    },
+    {
+      "opened_at": "2025-06-18T08:45:00",
+      "match": true,
+      "reason": "STOPPED",
+      "ledger_reason": "STOPPED",
+      "gross_r": -1.0,
+      "ledger_gross_r": -1.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2025-06-18T14:45:00",
+      "match": true,
+      "reason": "STOPPED",
+      "ledger_reason": "STOPPED",
+      "gross_r": -1.0,
+      "ledger_gross_r": -1.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2025-07-10T08:15:00",
+      "match": true,
+      "reason": "STOPPED",
+      "ledger_reason": "STOPPED",
+      "gross_r": -1.0,
+      "ledger_gross_r": -1.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2025-07-18T08:00:00",
+      "match": true,
+      "reason": "STOPPED_STRUCTURAL",
+      "ledger_reason": "STOPPED_STRUCTURAL",
+      "gross_r": -0.0686,
+      "ledger_gross_r": -0.0686,
+      "failed": ""
+    },
+    {
+      "opened_at": "2025-07-25T09:30:00",
+      "match": true,
+      "reason": "STOPPED_STRUCTURAL",
+      "ledger_reason": "STOPPED_STRUCTURAL",
+      "gross_r": -0.4545,
+      "ledger_gross_r": -0.4545,
+      "failed": ""
+    },
+    {
+      "opened_at": "2025-08-12T07:45:00",
+      "match": true,
+      "reason": "TP2",
+      "ledger_reason": "TP2",
+      "gross_r": 2.0,
+      "ledger_gross_r": 2.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-02-13T08:00:00",
+      "match": true,
+      "reason": "STOPPED_STRUCTURAL",
+      "ledger_reason": "STOPPED_STRUCTURAL",
+      "gross_r": -0.2419,
+      "ledger_gross_r": -0.2419,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-03-25T09:00:00",
+      "match": true,
+      "reason": "STOPPED",
+      "ledger_reason": "STOPPED",
+      "gross_r": -1.0,
+      "ledger_gross_r": -1.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-04-17T08:45:00",
+      "match": true,
+      "reason": "TP2",
+      "ledger_reason": "TP2",
+      "gross_r": 2.0,
+      "ledger_gross_r": 2.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-06-08T15:45:00",
+      "match": true,
+      "reason": "STOPPED_STRUCTURAL",
+      "ledger_reason": "STOPPED_STRUCTURAL",
+      "gross_r": -0.336,
+      "ledger_gross_r": -0.336,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-06-09T08:00:00",
+      "match": true,
+      "reason": "TP2",
+      "ledger_reason": "TP2",
+      "gross_r": 2.0,
+      "ledger_gross_r": 2.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-06-22T14:00:00",
+      "match": true,
+      "reason": "TP2",
+      "ledger_reason": "TP2",
+      "gross_r": 2.0,
+      "ledger_gross_r": 2.0,
+      "failed": ""
+    },
+    {
+      "opened_at": "2026-07-16T14:00:00",
+      "match": true,
+      "reason": "STOPPED_STRUCTURAL",
+      "ledger_reason": "STOPPED_STRUCTURAL",
+      "gross_r": 1.2041,
+      "ledger_gross_r": 1.2041,
+      "failed": ""
+    }
+  ]
+}

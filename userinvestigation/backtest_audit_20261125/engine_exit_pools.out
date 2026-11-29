@@ -1,0 +1,772 @@
+2026-11-25 14:25:37 [WARNING] CRT.Journal | SL adjusted 2627.487143\u21922626.617143 (fill=2627.720000, sl_dist=0.23285714 < min=1.10285714)
+2026-11-25 14:25:37 [WARNING] CRT.Journal | SL adjusted 2627.487000\u21922626.977000 (fill=2628.080000, sl_dist=0.59300000 < min=1.10300000)
+2026-11-25 14:25:40 [WARNING] CRT.Journal | SL adjusted 3257.265143\u21923258.535143 (fill=3256.930000, sl_dist=0.33514286 < min=1.60514286)
+2026-11-25 14:25:42 [WARNING] CRT.Journal | SL adjusted 3355.828857\u21923356.428857 (fill=3355.510000, sl_dist=0.31885714 < min=0.91885714)
+2026-11-25 14:25:48 [WARNING] CRT.Journal | SL adjusted 4439.420143\u21924438.580143 (fill=4440.640000, sl_dist=1.21985714 < min=2.05985714)
+2026-11-25 14:25:54 [WARNING] CRT.Journal | SL adjusted 5006.675571\u21924999.305571 (fill=5018.920000, sl_dist=12.24442857 < min=19.61442857)
+2026-11-25 14:25:54 [WARNING] CRT.Journal | SL adjusted 5006.675571\u21924999.305571 (fill=5018.920000, sl_dist=12.24442857 < min=19.61442857)
+M15 v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 anchor sweep_extreme tp1_partial False intrabar True ttl None entry approval_bar_close kill True
+H1 v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 anchor sweep_extreme tp1_partial False intrabar True ttl None entry approval_bar_close kill True
+{
+  "M15": {
+    "drops": {
+      "research:stop_not_on_losing_side": 33,
+      "engine:stop_not_on_losing_side": 6
+    },
+    "engine": {
+      "all": {
+        "n": 1115,
+        "days": 343,
+        "win": 0.3283,
+        "avg_win": 1.8692,
+        "avg_loss": 0.9436,
+        "gross": 0.051,
+        "cost": 0.0575,
+        "swap": 0.0138,
+        "net": -0.0203,
+        "ci95": [
+          -0.1089,
+          0.0723
+        ],
+        "ci975": [
+          -0.1232,
+          0.0854
+        ],
+        "windows_positive": "3/7",
+        "worst": -4.5
+      },
+      "one_at_a_time": {
+        "n": 692,
+        "days": 304,
+        "win": 0.3454,
+        "avg_win": 1.8949,
+        "avg_loss": 1.0024,
+        "gross": 0.0818,
+        "cost": 0.07,
+        "swap": 0.0135,
+        "net": -0.0017,
+        "ci95": [
+          -0.1098,
+          0.111
+        ],
+        "ci975": [
+          -0.1245,
+          0.1298
+        ],
+        "windows_positive": "4/7",
+        "worst": -4.5
+      },
+      "exit_reasons": {
+        "STOPPED": 523,
+        "TP2": 351,
+        "STOPPED_STRUCTURAL": 241
+      },
+      "gapped_stops": 3,
+      "refloored": 0,
+      "by_kind": {
+        "ENTER_DISPLACEMENT": {
+          "n": 297,
+          "days": 231,
+          "win": 0.2828,
+          "avg_win": 1.9311,
+          "avg_loss": 0.8216,
+          "gross": 0.0166,
+          "cost": 0.0423,
+          "swap": 0.0173,
+          "net": -0.0431,
+          "ci95": [
+            -0.1865,
+            0.1077
+          ],
+          "ci975": [
+            -0.2039,
+            0.1273
+          ],
+          "windows_positive": "5/7",
+          "worst": -2.57
+        },
+        "ENTER_EXPANSION": {
+          "n": 198,
+          "days": 176,
+          "win": 0.3131,
+          "avg_win": 1.9443,
+          "avg_loss": 0.8218,
+          "gross": 0.0905,
+          "cost": 0.0201,
+          "swap": 0.026,
+          "net": 0.0444,
+          "ci95": [
+            -0.1326,
+            0.2326
+          ],
+          "ci975": [
+            -0.1615,
+            0.2603
+          ],
+          "windows_positive": "5/7",
+          "worst": -1.24
+        },
+        "ENTER_RETEST": {
+          "n": 56,
+          "days": 54,
+          "win": 0.3393,
+          "avg_win": 1.3465,
+          "avg_loss": 0.7722,
+          "gross": 0.0192,
+          "cost": 0.0646,
+          "swap": 0.008,
+          "net": -0.0534,
+          "ci95": [
+            -0.3409,
+            0.238
+          ],
+          "ci975": [
+            -0.3743,
+            0.285
+          ],
+          "windows_positive": "3/7",
+          "worst": -1.22
+        },
+        "ENTER_SWEEP": {
+          "n": 514,
+          "days": 311,
+          "win": 0.3502,
+          "avg_win": 1.923,
+          "avg_loss": 1.1036,
+          "gross": 0.0439,
+          "cost": 0.0796,
+          "swap": 0.008,
+          "net": -0.0437,
+          "ci95": [
+            -0.1692,
+            0.083
+          ],
+          "ci975": [
+            -0.1895,
+            0.1055
+          ],
+          "windows_positive": "2/7",
+          "worst": -4.5
+        },
+        "EXECUTION_AT_APPROVAL": {
+          "n": 19,
+          "days": 18,
+          "win": 0.5263,
+          "avg_win": 1.5247,
+          "avg_loss": 0.7378,
+          "gross": 0.5059,
+          "cost": 0.0529,
+          "swap": 0.0,
+          "net": 0.453,
+          "ci95": [
+            -0.1438,
+            1.0659
+          ],
+          "ci975": [
+            -0.2106,
+            1.1471
+          ],
+          "windows_positive": "4/6",
+          "worst": -1.11
+        },
+        "REJECTED_AT_CONFIRMATION": {
+          "n": 31,
+          "days": 30,
+          "win": 0.3548,
+          "avg_win": 1.306,
+          "avg_loss": 0.81,
+          "gross": 0.0236,
+          "cost": 0.0672,
+          "swap": 0.0156,
+          "net": -0.0591,
+          "ci95": [
+            -0.4623,
+            0.3601
+          ],
+          "ci975": [
+            -0.5124,
+            0.4167
+          ],
+          "windows_positive": "3/7",
+          "worst": -1.34
+        }
+      },
+      "by_reason_mean_net": {
+        "STOPPED": -1.0942,
+        "STOPPED_STRUCTURAL": -0.5287,
+        "TP2": 1.9288
+      },
+      "median_bars_held": 5.0,
+      "held_longer_than_1_day": 0.0422
+    },
+    "research": {
+      "all": {
+        "n": 1088,
+        "days": 343,
+        "win": 0.352,
+        "avg_win": 1.9126,
+        "avg_loss": 1.0614,
+        "gross": 0.0573,
+        "cost": 0.0565,
+        "swap": 0.0152,
+        "net": -0.0145,
+        "ci95": [
+          -0.1084,
+          0.0857
+        ],
+        "ci975": [
+          -0.1225,
+          0.0983
+        ],
+        "windows_positive": "3/7",
+        "worst": -4.5
+      },
+      "one_at_a_time": {
+        "n": 712,
+        "days": 324,
+        "win": 0.368,
+        "avg_win": 1.9075,
+        "avg_loss": 1.0735,
+        "gross": 0.0992,
+        "cost": 0.062,
+        "swap": 0.0138,
+        "net": 0.0234,
+        "ci95": [
+          -0.0836,
+          0.1332
+        ],
+        "ci975": [
+          -0.0961,
+          0.1494
+        ],
+        "windows_positive": "4/7",
+        "worst": -4.5
+      },
+      "exit_reasons": {
+        "STOPPED": 637,
+        "TP2": 379,
+        "STOPPED_STRUCTURAL": 72
+      },
+      "gapped_stops": 5,
+      "refloored": 5,
+      "by_kind": {
+        "ENTER_DISPLACEMENT": {
+          "n": 297,
+          "days": 231,
+          "win": 0.3401,
+          "avg_win": 1.9417,
+          "avg_loss": 1.0438,
+          "gross": 0.0293,
+          "cost": 0.0346,
+          "swap": 0.0232,
+          "net": -0.0285,
+          "ci95": [
+            -0.1828,
+            0.1276
+          ],
+          "ci975": [
+            -0.2069,
+            0.1505
+          ],
+          "windows_positive": "3/7",
+          "worst": -3.53
+        },
+        "ENTER_EXPANSION": {
+          "n": 198,
+          "days": 176,
+          "win": 0.3586,
+          "avg_win": 1.9538,
+          "avg_loss": 1.0285,
+          "gross": 0.0882,
+          "cost": 0.0242,
+          "swap": 0.023,
+          "net": 0.0409,
+          "ci95": [
+            -0.1588,
+            0.2457
+          ],
+          "ci975": [
+            -0.1877,
+            0.2771
+          ],
+          "windows_positive": "4/7",
+          "worst": -1.26
+        },
+        "ENTER_RETEST": {
+          "n": 38,
+          "days": 37,
+          "win": 0.3158,
+          "avg_win": 1.7597,
+          "avg_loss": 0.9597,
+          "gross": -0.0174,
+          "cost": 0.0715,
+          "swap": 0.012,
+          "net": -0.1009,
+          "ci95": [
+            -0.5053,
+            0.3274
+          ],
+          "ci975": [
+            -0.5541,
+            0.3893
+          ],
+          "windows_positive": "2/7",
+          "worst": -1.15
+        },
+        "ENTER_SWEEP": {
+          "n": 514,
+          "days": 311,
+          "win": 0.3502,
+          "avg_win": 1.923,
+          "avg_loss": 1.1036,
+          "gross": 0.0439,
+          "cost": 0.0796,
+          "swap": 0.008,
+          "net": -0.0437,
+          "ci95": [
+            -0.1692,
+            0.083
+          ],
+          "ci975": [
+            -0.1895,
+            0.1055
+          ],
+          "windows_positive": "2/7",
+          "worst": -4.5
+        },
+        "EXECUTION_AT_APPROVAL": {
+          "n": 19,
+          "days": 18,
+          "win": 0.5263,
+          "avg_win": 1.5247,
+          "avg_loss": 0.7378,
+          "gross": 0.5059,
+          "cost": 0.0529,
+          "swap": 0.0,
+          "net": 0.453,
+          "ci95": [
+            -0.1438,
+            1.0659
+          ],
+          "ci975": [
+            -0.2106,
+            1.1471
+          ],
+          "windows_positive": "4/6",
+          "worst": -1.11
+        },
+        "REJECTED_AT_CONFIRMATION": {
+          "n": 22,
+          "days": 21,
+          "win": 0.4091,
+          "avg_win": 1.6882,
+          "avg_loss": 0.9897,
+          "gross": 0.2093,
+          "cost": 0.0798,
+          "swap": 0.0237,
+          "net": 0.1058,
+          "ci95": [
+            -0.5037,
+            0.7211
+          ],
+          "ci975": [
+            -0.5843,
+            0.8035
+          ],
+          "windows_positive": "3/6",
+          "worst": -1.18
+        }
+      },
+      "by_reason_mean_net": {
+        "STOPPED": -1.0817,
+        "STOPPED_STRUCTURAL": -0.7989,
+        "TP2": 1.9283
+      },
+      "median_bars_held": 5.0,
+      "held_longer_than_1_day": 0.0257
+    },
+    "PASS": false
+  },
+  "H1": {
+    "drops": {
+      "research:stop_not_on_losing_side": 1
+    },
+    "engine": {
+      "all": {
+        "n": 379,
+        "days": 243,
+        "win": 0.3113,
+        "avg_win": 1.8811,
+        "avg_loss": 0.9458,
+        "gross": -0.0036,
+        "cost": 0.0293,
+        "swap": 0.0328,
+        "net": -0.0657,
+        "ci95": [
+          -0.2085,
+          0.0811
+        ],
+        "ci975": [
+          -0.2289,
+          0.1028
+        ],
+        "windows_positive": "4/7",
+        "worst": -2.14
+      },
+      "one_at_a_time": {
+        "n": 233,
+        "days": 195,
+        "win": 0.3176,
+        "avg_win": 1.9077,
+        "avg_loss": 0.9704,
+        "gross": 0.0051,
+        "cost": 0.031,
+        "swap": 0.0304,
+        "net": -0.0563,
+        "ci95": [
+          -0.2323,
+          0.1188
+        ],
+        "ci975": [
+          -0.2563,
+          0.1452
+        ],
+        "windows_positive": "3/7",
+        "worst": -1.51
+      },
+      "exit_reasons": {
+        "STOPPED": 190,
+        "TP2": 115,
+        "STOPPED_STRUCTURAL": 72,
+        "BACKTEST_END": 2
+      },
+      "gapped_stops": 1,
+      "refloored": 1,
+      "by_kind": {
+        "ENTER_DISPLACEMENT": {
+          "n": 92,
+          "days": 90,
+          "win": 0.2826,
+          "avg_win": 1.874,
+          "avg_loss": 0.7791,
+          "gross": 0.0235,
+          "cost": 0.0169,
+          "swap": 0.036,
+          "net": -0.0293,
+          "ci95": [
+            -0.2756,
+            0.2287
+          ],
+          "ci975": [
+            -0.3108,
+            0.2678
+          ],
+          "windows_positive": "3/7",
+          "worst": -1.16
+        },
+        "ENTER_EXPANSION": {
+          "n": 66,
+          "days": 66,
+          "win": 0.2727,
+          "avg_win": 1.7919,
+          "avg_loss": 0.8172,
+          "gross": -0.0311,
+          "cost": 0.0096,
+          "swap": 0.065,
+          "net": -0.1057,
+          "ci95": [
+            -0.3777,
+            0.1886
+          ],
+          "ci975": [
+            -0.4142,
+            0.2404
+          ],
+          "windows_positive": "3/7",
+          "worst": -1.12
+        },
+        "ENTER_RETEST": {
+          "n": 12,
+          "days": 12,
+          "win": 0.25,
+          "avg_win": 1.9661,
+          "avg_loss": 0.928,
+          "gross": -0.1477,
+          "cost": 0.0332,
+          "swap": 0.0236,
+          "net": -0.2045,
+          "ci95": [
+            -0.8848,
+            0.5478
+          ],
+          "ci975": [
+            -0.9575,
+            0.7105
+          ],
+          "windows_positive": "2/6",
+          "worst": -1.11
+        },
+        "ENTER_SWEEP": {
+          "n": 198,
+          "days": 194,
+          "win": 0.3333,
+          "avg_win": 1.9405,
+          "avg_loss": 1.0702,
+          "gross": -0.0056,
+          "cost": 0.04,
+          "swap": 0.021,
+          "net": -0.0666,
+          "ci95": [
+            -0.2626,
+            0.134
+          ],
+          "ci975": [
+            -0.2898,
+            0.1593
+          ],
+          "windows_positive": "4/7",
+          "worst": -2.14
+        },
+        "EXECUTION_AT_APPROVAL": {
+          "n": 2,
+          "days": 2,
+          "win": 1.0,
+          "avg_win": 0.6803,
+          "avg_loss": 0.0,
+          "gross": 0.714,
+          "cost": 0.0337,
+          "swap": 0.0,
+          "net": 0.6803,
+          "ci95": [
+            0.1253,
+            1.2353
+          ],
+          "ci975": [
+            0.1253,
+            1.2353
+          ],
+          "windows_positive": "2/2",
+          "worst": 0.13
+        },
+        "REJECTED_AT_CONFIRMATION": {
+          "n": 9,
+          "days": 9,
+          "win": 0.3333,
+          "avg_win": 1.8846,
+          "avg_loss": 1.0974,
+          "gross": 0.0,
+          "cost": 0.0592,
+          "swap": 0.0442,
+          "net": -0.1034,
+          "ci95": [
+            -0.8676,
+            0.9006
+          ],
+          "ci975": [
+            -1.095,
+            0.9419
+          ],
+          "windows_positive": "3/5",
+          "worst": -1.3
+        }
+      },
+      "by_reason_mean_net": {
+        "BACKTEST_END": 0.5355,
+        "STOPPED": -1.0647,
+        "STOPPED_STRUCTURAL": -0.6171,
+        "TP2": 1.9197
+      },
+      "median_bars_held": 6.0,
+      "held_longer_than_1_day": 0.19
+    },
+    "research": {
+      "all": {
+        "n": 378,
+        "days": 243,
+        "win": 0.3492,
+        "avg_win": 1.8943,
+        "avg_loss": 1.0457,
+        "gross": 0.0434,
+        "cost": 0.0283,
+        "swap": 0.0341,
+        "net": -0.019,
+        "ci95": [
+          -0.174,
+          0.141
+        ],
+        "ci975": [
+          -0.1955,
+          0.1662
+        ],
+        "windows_positive": "5/7",
+        "worst": -2.14
+      },
+      "one_at_a_time": {
+        "n": 259,
+        "days": 219,
+        "win": 0.3359,
+        "avg_win": 1.8976,
+        "avg_loss": 1.0456,
+        "gross": 0.0039,
+        "cost": 0.0321,
+        "swap": 0.0288,
+        "net": -0.057,
+        "ci95": [
+          -0.224,
+          0.1092
+        ],
+        "ci975": [
+          -0.2481,
+          0.1321
+        ],
+        "windows_positive": "3/7",
+        "worst": -1.41
+      },
+      "exit_reasons": {
+        "STOPPED": 213,
+        "TP2": 129,
+        "STOPPED_STRUCTURAL": 34,
+        "BACKTEST_END": 2
+      },
+      "gapped_stops": 3,
+      "refloored": 1,
+      "by_kind": {
+        "ENTER_DISPLACEMENT": {
+          "n": 92,
+          "days": 90,
+          "win": 0.3261,
+          "avg_win": 1.9228,
+          "avg_loss": 1.0063,
+          "gross": 0.0001,
+          "cost": 0.0168,
+          "swap": 0.0345,
+          "net": -0.0512,
+          "ci95": [
+            -0.3289,
+            0.2418
+          ],
+          "ci975": [
+            -0.366,
+            0.2813
+          ],
+          "windows_positive": "3/7",
+          "worst": -1.39
+        },
+        "ENTER_EXPANSION": {
+          "n": 66,
+          "days": 66,
+          "win": 0.3788,
+          "avg_win": 1.8436,
+          "avg_loss": 1.0443,
+          "gross": 0.1276,
+          "cost": 0.0114,
+          "swap": 0.0666,
+          "net": 0.0496,
+          "ci95": [
+            -0.2887,
+            0.396
+          ],
+          "ci975": [
+            -0.3368,
+            0.452
+          ],
+          "windows_positive": "4/7",
+          "worst": -1.41
+        },
+        "ENTER_RETEST": {
+          "n": 11,
+          "days": 11,
+          "win": 0.4545,
+          "avg_win": 1.846,
+          "avg_loss": 1.0034,
+          "gross": 0.3825,
+          "cost": 0.0217,
+          "swap": 0.0691,
+          "net": 0.2918,
+          "ci95": [
+            -0.5071,
+            1.1197
+          ],
+          "ci975": [
+            -0.5861,
+            1.2909
+          ],
+          "windows_positive": "2/5",
+          "worst": -1.12
+        },
+        "ENTER_SWEEP": {
+          "n": 198,
+          "days": 194,
+          "win": 0.3333,
+          "avg_win": 1.9405,
+          "avg_loss": 1.0702,
+          "gross": -0.0056,
+          "cost": 0.04,
+          "swap": 0.021,
+          "net": -0.0666,
+          "ci95": [
+            -0.2626,
+            0.134
+          ],
+          "ci975": [
+            -0.2898,
+            0.1593
+          ],
+          "windows_positive": "4/7",
+          "worst": -2.14
+        },
+        "EXECUTION_AT_APPROVAL": {
+          "n": 2,
+          "days": 2,
+          "win": 1.0,
+          "avg_win": 0.6803,
+          "avg_loss": 0.0,
+          "gross": 0.714,
+          "cost": 0.0337,
+          "swap": 0.0,
+          "net": 0.6803,
+          "ci95": [
+            0.1253,
+            1.2353
+          ],
+          "ci975": [
+            0.1253,
+            1.2353
+          ],
+          "windows_positive": "2/2",
+          "worst": 0.13
+        },
+        "REJECTED_AT_CONFIRMATION": {
+          "n": 9,
+          "days": 9,
+          "win": 0.4444,
+          "avg_win": 1.9021,
+          "avg_loss": 0.9481,
+          "gross": 0.3841,
+          "cost": 0.0207,
+          "swap": 0.0447,
+          "net": 0.3187,
+          "ci95": [
+            -0.6229,
+            1.2695
+          ],
+          "ci975": [
+            -0.6775,
+            1.3189
+          ],
+          "windows_positive": "3/5",
+          "worst": -1.09
+        }
+      },
+      "by_reason_mean_net": {
+        "BACKTEST_END": 0.7497,
+        "STOPPED": -1.067,
+        "STOPPED_STRUCTURAL": -0.8773,
+        "TP2": 1.9258
+      },
+      "median_bars_held": 6.0,
+      "held_longer_than_1_day": 0.172
+    },
+    "PASS": false
+  }
+}

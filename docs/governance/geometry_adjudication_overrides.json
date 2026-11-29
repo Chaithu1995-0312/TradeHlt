@@ -10300,6 +10300,141 @@
         "gate5_followup": ""
       },
       "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-2241fd21bf1a": {
+      "source_identity": {
+        "file": "src/features/scale_free.py",
+        "enclosing_qualname": "scale_free_frame",
+        "target_symbol": "total_wick",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "8d41d72cc84e"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-15-F5-TOTALW",
+        "implementation_variant": "V-vectorized-sum-of-canonical-columns",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "called only by research.study.input_selection (FM walk-through inputs) and tests/features/test_scale_free_frame.py; no runtime/engine caller",
+        "evidence": "F5 total wick = upper_wick + lower_wick, summed from the canonical F3/F4 columns of the feature frame (FM-005 total_wick); added by cb6ff090 2026-11-24",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-29 (governance floor repair): census role derivation, read in source (src/features/scale_free.py:128); identity bound to the current census fingerprint."
+    },
+    "GEO-O-da74a075780f": {
+      "source_identity": {
+        "file": "docs/analysis/account_d_research_proofs_20261129/ideas196_215_pool.py",
+        "enclosing_qualname": "<module>",
+        "target_symbol": "RG",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "59d1ec075991"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-research-replica",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "archived read-only research proof script (owner 2026-11-29 archive of account D scratch proofs); writes logs/csv next to itself; no runtime, engine or training caller",
+        "evidence": "F2 bar range = high - low over numpy arrays of the M15 bars (RG = H - Lo)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-29 (commit of archived proofs): census role derivation, read in source (docs/analysis/account_d_research_proofs_20261129/ideas196_215_pool.py:52); identity bound to the current census fingerprint."
+    },
+    "GEO-O-015183dc6cbc": {
+      "source_identity": {
+        "file": "docs/analysis/account_d_research_proofs_20261129/ideas256_pool.py",
+        "enclosing_qualname": "feats",
+        "target_symbol": "r",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "4db13ac16fa7"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-research-replica",
+        "zero_range_policy": "eps_floor_1e-9",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "archived read-only research proof script (owner 2026-11-29 archive of account D scratch proofs); writes logs/csv next to itself; no runtime, engine or training caller",
+        "evidence": "F2 bar range = high - low floored at 1e-9 so the ratios below never divide by zero",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-29 (commit of archived proofs): census role derivation, read in source (docs/analysis/account_d_research_proofs_20261129/ideas256_pool.py:46); identity bound to the current census fingerprint."
+    },
+    "GEO-O-03dbb5ed97aa": {
+      "source_identity": {
+        "file": "docs/analysis/account_d_research_proofs_20261129/long_meaning.py",
+        "enclosing_qualname": "<module>",
+        "target_symbol": "rng",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "d5bf5346a395"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-research-replica",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "archived read-only research proof script (owner 2026-11-29 archive of account D scratch proofs); writes logs/csv next to itself; no runtime, engine or training caller",
+        "evidence": "F2 bar range = h - l of the entry bar",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-29 (commit of archived proofs): census role derivation, read in source (docs/analysis/account_d_research_proofs_20261129/long_meaning.py:93); identity bound to the current census fingerprint."
+    },
+    "GEO-O-6cd92ea58fd6": {
+      "source_identity": {
+        "file": "docs/analysis/account_d_research_proofs_20261129/long_meaning.py",
+        "enclosing_qualname": "<module>",
+        "target_symbol": "lower_wick",
+        "feature_candidate": "F8_LOWER_RATIO",
+        "rhs_fingerprint": "28d91c73ff9f"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-23-F8-LOWER-RATIO",
+        "implementation_variant": "V-archived-research-replica",
+        "zero_range_policy": "nan_when_range_zero",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "archived read-only research proof script (owner 2026-11-29 archive of account D scratch proofs); writes logs/csv next to itself; no runtime, engine or training caller",
+        "evidence": "F8 lower-wick ratio = (min(open, close) - low) / range, NaN on a zero-range bar",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-29 (commit of archived proofs): census role derivation, read in source (docs/analysis/account_d_research_proofs_20261129/long_meaning.py:105); identity bound to the current census fingerprint."
     }
   }
 }

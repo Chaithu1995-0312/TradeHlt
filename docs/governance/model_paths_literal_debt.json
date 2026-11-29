@@ -16,11 +16,6 @@
   "match_rule": "AST string Constant containing models/ (backslash normalized to /)",
   "debt": [
     {
-      "file": "src/bitnet/_smoke_test.py",
-      "literal": "models/zone_registry_nonexistent.json",
-      "count": 1
-    },
-    {
       "file": "src/bitnet/bitnet_registry.py",
       "literal": "...elected \u2260 Enabled).\n\nCatalog lives at ``models/bitnet/bitnet_registry.json`` (ModelPaths.BITNET_REGISTRY).\n\nContracts\n---------\n* **Exists** \u2014 entry prese...",
       "count": 1

@@ -1,0 +1,38 @@
+2026-11-25 12:59:15,402  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+frames 2024-11-21..2025-02-20 20261124T183430Z-b34bf0
+frames 2025-02-21..2025-05-20 20261124T183521Z-d0bdb2
+frames 2025-05-21..2025-08-20 20261124T183609Z-2d947c
+frames 2025-08-21..2025-11-20 20261124T183652Z-35ff4a
+frames 2025-11-21..2026-02-20 20261124T183747Z-f669ab
+frames 2026-02-21..2026-05-20 20261124T183840Z-c94254
+frames 2026-05-21..2026-08-19 20261124T183936Z-2f3003
+2026-11-25 12:59:25,777  DEBUG     LlamaGate  Loaded .env from D:\Tradelatest\.env
+re-walked 2024-11-21..2025-02-20
+re-walked 2025-02-21..2025-05-20
+re-walked 2025-05-21..2025-08-20
+re-walked 2025-08-21..2025-11-20
+re-walked 2025-11-21..2026-02-20
+re-walked 2026-02-21..2026-05-20
+re-walked 2026-05-21..2026-08-19
+fold 3 A tested 2681 picked 20
+fold 3 B tested 553432 picked 20
+fold 4 A tested 3762 picked 20
+fold 4 B tested 816684 picked 20
+fold 5 A tested 6100 picked 20
+fold 5 B tested 993198 picked 20
+fold 6 A tested 8532 picked 20
+fold 6 B tested 1121332 picked 20
+
+== WALK-FORWARD
+track A top1: rules 4 IS net 0.8419 IS excess 0.7998 | OOS unique trades 21 net -0.3152 CI [-0.7855, 0.3046] excess -0.3192 CI [-0.7632, 0.2435] | rules with OOS net>0: 1/3
+   by fold net {3: {'count': 11, 'mean': -0.7601}, 4: {'count': 9, 'mean': 0.307}, 5: {'count': 1, 'mean': -1.0204}}
+track A top20: rules 80 IS net 0.6170 IS excess 0.5961 | OOS unique trades 212 net 0.0817 CI [-0.1127, 0.2844] excess 0.0458 CI [-0.1467, 0.2445] | rules with OOS net>0: 41/71
+   by fold net {3: {'count': 51, 'mean': 0.1461}, 4: {'count': 71, 'mean': 0.066}, 5: {'count': 41, 'mean': 0.0517}, 6: {'count': 49, 'mean': 0.0623}}
+track B top1: rules 4 IS net 0.5268 IS excess 0.6409 | OOS unique trades 22 net 0.3403 CI [-0.2728, 0.7766] excess 0.3386 CI [-0.2309, 0.7563] | rules with OOS net>0: 2/4
+   by fold net {3: {'count': 4, 'mean': -0.2832}, 4: {'count': 3, 'mean': -0.0191}, 5: {'count': 10, 'mean': 0.779}, 6: {'count': 5, 'mean': 0.1774}}
+track B top20: rules 80 IS net 0.6999 IS excess 0.7957 | OOS unique trades 297 net -0.1132 CI [-0.2871, 0.073] excess -0.0688 CI [-0.2465, 0.1201] | rules with OOS net>0: 24/56
+   by fold net {3: {'count': 15, 'mean': -0.4512}, 4: {'count': 66, 'mean': -0.4429}, 5: {'count': 92, 'mean': 0.0469}, 6: {'count': 124, 'mean': -0.0157}}
+
+== PBO sample size 6000 tries 36295
+net: splits 70 PBO 0.343 | IS-best mean 0.4441 -> OOS mean -0.0064 | OOS net of that pick -0.0064, share splits OOS net>0 0.557 | median candidate net -0.0621
+excess: splits 70 PBO 0.271 | IS-best mean 0.4542 -> OOS mean 0.0659 | OOS net of that pick 0.0111, share splits OOS net>0 0.614 | median candidate net -0.0621

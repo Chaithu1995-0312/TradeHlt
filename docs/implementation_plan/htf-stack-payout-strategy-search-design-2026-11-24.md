@@ -57,6 +57,16 @@ the owner approves the list before any run (it fixes the search size, see 2.5).
 
 - **Track A — CRT trigger:** the engine's own CRT entry on the trigger timeframe; context and
   setup layers act only as filters on it.
+  **As built (correction 2026-11-25, owner asked).** The sentence above is the approved intent; the
+  runner did not do this. Track A in §8–§10 is the **CRT event pool**: every entry kind of
+  `research.state_entry.extract.extract_units` (sweep, shadow pending, displacement, expansion, retest,
+  opened trade, rejected at confirmation), walked close-only with structural geometry, one row per
+  (time, direction). Pooled train windows: M15 1,083 rows (sweep 511, displacement 296, expansion 197,
+  retest 38, rejected 22, opened 19), H1 375 (197, 91, 65, 11, 9, opened 2). An opened trade keeps its
+  EXECUTION_LEGACY price (the stale fill of F-110); its EXECUTION_AT_APPROVAL row is dropped as a
+  duplicate. So no track A result says anything specific about trades the engine opened, and 21 of them
+  are below n ≥ 30. No number changes. "CRT entry" / "CRT trigger" in the sections below means a row of
+  this pool.
 - **Track B — any trigger FM:** any FM with role `trigger` may fire, under the same context and
   setup layers.
 
@@ -179,7 +189,7 @@ combinations.
 
 | Stage | Adds | Candidate = | Entries tested | Size (role list as approved) |
 |---|---|---|---|---|
-| 1 | context | (context FM, timeframe, state) × direction, per pair | track A: CRT entries whose context state matches; track B: every trigger bar whose context state matches (no setup, no trigger FM) | 324 options × 2 directions × 4 pairs = **2,592** per track |
+| 1 | context | (context FM, timeframe, state) × direction, per pair | track A: CRT event-pool rows whose context state matches; track B: every trigger bar whose context state matches (no setup, no trigger FM) | 324 options × 2 directions × 4 pairs = **2,592** per track |
 | 2 | setup | stage-1 survivor × (setup FM, timeframe) | the survivor's entries where the setup is active | S1 × 30 or 60 per pair (S1 = stage-1 survivors) |
 | 3 | trigger (track B only) | stage-2 survivor × trigger FM | the survivor's entries where the trigger is active on the trigger bar | S2 × 41 |
 | 4 | payout | stage-3 (B) / stage-2 (A) survivors | one trade at a time, `payout_goal` | survivors only |
@@ -211,7 +221,7 @@ same rows, and the per-stage BH no longer controls the false-discovery rate of t
   stage 1 on its own is never tested. The grid tests it (with the full penalty).
 - **Order is a choice.** Context → setup → trigger follows the layer design; another order (trigger
   first) gives different survivors. The order must be fixed before the run.
-- **Track A has two stages** (its trigger is the CRT entry). Its grid family is already 116,640, so
+- **Track A has two stages** (its trigger is a CRT event-pool row). Its grid family is already 116,640, so
   staging helps it less than track B.
 - **Holdout unchanged.** The best staged candidate still competes for the one-shot holdout with the
   grid's best and the two F-138 leads; the owner picks after train results.
@@ -241,7 +251,7 @@ trade at a time, P/L = net R × $90.
 
 | Track | Planned (§6.3) | Built | Tested (n ≥ 30) | BH survivors | First-rank threshold |
 |---|---|---|---|---|---|
-| A (CRT trigger) | 116,640 | 86,544 | 20,704 | 65 | 4.8e-6 |
+| A (CRT event pool) | 116,640 | 86,544 | 20,704 | 65 | 4.8e-6 |
 | B (trigger FM) | 4,782,240 | 2,942,496 | 2,145,840 | 1,534,756 | 4.7e-8 |
 
 Built < planned because W1 features exist in only 4 of 7 windows (3 windows: NO_SWEEP_IN_HISTORY),
@@ -255,7 +265,7 @@ have fewer observed states than the role file's `context_states`.
   track-B candidates have a negative mean, so most "survivors" are losing subsets significantly below 0.
 - **Entries overlap.** Neighbouring trigger bars share a one-day walk, so n counts the same price move
   many times and p-values are far too small (min p 4e-137).
-- **Track A:** all 65 survivors have negative means (CRT entries to avoid, not to take). Best
+- **Track A:** all 65 survivors have negative means (CRT event-pool subsets to avoid, not to take). Best
   positive-mean track-A candidate: p 6.7e-5, above the family threshold.
 - **Track B's positive side is drift.** The 50 best positive-mean candidates are all LONG and all use a
   W1 context in a weekly-uptrend state (e.g. FM-329 / FM-030 / FM-041 / FM-326 at W1). W1 exists only in
@@ -291,7 +301,7 @@ Status: **VERIFIED as run; result null** — indistinguishable from a rotation n
 ### 9.1 Rules (fixed before the run; `stack_search` module docstring)
 
 1. Outcome = **excess net R** over a baseline of the same window, timeframe and direction (track B: the
-   every-bar mean; track A: the mean of all CRT entries).
+   every-bar mean; track A: the mean of the whole CRT event pool).
 2. Standard errors **clustered by (window, UTC day)**; n ≥ 30 and ≥ 2 days; BH q 0.10 per track.
 3. **Duplicate FM forms** (identical state codes on the trigger bars) tested once: 24–31 dropped per stack.
 4. **Pass** = BH survivor, excess > 0, **window rule** (≥ 5 entries in ≥ 3 windows, excess > 0 in ≥ 2/3 of
@@ -344,7 +354,7 @@ BEFORE the run (`src/research/study/stack_staged.py` constants and docstring).
    on windows 6–7 (2026-02-21..2026-08-19). Each stage tests only rows the earlier selection never saw.
 2. **Candidates per stage:** stage 1 = context option × direction, per pair and track (no setup, no
    trigger FM); stage 2 = stage-1 survivor × setup; stage 3 = stage-2 survivor × trigger FM (track B), or
-   the stage-2 survivor itself on stage-3 windows (track A, trigger = CRT entry). A survivor keeps its
+   the stage-2 survivor itself on stage-3 windows (track A, trigger = a CRT event-pool row). A survivor keeps its
    direction.
 3. **Test** as §9.1: excess net R over the same window/timeframe/direction baseline, day-clustered,
    n ≥ 30 and ≥ 2 days, positive mean only.
@@ -378,3 +388,89 @@ days the track-B threshold is 2.1e-4 / 5.8e-4 / 9.7e-4 and the real best p 2.4e-
 at or above the null median at every floor. The null result does not depend on the flaw. Rotation step
 note: 96 bars per "day" vs ~75 M15 bars per calendar day in this corpus, so shifts are random bar
 counts, not whole days (valid rotation; wording only).
+
+## 11. Track A staged tree: context → setup → CRT entry kind, all windows, whole-tree null (owner 2026-11-26)
+
+Owner choices 2026-11-26: order "Context first"; stage-3 trigger = "CRT entry kind"; data = "All 7,
+charged threshold" (§7.2 B); W1 = "Run and record gap"; rules "Approved". Track A only.
+Rule: `src/research/study/stack_staged_tree.py`; runner `scripts/research/stack_staged_tree.py` (SCR-546);
+tests `tests/research/test_stack_staged_tree.py` (planted context+setup+kind edge passes; no edge gives no
+pass; W1 gap recorded; 0.9 s). Manifest `CH-stack-staged-tree-track-a-20261126`.
+
+### 11.1 Rules (fixed before any run)
+
+1. Rows: the CRT event pool of each stack's trigger timeframe, all 7 train windows, per direction
+   (`build_universe`: one row per time and direction). Pooled V3 pool: M15 1,083 rows (sweep 511,
+   displacement 296, expansion 197, retest 38, rejected 22, EXECUTION_LEGACY 19), H1 375.
+2. Stage 1 = context option × direction per pair; stage 2 = kept × setup option; stage 3 = kept × entry
+   kind (the pool's `entry_kind`). Direction carried forward.
+3. Test at every stage: `stack_search._cluster_test`, excess net R vs the same window/direction pool
+   mean, day clusters, n ≥ 30, ≥ 20 days (`CLUSTER_MIN_DAYS`, so the draft's 10-day floor is already
+   exceeded), Student t with days − 1 df, positive mean.
+4. Keep (stages 1–2): the 25 positive-mean candidates with the smallest p per pair and direction, no
+   threshold, so the same rule runs under the null.
+5. Charged pass bar: 200 rotations of pool outcomes within window and direction (seed 20261126; states and
+   entry kinds stay on their rows); each rotation reruns the whole tree; threshold = 10% quantile of the
+   null's smallest positive-mean stage-3 p over all pairs and directions. This is the owner's "charged
+   threshold" done by the null instead of the §7.2 B division.
+6. Final pass = stage-3 p ≤ threshold, positive mean, and one trade at a time over all train windows a
+   positive excess mean; payout (`payout_goal`, account D) descriptive.
+7. W1: where W1 has no state the W1 context options are false; the summary records W1-defined rows per
+   window. Holdout not read.
+
+### 11.2 Status (2026-11-26)
+
+First attempt stopped before reading data (contract moved to V4, no freeze yet). Owner "Continue" after
+the V4 freeze and frames existed: run on V4 (`MC-STATEENTRY-STACK-XAUUSD-V4`, W1 in every window, so the
+W1 gap of rule 7 is empty: W1-defined rows = all pool rows in every window).
+
+### 11.3 Result (run 2026-11-26, `results/studies/stack_staged_tree/20261126T134303Z-a02edd`) — VERIFIED as run; null
+
+V4 frames runs `stack_search/20261126T124817Z..125311Z` (7 windows). 124 W1 context options per pair.
+
+| Stage | Tests | Kept | Best positive-mean p |
+|---|---|---|---|
+| 1 context | 1,883 | 200 | 0.0177 (D1→H1 short, FM-252@W1 T1, n 69) |
+| 2 setup | 1,501 | 162 | 7.9e-4 (short, FM-260@W1 T3 / FM-069@H1, n 45; same rows in the three M15 pairs) |
+| 3 entry kind | 39 (sweep 33, displacement 5, expansion 1) | — | 0.0199 (long, FM-123@W1 = 1 / FM-310@H1 / ENTER_DISPLACEMENT, n 32) |
+
+Whole-tree null (200 rotations): best stage-3 p quantiles 5% 4.5e-4, 10% **7.2e-4** (the bar), 50% 6.5e-3.
+Stage 3 under the bar: 0; final passes: 0. The real best stage-3 p is worse than the null's median best.
+Retest, rejected and EXECUTION_LEGACY rows never reach n ≥ 30 / 20 days at stage 3. The three M15 pairs
+share the same CRT rows, so W1/H1 options repeat across them (same candidate counted up to 3 times, in the
+real run and the null alike). Reading: inside the approved role list, no CRT entry kind under any
+context + setup beats its own rotation null on the train windows, W1 included. Holdout not read; no
+finding recorded (owner approval needed); no authority.
+
+## 12. Null pre-run fixes and re-runs (owner 2026-11-26; DC-BITNET-ROLE-GPU-01 §6)
+
+Owner approved the five pre-run fixes, float64 "also the grid", and a train-only re-run. Manifest
+`CH-stack-null-prerun-fixes-20261126`. They change the §10.1 and §11.1 rules as follows (all uncommitted):
+
+1. **Rotation floor.** Track A: row shift k drawn from [k_min, m − k_min], with k_min = the largest number of pool
+   rows inside any 5-day span (`stack_staged.min_row_shift`), so every row is paired with a row at least
+   5 days of wall clock away (it was any k ≥ 1 row). Track B: days × measured bars per day, folded into
+   [k_min, n − k_min]. Without the fold, a shift close to the window length wrapped round to about 0, and the
+   new test found a shift of exactly 0. A pool too short for the floor gets shift 0, i.e. the null equals
+   the real outcomes there (conservative), and is listed in `rotation_infeasible` (V4: none).
+2. **Bars per day measured** (`stack_staged.bars_per_day`, bars per UTC day with bars, per window). This
+   replaces the nominal 96. V4 measured M15 73.8–76.7 and H1 18.5–19.2, which confirms the §10.2 "~75" note.
+3. **Missing outcome masked.** A missing outcome is now excluded from n and the mean; it was counted as 0R.
+   Sums are in float64 in `stack_staged`, `stack_staged_tree` and the `stack_search` grid / `_cluster_test`.
+4. **Entry-kind timing.** `stack_search.walk_rows_frame` raises when a row's event time is not its entry
+   bar time.
+5. **Null calibration** (`tests/research/test_stack_null_calibration.py`, synthetic noise, 100 replicates
+   × 40 rotations): tree 7/100, staged stage-1 track A 10/100 and track B 11/100 pass, against
+   NULL_ALPHA = 0.10.
+
+Re-runs on the same V4 frames (`stack_search/20261126T124817Z..125311Z`), train only, holdout not read:
+
+| Run | Before (pre-fix) | After (fixed) |
+|---|---|---|
+| Staged §10 `stack_staged/20261126T141221Z-9292d1` | stage 1 A: bar 3.24e-3, real 0.0471; B: bar 1.41e-3, real 0.00873; 0 pass | A: bar 4.07e-3, real 0.0471; B: bar 1.30e-3, real 0.00873; 0 pass |
+| Tree §11 `stack_staged_tree/20261126T141344Z-db8fc3` | bar 7.2e-4, best stage-3 p 0.0199, 0 pass | bar 5.3e-4, best stage-3 p 0.0199 (same candidate, n 32), 0 pass |
+| Grid §9 (float64) | A 16,891 tested, 0 BH survivors; B 1,216,874 tested, 344 survivors (6 positive, 6 window rule), 0 confirmed | identical counts; BH cutoff 2.83e-5 unchanged; top 675 rows max relative p change 3e-6, same survivors (`stack_search/20261126T141236Z-ba0602`) |
+
+The real-data statistics are unchanged to about 1e-8, so the V4 pools had no missing outcomes. Only the
+nulls moved, and no conclusion changes. Owner decisions recorded the same day: D-A = retrain BitNet in
+every null replicate (not built; the tree has no learned stage); D-B = V4 frames.

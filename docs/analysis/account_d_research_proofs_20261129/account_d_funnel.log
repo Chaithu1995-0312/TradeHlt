@@ -1,0 +1,55 @@
+
+== CRT book: 838 trades over 635 calendar days in the source windows -> 18.5 per 14 days
+   win rate 0.326  mean net R -0.019 (se 0.049)  mean gross R +0.052  mean cost R 0.071  mean $ -0.62  sd $ 119.4
+   avg win $ +151.7  avg loss $ -89.1  break-even win rate at these sizes 0.370
+   ('H1', 'long'): n 96 win 0.229 net R -0.072 cost R 0.061
+   ('H1', 'short'): n 120 win 0.258 net R -0.096 cost R 0.045
+   ('M15', 'long'): n 285 win 0.358 net R +0.012 cost R 0.081
+   ('M15', 'short'): n 337 win 0.350 net R -0.002 cost R 0.074
+   exit kinds {'SL_HIT': 518, 'TP_HIT': 273, 'TIMEOUT': 47}
+
+== RANDOM book: 995 trades over 635 calendar days in the source windows -> 21.9 per 14 days
+   win rate 0.295  mean net R -0.190 (se 0.044)  mean gross R -0.114  mean cost R 0.076  mean $ -15.32  sd $ 116.8
+   avg win $ +161.6  avg loss $ -90.6  break-even win rate at these sizes 0.359
+   ('H1', 'long'): n 117 win 0.325 net R -0.095 cost R 0.069
+   ('H1', 'short'): n 147 win 0.265 net R -0.220 cost R 0.048
+   ('M15', 'long'): n 338 win 0.317 net R -0.140 cost R 0.088
+   ('M15', 'short'): n 393 win 0.280 net R -0.250 cost R 0.078
+   exit kinds {'SL_HIT': 696, 'TP_HIT': 294, 'TIMEOUT': 5}
+
+[CRT] worlds 1000
+  phase 1 DAILY_BREACH    share of all worlds 0.043  trades med 15  days med 10  net med -364  peak med +173
+  phase 1 DATA_END        share of all worlds 0.013  trades med 24  days med 13  net med +530  peak med +546
+  phase 1 OVERALL_BREACH  share of all worlds 0.030  trades med 16  days med 12  net med -642  peak med +42
+  phase 1 PASS            share of all worlds 0.455  trades med 17  days med 11  net med +551  peak med +559
+  phase 1 STUCK_AT_FLOOR  share of all worlds 0.459  trades med 18  days med 12  net med -546  peak med +118
+  phase 2 DAILY_BREACH    share of all worlds 0.012  trades med 14  days med 8  net med -425  peak med +133
+  phase 2 DATA_END        share of all worlds 0.007  trades med 16  days med 10  net med +350  peak med +350
+  phase 2 OVERALL_BREACH  share of all worlds 0.013  trades med 14  days med 7  net med -640  peak med -90
+  phase 2 PASS            share of all worlds 0.241  trades med 13  days med 8  net med +386  peak med +404
+  phase 2 STUCK_AT_FLOOR  share of all worlds 0.182  trades med 17  days med 12  net med -546  peak med +77
+  reached funded 0.241; funded ends {'STUCK_AT_FLOOR': 0.203, 'DAILY_BREACH': 0.025, 'OVERALL_BREACH': 0.013}
+  funded cycles {'NO_PROFIT': 8380, 'PAID': 279, 'CARRIED': 10}  funded days available med 610
+  paid 0.127  mean paid per world $85.6
+
+[RANDOM] worlds 1000
+  phase 1 DAILY_BREACH    share of all worlds 0.028  trades med 12  days med 7  net med -291  peak med +228
+  phase 1 DATA_END        share of all worlds 0.002  trades med 12  days med 10  net med +540  peak med +540
+  phase 1 OVERALL_BREACH  share of all worlds 0.059  trades med 18  days med 13  net med -654  peak med +57
+  phase 1 PASS            share of all worlds 0.194  trades med 16  days med 8  net med +543  peak med +560
+  phase 1 STUCK_AT_FLOOR  share of all worlds 0.717  trades med 16  days med 11  net med -549  peak med +145
+  phase 2 DAILY_BREACH    share of all worlds 0.003  trades med 11  days med 9  net med -300  peak med +169
+  phase 2 OVERALL_BREACH  share of all worlds 0.013  trades med 12  days med 7  net med -640  peak med -48
+  phase 2 PASS            share of all worlds 0.056  trades med 15  days med 8  net med +379  peak med +403
+  phase 2 STUCK_AT_FLOOR  share of all worlds 0.122  trades med 14  days med 10  net med -548  peak med +80
+  reached funded 0.056; funded ends {'STUCK_AT_FLOOR': 0.051, 'OVERALL_BREACH': 0.003, 'DAILY_BREACH': 0.002}
+  funded cycles {'NO_PROFIT': 2169, 'PAID': 9, 'CARRIED': 1}  funded days available med 614
+  paid 0.008  mean paid per world $3.8
+
+== edge sweep on the CRT book (every trade $ + d x $90), 400 worlds each
+  demeaned (edge 0)  mean $/trade  +0.00  passed_all 0.275  paid 0.155  mean paid $93
+  +0.05R             mean $/trade  +3.88  passed_all 0.355  paid 0.228  mean paid $214
+  +0.10R             mean $/trade  +8.38  passed_all 0.475  paid 0.323  mean paid $382
+  +0.15R             mean $/trade +12.88  passed_all 0.545  paid 0.403  mean paid $658
+  +0.20R             mean $/trade +17.38  passed_all 0.647  paid 0.550  mean paid $1191
+  +0.30R             mean $/trade +26.38  passed_all 0.777  paid 0.695  mean paid $3089

@@ -82,7 +82,7 @@ def train(tmp_path):
 def test_freeze_pools_window_rows_and_reserves_the_holdout(train, tmp_path):
     res = sp.freeze_train(train, date(2026, 1, 11), date(2026, 1, 12), "XAUUSD", claim_root=tmp_path / "claims")
     fz = res["freeze"]
-    assert fz["contract_id"] == "MC-STATEENTRY-STACK-XAUUSD-V2"
+    assert fz["contract_id"] == "MC-STATEENTRY-STACK-XAUUSD-V4"
     assert fz["phase"] == "TRAIN_FROZEN" and fz["holdout_window"] == {"start": "2026-01-11", "end": "2026-01-12"}
     assert fz["train_rows"]["M15"] > 0                          # rows from r1's window; r2 holds none
     assert fz["walk_rule"]["train_cutoff_utc_date"] == "2026-01-10"

@@ -1424,6 +1424,146 @@ OVERLAYS: list[dict[str, Any]] = [
             "read only; this run's rows are cached beside the run as layer_trace.jsonl."
         ),
     },
+    # Stack strategy searches (2026-11-24/25): full grid (F-139/F-140) and staged (F-141).
+    {
+        "path": "scripts/research/stack_search.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/study/stack_search.py"],
+        "tests": ["tests/research/test_stack_search.py"],
+        "purpose": (
+            "Full-grid strategy search over the timeframe stack (context, setup, trigger) with the "
+            "account D payout goal: --phase frames builds one train window's frames, --phase search "
+            "runs over the frames runs. The holdout window is named but not read."
+        ),
+        "task_refs": ["SITS", "F-139", "F-140"],
+        "notes": "Rule in src; the script keeps the train-freeze, input and account checks. Research only.",
+    },
+    {
+        "path": "scripts/research/stack_staged.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/study/stack_staged.py"],
+        "tests": ["tests/research/test_stack_staged.py"],
+        "purpose": (
+            "Staged stack search (window split, null-calibrated pass bars) over stack_search frames "
+            "runs, with the account D payout goal. The holdout window is named but not read."
+        ),
+        "task_refs": ["SITS", "F-141"],
+        "notes": "Reuses stack_search.py's train-freeze and account checks. Research only.",
+    },
+    {
+        "path": "scripts/research/stack_staged_tree.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/study/stack_staged_tree.py"],
+        "tests": ["tests/research/test_stack_staged_tree.py"],
+        "purpose": (
+            "Track A staged search (context, setup, CRT entry kind) on all train windows with a "
+            "whole-tree rotation null, over stack_search frames runs, with the account D payout goal. "
+            "The holdout window is named but not read."
+        ),
+        "task_refs": ["SITS"],
+        "notes": "Reuses stack_search.py's train-freeze and account checks. Research only.",
+    },
+    # Timeframe stack + FM input selection (2026-11-20..23), classified 2026-11-29 (floor repair).
+    {
+        "path": "scripts/research/fm_input_selection.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/study/input_selection.py"],
+        "tests": ["tests/research/test_input_selection.py"],
+        "purpose": (
+            "FM walk-through step 3: which per-candle inputs separate better trades from worse, with "
+            "every-bar control entries and cross-validated input combinations, one train window per run."
+        ),
+        "task_refs": ["SITS"],
+        "notes": "Rule in research.study.input_selection. Research only.",
+    },
+    {
+        "path": "scripts/research/timeframe_stack.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/study/timeframe_stack.py"],
+        "tests": ["tests/research/test_timeframe_stack.py"],
+        "purpose": (
+            "The five-timeframe bar and feature set (W1 D1 H4 H1 M15) of one study window: bars, "
+            "features, the CRT engine per timeframe and its events walked as entries."
+        ),
+        "task_refs": ["SITS"],
+        "notes": "Owner ruling 2026-11-20: every study run covers all five timeframes. Research only.",
+    },
+    {
+        "path": "scripts/research/timeframe_stack_pooled.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/study/stack_pooled.py"],
+        "tests": ["tests/research/test_stack_pooled.py"],
+        "purpose": (
+            "Option-B train/holdout for the five-timeframe stack: train phase reads only the train runs "
+            "and reserves the holdout window without running it."
+        ),
+        "task_refs": ["SITS"],
+        "notes": "Owner ruling 2026-11-23. Research only.",
+    },
+    # One-shot pre-registered entry probes (2026-11-29): F-145, F-146, F-147.
+    {
+        "path": "scripts/research/timing_flow_entry_probe.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "logic_in_script": True,
+        "dest_modules": [],
+        "tests": [],
+        "purpose": (
+            "TFE-20261129 one-shot probe: gold daily-timing-flow entries vs the every-bar entry on "
+            "stack_search frames; every run writes a manifest (script / input sha256, git commit)."
+        ),
+        "task_refs": ["SITS", "F-145"],
+        "notes": "Pre-registered: docs/implementation_plan/timing-flow-entry-prereg-2026-11-29.md. Holdout not read. Research only.",
+    },
+    {
+        "path": "scripts/research/buy_the_dip_probe.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "logic_in_script": True,
+        "dest_modules": [],
+        "tests": [],
+        "purpose": (
+            "BTD-20261129 one-shot probe: first dip of the day inside a D1/W1 uptrend vs the every-bar "
+            "long; reuses timing_flow_entry_probe.py loaders and checks."
+        ),
+        "task_refs": ["SITS", "F-146"],
+        "notes": "Pre-registered: docs/implementation_plan/buy-the-dip-uptrend-prereg-2026-11-29.md. Holdout not read. Research only.",
+    },
+    {
+        "path": "scripts/research/day_open_trend_probe.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "logic_in_script": True,
+        "dest_modules": [],
+        "tests": [],
+        "purpose": (
+            "DOT-20261129 one-shot probe: long at the day open in a D1 uptrend with a D1-sized exit and "
+            "a swap-matched control; refuses a second --period test run."
+        ),
+        "task_refs": ["SITS", "F-147"],
+        "notes": "Pre-registered: docs/implementation_plan/day-open-d1-trend-long-prereg-2026-11-29.md. Holdout not read. Research only.",
+    },
 ]
 
 

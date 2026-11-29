@@ -20,12 +20,12 @@
     "profit_target_usd": 480,
     "daily_loss_limit_usd": 300,
     "max_loss_usd": 600,
-    "max_loss_buffer_usd": 90,
+    "max_loss_buffer_usd": 0,
     "min_trading_days": 5,
     "period_calendar_days": 365,
     "day_calendar": "fx_metals",
     "automated_orders_allowed": false,
     "reward_share_fraction": 0.80,
-    "_source": "Stellar 2-Step: Phase 1 target 8% ($480), Phase 2 5% ($300), 5% daily loss ($300), 10% max loss ($600), 5 minimum trading days per phase, 80% reward share (90% after Scale-Up). RE-READ 2026-11-23: no time limit for either phase (8021073, 17255124), so period_calendar_days 365 is a stand-in for 'none'; EAs/indicators ARE allowed on MT4/MT5 below $50,000 (8020763, 8021076), so automated_orders_allowed false is the user's choice, not a firm rule; Quick Strike: profit from trades closed within 30 seconds must stay below 30% of total profit (warning at 20%; 17255124, 14702484); no consistency rule stated in any Stellar 2-Step article found (UNVERIFIED absence); max_loss_buffer_usd 90 is the user-side one-stop margin copied from account C, not a firm rule; the reward share applies to funded-account payouts only (the challenge phases carry none)."
+    "_source": "Stellar 2-Step: Phase 1 target 8% ($480), Phase 2 5% ($300), 5% daily loss ($300), 10% max loss ($600), 5 minimum trading days per phase, 80% reward share (90% after Scale-Up). RE-READ 2026-11-23: no time limit for either phase (8021073, 17255124), so period_calendar_days 365 is a stand-in for 'none'; EAs/indicators ARE allowed on MT4/MT5 below $50,000 (8020763, 8021076), so automated_orders_allowed false is the user's choice, not a firm rule; Quick Strike: profit from trades closed within 30 seconds must stay below 30% of total profit (warning at 20%; 17255124, 14702484); no consistency rule stated in any Stellar 2-Step article found (UNVERIFIED absence); max_loss_buffer_usd 0: account D carries no user-side margin (user 2026-11-28 'No more dual contracts go with account d'; the earlier 90 was copied from account C); the reward share applies to funded-account payouts only (the challenge phases carry none)."
   }
 }

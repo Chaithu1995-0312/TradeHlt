@@ -1,0 +1,378 @@
+<title>Post-Entry Path Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; status strip first, then evidence, steps as a track, decisions, history. */
+:root{
+  --bg:#f6f7f5; --panel:#ffffff; --fg:#1d2420; --muted:#5d6a62; --line:#dce2dd;
+  --accent:#a8741a; --ok:#2f7a4f; --warn:#a8741a; --stop:#a33b32; --plan:#4d6378;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141816; --panel:#1b201d; --fg:#e4e9e5; --muted:#9aa69e; --line:#2c332f;
+  --accent:#d9a548; --ok:#5fbf86; --warn:#d9a548; --stop:#e07166; --plan:#8fa8c0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141816; --panel:#1b201d; --fg:#e4e9e5; --muted:#9aa69e; --line:#2c332f;
+  --accent:#d9a548; --ok:#5fbf86; --warn:#d9a548; --stop:#e07166; --plan:#8fa8c0; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:1.9rem;line-height:1.15} h2{font-size:1.15rem}
+p{margin:0;max-width:68ch} .muted{color:var(--muted)}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{display:grid;gap:12px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.strip b{color:var(--fg);font-weight:500}
+.pill{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.p-ok{color:var(--ok)} .p-plan{color:var(--plan)} .p-wait{color:var(--warn)} .p-stop{color:var(--stop)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.steps{display:grid;gap:0;border-left:2px solid var(--line);margin-left:6px}
+.step{position:relative;padding:4px 0 18px 20px;display:grid;gap:6px;min-width:0}
+.step::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--plan)}
+.step.done::before{background:var(--ok);border-color:var(--ok)} .step.wait::before{border-color:var(--warn)}
+.step h3{margin:0;font-family:var(--display);font-size:1rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step ul{margin:0;padding-left:18px;display:grid;gap:3px;max-width:68ch}
+.gate{border-left:3px solid var(--stop);padding:6px 12px;background:var(--panel);font-size:.9rem}
+code{font-family:var(--mono);font-size:.84em}
+.facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:7.5rem 1fr;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.facts li span:first-child{font-family:var(--mono);font-size:.8rem;color:var(--accent)}
+@media (max-width:520px){.facts li{grid-template-columns:1fr;gap:2px}}
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:10px">
+  <div class="eyebrow">Task PEP-20261127 · XAUUSD · account D (FundedNext Stellar 2-Step 6K)</div>
+  <h1>Post-entry path study</h1>
+  <p>Do the first few bars after a CRT entry tell the trades that reach 2R from the ones that don't? If so, can a fixed early-exit rule raise net R per trade and the account-D payout?</p>
+  <div class="strip">
+    <span>Task <b>COMPLETE — closed as a null result</b> (owner, 2026-11-27)</span>
+    <span>Parent: <b>htf-stack payout strategy search</b> (OPEN)</span>
+    <span>Updated <b>2026-11-27 (study closed; rules #196–#215 tracked) IST</b></span>
+  </div>
+</header>
+
+<section>
+  <h2>Step status</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Rule</th><th>Step</th><th>Status</th><th>Evidence</th><th>Next</th></tr></thead>
+    <tbody>
+      <tr><td>—</td><td>S0 Publish design</td><td><span class="pill p-ok">VERIFIED</span></td><td>This page plus an atlas index entry</td><td>—</td></tr>
+      <tr><td>—</td><td>S1 Measure the path after entry</td><td><span class="pill p-ok">VERIFIED</span></td><td>7 windows; 1,458 CRT and 31,221 every-bar trades; checks match (CRT 0.348, every-bar 0.333)</td><td>Gate: separation is the same for random entries and has no exit value. Owner decides on S2</td></tr>
+      <tr><td>#196 (part)</td><td>S1b Monte Carlo survival baseline</td><td><span class="pill p-ok">VERIFIED</span></td><td>2,000 day-block worlds per trade set; CRT P(phase 1 before breach) 0.357 ± 0.011; random 0.185; no-edge sequential trader 0.43</td><td>Owner: decode the daily breaches?</td></tr>
+      <tr><td>#199 (part)</td><td>Breach decode</td><td><span class="pill p-ok">VERIFIED</span></td><td>2,000 worlds, 600 daily breaches decoded; 96% need overlapping trades, which only S1b's scratch input had (corrected). One at a time: 43.0% pass, 2.5% breach</td><td>Cost fix done (next row)</td></tr>
+      <tr><td><b>#200</b></td><td>Cost fix: cost inside the $90 stop</td><td><span class="pill p-ok">IMPLEMENTED</span></td><td><code>stack_search.payout_trades</code> in 3 study modules; 10 new tests + 38 stack tests + 103 required checks pass. Completion manifest BLOCKED only by other uncommitted work in the tree. Nothing committed</td><td>Owner: S2 decision, commit</td></tr>
+      <tr><td><b>#180</b></td><td>Direction split + FM-054 gate</td><td><span class="pill p-ok">VERIFIED</span></td><td>18 cells × CRT/random, 1,000 worlds; rotation nulls on R (2,000) and on payout (100). Long ≈ short ≈ 0.09 payout ungated. Best: short + H1 trend 0.34 (cell p 0.03, family p 0.27). Only short + W1 passes family-wise, and it is one June–Aug 2026 episode</td><td>CLOSED as null by owner 2026-11-27; holdout not spent</td></tr>
+      <tr><td><b>#181</b></td><td>FM-246 partial/trail exits × FM-054</td><td><span class="pill p-ok">VERIFIED</span></td><td>1,458 CRT trades, 7 windows; R0 reproduces stored y_net exactly; 3 pre-registered exits × 3 subsets, 1,000 worlds. Every exit loses to plain 2R (gain −0.02 to −0.06R; payout 0.095 → 0.04–0.08). FM-054-agree trades have lower MFE (1.29R vs 1.37R)</td><td>Null; owner: close the study?</td></tr>
+      <tr><td><b>#201</b></td><td>Profit ladder vs a same-trade no-edge trader</td><td><span class="pill p-ok">VERIFIED</span></td><td>838 one-at-a-time CRT trades, 1,000 worlds. Phase 1 0.419 vs no-edge 0.353; $20 payout 0.095 vs 0.063. Lead = gross edge +0.052 ± 0.048R (~1.1 se)</td><td>No verdict change; corrects the 0.43 yardstick</td></tr>
+      <tr><td><b>#196–#215</b></td><td>Batch: the remaining 18 ideas, one ledger</td><td><span class="pill p-ok">VERIFIED</span></td><td>1,458 CRT trades, R0 reproduces stored y_net; 1,000 worlds per set; 6-gate family with Bonferroni ×6. 0 pass; #205 untestable (1 trade flagged). Rule-by-rule table in <a href="#ideas196">the tracker</a></td><td>No verdict change</td></tr>
+      <tr><td>—</td><td>S2 Register exit rules</td><td><span class="pill p-stop">NOT RUN</span></td><td>S1 gate failed; #181 tested the exit family directly and lost</td><td>Closed with the study</td></tr>
+      <tr><td>—</td><td>S3 Train-window test</td><td><span class="pill p-stop">NOT RUN</span></td><td>No rule to test</td><td>Closed with the study</td></tr>
+      <tr><td>—</td><td>S4 Holdout, one shot</td><td><span class="pill p-stop">NOT RUN</span></td><td>Holdout 2026-08-21..2026-11-20 stays sealed and unspent</td><td>Closed with the study</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Why this step</h2>
+  <p class="muted">Scratch checks on the 7 V4 training windows, 26–27 Nov. All in-sample and descriptive; nothing was committed.</p>
+  <ul class="facts">
+    <li><span>Selection</span><span>Track A's kept groups cover all 1,083 M15 CRT trades. They raise the winner rate from 0.348 to 0.401, but no more than chance does, so 0 groups pass the bar.</span></li>
+    <li><span>Pool</span><span>CRT reaches 2R 34.8% of the time, against 33.2% for every-bar entries (82,018 trades). Net mean is +0.004R on M15.</span></li>
+    <li><span>Account D</span><span>Its own checks ($90 stop, $90 minimum net) pass 1,446 of 1,458 trades. The trades that pass win 33% of the time and average +0.011R. Passing says nothing about winning.</span></li>
+    <li><span>At entry</span><span>On the 670 long trades that pass, 11 relative measures (stop/ATR, bar range, close in bar, wick, body, volume vs the usual for that time of day, prior-day position, distance from the 20-bar high and low, 24h move, session) give every third a win rate between 0.27 and 0.37, with an error of ±0.03. None separates winners from losers.</span></li>
+    <li><span>After entry</span><span>30% of M15 trades hit the stop first and reached 2R later. The path after entry is where the trade is decided.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Survival first (added 2026-11-27)</h2>
+  <p>Two principles from the owner now apply to every step of this study.</p>
+  <ul class="facts">
+    <li><span>Daily loss limit as the boundary</span><span>(Owner's name: "Yajna boundary".) Keeping the funded account alive matters more than raw P&amp;L. Account D's $300 daily loss limit and $600 max loss end the account, and our own $270 daily cap stops trading before that. No rule is judged good on mean R if it raises the breach share. The main score becomes P(reach the target before a breach). Mean R is a secondary score.</span></li>
+    <li><span>Monte Carlo paths as possible worlds</span><span>One trade history is only one ordering of luck. Reshuffle the same trades many times and ask what share of those sequences hit the loss limit before the profit target, in phase 1, in phase 2, and before the first $20 payout.</span></li>
+  </ul>
+  <p class="muted">Reuse, not new code: the firm rules are already in <code>core.firm_rules</code>. <code>payout_path</code> and <code>_trial</code> run phase 1 → phase 2 → funded with the daily breach, the overall breach and our own daily cap. <code>payout_goal</code> already gives a breach share, but only over real-order paths (one start per day), never over reshuffled ones. <code>uat.monte_carlo</code> does reshuffle, but it works in INR equity and knows nothing of the firm's rules, so it is not used. The new piece is a shuffler that feeds reordered trade lists into <code>payout_path</code>.</p>
+</section>
+
+<section>
+  <h2>Design</h2>
+  <p>This is a management (exit) question, not an entry filter. An entry filter on these measures was just shown not to work.</p>
+  <div class="steps">
+    <div class="step done"><h3>S0 · Publish the design <span class="pill p-ok">VERIFIED</span></h3>
+      <ul><li>This page, plus an entry in the HTML library of <code>system_flow_atlas.html</code>.</li><li>Each later turn updates this page and posts the same step table in the chat reply.</li></ul></div>
+    <div class="step wait"><h3>S1 · Measure the path after entry <span class="pill p-wait">WAITING ON OWNER</span></h3>
+      <ul>
+        <li>Population: the V4 Track A CRT trades (about 1,458, M15 and H1, both directions), plus every-bar controls from the same frames (20,000 per timeframe).</li>
+        <li>At k = 1, 2, 4, 8 bars: MFE and MAE so far, in R, from the canonical <code>level_touches</code> (<code>execution/primitives/forward_walk.py</code>), with <code>max_forward=k</code>. Also the close at bar k, in R. Only bars up to k are used.</li>
+        <li>Output: P(reach 2R | state at bar k), CRT and every-bar side by side. Also the every-bar "stopped first" share, which closes the question left open on 26 Nov.</li>
+        <li>Check: run with k equal to the full horizon, it reproduces 377 winners and 328 stopped-first on M15, and the every-bar 2R rate of 0.332.</li>
+      </ul>
+      <div class="gate">Stop gate: if no early state moves P(2R) by more than 2 errors, record a null finding and stop. S2 does not start.</div></div>
+    <div class="step wait"><h3>S1b · Monte Carlo survival baseline <span class="pill p-wait">WAITING ON OWNER</span></h3>
+      <ul>
+        <li>Inputs: the account-D-sized CRT trades that pass the checks (1,446, net USD at $90 risk), and every-bar trades sized the same way as a control. Training windows only.</li>
+        <li>Each of 2,000 possible worlds: shuffle <b>whole trading days</b> (block shuffle), so the trades that share a day stay together and the daily-limit risk is kept. Re-date the days in order, then run <code>payout_path</code>.</li>
+        <li>Output per trade set: shares of worlds that PASS phase 1, PASS phase 2, reach a $20 payout, hit the daily breach, or hit the overall breach. Also the median days to each, and the real-order <code>payout_goal</code> figure next to it.</li>
+        <li>Check: a trade list with all wins passes 100% of worlds; a trade list whose single day is −$300 breaches 100%.</li>
+        <li>No stop gate. This is the survival number every later rule must beat.</li>
+      </ul></div>
+    <div class="step"><h3>S2 · Register exit rules <span class="pill p-plan">PLANNED</span></h3>
+      <ul>
+        <li>At most 6 rules, written before measuring (E-001). For example: exit at the close of bar k if close_R ≤ −c, with k ∈ {1, 2, 4} and c ∈ {0.25, 0.5}. The target stays 2R.</li>
+        <li>Reuse <code>walk_prices</code> or <code>walk_crt</code> if either can express the exit. If not, the rule becomes a new FM in the registry with a version bump (no flags), as a separate authorized change under the construction protocol.</li>
+      </ul></div>
+    <div class="step"><h3>S3 · Test on the training windows <span class="pill p-plan">PLANNED</span></h3>
+      <ul>
+        <li>Main score: the gain in P(phase-1 target before a breach) across the S1b Monte Carlo worlds, against the plain sl_first 2R walk. Hard condition: the breach share must not rise. Secondary score: net R per trade, clustered by day. Each rule runs on CRT and on every-bar entries.</li>
+        <li>Pass bar: the whole-family rotation null (200 rotations) and the window rule used for F-140/F-141.</li>
+        <li>Any passing rule then goes through the account-D payout path (<code>core.firm_rules</code>: phase 1 → phase 2 → funded, $20 minimum withdrawal).</li>
+      </ul></div>
+    <div class="step"><h3>S4 · Holdout, one shot <span class="pill p-plan">PLANNED</span></h3>
+      <ul><li>The sealed 2026-08-21 to 2026-11-20 window, used once, for the single best pre-registered rule, after owner approval.</li></ul></div>
+  </div>
+</section>
+
+<section id="s1-results">
+  <h2>S1 results (2026-11-27, 7 training windows)</h2>
+  <p>Population: 1,458 CRT trades (M15 1,083, H1 375) and 31,221 random every-bar trades (fixed_atr), all on the same sl_first 2R walk. Only trades still open at bar k are counted.</p>
+  <ul class="facts">
+    <li><span>Separation</span><span><b>Yes, but it is mechanical.</b> A trade that is up at bar k is more likely to reach 2R: 49 of 100 CRT bins are more than 2 errors from the alive rate, against 4.5 expected by chance. Random entries show the same gradient. On M15, P(2R) by bar-k close is the same for CRT and random: 2 of 28 bins differ by more than 2 errors, against about 1.3 expected.</span></li>
+    <li><span>Exit value</span><span><b>No exit rule helps.</b> Hold minus exit at the bar-k close (gross R, same costs) is about 0 for random entries in every state, as expected for a random walk. For CRT it is positive on average: M15 +0.075 to +0.117 (±0.05–0.065), so holding is worth as much or slightly more. No losing state shows cutting beating holding.</span></li>
+    <li><span>H1 CRT</span><span>H1 CRT trades still open at bar k do worse than random entries: P(2R) is 0.22–0.30, against 0.37–0.47. 8 of 14 close-state bins are more than 2 errors below random. Caveat: CRT uses structural stops and random entries use fixed_atr stops, so stop size differs.</span></li>
+    <li><span>Gate reading</span><span>Read literally, the gate passes (there is separation). Read as the design meant it, it fails: the separation is random-walk geometry with no exit value. Recommendation: record the exit-rule route as null and skip S2/S3 for close-state exits.</span></li>
+  </ul>
+</section>
+
+<section id="s1b-results">
+  <h2>S1b results: possible worlds (2026-11-27) · feeds rule #196</h2>
+  <p>Trade lists as the stack search builds them for payout: entry, exit, and y_net × $90. CRT is the full pool of 1,458 trades (net +$1,555 in real order). RANDOM is one every-bar trade matched to each CRT trade by timeframe, direction and date (net −$21,148). 2,000 whole-day shuffles each, run through <code>core.firm_rules.payout_path</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Share of worlds</th><th>CRT</th><th>Matched random</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 1 target before a breach</td><td><b>0.357</b> ± 0.011</td><td>0.185 ± 0.009</td></tr>
+      <tr><td>Phase 1 daily breach</td><td>0.311</td><td>0.143</td></tr>
+      <tr><td>Phase 1 overall breach</td><td>0.013</td><td>0.032</td></tr>
+      <tr><td>Phase 1 "timeout" (in fact stuck: about −$475, about 11 trades, then the floor guard blocks trading)</td><td>0.318</td><td>0.640</td></tr>
+      <tr><td>Reached funded</td><td>0.133</td><td>0.036</td></tr>
+      <tr><td>Any $20+ payout</td><td><b>0.025</b></td><td>0.004</td></tr>
+      <tr><td>Breach anywhere</td><td>0.517</td><td>0.222</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>No-edge yardstick</span><span><code>simulate_pass</code> with a 1/3 win rate at 2R (zero edge before costs) and 1–3 trades a day, under the same rules: phase 1 passes 0.41–0.44, and there are <b>0 breaches</b>. Our own cap and floor guard stop a sequential trader before the boundary. CRT passes only 0.357, below that no-edge yardstick.</span></li>
+    <li><span>The leak</span><span>CRT trades crossed the daily-loss boundary in 31% of worlds, despite the $270 own cap. In the simulation the cap blocks every breach. So the breach comes from something the simulation does not have. Likely candidates, UNVERIFIED: several trades open at once (M15 and H1 overlap, both directions), losses beyond −1R (costs, swap, gaps), or how closed losses are counted within the day.</span></li>
+    <li><span>Meaning</span><span>Seen as survival, the problem is not only "no edge". The way trades are stacked breaks the boundary before a no-edge trader would. Fixing that could lift phase-1 survival from 0.36 toward 0.43 with no new signal at all.</span></li>
+  </ul>
+</section>
+
+<section id="breach-decode">
+  <h2>Why the daily breaches happen (2026-11-27) · rule #199 (part)</h2>
+  <p>Phase 1 of account D on the CRT trade list, over 2,000 new whole-day worlds. This time I looked inside every daily breach: 600 of them, 30.0%.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Cause found in the breach day</th><th>Share of breaches</th></tr></thead>
+    <tbody>
+      <tr><td>Trades already open when a new one was admitted, plus losses beyond −$90</td><td>62.7%</td></tr>
+      <tr><td>The same, plus a trade carried in from an earlier day</td><td>33.5%</td></tr>
+      <tr><td>A carried-in trade plus losses beyond −$90, with no open-trade overlap</td><td>3.8%</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Mechanism</span><span>In <code>core.firm_rules._trial</code>, admission is called with <code>floating_usd=0.0</code>, so it counts only trades already closed that day. Open trades are invisible to it. The median breach day has 4 losing trades closing together, with 2 open at entry, and a net of −$369.</span></li>
+    <li><span>Production differs</span><span>UltronRiskGate Check 5 (<code>ultron_risk_gate.py:427-440</code>) rejects a trade when open risk plus the new risk exceeds <code>max_portfolio_risk_pct</code>. For account D both are 1.5%, so production allows <b>one open trade at a time</b>. <code>core.firm_rules._trial</code> does not apply that check itself.</span></li>
+    <li><span>CORRECTION 2026-11-27</span><span>I first wrote that the stack search payout numbers (F-139 to F-143) used the leaky replay. <b>That was wrong.</b> All three study modules pass their trade lists through <code>stack_search.one_at_a_time</code> (<code>stack_search.py:451</code>: no new entry before the previous exit) before <code>payout_goal</code>. Only my S1b scratch run fed the whole overlapping pool. So the 31% breach rate is an artifact of S1b's input, and the missing check in <code>firm_rules</code> is a DEFENSE-IN-DEPTH OPPORTUNITY, not a defect any recorded number depends on.</span></li>
+    <li><span>Loss per stop</span><span>96% of losing trades in the study lose more than $90 (mean −$95, worst −$405). The cause is the study's payout convention, y_net × $90, which charges costs <i>on top of</i> the $90 stop. Production sizing (<code>size_for_account</code>) fits the stop cost inside the $90. This is a second, smaller model mismatch.</span></li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Admission rule (phase 1, 2,000 worlds)</th><th>PASS</th><th>Daily breach</th><th>Overall breach</th><th>Stuck / timeout</th></tr></thead>
+    <tbody>
+      <tr><td>Current research replay (open trades not counted)</td><td>0.365</td><td>0.300</td><td>0.014</td><td>0.321</td></tr>
+      <tr><td>Count each open trade as a full stop</td><td>0.404</td><td>0.035</td><td>0.001</td><td>0.561</td></tr>
+      <tr><td>One trade at a time (what production Check 5 does for D)</td><td><b>0.430</b></td><td>0.025</td><td>0.001</td><td>0.544</td></tr>
+      <tr><td>No-edge yardstick (<code>simulate_pass</code>, 1/3 at 2R)</td><td>0.41–0.44</td><td>0</td><td>0</td><td>0.56–0.59</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Meaning</span><span>With production's one-at-a-time rule, the boundary almost never breaks (2.5%). CRT then passes phase 1 in 43% of worlds, the same as a trader with no edge. Survival is now limited by a lack of edge, not by risk leaks. Most failing worlds get stuck near the floor (54%) rather than breaching.</span></li>
+    <li><span>Consequence (corrected)</span><span>The S1b table above overstates breaches: its corrected figure is the one-at-a-time row, 43.0% pass and 2.5% daily breach. The stack search payout figures were already one at a time and are not affected by this. One real mismatch remains: those figures use y_net × $90, which puts costs outside the $90 stop. Production fits the cost inside it.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Owner decisions open</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Decision</th><th>Recommendation</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>k grid {1, 2, 4, 8}, every-bar control, whole-day shuffle</td><td>As recommended</td><td><span class="pill p-ok">DECIDED 2026-11-27</span></td></tr>
+      <tr><td>S2 for close-state exit rules</td><td>Skip: S1 shows no exit value</td><td><span class="pill p-ok">DECIDED 2026-11-27: study closed as null, S2 not run</span></td></tr>
+      <tr><td>Decode the daily breaches</td><td>Done</td><td><span class="pill p-ok">DECIDED 2026-11-27</span></td></tr>
+      <tr><td>Align the research firm replay with production. Owner said yes on 2026-11-27, based on my wrong premise; paused and re-asked with the corrected scope: (a) stop cost inside the $90 in the stack payout convention, which is a real mismatch; (b) an open-risk check inside <code>core.firm_rules</code>, which is defense in depth only</td><td>(a) yes; (b) optional</td><td><span class="pill p-ok">DECIDED 2026-11-27: cost fix only (owner "Continue" on the recommended option)</span></td></tr>
+      <tr><td>Short + H1 FM-054 trend: spend the sealed holdout once on it, or close as no gate</td><td>Close: not family-wise significant; holdout only if you want the one shot</td><td><span class="pill p-ok">DECIDED 2026-11-27: closed as a null result; holdout stays sealed</span></td></tr>
+      <tr><td>Main score = P(target before breach), mean R second</td><td>Yes, as asked</td><td><span class="pill p-ok">DECIDED 2026-11-27</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Constraints and authority</h2>
+  <ul class="facts">
+    <li><span>Scope</span><span>XAUUSD only. W1–M15 stack frames. Window 1 slice first, then all 7 training windows. No full-corpus runs.</span></li>
+    <li><span>Authority</span><span>Research only. No production authority. The active config <code>v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11</code> is untouched, and nothing is committed unless asked.</span></li>
+    <li><span>Unknowns</span><span>Whether early-path states separate outcomes (S1 answers this). Whether a canonical walker can express a bar-k exit (S2 check).</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Rule #200 · Cost fix result (2026-11-27)</h2>
+  <p>Stack payout dollars are now <code>y_net × $90 ÷ (1 + cost_r)</code> (target equation C10.7). A stopped trade loses exactly $90, as production sizing does. Same 2,000 day-block worlds, trades one at a time, V4 training frames (scratch <code>cost_fix_effect.py</code>):</p>
+  <div class="tw"><table>
+    <thead><tr><th>Measure</th><th>CRT old</th><th>CRT new</th><th>Random old</th><th>Random new</th></tr></thead>
+    <tbody>
+      <tr><td>Mean loss</td><td>−$95.8</td><td>−$89.1</td><td>−$97.4</td><td>−$90.6</td></tr>
+      <tr><td>Losses beyond −$90</td><td>97.7%</td><td>0.8%</td><td>99.7%</td><td>1.0%</td></tr>
+      <tr><td>Phase 1 PASS</td><td>0.417</td><td><b>0.420</b></td><td>0.194</td><td>0.188</td></tr>
+      <tr><td>Daily breach</td><td>0.060</td><td>0.035</td><td>0.024</td><td>0.019</td></tr>
+      <tr><td>Reached funded</td><td>0.202</td><td>0.206</td><td>0.053</td><td>0.051</td></tr>
+      <tr><td>Any $20 payout</td><td>0.090</td><td><b>0.093</b></td><td>0.011</td><td>0.007</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Meaning</span><span>The fix removes the extra ~$6 per loss and most breach-by-cost days. The verdict stays the same: one at a time, CRT passes phase 1 in about 42% of worlds, the no-edge level. Only 9% of worlds reach a $20 payout.</span></li>
+    <li><span>Limit</span><span>This is exact for stop exits without swap. Target and held trades use their own cost_r, because the stored frames carry no risk distance. The stored F-139 to F-143 payout tables were not recomputed. The search statistics are in R, so no verdict changes.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Rule #180 · Direction split and FM-054 trend gate (2026-11-27)</h2>
+  <p>Owner asked for long-only vs short-only and the FM-054 (<code>trend_bias</code>, ±1) gate, scored by payout probability. The gate keeps a long only when that timeframe's trend is up and a short only when it is down. The trend is read at the trigger bar's close from the latest closed bar of that timeframe, like <code>stack_search._layer_codes</code>. Same V4 training frames, one trade at a time, dollars from <code>payout_trades</code>, 1,000 day-block worlds. The control is a random every-bar entry matched on day and direction, with the same gate (scratch <code>dir_fm054_payout.py</code>, <code>dir_fm054_rot.py</code>, <code>dir_fm054_paynull.py</code>).</p>
+  <div class="tw"><table>
+    <thead><tr><th>Cell (CRT)</th><th>Trades</th><th>Mean R ± se</th><th>Phase 1</th><th>Daily breach</th><th>Any $20 payout</th><th>Random payout</th><th>Rotation p on R (cell / family of 15)</th></tr></thead>
+    <tbody>
+      <tr><td>Both, no gate</td><td>838</td><td>−0.019 ± 0.048</td><td>0.419</td><td>0.034</td><td>0.095</td><td>0.005</td><td>—</td></tr>
+      <tr><td>Long, no gate</td><td>441</td><td>−0.045 ± 0.065</td><td>0.381</td><td>0.013</td><td>0.093</td><td>0.029</td><td>—</td></tr>
+      <tr><td>Short, no gate</td><td>505</td><td>−0.037 ± 0.066</td><td>0.393</td><td>0.050</td><td>0.091</td><td>0.020</td><td>—</td></tr>
+      <tr><td>Long + M15 trend</td><td>152</td><td>+0.044 ± 0.111</td><td>0.539</td><td>0.000</td><td>0.203</td><td>0.056</td><td>0.24 / 0.88</td></tr>
+      <tr><td>Long + H4 trend</td><td>189</td><td>+0.057 ± 0.104</td><td>0.494</td><td>0.007</td><td>0.160</td><td>0.061</td><td>0.09 / 0.79</td></tr>
+      <tr><td>Short + H1 trend</td><td>159</td><td>+0.149 ± 0.116</td><td>0.684</td><td>0.097</td><td><b>0.343</b></td><td>0.011</td><td>0.03 / 0.27</td></tr>
+      <tr><td>Short + H4 trend</td><td>156</td><td>+0.101 ± 0.117</td><td>0.625</td><td>0.004</td><td><b>0.281</b></td><td>0.002</td><td>0.06 / 0.57</td></tr>
+      <tr><td>Short + W1 trend</td><td>46</td><td>+0.380 ± 0.279</td><td>0.695</td><td>0.239</td><td>0.165</td><td>0.001</td><td>0.014 / 0.014</td></tr>
+      <tr><td>Both + H4 trend</td><td>338</td><td>+0.092 ± 0.078</td><td>0.573</td><td>0.068</td><td>0.228</td><td>0.017</td><td>0.045 / 0.78</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Direction</span><span>Without a gate, long and short are the same: payout 0.093 vs 0.091, both below the ungated mean R of zero. Direction alone is no lever.</span></li>
+    <li><span>Payout null</span><span>Rotating the gate mask in time (100 offsets × 100 worlds): short + H1 0.370 vs rotated median 0.120 (p 0.03); short + H4 0.260 vs 0.100 (p 0.04). These are per cell, chosen as the best of 15. Corrected for 15 looks they do not pass (family p on R 0.27 and 0.57).</span></li>
+    <li><span>W1 short</span><span>The only family-wise pass on R, but all 46 trades are 2026-06-08..2026-08-16: gold's single weekly downtrend in almost two years. Its payout is low (0.165) because 24% of worlds breach the daily limit.</span></li>
+    <li><span>Random control</span><span>Random entries lose about −0.19R per trade through cost, so CRT beats random in every cell. That is not a gate effect. The rotation null is the test for the gate.</span></li>
+    <li><span>Meaning</span><span>No FM-054 gate passes after correcting for the number of cells tried. "Short with the H1 (or H4) trend" is the strongest lead, and its only honest test left is the sealed holdout, used once (S4 rule).</span></li>
+    <li><span>Limit</span><span>In-sample on 7 overlapping training windows; one-at-a-time ties between M15 and H1 entries can change the kept set slightly (long W1 gain +0.027 vs +0.050 across two scripts).</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Rule #181 · Exits to capture FM-054's MFE (2026-11-27)</h2>
+  <p>Owner asked to run idea #181: if FM-054 agreement raises MFE, FM-246-style exits (partial at TP1, then trail) should turn it into money. The rules were frozen before measuring. All use the canonical <code>multi_tp_walk</code> with <code>walk_unit</code>'s settings and the same cost and swap as <code>walk_all</code>. R0 reproduces every stored trade result exactly (max difference 0). Scored one trade at a time, with <code>payout_trades</code> dollars and 1,000 day-block worlds (scratch <code>idea181_exits.py</code>).</p>
+  <div class="tw"><table>
+    <thead><tr><th>Rule</th><th>Subset</th><th>Trades</th><th>Mean net R</th><th>Gain vs R0 ± se</th><th>Win share</th><th>Phase 1</th><th>Any $20 payout</th></tr></thead>
+    <tbody>
+      <tr><td>R0 whole position to 2R (production)</td><td>All</td><td>838</td><td>−0.019</td><td>—</td><td>0.37</td><td>0.419</td><td><b>0.095</b></td></tr>
+      <tr><td>E1 FM-246 as built: 50% at 1R, stop to +0.5R</td><td>All</td><td>904</td><td>−0.062</td><td>−0.051 ± 0.028</td><td>0.51</td><td>0.309</td><td>0.044</td></tr>
+      <tr><td>E2 50% at 1R, stop stays</td><td>All</td><td>826</td><td>−0.052</td><td>−0.025 ± 0.017</td><td>0.37</td><td>0.372</td><td>0.074</td></tr>
+      <tr><td>E3 no partial, stop to +0.5R after 1R</td><td>All</td><td>904</td><td>−0.073</td><td>−0.062 ± 0.028</td><td>0.48</td><td>0.290</td><td>0.042</td></tr>
+      <tr><td>R0</td><td>FM-054 agrees</td><td>290</td><td>−0.001</td><td>—</td><td>0.38</td><td>0.444</td><td>0.118</td></tr>
+      <tr><td>E1 / E2 / E3</td><td>FM-054 agrees</td><td>303 / 289 / 303</td><td>−0.062 / −0.030 / −0.081</td><td>−0.041 / −0.032 / −0.060</td><td>0.51 / 0.39 / 0.50</td><td>0.27 / 0.38 / 0.25</td><td>0.044 / 0.081 / 0.033</td></tr>
+      <tr><td>R0</td><td>FM-054 disagrees</td><td>692</td><td>−0.032</td><td>—</td><td>0.36</td><td>0.408</td><td>0.088</td></tr>
+      <tr><td>E1 / E2 / E3</td><td>FM-054 disagrees</td><td>728 / 680 / 728</td><td>−0.070 / −0.068 / −0.075</td><td>−0.042 / −0.024 / −0.048</td><td>0.50 / 0.35 / 0.48</td><td>0.30 / 0.33 / 0.30</td><td>0.046 / 0.073 / 0.045</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Premise</span><span>On CRT trades, FM-054 agreement does not raise MFE: 1.29R when it agrees vs 1.37R when it disagrees (454 vs 1,004 trades). F-092's MFE lift was measured on a different object (clean_labels horizon MFE at every bar for a given side), not on CRT trades with a stop.</span></li>
+    <li><span>Exits</span><span>The partial and the trail raise the win share (0.37 → 0.51) but cut the winners. Every rule loses net R and payout in every subset. None is better than R0, so the 9-cell correction is moot.</span></li>
+    <li><span>Meaning</span><span>Production's 2026-10-29 choice (TP1 partial OFF, whole position to TP2) is the best of these four exits on account D's payout. #181 is null.</span></li>
+    <li><span>Limit</span><span>E3 uses partial 1e-9 because the walker treats partial 0 as "no TP1 event". The cost of a two-part exit is priced by its final exit kind. In-sample only.</span></li>
+  </ul>
+</section>
+
+<section id="idea201">
+  <h2>Rule #201 · Profit ladder against a no-edge trader (2026-11-27)</h2>
+  <p>Owner asked to run idea #201. Pre-registered before measuring: the same 838 one-at-a-time CRT trades (7 training windows), the same timing and per-trade costs, three zero-edge versions, and matched random entries as a reference. 1,000 day-block worlds each, account D's <code>payout_path</code> (scratch <code>idea201_ladder.py</code>). Each value is the share of worlds that reach the rung.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Trade set</th><th>Trades</th><th>Running +$20 in phase 1</th><th>Phase 1 pass</th><th>Phase 2 pass = funded</th><th>Any $20 payout</th><th>2+ payouts</th><th>Mean paid</th></tr></thead>
+    <tbody>
+      <tr><td><b>CRT</b></td><td>838</td><td>0.787</td><td><b>0.419</b></td><td>0.198</td><td><b>0.095</b></td><td>0.049</td><td>$60</td></tr>
+      <tr><td>No edge: CRT outcomes, mean gross removed</td><td>838</td><td>0.776</td><td>0.353</td><td>0.157</td><td>0.063</td><td>0.032</td><td>$32</td></tr>
+      <tr><td>No edge: 1/3 coin at 2R, CRT's costs</td><td>838</td><td>0.763</td><td>0.343</td><td>0.130</td><td>0.033</td><td>0.012</td><td>$21</td></tr>
+      <tr><td>Random matched entries</td><td>995</td><td>0.688</td><td>0.175</td><td>0.046</td><td>0.005</td><td>0.000</td><td>$2</td></tr>
+      <tr><td>CRT minus 1 se of its edge</td><td>838</td><td>0.776</td><td>0.361</td><td>0.164</td><td>0.071</td><td>0.036</td><td>$35</td></tr>
+      <tr><td>CRT plus 1 se of its edge</td><td>838</td><td>0.799</td><td>0.486</td><td>0.270</td><td>0.146</td><td>0.079</td><td>$126</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Correction</span><span>Earlier this page said CRT "equals the no-edge level, about 0.43". That yardstick was <code>simulate_pass</code> with synthetic trade counts. With CRT's own trades and costs, a no-edge trader passes phase 1 in 0.35, so CRT (0.42) is a little above it.</span></li>
+    <li><span>Error</span><span>CRT's whole lead is its mean gross edge, +0.052 ± 0.048R per trade (day-cluster), about 1.1 errors from zero. Moving CRT down by one error puts it on the no-edge rung (0.361 / 0.071). The ladder cannot tell CRT from no edge.</span></li>
+    <li><span>Rungs</span><span>The running +$20 rung is reached in 76–79% of worlds by every zero-edge set, so it says nothing. The rungs that matter are phase 1 and the first payout, and there the gap is inside the error.</span></li>
+    <li><span>Meaning</span><span>No verdict change: the study stays closed as null. The useful number is the size of the lever. Each extra 0.05R of real gross edge per trade moves the $20 payout chance by about 0.04–0.05 (0.071 → 0.095 → 0.146).</span></li>
+  </ul>
+</section>
+
+<section id="ideas196">
+  <h2>Rule tracker #180–#215 (2026-11-27)</h2>
+  <p>Owner asked to test the rest of #196–#215 and track every rule by its number. One scratch run (<code>ideas196_215_pool.py</code>, <code>ideas196_215_score.py</code>), pre-registered before measuring: the same 1,458 CRT trades from the 7 training windows, one trade at a time, 1,000 day-block worlds, account D. Gates are judged on mean net R against a random-keep null, Bonferroni ×6 (pass needs p ≤ 0.0083); payout is shown next to R. Reference: CRT 838 trades, phase 1 0.421, $20 payout 0.095.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Rule</th><th>Idea</th><th>Status</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><b>#180</b></td><td>Trend Bias as the Intraday Ayana: FM-054 long/short gate</td><td><span class="pill p-ok">NULL</span></td><td>Best short + H1 payout 0.343, family p 0.27 (section above)</td></tr>
+      <tr><td><b>#181</b></td><td>Uncaptured MFE: FM-246 partial/trail exits</td><td><span class="pill p-ok">NULL</span></td><td>Every exit loses; payout 0.095 → 0.04–0.08</td></tr>
+      <tr><td><b>#196</b></td><td>The Forty-Two Percent Mask</td><td><span class="pill p-ok">ADOPTED</span></td><td>Phase 1 gap to no edge 0.068, payout gap 0.032; payout is now reported with every set</td></tr>
+      <tr><td><b>#197</b></td><td>Lakshmi and Yama in a Race</td><td><span class="pill p-ok">MEASURED</span></td><td>Median 48 days to first payout vs 13 to a breach; 0.095 pay first, 0.056 breach first (no edge 0.063 / 0.049)</td></tr>
+      <tr><td><b>#198</b></td><td>The Silence of Leaving Early</td><td><span class="pill p-ok">ANSWERED by #181</span></td><td>Cashing half at 1R cuts payout 0.095 → 0.074; with the stop moved, 0.044</td></tr>
+      <tr><td><b>#199</b></td><td>One Arrow, One Sky</td><td><span class="pill p-ok">NULL (premise reversed)</span></td><td>Overlap allowed: payout 0.030, phase-1 daily breach 0.316; one at a time 0.095 / 0.034. One-at-a-time protects; it does not create the tail</td></tr>
+      <tr><td><b>#200</b></td><td>The Stop That Already Holds Its Cost</td><td><span class="pill p-ok">IMPLEMENTED</span></td><td>Cost fix: daily breach 0.060 → 0.035, payout 0.090 → 0.093. Not committed</td></tr>
+      <tr><td><b>#201</b></td><td>Bells at Twenty, Silent at the Summit</td><td><span class="pill p-ok">NULL</span></td><td>Phase 1 0.419 vs no edge 0.353; payout 0.095 vs 0.063; edge +0.052 ± 0.048R</td></tr>
+      <tr><td><b>#202</b></td><td>The Market as a Katha (3-bar story)</td><td><span class="pill p-ok">NULL</span></td><td>65 trades, +0.058R gain, p 0.42; payout 0.077</td></tr>
+      <tr><td><b>#203</b></td><td>Rasa of the Tape (permission = no fear, no exhaustion)</td><td><span class="pill p-ok">NULL</span></td><td>633 trades, −0.012R, p 0.79; payout 0.082</td></tr>
+      <tr><td><b>#204</b></td><td>Fear as the Tightening of the Air (range, volume, spread)</td><td><span class="pill p-ok">NULL</span></td><td>Skip fear: 634 trades, −0.013R, p 0.75; payout 0.090. Spread is M15 only</td></tr>
+      <tr><td><b>#205</b></td><td>Exhaustion as a Thinning Voice</td><td><span class="pill p-stop">NOT TESTABLE</span></td><td>The pre-registered rule flagged 1 of 1,458 trades; not retuned after seeing the data</td></tr>
+      <tr><td><b>#206</b></td><td>Patience as the Unplayed Beat (enter one candle later)</td><td><span class="pill p-ok">NULL</span></td><td>Paired −0.136 ± 0.041R; payout 0.076. Skipped trades (176 stopped, 49 hit target in that candle) averaged −0.47R</td></tr>
+      <tr><td><b>#207</b></td><td>Shesha, What Remains after the Play</td><td><span class="pill p-ok">ANSWERED (no)</span></td><td>Payouts come only from funded worlds by rule; 0.545 stall in phase 1, 0.094 funded with no payout yet</td></tr>
+      <tr><td><b>#208</b></td><td>Chitragupta's Scoreboard of Worlds</td><td><span class="pill p-ok">ADOPTED</span></td><td>This batch used one ledger fixed before the run</td></tr>
+      <tr><td><b>#209</b></td><td>A Ford Only When the Sentence Completes (single bar)</td><td><span class="pill p-ok">NULL</span></td><td>58 trades, −0.261R, p 0.96; payout 0</td></tr>
+      <tr><td><b>#210</b></td><td>The Almost-Shore</td><td><span class="pill p-ok">MEASURED</span></td><td>Near-pass 0.070 vs no edge 0.079; passes with a −$240 day 0.131 vs 0.012 (more variance, not skill)</td></tr>
+      <tr><td><b>#211</b></td><td>Upavasa, Do Not Break the Fast</td><td><span class="pill p-ok">GUARD</span></td><td>No lock-in rule proposed or added</td></tr>
+      <tr><td><b>#212</b></td><td>The Entropy of a Path</td><td><span class="pill p-ok">NULL</span></td><td>Runs z −0.19 (p 0.86), lag-1 autocorrelation −0.006 (p 0.85): the order is random</td></tr>
+      <tr><td><b>#213</b></td><td>Sacred Silence between Arrows (rest rules)</td><td><span class="pill p-ok">NULL</span></td><td>Stop after a loss −0.079R; wait 4 h −0.046R; stop after 2 losses +0.003R (p 0.45, payout 0.116 inside the error)</td></tr>
+      <tr><td><b>#214</b></td><td>When in the Day a World Is Won or Lost</td><td><span class="pill p-ok">MEASURED (lead)</span></td><td>27 of 34 phase-1 breaches close after 17:00 UTC; London entries +0.160 ± 0.114R. Post-hoc: a lead, not a rule</td></tr>
+      <tr><td><b>#215</b></td><td>The Dream of Passing and the Waking Tail</td><td><span class="pill p-ok">ADOPTED</span></td><td>Phase 1 and payout are reported together for every set</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="facts">
+    <li><span>Verdict</span><span>0 of 6 gates pass and no rest rule helps. Nothing changes the closed null. The holdout stays sealed.</span></li>
+    <li><span>Leads</span><span>#214 (evening breaches, London entries) and #213 K3 are the only positive numbers, and both are inside the error or post-hoc. Using either would need a fresh pre-registration and the one holdout shot.</span></li>
+    <li><span>Limits</span><span>In-sample only. Spread exists for M15 only. #205's threshold was too strict to fire, and it was not retuned.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>History</h2>
+  <ul class="facts">
+    <li><span>2026-11-27</span><span>Owner: "Test remaining". Ran #196–#215 in one pre-registered batch and tagged every earlier test with its rule number (#180, #181, #199, #200, #201). 0 of 6 gates pass; one-at-a-time protects the payout (overlap 0.030 vs 0.095); #205 untestable. No verdict change.</span></li>
+    <li><span>2026-11-27</span><span>Idea #201 run: CRT phase 1 0.419 vs a same-trade no-edge trader 0.353; $20 payout 0.095 vs 0.063; the lead is +0.052 ± 0.048R gross edge (~1.1 se). Corrects the earlier 0.43 no-edge yardstick. Study stays closed.</span></li>
+    <li><span>2026-11-27</span><span><b>Study closed as a null result (owner).</b> No early-path state, direction split, FM-054 gate or partial/trail exit improves account-D payout over the plain CRT 2R trade, which itself sits at the no-edge level (phase 1 ≈ 0.42, $20 payout ≈ 0.09). Holdout unspent. The cost fix (IMPLEMENTED) is not committed. The parent design stays OPEN.</span></li>
+    <li><span>2026-11-27</span><span>Owner: "Run 181". Pre-registered 3 exits (FM-246 partial/trail variants) vs plain 2R, split by FM-054. All lose: payout 0.095 → 0.04–0.08; FM-054-agree trades show lower MFE. Null.</span></li>
+    <li><span>2026-11-27</span><span>Owner closed the FM-054 trend gate as a null result. The holdout stays sealed, so no gate has been tested out of sample.</span></li>
+    <li><span>2026-11-27</span><span>Owner asked for the long/short split and the FM-054 gate with payout as the main metric. Done: no gate passes family-wise; short + H1/H4 trend are per-cell leads (payout 0.34 / 0.28, cell p 0.03 / 0.04); W1 short is one episode.</span></li>
+    <li><span>2026-11-27</span><span>Cost fix implemented (manifest CH-stack-payout-cost-inside-stop-20261127): payout_trades plus tests; C10.7 row; F-139 note. CRT phase 1 PASS 0.417 → 0.420, payout 0.090 → 0.093.</span></li>
+    <li><span>2026-11-27</span><span>Correction: the stack payout lists are already one at a time (<code>one_at_a_time</code>). The breach leak was only in S1b's scratch input. The code change is paused and the owner has been asked again with the corrected scope.</span></li>
+    <li><span>2026-11-27</span><span>Breach decode done. 96% of daily breaches need open trades the research admission ignores. Production Check 5 allows one at a time; under that rule CRT passes 43%, equal to no edge.</span></li>
+    <li><span>2026-11-27</span><span>S1b done. CRT survives phase 1 in 35.7% of worlds, against 18.5% for random and about 43% for a no-edge sequential trader. Daily breaches (31%) are the leak.</span></li>
+    <li><span>2026-11-27</span><span>Owner said "Yes, run both". S1 ran on window 1, then all 7: the separation is mechanical and no exit has value. S1b is running.</span></li>
+    <li><span>2026-11-27</span><span>Owner added survival first: the daily loss limit as the boundary, and Monte Carlo possible worlds. Added S1b, and changed S3's main score to P(target before breach).</span></li>
+    <li><span>2026-11-27</span><span>Design written and approved by the owner. Page published. S1 waits on the two owner decisions.</span></li>
+    <li><span>2026-11-26</span><span>Winner funnel, account-D pass check, and long-entry relative measures (scratch, null at entry).</span></li>
+  </ul>
+</section>
+</div>

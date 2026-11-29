@@ -79,6 +79,44 @@ def evaluate_pullback_retest(
 
 
 @dataclass(frozen=True)
+class RetestDepthBand:
+    """The swept-edge depth and its band, with no pass/fail decision."""
+    depth_abs: float          # signed: LONG close - l_ref, otherwise h_ref - close
+    min_depth: float
+    static_ceiling: float
+    atr_ceiling: float
+    adaptive_ceiling: float
+
+
+def retest_depth_band(
+    *,
+    is_long: bool,
+    close: float,
+    h_ref: float,
+    l_ref: float,
+    atr: float,
+    retest_depth_max: float,
+    retest_atr_depth_fraction: float,
+    retest_min_depth_atr_fraction: float,
+) -> RetestDepthBand:
+    """The one definition of the swept-edge retest band (CH-crt-shared-geometry-step1-20261126).
+
+    Used by ``evaluate_retest_geometry`` (the RETEST transition) and by the engine's retest score
+    and soft-confirmation distance term, which used to each write the same three lines. ``atr <= 0``
+    falls back to the static ceiling and a zero floor, as the transition always did.
+    """
+    static_ceiling = retest_depth_max * (h_ref - l_ref)
+    atr_ceiling = retest_atr_depth_fraction * atr if atr > 0 else static_ceiling
+    return RetestDepthBand(
+        depth_abs=(close - l_ref) if is_long else (h_ref - close),
+        min_depth=retest_min_depth_atr_fraction * atr if atr > 0 else 0.0,
+        static_ceiling=static_ceiling,
+        atr_ceiling=atr_ceiling,
+        adaptive_ceiling=max(static_ceiling, atr_ceiling),
+    )
+
+
+@dataclass(frozen=True)
 class RetestGeometry:
     depth_abs: float
     min_depth: float
@@ -113,11 +151,17 @@ def evaluate_retest_geometry(
     ``state.atr_abs`` for both (its only call site passes ``self.state.atr_abs`` as ``atr``), kept
     as two arguments so the extraction cannot change which value feeds which check.
     """
-    static_ceiling = retest_depth_max * (h_ref - l_ref)
-    atr_ceiling = retest_atr_depth_fraction * atr if atr > 0 else static_ceiling
-    adaptive_ceiling = max(static_ceiling, atr_ceiling)
-    depth_abs = (close - l_ref) if is_long else (h_ref - close)
-    min_depth = retest_min_depth_atr_fraction * atr if atr > 0 else 0.0
+    band = retest_depth_band(
+        is_long=is_long, close=close, h_ref=h_ref, l_ref=l_ref, atr=atr,
+        retest_depth_max=retest_depth_max,
+        retest_atr_depth_fraction=retest_atr_depth_fraction,
+        retest_min_depth_atr_fraction=retest_min_depth_atr_fraction,
+    )
+    static_ceiling = band.static_ceiling
+    atr_ceiling = band.atr_ceiling
+    adaptive_ceiling = band.adaptive_ceiling
+    depth_abs = band.depth_abs
+    min_depth = band.min_depth
 
     ratio: Optional[float] = None
     if displacement_range is not None and displacement_atr > 0:

@@ -6,12 +6,12 @@ Rule: `research.study.stack_search`. Design: docs/implementation_plan/htf-stack-
 
   Frames (once per option-B TRAIN window; --source is that window of the spread corpus version):
     venv\Scripts\python.exe scripts\research\stack_search.py --phase frames ^
-        --source corpus:data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv@2024-11-21..2025-02-20 ^
+        --source corpus:data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv@2024-11-21..2025-02-20 ^
         --train-run results/studies/timeframe_stack/20261122T202959Z-452fce --point 0.01
 
   Search (once; --source is the freeze's reserved holdout window and is NOT read):
     venv\Scripts\python.exe scripts\research\stack_search.py --phase search ^
-        --source corpus:data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
+        --source corpus:data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv@2026-08-21..2026-11-20 ^
         --frames-runs results/studies/stack_search/<run1> ...
 
 Only train runs named in the stack contract's train freeze are accepted; the holdout is never touched.
@@ -157,9 +157,11 @@ def main(argv=None) -> int:
                   f"{s['bh_survivors']} (+{s['bh_survivors_positive']} / -{s['bh_survivors_negative']})  window rule "
                   f"{s['positive_survivors_meeting_window_rule']}  confirmed {s['confirmed_one_at_a_time']}  "
                   f"min p {s['min_p']}", flush=True)
-        print(f"[search] payout measured {summary['payout']['measured_candidates']}  min-payout pass "
-              f"{summary['payout']['min_payout_pass']}  max single payout {summary['payout']['max_single_payout_usd']}",
-              flush=True)
+        pay_s = summary["payout"]
+        print(f"[search] payout measured {pay_s['measured_candidates']}  any path paid "
+              f"{pay_s['any_path_paid_candidates']}  paid share {pay_s['paid_path_share']}  breach share "
+              f"{pay_s['breach_path_share']}  paid > breach {pay_s['candidates_paid_share_above_breach_share']}  "
+              f"max single payout {pay_s['max_single_payout_usd']}", flush=True)
         return {k: v for k, v in summary.items() if k != "state_codes"}
 
     return run_study(SPEC, body, argv, parser)

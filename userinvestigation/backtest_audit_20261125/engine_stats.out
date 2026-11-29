@@ -1,0 +1,89 @@
+== 19 REAL GATE CALLS (consensus included)
+                 ts  dir decision             reason  regime    crt    ema   zone  candle  consensus  fused   net_r
+2025-03-25 14:45:00   -1  execute all_conditions_met   trend 0.4149 0.9264 0.7091  1.0000     0.6331 0.6913  0.0746
+2025-06-18 08:45:00    1  execute all_conditions_met   range 0.3000 0.9983 0.8215  0.6742        NaN 0.6652 -1.0681
+2025-06-18 14:45:00   -1  execute all_conditions_met neutral 0.2050 0.9986 0.7056  0.6803        NaN 0.6236 -1.1034
+2025-07-10 08:15:00   -1  execute all_conditions_met   range 0.3999 0.9961 0.6825  0.9572     0.6061 0.7930 -1.1079
+2025-07-18 08:00:00   -1  execute all_conditions_met   trend 0.3204 0.9491 0.7549  1.0000        NaN 0.6022 -0.0862
+2025-07-25 09:30:00    1  execute all_conditions_met   range 0.1782 0.9996 0.6551  0.6935        NaN 0.6236 -0.5723
+2025-08-12 07:45:00   -1  execute all_conditions_met neutral 0.1977 0.9998 0.7990  0.6381     0.7732 0.6366  1.9045
+2025-09-22 13:30:00   -1   reject          low_score   trend 0.2489 0.9238 0.8281  0.8246        NaN 0.5436 -1.0330
+2025-10-29 14:00:00   -1   reject          low_score   trend 0.3668 0.9734 0.7333  0.5098        NaN 0.5240  1.9748
+2025-11-14 08:30:00   -1   reject          low_score   trend 0.2669 0.9667 0.7777  0.6221        NaN 0.5125  1.9263
+2025-11-17 13:45:00    1   reject         weak_setup   trend 0.2499 0.9818 0.8112  0.5840     0.7244 0.5779  1.9586
+2026-02-13 08:00:00   -1  execute all_conditions_met neutral 0.6923 0.9896 0.7393  0.5893     0.6144 0.7578 -0.2688
+2026-03-25 09:00:00    1  execute all_conditions_met neutral 0.1438 0.9802 0.8551  0.5991        NaN 0.6218 -1.0114
+2026-04-17 08:45:00   -1  execute all_conditions_met   range 0.2016 0.9983 0.8271  0.8419        NaN 0.6903  1.9614
+2026-06-08 15:45:00   -1  execute all_conditions_met neutral 0.1704 0.9940 0.8027  0.6480        NaN 0.6299 -0.3888
+2026-06-09 08:00:00    1  execute all_conditions_met neutral 0.2487 0.9683 0.7869  0.6844     0.7500 0.6503  1.9756
+2026-06-22 14:00:00   -1  execute all_conditions_met neutral 0.3776 0.9679 0.7834  0.6771     0.6498 0.6865  1.9345
+2026-07-16 14:00:00    1  execute all_conditions_met   range 0.1803 0.9993 0.7121  0.8085        NaN 0.6612  1.1629
+2026-08-07 07:00:00   -1   reject         weak_setup   trend 0.2883 0.9581 0.7581  0.8721        NaN 0.5666  0.3732
+rejected n 5 with outcome 5 mean net R 1.04 sum 5.2
+kept n 14 with outcome 14 mean net R 0.2433 sum 3.407
+kept - rejected -0.7967 permutation p (two-sided) 0.2422
+
+== SCORE SPREAD on 1115 M15 pool entries
+crt         min/p05/median/p95/max [0.0519, 0.1853, 0.357, 0.6623, 0.8973]  sd 0.1510  null 505
+ema_kernel  min/p05/median/p95/max [0.882, 0.8897, 0.9424, 0.9992, 1.0]  sd 0.0389  null 505
+zone        min/p05/median/p95/max [0.5024, 0.6139, 0.7256, 0.8183, 0.8876]  sd 0.0627  null 505
+candle      min/p05/median/p95/max [0.5, 0.5395, 0.825, 0.9935, 1.0]  sd 0.1453  null 505
+fused       min/p05/median/p95/max [0.4448, 0.4881, 0.5721, 0.697, 0.7568]  sd 0.0670  null 505
+
+== DOES A SCORE PREDICT NET R? (Spearman; top third minus bottom third; 95% and 99% day-cluster CI)
+crt         rho -0.0112 ci95 [-0.103,+0.079] ci99 [-0.135,+0.112] | top-bottom -0.0325 ci95 [-0.310,+0.254]
+ema_kernel  rho -0.1194 ci95 [-0.193,-0.038] ci99 [-0.215,-0.012] | top-bottom -0.0203 ci95 [-0.286,+0.237]
+zone        rho -0.0039 ci95 [-0.091,+0.078] ci99 [-0.114,+0.104] | top-bottom -0.0953 ci95 [-0.366,+0.180]
+candle      rho +0.0995 ci95 [+0.025,+0.172] ci99 [+0.002,+0.196] | top-bottom +0.0369 ci95 [-0.216,+0.282]
+fused       rho -0.0475 ci95 [-0.135,+0.034] ci99 [-0.164,+0.067] | top-bottom -0.0594 ci95 [-0.324,+0.206]
+
+== SINGLE THRESHOLDS on pool entries (pass share; mean net R passed / failed)
+fusion floor 0.25          pass 0.5471  passed +0.0415 (n 610)  failed -0.0951 (n 505)
+p_win 0.40 (ema)           pass 0.5471  passed +0.0415 (n 610)  failed -0.0951 (n 505)
+score 0.55                 pass 0.3516  passed +0.0318 (n 392)  failed -0.0486 (n 723)
+weak_setup (fused>=0.60)   pass 0.2188  passed +0.0580 (n 244)  failed -0.0423 (n 871)
+zone 0.25                  pass 0.5471  passed +0.0415 (n 610)  failed -0.0951 (n 505)
+
+== FULL GATE without consensus on pool entries
+{'REJECT': 505, 'reject': 366, 'execute': 244}
+{'invalid_session:0.0': 402, 'all_conditions_met': 244, 'low_score': 218, 'weak_setup': 148, 'invalid_session:4.0': 103}
+          count    mean
+decision               
+execute     244  0.0580
+reject      871 -0.0423
+{nan: 505, 'trend': 398, 'neutral': 168, 'range': 44}
+
+== SCORED ROWS ONLY n 610 | mean net 0.0415 | session-rejected rows n 505 mean net -0.0951
+crt         rho -0.0103 ci95 [-0.097,+0.079] ci99 [-0.120,+0.106] | windows with rho>0: 3/7 | top third +0.0205 bottom third +0.0530 | by kind {'ENTER_DISPLACEMENT': 0.13, 'ENTER_EXPANSION': -0.156, 'ENTER_SWEEP': 0.045}
+ema_kernel  rho -0.1116 ci95 [-0.191,-0.031] ci99 [-0.216,+0.000] | windows with rho>0: 1/7 | top third -0.0025 bottom third +0.0178 | by kind {'ENTER_DISPLACEMENT': -0.041, 'ENTER_EXPANSION': 0.074, 'ENTER_SWEEP': -0.089}
+zone        rho -0.0045 ci95 [-0.083,+0.077] ci99 [-0.107,+0.105] | windows with rho>0: 4/7 | top third -0.1210 bottom third -0.0257 | by kind {'ENTER_DISPLACEMENT': -0.105, 'ENTER_EXPANSION': 0.176, 'ENTER_SWEEP': -0.069}
+candle      rho +0.0950 ci95 [+0.023,+0.166] ci99 [-0.000,+0.187] | windows with rho>0: 6/7 | top third +0.0601 bottom third +0.0232 | by kind {'ENTER_DISPLACEMENT': 0.081, 'ENTER_EXPANSION': -0.01, 'ENTER_SWEEP': 0.036}
+fused       rho -0.0446 ci95 [-0.127,+0.040] ci99 [-0.153,+0.064] | windows with rho>0: 1/7 | top third -0.0197 bottom third +0.0397 | by kind {'ENTER_DISPLACEMENT': 0.03, 'ENTER_EXPANSION': -0.094, 'ENTER_SWEEP': -0.005}
+fusion floor 0.25  rejects 0/610 = 0.0000
+p_win 0.40 (ema)   rejects 0/610 = 0.0000
+zone 0.25          rejects 0/610 = 0.0000
+score 0.55         rejects 218/610 = 0.3574
+weak_setup 0.60    rejects 366/610 = 0.6000
+gate keep-minus-reject on scored pool 0.0275 ci95 [-0.198, 0.266] | kept mean 0.058 ci95 [-0.129, 0.252] n 244
+
+== 19 CALLS: score with the absent consensus weight removed from the denominator (what-if, not a proposal)
+2025-03-25 14:45:00 trend   fused 0.6913 rebuilt 0.6913 without-absent 0.6913 consensus present flips False ema-constant part 0.194
+2025-06-18 08:45:00 range   fused 0.6652 rebuilt 0.6652 without-absent 0.7391 consensus absent flips False ema-constant part 0.310
+2025-06-18 14:45:00 neutral fused 0.6236 rebuilt 0.6236 without-absent 0.6236 consensus absent flips False ema-constant part 0.242
+2025-07-10 08:15:00 range   fused 0.7930 rebuilt 0.7930 without-absent 0.7930 consensus present flips False ema-constant part 0.310
+2025-07-18 08:00:00 trend   fused 0.6022 rebuilt 0.6022 without-absent 0.6691 consensus absent flips False ema-constant part 0.194
+2025-07-25 09:30:00 range   fused 0.6236 rebuilt 0.6236 without-absent 0.6929 consensus absent flips False ema-constant part 0.310
+2025-08-12 07:45:00 neutral fused 0.6366 rebuilt 0.6366 without-absent 0.6366 consensus present flips False ema-constant part 0.242
+2025-09-22 13:30:00 trend   fused 0.5436 rebuilt 0.5436 without-absent 0.6040 consensus absent flips True ema-constant part 0.194
+2025-10-29 14:00:00 trend   fused 0.5240 rebuilt 0.5240 without-absent 0.5823 consensus absent flips False ema-constant part 0.194
+2025-11-14 08:30:00 trend   fused 0.5125 rebuilt 0.5125 without-absent 0.5695 consensus absent flips False ema-constant part 0.194
+2025-11-17 13:45:00 trend   fused 0.5779 rebuilt 0.5779 without-absent 0.5779 consensus present flips False ema-constant part 0.194
+2026-02-13 08:00:00 neutral fused 0.7578 rebuilt 0.7578 without-absent 0.7578 consensus present flips False ema-constant part 0.242
+2026-03-25 09:00:00 neutral fused 0.6218 rebuilt 0.6218 without-absent 0.6218 consensus absent flips False ema-constant part 0.242
+2026-04-17 08:45:00 range   fused 0.6903 rebuilt 0.6903 without-absent 0.7670 consensus absent flips False ema-constant part 0.310
+2026-06-08 15:45:00 neutral fused 0.6299 rebuilt 0.6299 without-absent 0.6299 consensus absent flips False ema-constant part 0.242
+2026-06-09 08:00:00 neutral fused 0.6503 rebuilt 0.6503 without-absent 0.6503 consensus present flips False ema-constant part 0.242
+2026-06-22 14:00:00 neutral fused 0.6865 rebuilt 0.6865 without-absent 0.6865 consensus present flips False ema-constant part 0.242
+2026-07-16 14:00:00 range   fused 0.6612 rebuilt 0.6612 without-absent 0.7346 consensus absent flips False ema-constant part 0.310
+2026-08-07 07:00:00 trend   fused 0.5666 rebuilt 0.5666 without-absent 0.6295 consensus absent flips True ema-constant part 0.194
+flips 2

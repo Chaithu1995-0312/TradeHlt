@@ -1,0 +1,23 @@
+{
+  "change_id": "CH-engine-exit-pricing-20261125",
+  "objective": "Add a research adapter that prices hypothetical CRT entries with the engine's own stop anchor and position service, so research pools can be compared with the engine ledger.",
+  "change_classes": ["RESEARCH_EXECUTION_CHANGE"],
+  "affected_files": [
+    "src/research/state_entry/engine_exit.py",
+    "tests/research/test_engine_exit.py",
+    "userinvestigation/backtest_audit_20261125/",
+    "HtmlArtifacts/",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the new adapter and its test to an archive; no existing module, config, formula, source run or holdout record changes.",
+  "behavior_change": false,
+  "compatibility": "research.state_entry.walk and every sealed or frozen research result stay unchanged; the adapter is a separate entry point with no switch."
+}

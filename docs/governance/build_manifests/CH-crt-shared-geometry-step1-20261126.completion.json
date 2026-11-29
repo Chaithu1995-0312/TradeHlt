@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-crt-shared-geometry-step1-20261126",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/config_layer/retest_geometry.py",
+    "src/config_layer/crt_engine_v2.py",
+    "docs/topics/crt-spine.md",
+    "docs/governance/build_manifests/CH-crt-shared-geometry-step1-20261126.impact.json",
+    "docs/governance/build_manifests/CH-crt-shared-geometry-step1-20261126.completion.json",
+    "HtmlArtifacts/crt_instruction_layer_20261126.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/config_layer/",
+    "tests/test_crt_*.py",
+    "tests/test_parent_crt_*.py",
+    "tests/test_plan001_retest_min_depth_how.py",
+    "tests/test_soft_conf_ema_probe.py",
+    "tests/test_ultron_gate.py",
+    "tests/test_ultron_risk_gate.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "Behaviour-neutral. Same test set on the final code and on the commit-70216ad8 versions of the two source files: 73 failed, 2243 passed, 3 skipped both times, identical failure list (0 new, 0 fixed). Random check of the old inline formulas against retest_depth_band: 500,000 cases, 0 mismatches. XAUUSD M15 backtest 2026-02-20..2026-05-21 (--no-slip, active version): events, telemetry, trades, report and summary equal after masking run ids, random intent ids, the code-package hash and artifact timestamps. BLOCKED: required check tests/test_geometry_census.py has 2 failures that also fail on the pre-change code, and other uncommitted governed changes share the working tree."
+}

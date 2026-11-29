@@ -1,0 +1,14 @@
+2026-11-26 19:42:43,127  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+2026-11-26 19:42:43,127  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+2026-11-26 19:42:44,516  WARNING   CRT.CorpusStore  corpus SSOT: D:\Tradelatest\data\mt5\XAUUSD_M15_spread_20261126\XAUUSD_M15.csv is its own corpus (not rewritten to D:\Tradelatest\data\mt5\XAUUSD_M15.csv)
+[35m[2026-11-26T19:42:48Z] [FLOW:DATA_INGESTION] [INFO] Dataset integrity APPROVE (with warnings) for D:\Tradelatest\data\mt5\XAUUSD_M15_spread_20261126\XAUUSD_M15.csv: 905 intra-session gap(s); 0 missing candle(s) (0.00%), largest 12 candle(s) -- within thresholds, reported only[0m
+2026-11-26 19:42:53,211  DEBUG     LlamaGate  Loaded .env from D:\Tradelatest\.env
+[search] grid D1->H1: 256 context x 17 setup x 32 trigger options, 27 duplicate forms dropped
+[search] grid D1->M15: 256 context x 34 setup x 32 trigger options, 34 duplicate forms dropped
+[search] grid H4->M15: 259 context x 34 setup x 32 trigger options, 34 duplicate forms dropped
+[search] grid H1->M15: 259 context x 17 setup x 32 trigger options, 27 duplicate forms dropped
+[search] track A: 0 survivors (0 positive), 0 meet the window rule, 0 confirmed; payout for 50
+[search] track B: 344 survivors (6 positive), 6 meet the window rule, 0 confirmed; payout for 50
+[search] track A: candidates     52530  tested     16891  survivors 0 (+0 / -0)  window rule 0  confirmed 0  min p 0.0003435889084791029
+[search] track B: candidates   1680960  tested   1216874  survivors 344 (+6 / -338)  window rule 6  confirmed 0  min p 8.779536722049248e-11
+[search] payout measured 100  any path paid 100  paid share {'median': 0.4174, 'max': 0.6875, 'min': 0.0597}  breach share {'median': 0.0, 'max': 0.7108, 'min': 0.0}  paid > breach 96  max single payout 1891.5

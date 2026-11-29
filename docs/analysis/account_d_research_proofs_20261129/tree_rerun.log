@@ -1,0 +1,6 @@
+2026-11-26 19:43:53,072  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+2026-11-26 19:43:53,087  INFO      config_layer.production_config  Active production config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+2026-11-26 19:43:54,653  WARNING   CRT.CorpusStore  corpus SSOT: D:\Tradelatest\data\mt5\XAUUSD_M15_spread_20261126\XAUUSD_M15.csv is its own corpus (not rewritten to D:\Tradelatest\data\mt5\XAUUSD_M15.csv)
+[35m[2026-11-26T19:43:59Z] [FLOW:DATA_INGESTION] [INFO] Dataset integrity APPROVE (with warnings) for D:\Tradelatest\data\mt5\XAUUSD_M15_spread_20261126\XAUUSD_M15.csv: 905 intra-session gap(s); 0 missing candle(s) (0.00%), largest 12 candle(s) -- within thresholds, reported only[0m
+[tree] tests {'context': 1883, 'setup': 1501, 'trigger': 39}  null threshold 0.00053  real min p 0.0199  stage-3 under bar 0  final 0
+[tree] final passes: 0

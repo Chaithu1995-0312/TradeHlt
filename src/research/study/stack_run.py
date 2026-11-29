@@ -13,24 +13,26 @@ def run_stack_window(run, data, instrument: str) -> dict:
     from research.study.backtest import backtest_window, default_window_cfg
     from research.study.stack_engine import run_stack_engines
     from research.study.stack_walk import walk_stack
-    from research.study.timeframe_stack import build_stack, lead_in_window, write_stack
+    from research.study.timeframe_stack import LEAD_IN_WEEKS, build_stack, lead_in_window, write_stack
     from runtime.backtest_v2 import CandleLoader
 
     window = backtest_window(run, data, default_window_cfg(instrument))
     candles = list(CandleLoader(window["path"], instrument).stream())
     print(f"[stack] {instrument}: window {window['first_utc']} .. {window['last_utc']} "
           f"({window['rows']} rows incl. {window['warmup_bars']} warmup)", flush=True)
-    lead = lead_in_window(run, data, default_window_cfg(instrument))
-    w1_candles = list(CandleLoader(lead["path"], instrument).stream()) if lead else None
-    frames, stats = build_stack(candles, data.calendar, w1_candles=w1_candles)
+    leads = {tf: lead_in_window(run, data, default_window_cfg(instrument), weeks, tf)
+             for tf, weeks in LEAD_IN_WEEKS.items()}
+    leads = {tf: cut for tf, cut in leads.items() if cut}
+    lead_candles = {tf: list(CandleLoader(cut["path"], instrument).stream()) for tf, cut in leads.items()}
+    frames, stats = build_stack(candles, data.calendar, lead_candles=lead_candles)
     for rel in write_stack(run.dir, frames, stats):
         run.path(rel)
     for tf, st in stats.items():
         print(f"[stack] {tf:>3}: {st['candles']:>5} candles  {st['rows_with_features']:>5} with features  "
               f"warmup {st['derived_warmup_rows']:>3}  {st['window_identity']['id']}", flush=True)
     parents = {tf: window["path"] for tf in frames}
-    if lead:
-        parents["W1"] = lead["path"]
+    for tf, cut in leads.items():
+        parents[tf] = cut["path"]
     no_sweep = frozenset(tf for tf, st in stats.items() if st["status"] != "OK")
     engines = run_stack_engines(run.dir, frames, parents, window["path"], instrument, no_sweep=no_sweep)
     for tf, res in engines.items():

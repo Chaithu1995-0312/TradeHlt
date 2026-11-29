@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy-the-dip entries</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b6470;--line:#d9d6cf;--card:#fff;--accent:#8a5a00;--ok:#1a7f37;--wait:#9a6700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#e6e6e6;--muted:#9aa3ad;--line:#33373d;--card:#1d2024;--accent:#e0a84a;--ok:#4ac26b;--wait:#d4a72c}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#e6e6e6;--muted:#9aa3ad;--line:#33373d;--card:#1d2024;--accent:#e0a84a;--ok:#4ac26b;--wait:#d4a72c}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:860px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;color:var(--accent)}
+.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}.s-plan{color:var(--wait);font-weight:600}.s-done{color:var(--ok);font-weight:600}
+</style></head><body><main>
+<h1>Buying dips in gold's uptrend vs every-bar long</h1>
+<div class="muted">BTD-20261129 · task status <b>VERIFIED</b> (run complete; passes, but it is trend not dip, and not tradeable for D) · parent goal: pass FundedNext account D, not reached · previous idea: F-145 (timing flows, not tradeable) · last updated 2026-11-29 IST</div>
+<h2>Goal and scope</h2>
+<div class="card">The question: does a long entered on the first dip of the day inside a D1 or W1 uptrend beat a random long bar, and beat simply being long whenever the trend is up? Uses the 7 V4 training windows, the same every-bar long rows, exit and costs as F-145. The holdout stays sealed and there is no production authority.</div>
+<h2>Frozen rules (draft)</h2>
+<div class="card"><ul>
+<li><b>Trend filter:</b> either D1 close &gt; SMA50 or W1 close &gt; SMA20, read on completed bars.</li>
+<li><b>Dip:</b> the distance from the recent high (the last 5 completed D1 bars plus today so far) to the M15 close, divided by D1 ATR14. The dip must be at least 0.5, 1.0 or 1.5.</li>
+<li>That gives 6 variants, with at most one long per day, entered at the first qualifying M15 close.</li>
+<li><b>Test:</b> as F-145. Excess over every-bar long, day clusters, window rule, one trade at a time, and the 200-rotation null bar.</li>
+<li><b>References:</b> trend-only longs, and the first bar of each trend day.</li>
+<li><b>Goal bar:</b> about +0.19R net per trade, plus the account-D payout path.</li></ul>
+Full rules: <a href="../docs/implementation_plan/buy-the-dip-uptrend-prereg-2026-11-29.md">buy-the-dip-uptrend-prereg-2026-11-29.md</a></div>
+<h2>Action items</h2>
+<div class="wrap"><table><tr><th>step</th><th>status</th><th>depends on</th><th>next</th></tr>
+<tr><td>Pre-register 6 variants</td><td class="s-done">COMPLETE</td><td>—</td><td>Approved 2026-11-29. H4/H1 unused accepted; the every-bar exit is kept.</td></tr>
+<tr><td>Tracked probe script, window-1 slice</td><td class="s-done">VERIFIED</td><td>—</td><td>Run 20261129T051820Z-w1: the baseline reproduces (−0.094R) and every D1/W1 read is point-in-time.</td></tr>
+<tr><td>All 7 windows + null + account D</td><td class="s-done">VERIFIED</td><td>—</td><td>Run 20261129T051857Z-w1to7: null bar 0.068. D_dip0.5 passes (p 0.034), but the first-bar reference is equal (p 0.016).</td></tr>
+<tr><td>Holdout one-shot</td><td class="s-plan">NOT ELIGIBLE</td><td>—</td><td>+0.134R net is below +0.19R, so the holdout stays sealed.</td></tr></table></div>
+<h2>Results (train 2024-11-21..2026-08-19)</h2>
+<div class="wrap"><table><tr><th>variant</th><th>n</th><th>net R</th><th>excess R</th><th>p</th><th>pass</th></tr>
+<tr><td>D_dip0.5</td><td>262</td><td>+0.134</td><td>+0.199</td><td>0.034</td><td><b>yes</b></td></tr>
+<tr><td>D_dip1.0</td><td>166</td><td>−0.009</td><td>+0.056</td><td>0.62</td><td>no</td></tr>
+<tr><td>D_dip1.5</td><td>91</td><td>−0.045</td><td>+0.016</td><td>0.91</td><td>no</td></tr>
+<tr><td>W_dip0.5</td><td>308</td><td>+0.060</td><td>+0.133</td><td>0.12</td><td>no</td></tr>
+<tr><td>W_dip1.0</td><td>202</td><td>+0.013</td><td>+0.087</td><td>0.40</td><td>no</td></tr>
+<tr><td>W_dip1.5</td><td>119</td><td>−0.100</td><td>−0.021</td><td>0.87</td><td>no</td></tr>
+<tr><td><i>ref: D-trend first bar of day</i></td><td>315</td><td>+0.145</td><td>+0.207</td><td>0.016</td><td>—</td></tr></table></div>
+<div class="card"><b>Reading:</b>
+<ul><li><b>Trend, not dip:</b> 62% of the passing entries are the first bar after the daily reopen (22:00/23:00 UTC). Being long at the reopen in a D1 uptrend does just as well with no dip condition, and deeper dips do worse.</li>
+<li><b>Swap drag in the baseline:</b> random longs placed just before rollover pay 0.34–0.45R in swap, which flatters any day-open entry.</li>
+<li><b>Too small for D:</b> +0.134R net per trade, against the about +0.19R needed.</li>
+<li><b>2026 is mixed:</b> window 6 +0.35R (n 17), window 7 −0.25R (n 10).</li></ul>
+Full tables: prereg §9.</div>
+<h2>Blockers and unknowns</h2>
+<div class="card"><ul><li>Not tested: a D1-scaled exit, and the D1-trend day-open long as its own pre-registered test.</li><li>Registered as F-146 (2026-11-29). Follow-up: <a href="day_open_trend_20261129.html">DOT-20261129</a>.</li><li>Not committed.</li></ul></div>
+<h2>History</h2>
+<div class="card">2026-11-29: F-145 registered. The owner chose idea 4, and the pre-registration and this page were created. Later the same day: the rules were approved and the slice and full run done. D_dip0.5 passes, but the effect is the trend at the day open, not the dip, and it is not tradeable for D.</div>
+</main></body></html>

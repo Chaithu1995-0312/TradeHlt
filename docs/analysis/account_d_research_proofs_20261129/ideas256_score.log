@@ -1,0 +1,26 @@
+CRT: next-bar fill unusable (open beyond stop) 2 of 1458; pool gross close-fill +0.081 next-bar +0.082; cost 0.069 -> 0.069
+  #273 CRT close fill ALL: kept +0.052 (n 838) skipped +0.119 (n 620) gap +0.067
+  #273 CRT close fill M15: kept +0.082 (n 622) skipped +0.072 (n 461) gap -0.010
+  #273 CRT close fill H1: kept -0.033 (n 216) skipped +0.256 (n 159) gap +0.289
+  #273 CRT next-bar fill ALL: kept +0.050 (n 837) skipped +0.125 (n 619) gap +0.075
+  #273 CRT next-bar fill M15: kept +0.079 (n 621) skipped +0.080 (n 460) gap +0.001
+  #273 CRT next-bar fill H1: kept -0.033 (n 216) skipped +0.256 (n 159) gap +0.289
+{'name': 'CRT close fill (baseline)', 'n': 838, 'gross': np.float64(0.052), 'gross_se': np.float64(0.048), 'net': np.float64(-0.019), 'cost': np.float64(0.071), 'p1_PASS': 0.419, 'P1': 0.419, 'funded': 0.198, 'breach_any': 0.061, 'paid': 0.095, 'p1_TIMEOUT': 0.547, 'p1_DAILY_BREACH': 0.034}
+{'name': 'CRT next-bar fill', 'n': 837, 'gross': np.float64(0.049), 'gross_se': np.float64(0.048), 'net': np.float64(-0.022), 'cost': np.float64(0.071), 'p1_TIMEOUT': 0.556, 'P1': 0.405, 'funded': 0.204, 'breach_any': 0.074, 'paid': 0.075, 'p1_PASS': 0.405, 'p1_DAILY_BREACH': 0.038, 'p1_OVERALL_BREACH': 0.001}
+RANDOM: next-bar fill unusable (open beyond stop) 0 of 1458; pool gross close-fill -0.080 next-bar -0.080; cost 0.081 -> 0.079
+  #273 RANDOM close fill ALL: kept -0.114 (n 995) skipped -0.008 (n 463) gap +0.106
+  #273 RANDOM close fill M15: kept -0.117 (n 731) skipped -0.031 (n 352) gap +0.086
+  #273 RANDOM close fill H1: kept -0.107 (n 264) skipped +0.064 (n 111) gap +0.171
+  #273 RANDOM next-bar fill ALL: kept -0.113 (n 995) skipped -0.008 (n 463) gap +0.106
+  #273 RANDOM next-bar fill M15: kept -0.107 (n 731) skipped -0.031 (n 352) gap +0.077
+  #273 RANDOM next-bar fill H1: kept -0.130 (n 264) skipped +0.064 (n 111) gap +0.194
+{'name': 'RANDOM close fill (baseline)', 'n': 995, 'gross': np.float64(-0.114), 'gross_se': np.float64(0.044), 'net': np.float64(-0.19), 'cost': np.float64(0.076), 'p1_PASS': 0.175, 'P1': 0.175, 'funded': 0.046, 'breach_any': 0.026, 'paid': 0.005, 'p1_TIMEOUT': 0.803, 'p1_DAILY_BREACH': 0.019, 'p1_OVERALL_BREACH': 0.003}
+{'name': 'RANDOM next-bar fill', 'n': 995, 'gross': np.float64(-0.113), 'gross_se': np.float64(0.044), 'net': np.float64(-0.187), 'cost': np.float64(0.074), 'p1_TIMEOUT': 0.798, 'P1': 0.18, 'funded': 0.047, 'breach_any': 0.026, 'paid': 0.004, 'p1_PASS': 0.18, 'p1_DAILY_BREACH': 0.019, 'p1_OVERALL_BREACH': 0.003}
+Traceback (most recent call last):
+  File "C:\Users\Hi\AppData\Local\Temp\claude\73e99b4cd089bdc7\6937541c-3d54-40ac-a7ec-3a145c3c2ce2\scratchpad\ideas256_score.py", line 76, in <module>
+    C = D[(D.set == "CRT") & D.m_stopmatch.notna()].copy(); C["g"] = C.y_prod + C.c_prod
+                             ^^^^^^^^^^^^^
+  File "D:\Tradelatest\venv\Lib\site-packages\pandas\core\generic.py", line 6194, in __getattr__
+    return object.__getattribute__(self, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'm_stopmatch'

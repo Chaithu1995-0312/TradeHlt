@@ -5481,6 +5481,90 @@
       "clock_id": "mt5_icmarkets_xau"
     },
     {
+      "path": "data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv",
+      "sha256": "af115c901c8cb22ba987cedf0956a2ad7e09f87c61c7e289004ccb45182b684e",
+      "timezone": "",
+      "user_reviewed": true,
+      "reviewed_by": "user-authorized-2026-11-26 (chat: Declare it)",
+      "reviewed_at": "2026-11-26T12:21:22Z",
+      "detector": {
+        "verdict": "LOOKS_MT5_SERVER_NY_DST",
+        "confidence": "high",
+        "authority": "ADVISORY_ONLY - a human declares the clock; this never sets user_reviewed",
+        "reasoning": [
+          "T2: +2.00h vs the declared-UTC reference (r=0.7388, 516d)",
+          "T1: seasonal step +1.00h (+3.00h NY-DST-on vs +2.00h off) -> the feed OBSERVES DST",
+          "T4: over 40d of US/EU calendar mismatch the offset matches the NY summer regime -> America/New_York calendar"
+        ],
+        "rows_inspected": 84390,
+        "first_timestamp": "2023-05-01 01:00:00",
+        "last_timestamp": "2026-11-20 23:45:00",
+        "tests": {
+          "t1_seasonal_step": {
+            "status": "OK",
+            "shift_hours_ny_dst_on": 3.0,
+            "shift_hours_ny_dst_off": 2.0,
+            "step_hours": 1.0,
+            "step_class": "DST",
+            "observes_dst": true,
+            "min_regime_correlation": 0.6866,
+            "dst_on": {
+              "status": "OK",
+              "days": 340,
+              "overlap_start": "2024-05-22 00:00:00",
+              "overlap_end": "2026-05-21 23:45:00",
+              "shift_hours": 3.0,
+              "correlation": 0.6866,
+              "on_the_hour": true,
+              "filled_bins_candidate": 4,
+              "filled_bins_reference": 0
+            },
+            "dst_off": {
+              "status": "OK",
+              "days": 176,
+              "overlap_start": "2024-05-22 00:00:00",
+              "overlap_end": "2026-05-21 23:45:00",
+              "shift_hours": 2.0,
+              "correlation": 0.7115,
+              "on_the_hour": true,
+              "filled_bins_candidate": 4,
+              "filled_bins_reference": 0
+            }
+          },
+          "t2_reference_xcorr": {
+            "status": "OK",
+            "days": 516,
+            "overlap_start": "2024-05-22 00:00:00",
+            "overlap_end": "2026-05-21 23:45:00",
+            "shift_hours": 2.0,
+            "correlation": 0.7388,
+            "on_the_hour": true,
+            "filled_bins_candidate": 4,
+            "filled_bins_reference": 0
+          },
+          "t3_daily_boundary": {
+            "modal_day_open": "01:00",
+            "modal_day_close": "23:45",
+            "days_observed": 921,
+            "opens_at_utc_midnight": false,
+            "note": "consistent-with only - the day boundary is expressed in the FILE's own clock, so it cannot distinguish a fixed offset from a DST-observing server"
+          },
+          "t4_ny_vs_eu": {
+            "status": "OK",
+            "mismatch_days": 40,
+            "shift_hours_mismatch_window": 3.0,
+            "distance_to_ny_summer": 0.0,
+            "distance_to_eu_winter": 1.0,
+            "calendar": "AMERICA_NEW_YORK"
+          }
+        }
+      },
+      "notes": "Fresh MT5 fetch 2023-05-01..2026-11-20 with the chunked range fetch. All 59267 rows it shares with data/mt5/XAUUSD_M15_spread_20261124/XAUUSD_M15.csv (9b0d12cb8f8b, reviewed mt5_icmarkets_xau) are identical in timestamp/open/high/low/close/volume/spread; same broker feed, so the clock is that corpus's clock.",
+      "provider": "mt5",
+      "broker": "ICMarkets",
+      "clock_id": "mt5_icmarkets_xau"
+    },
+    {
       "path": "data/mt5/XAUUSD_M5.csv",
       "sha256": "4575ce45a8dfef0d287774b2ca54e599491252205d0e4802b4a27abd5a067e6f",
       "timezone": "MT5_SERVER_NY_DST",

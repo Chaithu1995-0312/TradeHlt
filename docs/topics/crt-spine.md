@@ -4,7 +4,7 @@
 > approved (or rejected) order. Read this for the grounded picture without loading the whole
 > decision path.
 >
-> Created: 2026-06-01 · Updated: 2026-11-08 · Status: living
+> Created: 2026-06-01 · Updated: 2026-11-26 · Status: living
 > _Updated 2026-06-01: linked the 3 verified downstream spine topic docs._
 > _Updated 2026-06-05: repaired drifted citations (VALID_TRANSITIONS :1021→:1074, enforced :1046→:1099) to the dual `path:line · Symbol` form per §6.3._
 > _Updated 2026-08-04: soft-confirmation double-EMA-update probe + shadow-TTL off-by-one fix (F-067/F-068 — see Discussion)._
@@ -160,3 +160,7 @@ Schema 3 requires an explicit comparison choice when loaded from configuration: 
 - **Next version (2026-11-09):** `v2_htfcrt_throughput_tau55_sess59_2026_11` builds on the tau55 version and ends each session window at `:59`, so a bar stamped at the old end time is off-session. Inactive. Same window: the same 2 trades, net +0.93R.
 - **Next version (2026-11-10):** `v2_htfcrt_throughput_tau55_sess59_wickedge_2026_11` builds on the sess59 version with the stop past the sweep wick and TP2 at the opposite range edge (config only). Inactive. Aug 7-Nov 7 2026: 4 trades, net -1.07R; Nov 24 2025-May 21 2026: 1 trade, -0.33R. Five trades, no claim; equation doc 14.6.
 - **Displacement-close research entry (2026-11-10):** engine DISPLACEMENT events replayed as entries at that bar's close on the account route (`research.state_entry.thesis_entry`, TRS-04 `displacement_close`, A-11); inactive `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` (wick stop, 2R). Training 2024-05 to 2025-11: LONG 111 trades +0.270R (random-entry percentile 59), SHORT 146 trades -0.172R (percentile 54), pooled +0.019R. No information beyond drift; no holdout taken. Equation doc 14.7.
+
+## One retest depth band (2026-11-26)
+- `config_layer.retest_geometry.retest_depth_band` is now the only place the swept-edge retest depth, its static / ATR / adaptive ceiling and its minimum depth are written. `evaluate_retest_geometry` (the RETEST transition), `UltronRiskEngine.score_retest` and the distance term of `UltronRiskEngine.compute_soft_confirmation` call it; the last two used to each hold their own copy. Behaviour unchanged: same expressions on the same inputs (500,000 random cases, 0 mismatches; XAUUSD M15 2026-02-20..05-21 backtest events, telemetry and trades equal apart from run ids). CH-crt-shared-geometry-step1-20261126.
+- Not changed: the discount/premium midpoint stays `(h_ref + l_ref) / 2`. The range object is mutable and tests move `h_ref` after building it, so its stored `equilibrium` can go stale; reading it broke 46 tests. Session windows keep two boundaries (filter `start <= t <= end`, time score `start <= t < end`); merging them changes 1-minute bars at :59.

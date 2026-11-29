@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timing-flow entries</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b6470;--line:#d9d6cf;--card:#fff;--accent:#8a5a00;--ok:#1a7f37;--wait:#9a6700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#e6e6e6;--muted:#9aa3ad;--line:#33373d;--card:#1d2024;--accent:#e0a84a;--ok:#4ac26b;--wait:#d4a72c}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#e6e6e6;--muted:#9aa3ad;--line:#33373d;--card:#1d2024;--accent:#e0a84a;--ok:#4ac26b;--wait:#d4a72c}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:860px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;color:var(--accent)}
+.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}.s-plan{color:var(--wait);font-weight:600}.s-done{color:var(--ok);font-weight:600}code{font-size:13px}
+</style></head><body><main>
+<h1>Timing-flow entries vs every-bar entry</h1>
+<div class="muted">TFE-20261129 · task status <b>VERIFIED</b> (run complete; 1 of 6 variants passes, not tradeable for D) · parent goal: pass FundedNext account D, not reached · last updated 2026-11-29 IST</div>
+
+<h2>Goal and scope</h2>
+<div class="card">The question: do entries at gold's fixed daily events (London open 08:00, LBMA AM fix 10:30, LBMA PM fix 15:00, London time) do better than entering on any bar? Each event is tested in two modes: following the hour before the event, or fading it. Comparison: the every-bar entry with the same exit and costs. Uses the 7 V4 training windows (2024-11-21..2026-08-19), XAUUSD M15 only. The sealed holdout is not read. No production authority.</div>
+
+<h2>Acceptance criteria</h2>
+<div class="card">A variant passes only if all of these hold:
+<ul><li>its excess net R is positive;</li>
+<li>its day-clustered p is under the 200-rotation null bar;</li>
+<li>it meets the window rule;</li>
+<li>it is still positive when taken one trade at a time.</li></ul>
+For the goal, it must also clear about +0.19R net per trade and pass account D's payout path. The every-bar baseline is about −0.10R, so that means about +0.29R of excess.</div>
+
+<h2>Design decisions</h2>
+<div class="card"><ul>
+<li>Timing entries are a subset of the existing every-bar rows. That gives the same walk, stop (1×ATR), target (2×ATR), 96-bar limit and costs, with no new bar loop.</li>
+<li>Event times use London and New York time with DST from the IANA time zones. The entry is at the close of the M15 bar that ends at the event. The direction comes from closes at or before the entry.</li>
+<li>The New York 09:30 open is left out: it is 30 minutes from the PM fix. US data releases belong to idea 2.</li>
+</ul>Full rules: <a href="../docs/implementation_plan/timing-flow-entry-prereg-2026-11-29.md">timing-flow-entry-prereg-2026-11-29.md</a></div>
+
+<h2>Action items</h2>
+<div class="wrap"><table><tr><th>step</th><th>status</th><th>depends on</th><th>evidence / next</th></tr>
+<tr><td>Pre-register 6 variants</td><td class="s-done">COMPLETE</td><td>—</td><td>The owner approved the rules unchanged 2026-11-29: M15 only, run as a tracked throwaway script.</td></tr>
+<tr><td>Window 1 slice</td><td class="s-done">VERIFIED</td><td>—</td><td>Run 20261129T044047Z-w1: 64 days, every event bar found.</td></tr>
+<tr><td>All 7 windows + 200-rotation null</td><td class="s-done">VERIFIED</td><td>—</td><td>Run 20261129T044115Z-w1to7: null bar 0.040. Only LO_WITH passes (p 0.028).</td></tr>
+<tr><td>Account D payout path</td><td class="s-done">VERIFIED</td><td>—</td><td>LO_WITH: net +0.047R per trade (D needs about +0.19R). $20 payout share 0.29 vs 0.07 for every-bar long.</td></tr>
+<tr><td>Holdout one-shot</td><td class="s-plan">NOT ELIGIBLE</td><td>—</td><td>No variant clears +0.19R net, so the holdout stays sealed.</td></tr>
+</table></div>
+
+<h2>Results (train windows 2024-11-21..2026-08-19)</h2>
+<div class="wrap"><table><tr><th>variant</th><th>n</th><th>net R</th><th>excess R</th><th>p</th><th>window rule</th><th>$20 payout share</th><th>pass</th></tr>
+<tr><td>LO_WITH</td><td>447</td><td>+0.047</td><td>+0.152</td><td>0.028</td><td>yes</td><td>0.293</td><td><b>yes</b></td></tr>
+<tr><td>LO_FADE</td><td>447</td><td>−0.176</td><td>−0.075</td><td>0.25</td><td>no</td><td>0.043</td><td>no</td></tr>
+<tr><td>AM_WITH</td><td>447</td><td>−0.229</td><td>−0.128</td><td>0.047</td><td>no</td><td>0.000</td><td>no</td></tr>
+<tr><td>AM_FADE</td><td>447</td><td>−0.096</td><td>+0.010</td><td>0.88</td><td>no</td><td>0.107</td><td>no</td></tr>
+<tr><td>PM_WITH</td><td>447</td><td>−0.034</td><td>+0.064</td><td>0.35</td><td>no</td><td>0.190</td><td>no</td></tr>
+<tr><td>PM_FADE</td><td>447</td><td>−0.100</td><td>+0.009</td><td>0.89</td><td>no</td><td>0.027</td><td>no</td></tr></table></div>
+<div class="card"><b>Reading:</b> following the direction of the hour before the London open beat a random bar by +0.15R. That only just clears the null bar (the null's best reaches it 10% of the time).
+<ul><li><b>Fading over time:</b> the edge sits in the windows from Nov 2024 to Nov 2025 (+0.34, +0.42, +0.09, +0.23R excess) and is about 0 in the three 2026 windows (−0.03, −0.02, +0.03R).</li>
+<li><b>Too small for D:</b> its net is +0.047R per trade, far below the about +0.19R that D needs.</li>
+<li><b>Fix times:</b> the AM and PM fixes show nothing.</li></ul>
+Verdict: passes the pre-registered test, but is not tradeable for D, so the holdout stays sealed. Full tables: prereg §9.</div>
+<h2>Validation evidence</h2>
+<div class="card">Baseline scale only, read 2026-11-29 from the <code>every_bar_M15.parquet</code> files of the 7 stack_search frames runs (2026-11-26, ACTIVE_VERSION firm_balance): 82,018 rows; net R long −0.090, short −0.116; gross winners 33.3%; mean cost 0.090R. Geometry from the active config: stop 1.0×ATR, TP2 2.0×ATR, no partial. Sanity checks for the full run, all passing:<ul><li>the baseline reproduces (−0.090 / −0.116R);</li><li>the corpus sha256 matches the frames runs;</li><li>DST: LO entries sit at 06:45 UTC in summer (249) and 07:45 UTC in winter (198);</li><li>0 missing rows and 0 flat signals.</li></ul>Script: <code>scripts/research/timing_flow_entry_probe.py</code> (the sha256 is in the run manifest).</div>
+
+<h2>Blockers and unknowns</h2>
+<div class="card"><ul><li>Not tested: fading after the auctions end, and other signal lengths or exits. Testing them now would be post-hoc.</li><li>Not registered as a finding yet; that needs the owner.</li><li>Not committed.</li></ul></div>
+
+<h2>History</h2>
+<div class="card">2026-11-29: the owner picked idea 1 (daily timing flows). The pre-registration and this page were created. Later the same day: the owner approved the rules, the slice and the full run were done, and LO_WITH passed but is not tradeable for D.</div>
+</main></body></html>
