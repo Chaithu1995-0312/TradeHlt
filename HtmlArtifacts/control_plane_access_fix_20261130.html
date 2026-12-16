@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Access Fix</title>
+<style>
+  :root{--bg:#fff;--text:#17202c;--muted:#556274;--line:#d5dce5}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1724;--text:#e6edf7;--muted:#9fb0c8;--line:#2a3d56}}
+  body{margin:0 auto;max-width:860px;padding:24px 16px;background:var(--bg);color:var(--text);font:15px/1.55 Segoe UI,Arial,sans-serif}
+  h1{font-size:22px}h2{font-size:17px;margin-top:26px}.muted{color:var(--muted)}
+  .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  code{font-family:Consolas,monospace;font-size:13px}a{color:inherit}
+</style>
+</head>
+<body>
+<h1>CH-20261130-control-plane-access: close two dashboard security holes</h1>
+<p class="muted">Task status: VERIFIED (fix and live check). Governance completion manifest: BLOCKED. Parent: <code>src/</code> code review (125 findings; the other findings are open). Updated 2026-11-30 (IST).</p>
+
+<h2>Goal and scope</h2>
+<p>Stop the control plane serving files outside <code>ui_kits/</code>, and stop other websites calling or reading its localhost API. No trading logic or configuration changed.</p>
+
+<h2>Acceptance criteria and evidence (2026-11-30, working tree on 43daee75, not committed)</h2>
+<div class="wrap"><table>
+<tr><th>Criterion</th><th>Status</th><th>Evidence</th></tr>
+<tr><td><code>..</code> paths cannot leave <code>ui_kits/</code></td><td>VERIFIED</td><td>New tests; live: plain and backslash-encoded requests for <code>ACTIVE_VERSION</code> returned 404 (it returned 200 before).</td></tr>
+<tr><td>Foreign website refused before any route runs</td><td>VERIFIED</td><td>New tests; live: preflight and a <code>text/plain</code> POST to a nonexistent command, both with a made-up Origin, returned 403.</td></tr>
+<tr><td>Non-local Host refused</td><td>VERIFIED</td><td>New tests; live 403.</td></tr>
+<tr><td>Dashboard and control-plane pages still work</td><td>VERIFIED (load only)</td><td>Both loaded in the browser pane with no console errors; calls from <code>127.0.0.1</code> to <code>localhost</code> returned 200. No buttons that change state were clicked.</td></tr>
+</table></div>
+
+<h2>Design decisions</h2>
+<ul>
+<li>One module, <code>src/control_plane/request_guard.py</code>, used by every GET, POST and OPTIONS request.</li>
+<li>The server refuses foreign origins itself. Browser CORS alone is not enough: a <code>text/plain</code> POST sends no preflight, and the server parses its body as JSON.</li>
+<li><code>localhost</code>, <code>127.0.0.1</code> and <code>[::1]</code> stay interchangeable because the dashboard mixes them.</li>
+<li>Requests without an Origin are allowed, so scripts and curl keep working. Other programs on this machine are not blocked.</li>
+</ul>
+<p><b>Behaviour changes:</b> pages opened through <code>file://</code> can no longer call the API, and reaching the server under a non-loopback name (for example over a LAN) returns 403.</p>
+
+<h2>Changed surfaces</h2>
+<p><code>src/control_plane/server.py</code>, <code>src/control_plane/request_guard.py</code> (new), <code>tests/control_plane/test_request_guard.py</code> (new). Docs: <a href="../docs/reference/control-plane.md">control-plane.md</a> (Access Rules) and two line citations in <a href="../docs/architecture/entry-exit-map.md">entry-exit-map.md</a>. Manifests: <code>docs/governance/build_manifests/CH-20261130-control-plane-access.*.json</code>. No manifest class is specific to security; <code>CONTROL_PLANE_OBSERVABILITY_CHANGE</code> was the nearest.</p>
+
+<h2>Checks that did not pass</h2>
+<ul>
+<li><code>test_paper_daily_limit_uses_isolated_risk_state</code> failed before the edit and still fails.</li>
+<li>Three command-list and doc-alignment tests fail on <code>research.strategy_hypothesis</code> missing from the CLI matrix and a command string missing from <code>CLAUDE.md</code>. This change edits neither.</li>
+<li>Completion validator: BLOCKED, because the shared working tree holds undeclared changes to other <code>src/</code> files (earlier chart work and another session's research edits).</li>
+<li>Geometry census freshness: see the session log; it did not finish within the first 115-second limit.</li>
+</ul>
+
+<h2>Remaining and next steps</h2>
+<ul>
+<li>Not changed: <code>requests.log</code> records the start of responses, including the operations token (review nit). <code>/files?glob=</code> still lists file names for any pattern, now to local callers only.</li>
+<li>Not committed.</li>
+<li>The other <a href="../docs/analysis/src_code_review_20261130/README.md">review findings</a> are open; config and promotion is the next candidate.</li>
+</ul>
+
+<h2>History</h2>
+<p>2026-11-30: holes found by the <code>src/</code> review; fixed, tested, backend restarted and verified live.</p>
+</body>
+</html>

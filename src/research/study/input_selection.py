@@ -98,12 +98,15 @@ def candidate_inputs(ontology=None) -> tuple[list[Candidate], dict]:
 
     ont = ontology or load_ontology()
     keep: list[Candidate] = []
-    out: dict[str, list[str]] = {"deprecated": [], "price_unit_replaced_by_scale_free_form": []}
+    out: dict[str, list[str]] = {"deprecated": [], "price_unit_replaced_by_scale_free_form": [],
+                               "requires_event_binding": []}
     for sec in INPUT_SECTIONS:
         for name, e in (ont.get(sec) or {}).items():
             if not (isinstance(e, dict) and str(e.get("id", "")).startswith("FM-")):
                 continue
-            if e.get("lifecycle") == "deprecated" or e.get("deprecated"):
+            if e.get("observation_scope") == "setup_event_bound":
+                out["requires_event_binding"].append(e["id"])
+            elif e.get("lifecycle") == "deprecated" or e.get("deprecated"):
                 out["deprecated"].append(e["id"])
             elif _price_unit(str(e.get("units"))):
                 out["price_unit_replaced_by_scale_free_form"].append(e["id"])
@@ -113,15 +116,59 @@ def candidate_inputs(ontology=None) -> tuple[list[Candidate], dict]:
     return keep, {k: sorted(v) for k, v in out.items()}
 
 
-def _column_for(c: Candidate, ontology, columns) -> str | None:
-    if c.name in columns:
-        return c.name
+def input_unavailable_reason(fm_id: str, timeframe: str, *, input_profile="fm_study", ontology=None) -> str | None:
+    """Known missing source evidence is exclusion, never a numeric substitute."""
+    if timeframe not in STACK:
+        raise InputSelectionError(f"unsupported study timeframe: {timeframe!r}")
+    if input_profile not in {"fm_study", "lifecycle_round1"}:
+        raise InputSelectionError(f"unsupported input profile: {input_profile!r}")
+    if input_profile == "lifecycle_round1":
+        from research.study.lifecycle_profiles import round1_unavailable_reason
+        if reason := round1_unavailable_reason(fm_id, ontology=ontology):
+            return reason
+    if fm_id == "FM-325":
+        return "QUOTE_SPREAD_NOT_ADMITTED: no reviewed same-bar quote-spread source in this study"
+    if timeframe == "W1" and fm_id in {"FM-079", "FM-080", "FM-256", "FM-257"}:
+        return "D1_REFERENCE_UNAVAILABLE: weekly OHLC cannot supply previous-day high/low"
+    return None
+
+
+def _column_for(c: Candidate, ontology, columns, *, cfg, timeframe: str, input_profile="fm_study") -> str | None:
+    """Resolve current-profile identities, never a retired name's newer value.
+
+    Vector ownership comes from ontology lineage. Non-vector retest_flag is
+    profile-dependent too: in the admitted E01 profile it belongs to FM-094,
+    emitted explicitly as retest_flag_e01, rather than legacy FM-061.
+    Historical profiles need their own qualified resolver; do not guess here.
+    """
+    if cfg.get("normalization_basis") != "atr_absolute" or cfg.get("sweep_semantics") != "e01_lifecycle":
+        raise InputSelectionError("FM extraction requires current atr_absolute/e01_lifecycle identities")
+    if input_unavailable_reason(c.fm_id, timeframe, input_profile=input_profile, ontology=ontology):
+        return None
+    if c.fm_id == "FM-061":
+        return None
+    owners = {}
+    from features.registry import _ITERATED_SECTIONS
+
+    for section in _ITERATED_SECTIONS:
+        for spec in (ontology.get(section) or {}).values():
+            if not isinstance(spec, dict):
+                continue
+            key = (spec.get("lineage") or {}).get("vector_key")
+            if isinstance(key, str):
+                owner = spec.get("id")
+                if key in owners and owners[key] != owner:
+                    raise InputSelectionError(f"ambiguous vector ownership: {key}")
+                owners[key] = owner
     vk = (ontology[c.section][c.name].get("lineage") or {}).get("vector_key")
-    return vk if isinstance(vk, str) and vk in columns else None
+    key = vk if isinstance(vk, str) else c.name
+    if key in owners and owners[key] != c.fm_id:
+        return None
+    return key if key in columns else None
 
 
 def tf_feature_frame(tf: str, candles: list, bars, calendar, *, spread_frame: pd.DataFrame | None, point: float,
-                     ontology, candidates) -> tuple[pd.DataFrame | None, dict, str]:
+                     ontology, candidates, input_profile="fm_study") -> tuple[pd.DataFrame | None, dict, str]:
     """One timeframe of one window: FeaturePipeline with the timeframe's declared feature section, then
     `scale_free_frame`; the M15 bar spread joined by timestamp. Returns (frame, {fm_id: column}, status);
     frame None with status NO_SWEEP_IN_HISTORY when the pipeline finds no sweep to warm up through.
@@ -151,12 +198,17 @@ def tf_feature_frame(tf: str, candles: list, bars, calendar, *, spread_frame: pd
                           point=point if BAR_SPREAD_COLUMN in enriched.columns else None, ontology=ontology)
     frame = pd.concat([enriched.reset_index(drop=True), sf.reset_index(drop=True)], axis=1)
     frame = frame.loc[:, ~frame.columns.duplicated()]
-    measured = {c.fm_id: col for c in candidates if (col := _column_for(c, ontology, frame.columns))}
+    unavailable = {c.fm_id: reason for c in candidates
+                   if (reason := input_unavailable_reason(c.fm_id, tf, input_profile=input_profile, ontology=ontology))}
+    frame.attrs["research_input_exclusions"] = unavailable
+    frame.attrs["research_input_profile"] = input_profile
+    measured = {c.fm_id: col for c in candidates
+                if (col := _column_for(c, ontology, frame.columns, cfg=cfg, timeframe=tf, input_profile=input_profile))}
     return frame, measured, "OK"
 
 
 def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | None, point: float,
-                  ontology=None) -> tuple[pd.DataFrame, dict]:
+                  ontology=None, input_profile="fm_study") -> tuple[pd.DataFrame, dict]:
     """One train window. ``rows_by_tf`` = {tf: (rows, bars, candles)}: rows and bars from
     `stack_pooled.load_window_rows`, candles = the same bars file streamed with volume (CandleLoader).
 
@@ -167,17 +219,19 @@ def window_inputs(rows_by_tf: dict, calendar, *, spread_frame: pd.DataFrame | No
 
     ont = ontology or load_ontology()
     cands, _ = candidate_inputs(ont)
-    parts, report = [], {"timeframes": {}}
+    parts, report = [], {"timeframes": {}, "input_profile": input_profile}
     for tf in STACK:
         rows, bars, candles = rows_by_tf[tf]
         prim = [r for r in rows if r["arm"] == STACK_ARM]
-        st = {"rows": len(prim), "status": "OK"}
+        st = {"rows": len(prim), "status": "OK",
+              "excluded_inputs": {c.fm_id: reason for c in cands
+                                  if (reason := input_unavailable_reason(c.fm_id, tf, input_profile=input_profile, ontology=ont))}}
         report["timeframes"][tf] = st
         if not prim:
             st["status"] = "NO_ROWS"
             continue
         frame, measured, status = tf_feature_frame(tf, candles, bars, calendar, spread_frame=spread_frame,
-                                                   point=point, ontology=ont, candidates=cands)
+                                                   point=point, ontology=ont, candidates=cands, input_profile=input_profile)
         if frame is None:
             st["status"] = status
             continue
@@ -374,13 +428,16 @@ def _fit_predict(model: str, xtr, ytr, xte, cat_mask):
     raise InputSelectionError(f"model {model!r} is not one of {MODELS}")
 
 
-def _purge(train: pd.DataFrame, window: str) -> tuple[pd.DataFrame, int]:
-    """Drop training rows whose outcome overlaps the held-out window: entered before its start, walked to or
-    past it (V2: train walks run on into later train bars). `window` is "YYYY-MM-DD..YYYY-MM-DD"."""
+def _purge(train: pd.DataFrame, window: str, test: pd.DataFrame | None = None) -> tuple[pd.DataFrame, int]:
+    """Drop training outcome intervals intersecting the held-out window or its test-label tail.
+    `window` is "YYYY-MM-DD..YYYY-MM-DD"; V2 test walks may extend into the next window."""
     start = pd.Timestamp(window.split("..")[0], tz="UTC")
+    end = pd.Timestamp(window.split("..")[1], tz="UTC") + pd.Timedelta(days=1)
+    if test is not None and not test.empty:
+        end = max(end, pd.to_datetime(test["walk_end_ts"], utc=True).max())
     entered = pd.to_datetime(train["entry_ts"], utc=True)
     ended = pd.to_datetime(train["walk_end_ts"], utc=True)
-    overlap = (entered < start) & (ended >= start)
+    overlap = (entered <= end) & (ended >= start)
     return train[~overlap], int(overlap.sum())
 
 
@@ -402,7 +459,7 @@ def oof_scores(rows: pd.DataFrame, fm_ids: list[str], models=MODELS) -> tuple[pd
         folds[tf] = {}
         for w in sorted(part["window"].unique()):
             te = part[part["window"] == w]
-            tr, purged = _purge(part[part["window"] != w], w)
+            tr, purged = _purge(part[part["window"] != w], w, test=te)
             if len(tr) < N_MIN:
                 folds[tf][w] = f"TRAIN_BELOW_N_MIN ({len(tr)})"
                 continue

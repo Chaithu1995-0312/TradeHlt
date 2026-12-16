@@ -185,7 +185,7 @@ def _detect_be_eligible(entry, steps, derived, params) -> list[tuple[str, int, d
 
 
 def _detect_sl_threat(entry, steps, derived, params) -> list[tuple[str, int, dict]]:
-    """Bars where the CLOSE sits within `threat_r` of the stop.
+    """Bars where the CLOSE sits within `threat_r` of, or beyond, the stop.
 
     Close-based on purpose: a wick that pierces the stop is an exit question, and
     exits belong to the PolicyEvaluator. This measures pressure, not resolution.
@@ -197,8 +197,9 @@ def _detect_sl_threat(entry, steps, derived, params) -> list[tuple[str, int, dic
     for step, d in zip(steps, derived):
         if d is None or risk <= 0:
             continue
-        dist_r = d.distance_to_sl_raw / risk
-        if d.distance_to_sl_raw <= thr * risk:
+        distance = (step.obs.close - entry.sl_price) if entry.direction == "long" else (entry.sl_price - step.obs.close)
+        dist_r = distance / risk
+        if distance <= thr * risk:
             out.append(("SL_THREAT", step.obs.t, {"distance_to_sl_r": round(dist_r, 6),
                                                   "threshold_r": float(thr)}))
     return out

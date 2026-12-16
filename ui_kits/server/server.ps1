@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Start', 'Stop')]
+    [ValidateSet('Start', 'Stop', 'Restart')]
     [string]$Action,
     [switch]$NoBrowser
 )
@@ -23,17 +23,49 @@ function Assert-BackendProcess($listener) {
     }
 }
 
+function Get-BackendProcesses {
+    # Every control_plane.server process started for port 8787: the venv launcher and its
+    # child both carry these arguments. Found by command line, not by port, because Windows
+    # lets several servers bind 8787 (SO_REUSEADDR) and lists only one of them as listening.
+    @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.CommandLine -match '(?:-m\s+control_plane\.server|control_plane[/\\]server\.py)' -and
+        $_.CommandLine -match '--port(?:\s+|=)8787(?:\s|$)'
+    })
+}
+
+function Stop-Backend {
+    # A listener that is not control_plane.server stops the whole action before anything
+    # is killed.
+    foreach ($l in @(Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyContinue)) {
+        Assert-BackendProcess $l
+    }
+    $targets = Get-BackendProcesses
+    foreach ($proc in $targets) {
+        # SilentlyContinue: a launcher exits by itself once its child is gone.
+        Stop-Process -Id $proc.ProcessId -ErrorAction SilentlyContinue
+    }
+    $deadline = (Get-Date).AddSeconds(15)
+    while (((Get-BackendListener) -or (Get-BackendProcesses).Count -gt 0) -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Milliseconds 300
+    }
+    if (Get-BackendListener) { throw 'Port 8787 is still in use after stopping the backend.' }
+    if ((Get-BackendProcesses).Count -gt 0) { throw 'A control_plane.server process for port 8787 is still running.' }
+    Write-Host "UI backend stopped (port 8787, $($targets.Count) process(es))."
+}
+
 try {
     $listener = Get-BackendListener
     if ($Action -eq 'Stop') {
-        if (!$listener) {
+        if (!$listener -and (Get-BackendProcesses).Count -eq 0) {
             Write-Host 'UI backend is already stopped.'
             exit 0
         }
-        Assert-BackendProcess $listener
-        Stop-Process -Id $listener.OwningProcess -ErrorAction Stop
-        Write-Host 'UI backend stopped (port 8787).'
+        Stop-Backend
         exit 0
+    }
+    if ($Action -eq 'Restart') {
+        if ($listener -or (Get-BackendProcesses).Count -gt 0) { Stop-Backend } else { Write-Host 'UI backend was not running.' }
+        $listener = $null
     }
 
     if ($listener) {

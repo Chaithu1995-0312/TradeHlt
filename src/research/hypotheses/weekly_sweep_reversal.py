@@ -127,7 +127,10 @@ class WeeklySweepReversal:
         if range_width <= 0:
             return []
 
-        tp_atr_mult = range_width / a
+        reward = (wr.h_ref - bar.close) if ev.direction == "long" else (bar.close - wr.l_ref)
+        if reward <= 0:
+            return []
+        tp_atr_mult = reward / a
         sl_atr_mult = self.sl_range_frac * range_width / a
         if sl_atr_mult <= 0:
             return []

@@ -70,7 +70,8 @@ class TestWindowLimit:
 
     def test_window_of_exactly_the_limit_is_allowed(self):
         months = CFG["max_window_months"]
-        check_window(date(2026, 1, 1), add_months(date(2026, 1, 1), months))
+        end_exclusive = add_months(date(2026, 1, 1), months)
+        check_window(date(2026, 1, 1), date.fromordinal(end_exclusive.toordinal() - 1))
 
     def test_window_one_day_over_the_limit_is_refused(self):
         months = CFG["max_window_months"]

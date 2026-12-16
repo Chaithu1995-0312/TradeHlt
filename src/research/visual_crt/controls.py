@@ -135,7 +135,7 @@ def _resolve(
 ) -> tuple[str, float, float, int, float, float] | None:
     """Resolve one synthetic entry through the arm's own exit + cost basis."""
     future = bars[entry_index + 1: entry_index + 1 + HORIZON_BARS]
-    if len(future) < HORIZON_BARS:
+    if not future:
         return None
     sig = Signal(
         instrument=instrument,

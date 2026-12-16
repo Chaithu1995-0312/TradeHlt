@@ -1,0 +1,55 @@
+{
+  "change_id": "CH-lifecycle-profile-gaps-20261130",
+  "objective": "Implement accepted SE-1 sweep-anchored earlier-entry execution and B-1 separately identified matched-risk benchmark, with strict same-ruler comparisons preserved; close round-one input quarantine after owner scope clarification",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "MODEL_INPUT_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/study/lifecycle_profiles.py",
+    "src/research/study/comparison_contract.py",
+    "tests/research/test_lifecycle_profiles.py",
+    "docs/implementation_plan/lifecycle-profile-gap-closure-2026-11-30.md",
+    "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-lifecycle-profile-gaps-20261130.impact.json",
+    "docs/governance/build_manifests/CH-lifecycle-profile-gaps-20261130.completion.json",
+    "src/research/study/input_selection.py",
+    "tests/research/test_lifecycle_quarantine.py",
+    "configs/research/lifecycle_calibration_round1.json",
+    "docs/analysis/lifecycle_calibration_stage0_20261130/README.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_active_models_registry.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only new research adapter/profile/tests and task-specific documentation hunks. Preserve other edits, frozen base config, models, old studies, and published v3 HTML. No lifecycle parameter search or market replay in this implementation step.",
+  "prebuild_authorities": [
+    "src/research/state_entry/walk.py unit_levels/walk_all/atr_at",
+    "src/research/state_entry/extract.py EntryUnit",
+    "src/execution/primitives/multi_tp_walk.py",
+    "src/research/study/comparison_contract.py",
+    "src/features/fm_resolve.py",
+    "src/engines/feature_cluster_similarity.py _extract_vector",
+    "models/zone_registry_v4_2026_07.json feature_order",
+    "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html accepted SE-1/B-1/S0-C"
+  ],
+  "decisions": [
+    "SE-1 routes canonical structural geometry through the sweep anchor for all four earlier stages; uses causal decision-bar price ATR from existing atr_at with full 14-bar readiness. No alternative stop/target arithmetic.",
+    "One-day horizon is implemented as the stage-0 report explicitly specifies: 96 observed M15 bars; not 24 wall-clock hours.",
+    "B-1 uses canonical fixed-ATR geometry with a reference trade risk/ATR multiplier; positive finite explicit multiplier and predeclared horizon required. It remains a different exit basis from engine trades.",
+    "No silent equivalence exception to require_comparable; B-1 linking validates matching common axes separately and labels cross-basis comparison as the accepted benchmark.",
+    "Version-3 published snapshot SHA 9724f5b92f0e1bc2e4c3a6dd1b3787f4cd310443306266a004b9d185393f8a2b must remain unchanged.",
+    "Implement nine-FM research-context admission independent of the pending engine-scope answer. Source-preserving engine-scope readiness remains explicit and cannot be asserted until the answer arrives.",
+    "Owner clarified quarantine scope: research context/Map B only; preserve and record frozen engine inputs. Direct and dependency-derived research FM selectors are refused; engine feature vectors are not edited."
+  ]
+}

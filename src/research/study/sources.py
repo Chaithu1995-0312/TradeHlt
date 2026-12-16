@@ -74,7 +74,7 @@ def check_window(start: date, end: date, *, cfg: dict | None = None) -> None:
     if end < start:
         raise StudySourceError(f"window ends ({end}) before it starts ({start})")
     limit = int(cfg["max_window_months"])
-    if end > add_months(start, limit):
+    if end >= add_months(start, limit):
         raise StudySourceError(
             f"window {start}..{end} is longer than {limit} months; research and analysis runs are "
             f"limited to max_window_months={limit} ({'configs/research/study_envelope.json'})")

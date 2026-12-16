@@ -39,6 +39,7 @@ ValidationReport {decision: APPROVE|REJECT, metrics, per_instrument, hard_failur
 **Promotion is refused** if any of the following is true:
 
 - `report["decision"] != "APPROVE"`
+- `governance.promotion_base_version` (in the active config) differs from the version named in the target registry's `ACTIVE_VERSION`, or that pointer is missing or empty. Applies to every entry point, including `promote_direct`. `promote_from_report` and `promote_from_tuner_checkpoint` check before running validation. The promoted file inherits the base name from the config it was merged onto, so the setting must be moved to the new version before the next promotion (added 2026-11-30)
 - `version` already exists in `configs/production/`
 - The config-hash computation fails (malformed `params`)
 - The registry write fails mid-operation (archive rolls back, log records `PROMOTION_FAILED`)

@@ -1,0 +1,39 @@
+{
+  "driver_id": "LC-S3-ECONOMIC-DRIVER-V1",
+  "status": "SEALED_DRIVER_CANDIDATE",
+  "sealed_at": "2026-12-01T11:58:40+05:30",
+  "method_id": "LC-S3-METHOD-V4",
+  "method_seal_sha256": "dd11088cb708c5e595c6f99bb41cedb493ce8119a0a2f0f3343450fc95e96dbc",
+  "scope_binding": {
+    "freeze_id": "LC-S3-SCOPE-20261130-V1",
+    "scope_sha256": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+    "ledger_sha256": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+    "family_size": 135,
+    "eligible_cells": 85,
+    "frequency_failures_retained": 50,
+    "direction": "pooled_long_short"
+  },
+  "canonical_source": "Frozen canonical SE-1 and B1 walkers, unit caches pinned to V4 producer receipts; no new engine/feature reconstruction",
+  "cost_binding": "Canonical swap_nights and cost_r called on joined entry close / exit availability for candidate and B1; preserve gross R and geometry",
+  "cache_binding": "Fresh in-memory cache only; exact risk.hex, window, direction, target basis, clock/corpus and V4 namespace; no disk net-cache input accepted",
+  "cutoff": "Original independent historical source cap 2026-08-20T00:00:00Z; inherited simulated settlements remain distinct",
+  "scoring": "Unchanged sealed V4 components; full 135 BH slots, 85 eligible DSR preselection Sharpes, 50 retained frequency failures, payout and Monte Carlo for all85eligible cells",
+  "account": "Unchanged frozen Account D; canonical broker sizing; unit FX passed as identical numerator/denominator to express USD risk exactly; no currency conversion estimate",
+  "authorization": "Closed by default. Economic CLI requires a later explicit owner D6 record bound to this driver seal, reviewed V4 seal, scope/checkpoint and time window before source imports/loaders/walkers. No real D6 record exists in this package.",
+  "limitations": [
+    "Synthetic source transport test substitutes toy canonical walker outputs; a separate synthetic price-path test calls the real SE-1 and B1 walkers.",
+    "No market outcomes, benchmark economics or profitable-region results were validated or ranked; performance and runtime of the future actual run remain unmeasured.",
+    "Read/write audit hooks are validation controls, not an adversarial OS sandbox. D6 record provenance must be maintained by the operator; JSON is not a cryptographic human signature.",
+    "B1 remains an overlapping all-bar reference and is not execution equivalent; exit availability is a conservative proxy, not exact intrabar broker fill time.",
+    "Global shared repository completion can remain blocked by unrelated behavior edits; measured isolate must stay clean."
+  ],
+  "validation": {
+    "draft_synthetic_cases": 54,
+    "postseal_validation_required": true,
+    "prior_v4_suite": 274,
+    "actual_metadata_revalidation_required": true
+  },
+  "economic_scoring_performed": false,
+  "d6_authorized": false,
+  "stage_3_status": "NOT_STARTED"
+}

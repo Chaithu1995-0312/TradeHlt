@@ -63,7 +63,7 @@ def _stats(values: Sequence[float]) -> dict:
         "sd": sd,
         "t": (mean / se) if se > 0 else 0.0,
         "ci975": [lo, hi],
-        "excludes_zero": (lo > 0.0) or (hi < 0.0),
+        "excludes_zero": n >= 2 and se > 0 and ((lo > 0.0) or (hi < 0.0)),
     }
 
 

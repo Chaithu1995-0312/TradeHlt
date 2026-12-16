@@ -1,0 +1,60 @@
+{
+  "change_id": "CH-research-audit-repairs-20261130",
+  "impact_manifest": "docs/governance/build_manifests/CH-research-audit-repairs-20261130.impact.json",
+  "change_classes": ["RESEARCH_EXECUTION_CHANGE", "MODEL_INPUT_CHANGE", "MODEL_TRAINING_CHANGE"],
+  "declared_files": [
+    "src/research/probes/excursion.py", "src/research/probes/phase1_replay.py",
+    "src/research/clean_labels/builder.py", "src/research/measurement/trade_lifecycle_engine.py",
+    "src/research/evidence/queries.py", "src/research/evidence/atlases.py",
+    "src/research/evidence/context_attribution.py", "src/research/cross_family_join.py",
+    "src/research/timeframe_build.py", "src/research/cli.py", "src/research/strategy_execution.py",
+    "src/research/mt5_cost_calibration.py", "src/research/passive_benchmark.py",
+    "src/research/ohlcv_volume_semantics.py", "src/research/study/input_selection.py",
+    "src/research/study/sources.py", "src/research/zone_mapping/gaussian_delta_gap_eval.py",
+    "src/research/zone_mapping/collect_trade_opened_features.py",
+    "src/research/sujan_manipulation/parquet_check.py", "src/research/sujan_manipulation/parent.py",
+    "src/research/model_runners/adapters/crt_state_machine.py",
+    "src/research/model_runners/adapters/execution_plan.py", "src/research/measurement/walk_ledger.py",
+    "src/research/measurement/mt00.py", "src/research/visual_crt/measure.py",
+    "src/research/visual_crt/controls.py", "src/research/episodes/events.py",
+    "src/research/sujan_crt/geometry.py", "src/research/sujan_crt/driver.py",
+    "src/research/secondlow_v1/depth_metrics.py", "src/research/hypotheses/weekly_sweep_reversal.py",
+    "src/research/envelope_offline/train.py", "src/research/envelope_offline/shadow.py",
+    "src/research/mother_range/driver.py", "src/research/candidate_comparison/barrier.py",
+    "src/research/candidate_comparison/run.py", "src/research/adapters/spine_signal_source.py",
+    "tests/research/test_audit_repairs_20261130.py", "tests/research/test_weekly_sweep_hypothesis.py",
+    "tests/research/test_study_envelope.py", "tests/test_timeframe_build.py",
+    "HtmlArtifacts/research_audit_repairs_20261130.html", "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md", "docs/analysis/src_code_review_20261130/README.md"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py", "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py", "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py", "tests/test_active_models_registry.py",
+    "tests/test_feature_lineage.py", "tests/test_geometry_census.py",
+    "tests/test_current_findings.py", "tests/test_script_registry.py",
+    "tests/test_session_log.py", "tests/research/test_audit_repairs_20261130.py",
+    "tests/research/test_weekly_sweep_hypothesis.py", "tests/research/test_study_envelope.py",
+    "tests/test_timeframe_build.py", "tests/research/test_model_runners_execution_plan.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_snapshot": {
+    "date": "2026-11-30 (Asia/Calcutta)",
+    "repo_state_hash": "43daee754cea+9f3d4c0156c3",
+    "impact": "APPROVED",
+    "required_checks": "PASSED: validator reported no required-check failures",
+    "final_regression_and_sizing": "48 passed, 3 optional slow tests deselected; includes 41 synthetic repair cases",
+    "wider_targeted_checks": "139 passed; timeframe/sizing run separately 15 passed, 3 deselected (overlapping runs, not additive)",
+    "completion_blocker": "Unrelated/concurrent governed changes outside this task's declared files",
+    "undeclared_examples": ["src/charts/chart_api.py", "src/control_plane/backtest_lab_api.py", "src/control_plane/registry.py", "src/control_plane/request_guard.py", "src/control_plane/server.py", "src/governance/promotion_manager.py", "tests/charts/test_chart_api.py", "tests/control_plane/test_request_guard.py"],
+    "historical_artifact_blocker": "The broader research suite requires missing docs/research-readiness/sujan_crt/mc_sujan_xauusd_m15_v1/ledger.jsonl; metadata unchanged by this task",
+    "historical_studies_rerun": false,
+    "note": "Snapshot records the executed validator. Subsequent documentation/log updates change the shared-tree hash; PENDING requests a fresh binding on the next validation."
+  },
+  "limitations": [
+    "Unrelated and concurrent changes are intentionally not claimed as this task's edits.",
+    "Historical research outputs have not been rerun or certified.",
+    "The deprecated production-config flag is retained as a documented compatibility argument."
+  ]
+}

@@ -167,8 +167,9 @@ class ExplicitTimestampSelector:
 
 
 def _parse_ts(raw: str) -> datetime:
-    s = str(raw).strip().replace("T", " ")
-    return datetime.fromisoformat(s[:19])
+    from datetime import timezone
+    parsed = datetime.fromisoformat(str(raw).strip().replace("Z", "+00:00"))
+    return parsed.astimezone(timezone.utc).replace(tzinfo=None) if parsed.tzinfo is not None else parsed
 
 
 def load_parent_timestamps(path: Path) -> list[datetime]:

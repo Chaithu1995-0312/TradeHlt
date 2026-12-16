@@ -500,8 +500,8 @@ def prepare_launch(instrument: str, start: str, end: str, model_set: str,
         warnings.append(f"{days}-day period: full-length runs write hundreds of MB of logs")
     rel = str(path.relative_to(REPO_ROOT)).replace("\\", "/") if path.is_relative_to(REPO_ROOT) else str(path)
     return {
-        # sweep_age/decay/threshold carry non-None registry defaults that would override the
-        # config (backtest_v2.py:5222-5233); None keeps the run identical to a plain CLI run.
+        # sweep_age/decay/threshold stay None: any supplied value overrides the active config,
+        # and the run must be identical to a plain CLI run.
         "job_args": {"csv": rel, "instrument": instrument, "scorer": model_set,
                      "sweep_age": None, "decay": None, "threshold": None},
         "slice": {"path": rel, "rows": cut["rows"], "sha256": sha,

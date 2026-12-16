@@ -22,6 +22,19 @@ Provide an internal web control plane that orchestrates existing CRT CLI workflo
 - `scripts/control_plane/run_server.py`
   - Launch entrypoint.
 
+## Access Rules (2026-11-30)
+The server has no authentication. `src/control_plane/request_guard.py` applies these rules:
+- Every GET, POST and OPTIONS request must name `localhost`, `127.0.0.1` or `[::1]` in `Host`,
+  otherwise it gets 403. This also applies when the server is bound to another address.
+- A request carrying an `Origin` must come from one of those names on the server's port (or the
+  port in `Host`). Anything else gets 403 before any route runs. This includes `Origin: null`,
+  so pages opened through `file://` can no longer call the API; open them from
+  `http://127.0.0.1:8787/ui_kits/...`.
+- Requests without an `Origin` (scripts, curl) are allowed. The rules stop other websites, not
+  other programs on this machine.
+- `/ui_kits/` serves only files that resolve inside the `ui_kits/` folder.
+- `/api/operations/*` additionally requires its token (`operations.authorize`).
+
 ## Tutorial Subsystem
 - Tutorial style:
   - Workflow Playbook panel (persistent navigation/checklist)

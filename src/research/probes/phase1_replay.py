@@ -1,6 +1,7 @@
 """Phase-1 resolver replay helpers shared by evidence + sample_acquisition CLIs."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any, Optional
 

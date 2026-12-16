@@ -99,9 +99,8 @@ def collect_xauusd_trade_opened_features(
     tail_rows
         If > 0, only the last N CSV rows are used. 0 = full Phase-1 file.
     use_prod_crt_config
-        When True, overlay production ``params`` scalars (stricter gates; often
-        fewer TRADE_OPENED). Default False = market-router CRTConfig (enough
-        opens on Phase-1 for parity sampling). Session windows always hardened.
+        Deprecated compatibility argument. Both values use the complete production
+        config under EPIC-84; it cannot select a market-router comparison arm.
 
     Returns up to ``max_samples`` TRADE_OPENED feature snapshots (ts-aligned).
     """
@@ -153,10 +152,10 @@ def collect_xauusd_trade_opened_features(
             )
         )
 
-    if use_prod_crt_config:
-        crt_cfg = _crt_config_from_prod("XAUUSD")
-    else:
-        crt_cfg = _harden_crt_config(ConfigBuilder.from_production("XAUUSD"))
+    import warnings
+    warnings.warn("use_prod_crt_config is deprecated: collection always uses production configuration; "
+                  "this flag does not select a comparison arm", DeprecationWarning, stacklevel=2)
+    crt_cfg = _crt_config_from_prod("XAUUSD")
 
     engine = CRTEngine.from_production(crt_cfg)
     htf = HTFBuilder(htf_candles_per_range, "XAUUSD")

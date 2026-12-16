@@ -23,6 +23,7 @@ _CP_KEYS = (
     "knowledge_top_k_default", "monitor_history_default",
 )
 _CP = tunables("control_plane_limits", _CP_KEYS, consumer="control_plane.server")
+from src.control_plane import request_guard
 from src.control_plane.jobs import JobManager
 from src.control_plane.registry import REPO_ROOT, command_spec_to_json, workflow_stage_order
 from src.control_plane.dashboard_api import TradingDashboardAPI
@@ -1637,13 +1638,33 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
     class Handler(BaseHTTPRequestHandler):
         server_version = "CRTControlPlane/1.0"
 
+        def _send_cors_headers(self) -> None:
+            origin = self.headers.get("Origin")
+            if request_guard.origin_allowed(origin, self.headers.get("Host"), self.server.server_address[1]):
+                self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
+        def _refused(self) -> bool:
+            """Answer 403 and return True for a non-local Host or a foreign Origin."""
+            reason = request_guard.refusal(
+                self.headers.get("Host"), self.headers.get("Origin"), self.server.server_address[1]
+            )
+            if reason is None:
+                return False
+            # Drain a small body so Windows delivers the 403 instead of resetting the socket.
+            length = self.headers.get("Content-Length", "")
+            if length.isdigit() and 0 < int(length) <= 65536:
+                self.rfile.read(int(length))
+            self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": reason})
+            return True
+
         def _send_json(self, code: int, payload: dict[str, Any]) -> None:
             _req_logger.info("  RESP %d %s", int(code), json.dumps(payload)[:300])
             body = _json_bytes(payload)
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self._send_cors_headers()
             self.end_headers()
             self.wfile.write(body)
 
@@ -1687,6 +1708,8 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
             raise ValueError("Expected JSON object body.")
 
         def do_GET(self) -> None:
+            if self._refused():
+                return
             from src.control_plane.operations import handle
             if handle(self):
                 return
@@ -2002,7 +2025,10 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                         ".svg":  "image/svg+xml",
                         ".md":   "text/plain; charset=utf-8",
                     }
-                    _fp = REPO_ROOT / path.lstrip("/")
+                    _fp = request_guard.resolve_ui_file(REPO_ROOT, path)
+                    if _fp is None:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Not found: {path}"})
+                        return
                     # Directory without trailing slash → redirect, so the page's
                     # relative <script src> resolve inside the directory.
                     if _fp.is_dir() and not path.endswith("/"):
@@ -2011,7 +2037,7 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                             "Location", path + "/" + ("?" + parsed.query if parsed.query else "")
                         )
                         self.send_header("Content-Length", "0")
-                        self.send_header("Access-Control-Allow-Origin", "*")
+                        self._send_cors_headers()
                         self.end_headers()
                         return
                     # Trailing slash or directory → serve index.html
@@ -2025,7 +2051,7 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     self.send_response(HTTPStatus.OK)
                     self.send_header("Content-Type", _ct)
                     self.send_header("Content-Length", str(len(_body)))
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self._send_cors_headers()
                     if _fp.suffix.lower() in (".js", ".jsx"):
                         self.send_header("Cache-Control", "no-store")
                     self.end_headers()
@@ -2036,7 +2062,7 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     self.send_response(HTTPStatus.FOUND)
                     self.send_header("Location", "/ui_kits/control_plane/")
                     self.send_header("Content-Length", "0")
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self._send_cors_headers()
                     self.end_headers()
                     return
                 if path == "/commands":
@@ -2224,14 +2250,18 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
 
         def do_OPTIONS(self) -> None:
-            """CORS preflight — allows ui_kits pages served via file:// to call the API."""
+            """CORS preflight — loopback pages on this port only (see request_guard)."""
+            if self._refused():
+                return
             self.send_response(HTTPStatus.NO_CONTENT)
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self._send_cors_headers()
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.end_headers()
 
         def do_POST(self) -> None:
+            if self._refused():
+                return
             from src.control_plane.operations import handle
             if handle(self,post=True):
                 return

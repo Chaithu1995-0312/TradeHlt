@@ -1,0 +1,60 @@
+{
+  "change_id": "CH-fm-reference-repairs-20261130",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "FEATURE_IDENTITY_CHANGE",
+    "MODEL_INPUT_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/smc/breaker.py",
+    "src/features/derived_math.py",
+    "src/features/feature_pipeline.py",
+    "src/research/study/input_selection.py",
+    "tests/features/test_fm_reference_repairs.py",
+    "tests/research/test_fm_comparison_contract.py",
+    "docs/implementation_plan/fm-reference-repairs-2026-11-30.md",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-fm-reference-repairs-20261130.impact.json",
+    "docs/governance/build_manifests/CH-fm-reference-repairs-20261130.completion.json",
+    "active_models.yaml",
+    "tests/test_smc_primitives.py"
+  ],
+  "checks_executed": [
+    "tests/test_active_models_registry.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_geometry_census.py",
+    "tests/features/test_fm_reference_repairs.py",
+    "tests/research/test_fm_comparison_contract.py",
+    "tests/test_smc_primitives.py",
+    "tests/test_smc_break_event_memo.py"
+  ],
+  "repo_state_hash": "43daee754cea+c46b15ce472e",
+  "completion_status": "BLOCKED",
+  "reason": "BLOCKED only by unrelated governed shared-tree edits; scoped implementation verified.",
+  "source_pin_refresh": {
+    "producers": [
+      "volume_range_proxy_ratio",
+      "price_position"
+    ],
+    "ast_changed": false,
+    "new_feature_pipeline_sha256": "8588fc36a0a9ded49cea28e73418c42d9c3ec17cba56df406bdabac89e06d60d"
+  },
+  "validation_evidence": {
+    "targeted_tests": "88 passed",
+    "reference_cases": "Prior ACTIVE book, prefix stability, invalid ATR, bullish and bearish pre-confirmation violation rejection, legitimate formation and later retest, strict equality, adapter/report source exclusions",
+    "saved_frames": "31 frames: M15/H1/H4/D1 102 admitted FMs; W1 98",
+    "declaration_checks": "FM-025 definition hash, semantic contracts and decision-chain producer pins verified",
+    "scope": "Original stored feature values and scores not rebuilt; no GPU or economic search",
+    "initial_required_checks": "Initial run caught two stale file-level pins after docstrings; refreshed with unchanged producer ASTs; final required run passed",
+    "required_checks": "All eight required test files passed through validate-completion; no required-test failure on final run",
+    "required_checks_repo_state": "43daee754cea+88e0fb766589"
+  }
+}

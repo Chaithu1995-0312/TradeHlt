@@ -39,7 +39,8 @@ def compute_rolling_min_zscore(df: pd.DataFrame, window: int = 50) -> pd.Series:
     daily = daily_low(df)
     rolling_min = daily["Low"].rolling(window, min_periods=window).min()
     rolling_std = daily["Low"].rolling(window, min_periods=window).std()
-    z = (daily["Low"] - rolling_min) / rolling_std
+    # A completed daily observation is available only from the next trading day.
+    z = ((daily["Low"] - rolling_min) / rolling_std).shift(1)
     return z.reindex(df.index, method="ffill")
 
 

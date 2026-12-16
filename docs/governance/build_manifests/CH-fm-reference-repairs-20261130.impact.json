@@ -1,0 +1,57 @@
+{
+  "change_id": "CH-fm-reference-repairs-20261130",
+  "objective": "Align FM-025 declaration with approved active-level producer, enforce post-confirmation breaker violations for FM-077/099/254, exclude unsupported W1 day references FM-079/080/256/257 and unavailable FM-325 from research inputs",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "FEATURE_IDENTITY_CHANGE",
+    "MODEL_INPUT_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/smc/breaker.py",
+    "src/features/derived_math.py",
+    "src/features/feature_pipeline.py",
+    "src/research/study/input_selection.py",
+    "tests/features/test_fm_reference_repairs.py",
+    "tests/research/test_fm_comparison_contract.py",
+    "docs/implementation_plan/fm-reference-repairs-2026-11-30.md",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-fm-reference-repairs-20261130.impact.json",
+    "docs/governance/build_manifests/CH-fm-reference-repairs-20261130.completion.json",
+    "active_models.yaml",
+    "tests/test_smc_primitives.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_active_models_registry.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_geometry_census.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only task hunks; preserve prior binding corrections and pre-existing shared-tree changes. No production config, model artifact, corpus, historical scores, or holdout modifications.",
+  "prebuild_authorities": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/semantic_contracts.py",
+    "src/features/level_lifecycle.py nearest_active_levels",
+    "src/features/feature_pipeline.py compute_liquidity_distance and compute_smc_features",
+    "src/features/smc/order_block.py confirmation timing",
+    "src/features/smc/breaker.py",
+    "src/features/smc/raw_distance.py",
+    "src/research/study/input_selection.py",
+    "active_models.yaml"
+  ],
+  "decisions": [
+    "FM-025 retains active-level computation authorized in source on 2026-10-21; stale latest-swing/BOS declaration revised, not code rollback.",
+    "Breaker must confirm OB before later violation; mirror existing OB mitigation start at break_pos+1.",
+    "W1 research excludes prior-day FMs because weekly OHLC cannot reconstruct D1 references; no fake daily feed.",
+    "FM-325 withheld across all study timeframes until separately admitted same-bar quote spread evidence.",
+    "Synchronize the stale invalid-ATR test with the existing unavailable-value contract documented by the canonical helper and corrected FM-077 declaration; no helper arithmetic change."
+  ],
+  "evidence_limits": "Rebuilt studies and production/model recertification remain separate; whole-tree completion may remain blocked by unrelated existing edits."
+}

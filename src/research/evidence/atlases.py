@@ -279,7 +279,8 @@ def state_value_surface(cols: dict[str, list]) -> list[EvidenceRecord]:
             "(long MFE ≈ short MAE on this grain). CRT engine states are not on this grain. "
             + (
                 f"Largest E[MFE] cell {by_mfe[0]['state']} e_mfe={by_mfe[0]['e_mfe']:.4f} "
-                f"e_time={by_mfe[0]['e_time_to_mfe']:.3f} e_tp1={by_mfe[0]['e_tp1']:.4f}."
+                f"e_time={format(by_mfe[0]['e_time_to_mfe'], '.3f') if by_mfe[0]['e_time_to_mfe'] is not None else 'n/a'} "
+                f"e_tp1={format(by_mfe[0]['e_tp1'], '.4f') if by_mfe[0]['e_tp1'] is not None else 'n/a'}."
                 if by_mfe else "No powered cells."
             )
         ),

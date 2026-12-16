@@ -21,6 +21,7 @@ from research.mother_range.geometry import Bar, InsideCloseEntry, detect_inside_
 CONTRACT_ID = "MC-MRANGE-XAUUSD-M15-V1"
 SEM_ID = "SEM-026"
 HORIZON_BARS = 40
+EMBARGO_BARS = 96
 HOLDOUT_START = datetime(2025, 12, 24, 19, 15, 0)
 CORPUS = Path("data/mt5/XAUUSD_M15.csv")
 # CH-corpus-ssot (2026-10-08): the corpus identity is no longer a module constant — `run()`
@@ -74,7 +75,12 @@ def run(
     ledger: list[dict[str, Any]] = []
     open_until = -1
     suppressed = 0
+    purged = 0
+    boundary = next((i for i, b in enumerate(bars) if b.timestamp >= holdout_start), len(bars))
     for ev in detected:
+        if ev.entry_index < boundary and ev.entry_index >= boundary - max(EMBARGO_BARS, HORIZON_BARS):
+            purged += 1
+            continue
         if ev.entry_index <= open_until:
             suppressed += 1
             continue
@@ -159,6 +165,7 @@ def run(
         "holdout_start": holdout_start.isoformat(sep=" "),
         "detected": len(detected),
         "suppressed_one_open": suppressed,
+        "purged_boundary_entries": purged,
         "ledger_n": len(ledger),
         "train": _stats(train),
         "holdout": h,
@@ -182,7 +189,7 @@ def write_report(report: dict[str, Any], out_dir: Path) -> None:
     split_manifest = {
         "scheme": "single_holdout_chronologic",
         "holdout_start": report["holdout_start"],
-        "embargo_bars": 96,
+        "embargo_bars": EMBARGO_BARS,
         "purge_horizon": HORIZON_BARS,
         "f086_stride_holdout_spent": False,
     }

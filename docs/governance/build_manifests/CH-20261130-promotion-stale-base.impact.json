@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-20261130-promotion-stale-base",
+  "objective": "Refuse promotion whenever governance.promotion_base_version differs from the version named in the target registry's ACTIVE_VERSION.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/governance/promotion_manager.py", "tests/governance/test_config_promotion_fixes.py", "docs/reference/governance.md", "docs/topics/promotion-governance.md", "docs/architecture/entry-exit-map.md", "assistant_project.md", "HtmlArtifacts/config_promotion_fix_20261130.html", "HtmlArtifacts/system_flow_atlas.html"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "The stale-base helper, its three call sites and its tests.",
+  "pre_build_search": {"authorities": ["src/governance/promotion_manager.py _load_full_base_config", "configs/production/ACTIVE_VERSION", "tests/test_promotion_engine_overrides.py", "scripts/research/promotion_dryrun.py"], "findings": "No existing code compares the base setting with the active pointer. All writes pass through _write_to_registry. _load_full_base_config is also used on temp directories without ACTIVE_VERSION, so the check belongs outside it."}
+}

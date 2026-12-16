@@ -1,0 +1,13 @@
+{
+  "freeze_id": "LC-S3-SCOPE-20261130-V1",
+  "sealed_at": "2026-11-30T23:44:43+05:30",
+  "scope_sha256": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+  "cells_sha256": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+  "family_size": 135,
+  "eligible_cells": 85,
+  "frequency_failures": 50,
+  "economic_scoring_authorized": false,
+  "stage_3_status": "NOT_STARTED",
+  "hash_algorithm": "SHA-256",
+  "modification_policy": "New version only; preserve these bytes"
+}

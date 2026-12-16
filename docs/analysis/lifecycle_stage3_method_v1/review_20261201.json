@@ -1,0 +1,87 @@
+{
+  "review_id": "LC-S3-METHOD-V1-REVIEW-20261201",
+  "reviewed_at": "2026-12-01T00:44:01+05:30",
+  "target_method": "LC-S3-METHOD-V1",
+  "target_method_sha256": "fc552e2a4a9e87f906624cd0e762087a63783f3dc16234867157123e67dd63a4",
+  "semantic_review_outcome": "CONFIRMED DEFECT",
+  "economic_run_readiness": "BLOCKED_V1_REQUIRES_NEW_VERSION",
+  "findings": [
+    {
+      "id": "V1-REVIEW-01",
+      "priority": "P1",
+      "classification": "CONFIRMED DEFECT",
+      "title": "Shared boundary firm-days break the bootstrap cash ledger",
+      "source": "lifecycle_s3_method_v1.py",
+      "line": 230,
+      "trigger": "Adjacent frozen UTC windows share a New-York firm-day. Resampling whole source-day groups independently into each window shifts entries into the same target UTC time.",
+      "expected": "Every permitted bootstrap draw from a valid input must retain a coherent destination window/identity ledger accepted by its own payout adapter.",
+      "observed": "A synthetic M15 weekday calendar over the frozen UTC boundaries and a valid first-block-start draw produced five duplicate same-direction entry times and six entries outside their labeled UTC windows. payout() raises MethodInputError before simulation.",
+      "example": {
+        "opened_at": "2025-02-21T16:00:00",
+        "direction": "long",
+        "count": 2,
+        "windows": [
+          1,
+          2
+        ]
+      },
+      "window_example": {
+        "window": 1,
+        "opened_at": "2025-02-21T16:00:00",
+        "window_start": "2024-11-21T00:00:00",
+        "window_end_exclusive": "2025-02-21T00:00:00"
+      },
+      "coverage_gap": "The original bootstrap fixtures partition 42 trading dates into seven disjoint six-day windows; they do not represent shared/partial firm-days at UTC boundaries.",
+      "required_action": "Specify shared/partial firm-day ownership and a scope-preserving resampling policy in a new method version; validate window bounds and global identity/chronology. Do not silently drop collisions, pick a favorable ordering, reroll seeds or delete boundary observations."
+    },
+    {
+      "id": "V1-REVIEW-02",
+      "priority": "P1",
+      "classification": "CONFIRMED DEFECT",
+      "title": "Revalidation overwrites evidence covered by the seal",
+      "source": "run_lifecycle_method_validation.py",
+      "line": 21,
+      "trigger": "Run the exported validator in its existing package layout as documented. OUT resolves to the same outputs directory containing the sealed XML and prior reports.",
+      "expected": "Revalidation writes a fresh attempt directory and preserves original sealed bytes.",
+      "observed": "A disposable copy passed all 141 existing tests, but its copied sealed JUnit XML SHA-256 changed after revalidation. The identical layout in the original package would overwrite the original sealed file. The tests also overwrite synthetic MC/null reports.",
+      "proof": {
+        "disposable_copy": true,
+        "original_xml_sha256": "641ef50e971ed995d0adab0e52261ad72e506243bd6b800480f2c0dfebfe5143",
+        "after_passing_revalidation_xml_sha256": "d008385aeefe4cbd085baaa890ebd663e6ea4b8d9685442d8f0323da0963ff21",
+        "xml_seal_broken_in_copy": true,
+        "suite_exit_code": 0,
+        "log_path": "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\work\\method_review_shadow_v1\\revalidation.log",
+        "exported_runner_target_collides_with_original_sealed_outputs": true
+      },
+      "required_action": "Use an explicit fresh output/run directory with no-overwrite checks; refuse paths overlapping sealed evidence. Read the frozen ledger from a separate immutable input path, and record attempt provenance without resealing V1."
+    },
+    {
+      "id": "V1-REVIEW-03",
+      "priority": "P2",
+      "classification": "DOCUMENTATION GAP",
+      "title": "Extracted report links to a scope HTML page missing from the ZIP",
+      "source": "lifecycle_stage3_method_v1.zip",
+      "line": null,
+      "trigger": "Extract the reproduction package and follow the local scope-page link in lifecycle_stage3_method_v1.html.",
+      "expected": "Local navigation targets are included or explicitly redirected to bundled scope JSON.",
+      "observed": "The ZIP has the scope JSON/ledger/seal but omits outputs/lifecycle_stage3_scope_freeze.html, which the report links to.",
+      "required_action": "Include the linked scope HTML or change the extracted-package navigation; check archive-local links separately from live output-folder links."
+    }
+  ],
+  "known_preexisting_dependency": "V1 explicitly ships numerical components and synthetic tests, not a market-data ingestion/orchestration driver. Point-in-time clock/publication, full window/direction population identity and B-1 parent/child input integration remain separate preflight requirements.",
+  "evidence": {
+    "probes_path": "lifecycle_stage3_method_review_probes.json",
+    "probes_sha256": "339704cca01d10256a168c39318b753abda9ae052b1d5a8aa463ad31cac6ca98",
+    "old_141_component_tests_pass_again": true,
+    "disposable_copy_xml_sha_changed": true,
+    "original_sealed_package_unchanged": true,
+    "all_recorded_source_hashes_matched": true,
+    "zip_crc_ok": true,
+    "synthetic_only": true,
+    "market_outcomes_read": false
+  },
+  "remediation_authorized_or_performed": false,
+  "stage_3_status": "NOT_STARTED",
+  "d6_authorized": false,
+  "recommendation": "Keep V1 intact. Repair and synthetically validate a new V2 method, including these two regression cases, before any D6/economic run. Preserve the existing scope/search ledger unless a separately recorded pre-outcome change is necessary."
+}

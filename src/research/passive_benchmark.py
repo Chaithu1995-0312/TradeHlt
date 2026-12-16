@@ -64,7 +64,7 @@ def calculate(*,rows,config,instrument,report):
 def from_report(report,config):
     """Reconstruct an independently identified comparison; never rewrite a historical report."""
     from data_ingestion.corpus_store import load
-    from src.control_plane.research_execution import ROOT
+    from src.control_plane.research_execution import ROOT, project_source
     from features.formula_registry import FORMULA_REGISTRY,load_ontology
     import pandas as pd
     if report.get('selection',{}).get('method')=='scanner_results':
@@ -74,9 +74,14 @@ def from_report(report,config):
     if not path.is_relative_to((ROOT/'data').resolve()): raise ValueError('Invalid corpus path')
     corpus=load(path,instrument,source['timeframe'],sequence_check=True)
     if corpus.sha256!=source['sha256']: raise ValueError('Corpus changed; comparison refused')
-    frame=corpus.frame(parse_dates=['timestamp']);stamps=pd.to_datetime(frame.timestamp,utc=True)
+    frame=corpus.frame(parse_dates=['timestamp'])
     evaluation=report['evaluation']
+    if evaluation.get('projection'):
+        frame=project_source(corpus,frame,evaluation['projection'])
+    stamps=pd.to_datetime(frame.timestamp,utc=True)
     sample=frame[(stamps>=pd.to_datetime(evaluation['start_utc'],utc=True))&(stamps<=pd.to_datetime(evaluation['end_utc'],utc=True))]
+    if 'source_rows' in evaluation and len(sample)!=evaluation['source_rows']:
+        raise ValueError('Evaluation bar count changed; passive reconstruction refused')
     declaration=load_ontology()['report_metrics']['passive_account_reference']
     if declaration['id']!='FM-153' or declaration['impl']!='passive_benchmark.calculate':
         raise ValueError('Passive report identity changed; comparison refused')

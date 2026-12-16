@@ -159,9 +159,15 @@ def structural_rows(events: list, raw: pd.DataFrame, bars: list, candles: list, 
 def summarise(frame: pd.DataFrame) -> dict:
     out: dict = {}
     for (pop, side), g in frame.groupby(["population", "direction"], dropna=False):
+        targets = pd.to_numeric(g.get("target_r", pd.Series(index=g.index, dtype=float)), errors="coerce")
+        need_target = g["barrier_outcome"].isin([bar_mod.WIN, bar_mod.AMBIGUOUS])
+        if targets[need_target].isna().any():
+            raise ValueError("barrier summary requires target_r for every win or ambiguous row")
         counts = g["barrier_outcome"].value_counts().to_dict()
         entry = {"n": int(len(g)), "barrier_counts": {k: int(v) for k, v in counts.items()},
-                 "barrier": r_bounds(counts)}
+                 "barrier": r_bounds(counts,
+                     wins_r=float(targets[g["barrier_outcome"] == bar_mod.WIN].sum()),
+                     ambiguous_r=float(targets[g["barrier_outcome"] == bar_mod.AMBIGUOUS].sum()))}
         if "crt_eng_status" in g:
             walked = g[g["crt_eng_status"].notna()]
             entry["crt_policy_status"] = {k: int(v) for k, v in walked["crt_eng_status"].value_counts().items()}
@@ -173,7 +179,13 @@ def summarise(frame: pd.DataFrame) -> dict:
         if "dec_barrier_outcome" in g:
             dc = g["dec_barrier_outcome"].dropna().value_counts().to_dict()
             entry["decision_close_barrier_counts"] = {k: int(v) for k, v in dc.items()}
-            entry["decision_close_barrier"] = r_bounds(dc)
+            dec_targets = pd.to_numeric(g.get("dec_target_r", pd.Series(index=g.index, dtype=float)), errors="coerce")
+            need_dec = g["dec_barrier_outcome"].isin([bar_mod.WIN, bar_mod.AMBIGUOUS])
+            if dec_targets[need_dec].isna().any():
+                raise ValueError("decision barrier summary requires dec_target_r")
+            entry["decision_close_barrier"] = r_bounds(dc,
+                wins_r=float(dec_targets[g["dec_barrier_outcome"] == bar_mod.WIN].sum()),
+                ambiguous_r=float(dec_targets[g["dec_barrier_outcome"] == bar_mod.AMBIGUOUS].sum()))
         out[f"{pop}|{side}"] = entry
     return out
 
@@ -287,6 +299,7 @@ def run(csv_path: Path, *, instrument: str, timeframe: str = "M15", registry: Op
             res = classify_barrier(side, entry, risk, bars[dec_pos + 1:dec_pos + 1 + HORIZON],
                                    entry_index=dec_pos, target_r=snap.tp2_multiple)
             row.update({"dec_entry": entry, "dec_stop": snap.stop, "dec_target": tgt, "dec_risk": risk,
+                        "dec_target_r": snap.tp2_multiple,
                         **{f"dec_barrier_{k}": v for k, v in res.items()}})
             eng = walk_engine(entry, side, snap.stop, snap.tp2_multiple, engine, aware_candles, dec_pos,
                               entry_atr=snap.atr_abs, displacement_origin=snap.displacement_origin,

@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-stage3-scope-freeze-20261130",
+  "objective": "Freeze stage-3 scope and full search accounting before any economic scoring, preserving the accepted pooled-direction family and leaving stage 3 unstarted",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_stage3_scope_20261130/scope.json", "docs/analysis/lifecycle_stage3_scope_20261130/cells.csv", "docs/analysis/lifecycle_stage3_scope_20261130/seal.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-stage3-scope-freeze-20261130.impact.json", "docs/governance/build_manifests/CH-lifecycle-stage3-scope-freeze-20261130.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Versioned research protocol and ledger only. Do not alter the measured isolated checkpoint, sealed frequency report, production inputs/configuration, prior owner responses or published v3. A changed scope requires a new pre-outcome freeze version, never overwrite this seal.",
+  "decisions": ["Preserve the explicitly accepted 135 pooled-direction cells; no additional long-only or short-only hypothesis family", "Keep 85 frequency-eligible cells unscored and 50 frequency failures in the original family", "Freeze non-survivor accounting, same-stage immediate grid neighbors and no family shrinkage, refinement or hidden subgroup selection", "Long/short and count-sensitivity/rate diagnostics cannot change candidate membership", "This freezes scope/accounting only; it is not D6 authorization or implementation/validation of the economic scoring executor"]
+}

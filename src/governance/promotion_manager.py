@@ -155,6 +155,21 @@ class PromotionManager:
                 "Report has no 'params' key — cannot re-validate. "
                 "Promote from tuner checkpoint instead."
             )
+        # Re-validation must cover every instrument the report was approved on.
+        tested = {str(i).upper() for i in report.get("instruments_tested") or []}
+        if not tested:
+            return PromotionManager._fail(
+                "Report lists no 'instruments_tested' — cannot confirm re-validation coverage."
+            )
+        uncovered = sorted(tested - {str(i).upper() for i in csv_paths or {}})
+        if uncovered:
+            return PromotionManager._fail(
+                f"No CSV for instrument(s) the report was approved on: {uncovered}. "
+                "Re-validation on a subset is not accepted."
+            )
+        stale = PromotionManager._stale_base_reason()
+        if stale:
+            return PromotionManager._fail(stale)
         print(f"\n  Re-running ConfigValidator to verify report is current…")
         fresh_report = ConfigValidator.validate(
             params=params,
@@ -212,6 +227,10 @@ class PromotionManager:
         checkpoint_path = Path(checkpoint_path)
         if not checkpoint_path.exists():
             return PromotionManager._fail(f"Checkpoint not found: {checkpoint_path}")
+
+        stale = PromotionManager._stale_base_reason()
+        if stale:
+            return PromotionManager._fail(stale)
 
         with open(checkpoint_path) as f:
             results = json.load(f)
@@ -487,6 +506,35 @@ class PromotionManager:
         return cfg
 
     @staticmethod
+    def _stale_base_reason(registry_dir: Path | None = None) -> str | None:
+        """
+        Why the declared merge base is out of date, or None when it is current.
+
+        The base must be the version ACTIVE_VERSION names. Merging onto any other
+        file drops or reverts whatever the active config changed since.
+        """
+        from config_layer.production_config import get_prod_section
+        from config_layer.strict_config import require_all
+
+        if registry_dir is None:
+            registry_dir = Path(PRODUCTION_REGISTRY_DIR)
+        base = str(require_all(
+            get_prod_section("governance"),
+            [_PROMOTION_BASE_KEY],
+            section_name="governance",
+            consumer="PromotionManager",
+        )[_PROMOTION_BASE_KEY])
+        pointer = registry_dir / "ACTIVE_VERSION"
+        active = pointer.read_text(encoding="utf-8").strip() if pointer.is_file() else ""
+        if active and base == active:
+            return None
+        return (
+            f"governance.{_PROMOTION_BASE_KEY} is '{base}' but {pointer} names "
+            f"'{active or 'nothing'}'. Promotion would merge onto an out-of-date config. "
+            f"Set governance.{_PROMOTION_BASE_KEY} in the active config to the active version."
+        )
+
+    @staticmethod
     def _write_to_registry(entry: dict, version: str) -> dict:
         """
         Write the promoted config to disk and log the promotion event.
@@ -506,6 +554,9 @@ class PromotionManager:
         registry), log a WARNING and write the sparse entry as before.
         """
         registry_dir = Path(PRODUCTION_REGISTRY_DIR)
+        stale = PromotionManager._stale_base_reason(registry_dir)
+        if stale:
+            return PromotionManager._fail(stale)
         registry_dir.mkdir(parents=True, exist_ok=True)
 
         out_path = registry_dir / f"{version}.json"
@@ -619,6 +670,28 @@ class PromotionManager:
 # CLI
 # ─────────────────────────────────────────────────────────────────────────────
 
+def resolve_csv_paths(data_dir: Path, instruments: list) -> tuple[dict, list]:
+    """({instrument: csv_path}, [instruments with no CSV]) for the requested instruments."""
+    found, missing = {}, []
+    for inst in [i.upper() for i in instruments]:
+        for candidate in [data_dir / f"{inst}_M15.csv", data_dir / f"{inst}.csv"]:
+            if candidate.exists():
+                found[inst] = str(candidate)
+                break
+        else:
+            missing.append(inst)
+    return found, missing
+
+
+def _csv_paths_or_exit(data_dir: Path, instruments: list) -> dict:
+    found, missing = resolve_csv_paths(data_dir, instruments)
+    if missing or not found:
+        print(f"\n  ERROR: No CSV in {data_dir} for instrument(s) {missing or instruments}. "
+              "Add the files or name the instruments with --instruments.\n")
+        sys.exit(1)
+    return found
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -658,17 +731,7 @@ if __name__ == "__main__":
         PromotionManager.list_versions()
 
     elif args.command == "promote":
-        data_dir = Path(args.data_dir)
-        csv_paths = {}
-        for inst in [i.upper() for i in args.instruments]:
-            for candidate in [data_dir / f"{inst}_M15.csv", data_dir / f"{inst}.csv"]:
-                if candidate.exists():
-                    csv_paths[inst] = str(candidate)
-                    break
-
-        if not csv_paths:
-            print(f"\n  ERROR: No CSV files found in {data_dir}.\n")
-            sys.exit(1)
+        csv_paths = _csv_paths_or_exit(Path(args.data_dir), args.instruments)
 
         result = PromotionManager.promote_from_tuner_checkpoint(
             checkpoint_path=args.checkpoint,
@@ -689,16 +752,7 @@ if __name__ == "__main__":
             if not version:
                 ap.error("--version is required: report contains no config_id to derive from")
             print(f"[promotion_manager] --version not supplied; using config_id '{version}' from report")
-        data_dir = Path(args.data_dir)
-        csv_paths = {}
-        for inst in [i.upper() for i in args.instruments]:
-            for candidate in [data_dir / f"{inst}_M15.csv", data_dir / f"{inst}.csv"]:
-                if candidate.exists():
-                    csv_paths[inst] = str(candidate)
-                    break
-        if not csv_paths:
-            print(f"\n  ERROR: No CSV files found in {data_dir} for instruments {args.instruments}.\n")
-            sys.exit(1)
+        csv_paths = _csv_paths_or_exit(Path(args.data_dir), args.instruments)
         result = PromotionManager.promote_from_report(
             report_path=args.report,
             version=version,

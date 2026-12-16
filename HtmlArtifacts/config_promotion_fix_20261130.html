@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Config Promotion Fixes</title>
+<style>
+  :root{--bg:#fff;--text:#17202c;--muted:#556274;--line:#d5dce5}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1724;--text:#e6edf7;--muted:#9fb0c8;--line:#2a3d56}}
+  body{margin:0 auto;max-width:860px;padding:24px 16px;background:var(--bg);color:var(--text);font:15px/1.55 Segoe UI,Arial,sans-serif}
+  h1{font-size:22px}h2{font-size:17px;margin-top:26px}.muted{color:var(--muted)}
+  .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  code{font-family:Consolas,monospace;font-size:13px}a{color:inherit}
+</style>
+</head>
+<body>
+<h1>CH-20261130-config-promotion-fixes</h1>
+<p class="muted">Task status: VERIFIED for the three items below; <code>promote_v2.py</code> remains PLANNED. Completion manifests: BLOCKED. Parent: <code>src/</code> code review. Updated 2026-11-30 (IST).</p>
+
+<h2>Goal and scope</h2>
+<p>Dashboard runs and promotion must use the settings and instruments they claim to. One line of the active config was edited with user approval. <code>ACTIVE_VERSION</code> was not edited and no real promotion was run.</p>
+
+<h2>Action items</h2>
+<div class="wrap"><table>
+<tr><th>Item</th><th>Status</th><th>Evidence (2026-11-30, uncommitted tree on 43daee75)</th></tr>
+<tr><td>The <code>backtest.v2</code> command no longer sends sweep age, decay or threshold unless the user sets them.</td><td>VERIFIED</td><td>Before: it sent 20 / 0.10 / 0.75 while the active config has 40 / 0.05 / 0.45. New test failed before the fix and passes after. Live <code>/commands</code> shows empty defaults.</td></tr>
+<tr><td><code>from-report</code> and <code>promote</code> stop if any requested instrument has no CSV; a report cannot be promoted unless every instrument in <code>instruments_tested</code> is re-validated.</td><td>VERIFIED</td><td>New tests failed before and pass after.</td></tr>
+<tr><td>Promotion merged onto an old base config.</td><td>VERIFIED, for today's version only</td><td>User chose to set <code>governance.promotion_base_version</code> to today's active version (was <code>v1_multi_2026_03</code>, which would have dropped 18 sections and reverted 21). Mock promotion into a temporary folder: no section dropped or changed apart from promotion metadata; real registry and log unchanged. The promoted version inherits this base name, so the setting goes out of date at the next version.</td></tr>
+<tr><td>Promotion is refused when the base setting differs from the active version, or the active pointer is missing or empty.</td><td>VERIFIED</td><td>6 new tests failed before and pass after (16 passed in the file). Mock run in a temporary folder: first promotion succeeded, second was refused; real pointer and promotion log unchanged. The two main entry points check before validation runs; the final write checks again, which covers direct promotion.</td></tr>
+<tr><td><code>scripts/governance/promote_v2.py</code> does not match <code>promote_from_report</code>.</td><td>PLANNED</td><td>It omits <code>csv_paths</code> and raises before writing. Its report carries only a strategy-system label as <code>params</code>, which the re-validator is not built for, so passing paths alone is not a fix.</td></tr>
+</table></div>
+
+<h2>Past runs</h2>
+<p>567 <code>run_manifest.json</code> files under <code>results/</code> were scanned; none records both <code>--sweep-age 20</code> and <code>--threshold 0.75</code>. Runs without a manifest, or deleted or stored elsewhere, were not checked. The Backtest Lab route already sent no overrides.</p>
+
+<h2>Design decision (2026-11-30)</h2>
+<p>The user chose to update the setting, over merging onto whichever config is active, or refusing lossy promotions. Consequence: after any new version, the setting must be moved by hand before the next promotion. Later on 2026-11-30 the user approved a check: promotion now refuses until the setting is moved. Nothing moves it automatically.</p>
+<p>The edit changes the file's SHA-256 (was <code>784a9ba0…</code>, now <code>b26a2a9b…</code>); <code>params</code> and <code>config_hash</code> are unchanged. Research tools identify the config by file hash; a search of <code>results/research_execution/</code> JSON files found no reference to the old hash.</p>
+<h2>Validation</h2>
+<ul>
+<li>Related and required tests: 152 passed, 4 skipped. Geometry census file: 41 passed.</li>
+<li>Completion validator: BLOCKED. Its one listed problem is undeclared changes from other work in the shared tree. The behaviour change is declared; no finding was filed.</li>
+<li>After the config edit: 64 passed, 4 skipped, 2 failed. Both failures are golden reports that still name <code>v2_htfcrt_2026_08</code> as active; not regenerated.</li>
+<li>After the stale-base check: related and required tests 90 passed, 4 skipped; geometry census file 41 passed.</li>
+<li>Docs: removed the three old defaults from one row of <a href="../docs/reference/cli-matrix.md">cli-matrix.md</a>. That file is still missing one other command (<code>research.strategy_hypothesis</code>).</li>
+</ul>
+
+<h2>Next steps</h2>
+<p>Decide whether <code>promote_v2.py</code> gets its own re-validator or is retired. Nothing is committed.</p>
+
+<h2>History</h2>
+<p>2026-11-30: both bugs reproduced; two fixes made and tested; base decision raised.</p>
+<p>2026-11-30: user chose the setting update; edited, mock-promoted and checked.</p>
+<p>2026-11-30: stale-base refusal added, tested and documented.</p>
+</body>
+</html>

@@ -342,3 +342,6 @@ fms:
   FM-334: {name: bar_spread_atr, roles: [], why: "price-unit or cost quantity; used through its scale-free form or the cost model"}
   FM-335: {name: research_entry_cost_r, roles: [], why: "research cost rule (walk admission), not a market reading"}
   FM-336: {name: research_bars_before_rollover, roles: [], why: "research cost rule (walk length), not a market reading"}
+  FM-337: {name: lifecycle_event_age_bars, roles: [], why: "event-bound lifecycle observation, requires setup ledger"}
+  FM-338: {name: lifecycle_invalidation_distance_atr, roles: [], why: "event-bound invalidation measurement, not a stop selector"}
+  FM-339: {name: parent_child_direction_agreement, roles: [], why: "explicit parent-child observation, no automatic entry permission"}

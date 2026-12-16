@@ -138,7 +138,7 @@ def test_exit_geometry_targets_opposite_boundary():
     window = bars[:i + 1]
     s = _hyp().detect(window, {}, {"instrument": "TEST"})[0]
     range_width = 101.0 - 99.0
-    assert abs(s.tp_atr_mult * s.atr - range_width) < 1e-6
+    assert abs(s.entry - s.tp_atr_mult * s.atr - 99.0) < 1e-6
     assert abs(s.sl_atr_mult * s.atr - 0.25 * range_width) < 1e-6
 
 

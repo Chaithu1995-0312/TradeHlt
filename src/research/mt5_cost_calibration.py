@@ -891,9 +891,9 @@ def render_summary_md(
                 "this validates the 0.40 prior (within a reasonable band)."
                 if abs(2 * c - XAU_PROTOCOL_V1_USD_ROUND_TRIP) < 0.15
                 else (
-                    "the 0.40 prior looks TOO CONSERVATIVE (measured cost is higher)."
+                    "the 0.40 prior looks TOO GENEROUS (measured cost is higher)."
                     if 2 * c > XAU_PROTOCOL_V1_USD_ROUND_TRIP
-                    else "the 0.40 prior looks TOO GENEROUS (measured cost is lower)."
+                    else "the 0.40 prior looks TOO CONSERVATIVE (measured cost is lower)."
                 )
             ),
             "",

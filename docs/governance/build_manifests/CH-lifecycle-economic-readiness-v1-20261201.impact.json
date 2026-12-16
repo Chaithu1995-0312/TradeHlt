@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-economic-readiness-v1-20261201",
+  "objective": "Build and validate an immutable external V4-bound economic integration driver without market outcome reads or D6 authorization",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_economic_readiness_v1/readiness.json", "docs/analysis/lifecycle_economic_readiness_v1/seal.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-economic-readiness-v1-20261201.impact.json", "docs/governance/build_manifests/CH-lifecycle-economic-readiness-v1-20261201.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "External driver artifact and scoped status documentation only. No src/config changes, market outcome reads, score runs, D6 authority or changes to V4/prior seals.",
+  "decisions": ["Use canonical swap_nights and cost_r for candidate and B1 on V4 joined physical clocks; never consume legacy net returns or net caches", "Bind source identities, exact risk/cache keys, population and future driver authorization before processing outcomes", "Validate integration using synthetic outcomes and actual metadata only; preserve original statistical/payout rules and 135/85/50 accounting", "Retain a closed default economic entry; a later explicit D6 record is required"]
+}

@@ -222,7 +222,8 @@ def reward_to_risk(entry: float, stop: float, target: float) -> float | None:
     risk = abs(entry - stop)
     if risk <= 0:
         return None
-    return abs(target - entry) / risk
+    reward = (target - entry) if stop < entry else (entry - target)
+    return reward / risk if reward > 0 else None
 
 
 def location_admitted(

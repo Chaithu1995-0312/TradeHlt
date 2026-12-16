@@ -1,0 +1,19 @@
+corpus SSOT: data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv is its own corpus (not rewritten to D:\Tradelatest\data\mt5\XAUUSD_M15.csv)
+days 66 2023-08-01 -> 2023-10-31
+
+L1 Asia first break: n 66 (long 35, short 31), skipped both-side 0
+  mean net r -0.341 Asia ranges (gross -0.333, cost 0.007); se 0.183
+  rotation p 0.952  null 95% +0.278
+  long mean -0.379  short mean -0.298
+  break side = day direction share 0.591; rotation p 0.134, null mean 0.495
+  by month: {Period('2023-08', 'M'): {'mean': -0.674, 'count': 23}, Period('2023-09', 'M'): {'mean': -0.359, 'count': 21}, Period('2023-10', 'M'): {'mean': 0.025, 'count': 22}}
+  verdict: FAIL
+
+L2 PDL sweep-reclaim long: n 27, mean net r -0.101%  hour-matched control -0.034%  excess -0.067%  se 0.076
+  null p 0.779  null 95% +0.162%  win share 0.33
+  verdict: FAIL
+
+mirror PDH sweep-reject short: n 20, mean net r +0.070%  hour-matched control +0.027%  excess +0.043%  se 0.091
+  null p 0.312  null 95% +0.139%  win share 0.55
+
+checks: entries 2023-08-01 .. 2023-11-01 | holdout not read (data cut at 2023-11-01)

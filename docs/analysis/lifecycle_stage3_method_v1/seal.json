@@ -1,0 +1,37 @@
+{
+  "method_id": "LC-S3-METHOD-V1",
+  "sealed_at": "2026-12-01T00:21:55+05:30",
+  "scope_sha256": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+  "ledger_sha256": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+  "method_sha256": "fc552e2a4a9e87f906624cd0e762087a63783f3dc16234867157123e67dd63a4",
+  "validation_sha256": "28c781c0c08233e67b2b351ab71f61065656155b0ede470832361aa5fc475d50",
+  "code_sha256": {
+    "lifecycle_s3_method_v1.py": "c8c5b02d572045f323e1083bb970bc69d2aca76be00b7216225e564c1f0be760",
+    "test_lifecycle_s3_method_v1.py": "31382af5403c785484390dd835dc2486c7b40c798c269556daf05932d66ba31b",
+    "run_lifecycle_method_validation.py": "c4805d9f4c6f45005cf4a097878827b52fe2675a10779f1500373ad68513b1d3"
+  },
+  "source_bindings_sha256": {
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\study\\stack_search.py": "4932cc6110eb4be018e0278e287e1dd7eb63d784a65e3f863036a8f39e3c270d",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\evidence\\context_attribution.py": "8b5bfb1364878a9318f7826cd14e6e6f35056971c93cd56b5907199fef345844",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\study\\lifecycle_profiles.py": "a0fbd68a7bc9d44767923aa25f776982041df1827385c4a019b8f0fe280ad075",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\study\\comparison_contract.py": "b542625d49305ee09ae75a0e1ef3b3624fb75eea10084436e5817c6171b88273",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\state_entry\\walk.py": "ade043f1aec3db3420162c809524c9a3a27a1cf9bdec8321d44fae05d7072a14",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\state_entry\\extract.py": "3f6d925810ee27454d8e342add34ce1810d1984ed431cea6e289f45bf43c301c",
+    "D:\\Tradelatest_s0c_20261130\\src\\core\\firm_rules.py": "201819aeafbd1f70033e49812674e21f3e9dfe42c1de6e57b070a0774abcdd4b",
+    "D:\\Tradelatest_s0c_20261130\\src\\core\\position_sizing.py": "8c6a08868fc9384ad33eaa6aae63ae3b6a8945ec978c25176b58e6515b3c2141",
+    "D:\\Tradelatest_s0c_20261130\\src\\execution\\primitives\\costs.py": "51a1be997b83ed9c9b73bc40cf0e3d69a2b52fa8345405cd1b3519569e253275",
+    "D:\\Tradelatest_s0c_20261130\\src\\execution\\primitives\\multi_tp_walk.py": "5c4a16dc16db3832bd733dc47498eb2acace1179be450aacaa5518acebc7617a",
+    "D:\\Tradelatest_s0c_20261130\\src\\execution\\primitives\\forward_walk.py": "3e38fc232bccdfba4ad51fb4317d3efe66361a115336bdadbc4088284b176244",
+    "D:\\Tradelatest_s0c_20261130\\src\\features\\market_calendar.py": "ed0f2efd70e955466300affd5385da04da77f90e2c9a4cbf05117276013c4236",
+    "D:\\Tradelatest_s0c_20261130\\configs\\research\\accounts\\account_d_stellar_2step_6k.json": "30050e80a4df17adf8506dbb40141632cf8e9e611d0728d61a51bbe03ab2f117",
+    "D:\\Tradelatest_s0c_20261130\\configs\\production\\v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json": "b26a2a9b9369a95a067af0d04b84ddec33de06213be0466a8b909cd0eefde4c3",
+    "C:\\Users\\Hi\\bitnet_services\\payout\\sim.py": "eb3c1b1ddc015539f76111d0d056f1a91697fc8970167122ad099de5119a3850",
+    "C:\\Users\\Hi\\bitnet_services\\payout\\account_d_bitnet.json": "7997c595cf80b66b129b3f83946c7ceff18efcc790a202519300117afde454a1",
+    "C:\\Users\\Hi\\bitnet_services\\docs\\gpu_plan_v2.md": "ecb8ff4bc070a4d60c0363b8d22fa661c0af0634b60fcb804c81eb53175afae8",
+    "C:\\Users\\Hi\\bitnet_services\\strategy\\g2_f138_v1.py": "d9f607ff59e8d4e07162d3aa368bd18a5554ee53a4c55149ba5a1a029b8ae6aa"
+  },
+  "test_xml_sha256": "641ef50e971ed995d0adab0e52261ad72e506243bd6b800480f2c0dfebfe5143",
+  "economic_authorized": false,
+  "stage_3_status": "NOT_STARTED",
+  "change_policy": "New version only; preserve these bytes"
+}

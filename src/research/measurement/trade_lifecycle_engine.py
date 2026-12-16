@@ -273,13 +273,18 @@ def measure(
     """
     direction = _side_to_direction(side)
     risk = _risk(entry, sl)
+    if max_forward <= 0:
+        raise ValueError("max_forward must be positive")
+    # Both outcomes describe the same observation window. A later scanner TP
+    # against an already timed-out oracle is outside the frozen joint-state set.
+    horizon_bars = forward_bars[:max_forward]
 
     scanner = _run_scanner(
         direction=direction,
         entry=float(entry),
         sl=float(sl),
         tp=float(tp),
-        forward_bars=forward_bars,
+        forward_bars=horizon_bars,
         trail_mult=trail_mult,
     )
     oracle = _run_oracle(
@@ -287,7 +292,7 @@ def measure(
         entry=float(entry),
         sl=float(sl),
         tp=float(tp),
-        forward_bars=forward_bars,
+        forward_bars=horizon_bars,
         max_forward=max_forward,
     )
 

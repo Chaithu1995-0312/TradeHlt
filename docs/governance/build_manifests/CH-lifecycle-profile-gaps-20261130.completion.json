@@ -1,0 +1,48 @@
+{
+  "change_id": "CH-lifecycle-profile-gaps-20261130",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "MODEL_INPUT_CHANGE"
+  ],
+  "declared_files": [
+    "src/research/study/lifecycle_profiles.py",
+    "src/research/study/comparison_contract.py",
+    "tests/research/test_lifecycle_profiles.py",
+    "docs/implementation_plan/lifecycle-profile-gap-closure-2026-11-30.md",
+    "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-lifecycle-profile-gaps-20261130.impact.json",
+    "docs/governance/build_manifests/CH-lifecycle-profile-gaps-20261130.completion.json",
+    "src/research/study/input_selection.py",
+    "tests/research/test_lifecycle_quarantine.py",
+    "configs/research/lifecycle_calibration_round1.json",
+    "docs/analysis/lifecycle_calibration_stage0_20261130/README.md"
+  ],
+  "checks_executed": [
+    "tests/test_active_models_registry.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py",
+    "tests/research/test_lifecycle_profiles.py",
+    "tests/research/test_lifecycle_quarantine.py"
+  ],
+  "repo_state_hash": "43daee754cea+c0b1fb6f8784",
+  "completion_status": "BLOCKED",
+  "reason": "All three scoped implementation gaps verified; full-tree completion blocked only by unrelated governed edits. S0-C committed checkpoint still pending.",
+  "validation_evidence": {
+    "targeted_tests": "130 passed",
+    "required_checks": "All eight class-required files passed via validate-completion",
+    "required_repo_state": "43daee754cea+cdd8a4c23254",
+    "final_core_engine_fingerprint_expansion": "verified in final 130-test suite",
+    "published_v3_sha256_unchanged": "9724f5b92f0e1bc2e4c3a6dd1b3787f4cd310443306266a004b9d185393f8a2b",
+    "base_file_sha256": "b26a2a9b9369a95a067af0d04b84ddec33de06213be0466a8b909cd0eefde4c3",
+    "owner_scope": "research context/Map B only; frozen engine inputs preserved",
+    "execution_evidence": "synthetic only; no market replay"
+  }
+}

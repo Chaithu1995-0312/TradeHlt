@@ -21,9 +21,13 @@ from features.smc import order_block as _smc_order_block
 from features.smc import raw_distance as _smc_raw_distance
 from features.smc import rejection as _smc_rejection
 from features import scale_free as _scale_free
+from features import lifecycle_math as _lifecycle_math
 
 # Declared impl name (derived_metrics.<name>.impl in the ontology) -> explicit callable.
 DERIVED: dict[str, Callable] = {
+    "features.lifecycle_math.lifecycle_event_age_bars": _lifecycle_math.lifecycle_event_age_bars,
+    "features.lifecycle_math.lifecycle_invalidation_distance_atr": _lifecycle_math.lifecycle_invalidation_distance_atr,
+    "features.lifecycle_math.parent_child_direction_agreement": _lifecycle_math.parent_child_direction_agreement,
     "features.mt5_measurements.spread_price": _mt5_measurements.spread_price,
     "features.mt5_measurements.spread_points": _mt5_measurements.spread_points,
     "derived_math.disp_strength":            derived_math.disp_strength,

@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-20261130-promotion-stale-base",
+  "impact_manifest": "docs/governance/build_manifests/CH-20261130-promotion-stale-base.impact.json",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/governance/promotion_manager.py", "tests/governance/test_config_promotion_fixes.py", "docs/reference/governance.md", "docs/topics/promotion-governance.md", "docs/architecture/entry-exit-map.md"],
+  "checks_executed": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED"
+}

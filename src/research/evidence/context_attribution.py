@@ -247,6 +247,8 @@ def unit_rows(labels_csv: Path, snapshot: dict) -> list:
     import csv as _csv
 
     rows: list = []
+    # HOLDOUT_START is sealed in the broker/source clock, not canonical UTC.
+    source_stamps = contract_corpus().frame()["source_timestamp"].tolist()
     with labels_csv.open(encoding="utf-8", newline="") as fh:
         for rec in _csv.DictReader(fh):
             if rec["sl_geom"] != PRIMARY_SL_GEOM or rec["tie_break"] != PRIMARY_TIE_BREAK:
@@ -268,7 +270,7 @@ def unit_rows(labels_csv: Path, snapshot: dict) -> list:
             rows.append({
                 "bar_index": pos,
                 "decision_ts": rec["timestamp"],
-                "ts": _parse_ts(rec["timestamp"]),
+                "ts": _parse_ts(source_stamps[pos]),
                 "side": side,
                 "stratum": snap["crt_state_after"],
                 "y_R_net": y_net,

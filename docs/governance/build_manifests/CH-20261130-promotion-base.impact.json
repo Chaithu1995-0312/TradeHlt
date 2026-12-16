@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-20261130-promotion-base",
+  "objective": "Point governance.promotion_base_version in the active config at that same active version, so promotion stops merging onto v1_multi_2026_03. User approved this active-config edit in chat on 2026-11-30.",
+  "change_classes": ["PRODUCTION_CONFIG_CHANGE"],
+  "affected_files": ["configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json", "assistant_project.md", "HtmlArtifacts/config_promotion_fix_20261130.html", "HtmlArtifacts/system_flow_atlas.html"],
+  "required_checks_ack": ["tests/test_config_reachability.py", "tests/test_reachability_golden.py", "tests/test_active_models_registry.py"],
+  "unknowns": [],
+  "rollback_boundary": "git restore of the one line; the file was clean at 43daee75 and its prior SHA-256 is 784a9ba07aacd3d411dace96cae3656983cd0785cc664b56275016369865fdc7.",
+  "pre_build_search": {"authorities": ["configs/production/ACTIVE_VERSION", "src/governance/promotion_manager.py", "src/control_plane/research_execution.py"], "findings": "params are unchanged, so config_hash is unchanged. No tracked file stores this config file's SHA-256. research_execution._config identifies the active config by whole-file SHA-256, so reports saved under the old bytes will count as a different configuration."}
+}

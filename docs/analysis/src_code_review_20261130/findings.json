@@ -1,0 +1,1276 @@
+{
+ "Review src/research part C": [
+  {
+   "file": "src/research/measurement/trade_lifecycle_engine.py",
+   "line": 184,
+   "short_summary": "Scanner/oracle horizon mismatch crashes measure()",
+   "summary": "measure() runs the scanner walk over every forward bar it is given (opportunity_scanner._simulate uses max_forward=len(bars)), but the oracle walk is capped at max_forward=40. If the caller passes more than 40 bars and the target is hit after bar 40, the scanner reports TP while the oracle reports TIMEOUT. joint_state_id then raises ValueError for JOINT_STATE_TP_TIMEOUT, which is not in the frozen six-state set. Fix: give both walks the same horizon, by slicing forward_bars[:max_forward] before either walk runs.",
+   "failure_scenario": "Reproduced: entry=100, sl=99, tp=102, long, 44 flat bars and then a bar with high=103. measure() raises 'ValueError joint state JOINT_STATE_TP_TIMEOUT outside MC-JOINT-01 frozen set'.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/sujan_manipulation/parquet_check.py",
+   "line": 114,
+   "short_summary": "Cross-check joins broker-time labels to UTC bars",
+   "summary": "cross_check keys the clean_labels projection on decision_ts. In the 20260723 clean_labels file that column is broker-server time. The CSV bars come from corpus_store records, which are canonical UTC. Every comparison therefore pairs a label row with a bar 3 hours away, so the check reports DISAGREES on almost every row, or AGREES only by coincidence. Fix: join by bar position, or map decision_ts through the corpus source_timestamp\u2192timestamp map before comparing.",
+   "failure_scenario": "Verified: the corpus record has timestamp='2024-05-22 17:30' with source_timestamp='2024-05-22 20:30', while the clean_labels decision_ts is a broker-clock value such as '2024-05-23 05:00'. csv_by_ts[ts] therefore returns the bar 3h earlier and candle_range/body_size are compared across different candles.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/model_runners/adapters/crt_state_machine.py",
+   "line": 49,
+   "short_summary": "CRT seed bars use broker clock and skip a gap",
+   "summary": "The engine's range is seeded by reading the raw CSV with pd.read_csv, whose timestamps are broker time (e.g. 01:00). The bars that are then scored come from corpus_store and are in UTC (22:00 the previous day). The seed is also always the first seed_bars rows of the file, while scoring starts after the ~78-row feature warmup or at --start. So the FSM sees a jump in its clock, silently skips the rows in between, and can start from a range months old. The chronological guard ignores the seed candles. Fix: seed from the same substrate frame (UTC) using the seed_bars rows immediately before the first scored bar.",
+   "failure_scenario": "With seed_bars=50, rows 0..49 are seeded with broker timestamps (2024-05-22 01:00..13:15). The first scored bar is row ~78 at UTC 17:30. Rows 50..77 never reach the engine, and time-based state (sweep/expansion age in hours, TTL) is measured on mixed clocks. With --start 2025-06-01 the range comes from May 2024.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/model_runners/adapters/execution_plan.py",
+   "line": 324,
+   "short_summary": "position_size_hint is INR / price distance, not lots",
+   "summary": "The adapter says it mirrors live_engine_hook, but it computes position_size_hint = max_sl_inr / risk_dist. That is rupees divided by a USD price distance, with no contract size, USD\u2192INR conversion, or stop cost. The live hook sizes through core.position_sizing.size_trade_lots. The emitted hint is therefore off by roughly contract_size \u00d7 usd_inr (about 100 \u00d7 88) and does not mean lots. Fix: call size_trade_lots with instrument_specs and the usd_inr rate, the same way the live hook does.",
+   "failure_scenario": "max_sl_inr=3000 and risk_dist=5.0 give a hint of 600.0 'lots', while live sizing for XAUUSD (contract 100, usd_inr ~88) gives roughly 0.06 lots.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/measurement/walk_ledger.py",
+   "line": 382,
+   "short_summary": "Ledger stamp omits risk array; stale rows read as FRESH",
+   "summary": "The module docstring says the stamp pins the sha256 of the risk array actually used. stamp_fields() only includes the pipeline file hash and atr_period, and status() never compares the manifest's risk_array_sha256. Any change that alters which bars have a finite ATR still matches the stamp, so read() serves stale rows as FRESH. Examples are a config key that moves the FeaturePipeline warmup prefix (ma_fast / trend_window / zscore_window) or an ACTIVE_VERSION switch with the same atr_period. Fix: add risk_array_sha256 to the stamp, or recompute and compare it in status().",
+   "failure_scenario": "A build under one config is followed by a change to feature_pipeline.trend_window, which changes the warmup drop. ensure() still returns the old ledger, whose priceable-bar set and risk values no longer match the current pipeline.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/research/visual_crt/measure.py",
+   "line": 58,
+   "short_summary": "Zero-variance or n=1 arm reported as significant",
+   "summary": "_stats sets se=0 when n==1 or sd==0, so the CI collapses to [mean, mean] and excludes_zero is True whenever the mean is non-zero. run_contract then labels the arm GROSS_POSITIVE_INVESTIGATE (or significantly negative) from a single trade or identical outcomes. Fix: treat n<2 or se==0 as excludes_zero=False / insufficient.",
+   "failure_scenario": "An arm with one ledger row at rr_gross=+2.0 gives ci975=[2.0, 2.0], excludes_zero=True, verdict 'GROSS_POSITIVE_INVESTIGATE', and the conclusion 'AT LEAST ONE ARM DID NOT REJECT'.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/sujan_manipulation/parent.py",
+   "line": 518,
+   "short_summary": "Parent timestamps drop timezone offset silently",
+   "summary": "_parse_ts keeps only the first 19 characters, so a bridge-supplied timestamp such as '2026-08-28T10:00:00+05:30' becomes naive 10:00 and is matched against UTC corpus bars. The selector then resolves the wrong candle, or fails on a candle that exists. Fix: parse the full ISO string and convert aware values to UTC before stripping tzinfo.",
+   "failure_scenario": "A confirmed_parents.json written from an IST chart with offsets selects the bar 5.5h off, and every alert is then measured against the wrong parent range.",
+   "severity": "nit",
+   "category": "timezone",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/research/episodes/events.py",
+   "line": 201,
+   "short_summary": "SL_THREAT uses unsigned distance; closes past stop missed",
+   "summary": "distance_to_sl_raw is abs(close - sl), so a close well beyond the stop looks far away and gets no SL_THREAT, while a close just inside the stop does. The detector is meant to flag pressure near the stop, and that pressure is greatest when price closes through it. Fix: use a signed distance (direction-aware) and treat closes at or beyond the stop as within the threat band.",
+   "failure_scenario": "Long trade, entry 100, sl 99. A close at 98.0 gives a distance of 1.0R, which is above 0.25, so no SL_THREAT. A close at 99.1 does fire.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/measurement/mt00.py",
+   "line": 498,
+   "short_summary": "Out-of-path import scan is substring-based",
+   "summary": "E2-02 flags a leak when the text 'import research.x.driver' appears anywhere in the source. That also matches 'import research.x.driver_v2', a false FAIL. It also misses 'from research.x import driver' and aliased imports, a false PASS. Fix: parse imports with ast and compare resolved module names exactly.",
+   "failure_scenario": "An in-path module that does `from research.mother_range import driver` passes E2-02 although it reaches the banned module. One that does `import research.mother_range.driver_utils` fails it.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/research/visual_crt/controls.py",
+   "line": 138,
+   "short_summary": "Controls drop short-future rows the arm keeps",
+   "summary": "_resolve returns None when fewer than HORIZON_BARS future bars exist, so long_only_control drops those entries. The driver keeps any arm row with at least one future bar. The control is then compared on a different (smaller) population than the arm, which goes against the module's stated fairness invariant. Fix: apply the same future-length rule in both places.",
+   "failure_scenario": "Arm entries in the last 40 bars of the corpus are counted in the arm mean but absent from the long_only mean, which biases arm_beats_long_only.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src/research part B": [
+  {
+   "file": "src/research/evidence/context_attribution.py",
+   "line": 271,
+   "short_summary": "Holdout split uses UTC times against a broker-time cutoff",
+   "summary": "MC-CTXATTR splits train and holdout on `labels.csv` `timestamp`. The labeler writes that column from the canonical UTC corpus frame, but the shared HOLDOUT_START (2025-12-24 19:15) was sealed in broker time: the sibling MRPRIOR and VCRTPRIOR drivers convert to `source_timestamp` for exactly this reason. The holdout therefore starts 8 bars after the sealed bar 37820, train_last moves 2 h later, and `first_holdout_bar_index` no longer matches the frozen calendar the manifest says it shares. Fix: take the split clock from the corpus `source_timestamp` at `_pos`, as mother_range_prior and visual_crt_prior do.",
+   "failure_scenario": "Corpus bar 37820 has UTC 17:15 and broker 19:15. The UTC rows at bars 37820-37827 (17:15-19:00) compare as < 19:15 and land in the embargo instead of the holdout. The holdout's first bar becomes 37828, not the sealed 37820.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/study/input_selection.py",
+   "line": 383,
+   "short_summary": "Leave-one-window-out purge only covers rows before the test window",
+   "summary": "`_purge` drops training rows that start before the held-out window and walk into it. Under V2, test rows also walk past the held-out window's end into the next back-to-back train window, and nothing removes training rows from that window whose entry falls inside that span. The models are then trained on labels that share price paths with the held-out labels, which inflates the out-of-fold scores and the 'combine' tests. Fix: also purge training rows with entry_ts in [window_end, max(test walk_end_ts)], or add an embargo after the held-out window.",
+   "failure_scenario": "Windows W3 and W4 are back to back. A W3 row entered on W3's last day with horizon 480 M15 bars has an outcome spanning W4's first 5 days. W4 rows entered in those 5 days stay in the training fold that scores W3.",
+   "severity": "important",
+   "category": "lookahead",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/research/evidence/queries.py",
+   "line": 461,
+   "short_summary": "exit_research crashes when a path-label column is missing",
+   "summary": "When `y_reached_0_5r` (or the 1R/2R column) is absent, `_rate(None)` returns `(None, 0)`, and the f-string `{rate:.4f}` raises TypeError. The 'exits' route, and the driver's default 'all' run, which calls it, then abort instead of recording an INSUFFICIENT record the way `leakage_atlas` does for the same gap. Fix: format with a None guard (for example `'n/a' if rate is None`) or skip that label.",
+   "failure_scenario": "exit_research({'y_tp1':[1.0,0.0]*20, 'y_reached_1r_horizon':[1.0,0.0]*20}) raises TypeError: unsupported format string passed to NoneType.__format__ (reproduced).",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/evidence/atlases.py",
+   "line": 281,
+   "short_summary": "state_value_surface crashes on a None e_time_to_mfe",
+   "summary": "The headline record formats `by_mfe[0]['e_time_to_mfe']:.3f` and `e_tp1:.4f`. `_value_bundle` returns None for these when `y_time_to_mfe` is missing or the cell has no finite values, so the state_value atlas and the default driver run crash with TypeError. Fix: format these fields through a None-safe helper.",
+   "failure_scenario": "state_value_surface({'y_tp1':[1,0]*40, 'features.session':[1.0]*80, 'y_mfe_r':[1.5]*80}) with no y_time_to_mfe raises TypeError: unsupported format string passed to NoneType.__format__ (reproduced).",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/zone_mapping/gaussian_delta_gap_eval.py",
+   "line": 399,
+   "short_summary": "Baseline terciles are cut on OOS data, delta terciles on IS",
+   "summary": "T-TERC-D applies tercile edges fit on the in-sample data to the OOS rows. The H and ML baselines it must beat (`beats_h_top` / `beats_ml_top`) call `_score_tercile_econ`, which cuts terciles on the OOS rows themselves. The baselines get exact OOS terciles while delta gets transferred ones, so the CONSUMABLE claim is decided on an uneven comparison. Fix: fit the H and ML tercile edges on the in-sample rows too, and pass them in the same way as d_edges.",
+   "failure_scenario": "When the score distributions drift between IS and OOS, the delta top tercile holds more or fewer than a third of the OOS rows while the baseline top tercile is exactly a third. That can flip `beats_h_top`.",
+   "severity": "nit",
+   "category": "lookahead",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/zone_mapping/collect_trade_opened_features.py",
+   "line": 476,
+   "short_summary": "use_prod_crt_config flag has no effect",
+   "summary": "Both branches build the same config: `_crt_config_from_prod` is `_harden_crt_config(ConfigBuilder.from_production(...))`, and so is the else branch. The documented 'default False = market-router CRTConfig' path does not exist, so callers who toggle the flag get identical samples while thinking they compared two configs. Fix: implement the router-config branch or remove the flag and its docstring.",
+   "failure_scenario": "collect_xauusd_trade_opened_features(use_prod_crt_config=True) and (=False) return identical TRADE_OPENED samples.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/study/sources.py",
+   "line": 77,
+   "short_summary": "Window limit lets in one extra day over max_window_months",
+   "summary": "The end date is inclusive (load_corpus keeps bars before end + 1 day), but `check_window` only rejects `end > add_months(start, limit)`. A window from start to exactly start + 3 months is accepted and covers 3 months plus 1 day. Fix: reject `end >= add_months(start, limit)`, or compare `end + 1 day`.",
+   "failure_scenario": "corpus:...@2024-01-01..2024-04-01 with max_window_months=3 passes and loads bars through 2024-04-01 23:45.",
+   "severity": "nit",
+   "category": "off-by-one",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src/research part A": [
+  {
+   "file": "src/research/ohlcv_volume_semantics.py",
+   "line": 428,
+   "short_summary": "Test 2 matches UTC corpus rows to broker-time bars",
+   "summary": "The Test 2 artifact-binding check looks up the frozen CSV volume by `row[\"timestamp\"]` from `corpus_store.load(...).records()`, and that value is now canonical UTC. The MT5 re-fetched sample time `T` is broker-server time (MT5_SERVER_NY_DST, UTC+2/+3, F-066), so every sample is compared against a bar 2-3 hours away, or finds no match at all. Fix: key `frozen_by_ts` by `row[\"source_timestamp\"]`, the cell as written in the file and on the broker clock.",
+   "failure_scenario": "data/mt5/XAUUSD_M15.csv is registered as MT5_SERVER_NY_DST. For a sample at broker 2025-03-10 12:00, `ts_key` '2025-03-10 12:00:00' finds the UTC row that is broker 14:00/15:00. The diffs come out nonzero and artifact_binding reads UNCONFIRMED or CONTRADICTED although the file matches the broker.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/timeframe_build.py",
+   "line": 59,
+   "short_summary": "Window membership keeps HTF bar straddling window end",
+   "summary": "`window_membership` claims a projected bar belongs to a window only when all of its M15 children do. It checks `first_bar >= start` but only `label <= end`, so the last H4/D1/W1 bar whose label is before `end` is kept even though its children run past `end`. `execute_request` and `evaluation_window` project the whole corpus before applying this mask, so an exploration window evaluates (and trade-walks) bars built from M15 data after the declared end. Later holdout windows start after `end`, so the exploration run has already seen part of that data. Fix: also require the bar's last child (or label + bar width) to be at or before `end`.",
+   "failure_scenario": "D1 frame with labels 2026-01-05 22:00 and 2026-01-06 22:00, window end 2026-01-06 23:00: the mask returns [True, True]. The second bar holds M15 data up to 2026-01-07 21:45, almost a full day past the window.",
+   "severity": "important",
+   "category": "lookahead",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/cli.py",
+   "line": 117,
+   "short_summary": "trades_per_month divides window trades by full-file span",
+   "summary": "When `config.window` is declared, `HypothesisRunner` detects signals only on in-window bars, read through `corpus_store.read` (the `csv_path` is ignored). But `goal_report.json` divides by `corpus_span_months(csv_path)`, the span of the whole CSV. The G001 trades_per_month criterion is therefore understated by the ratio of file span to window span. Fix: when `cfg.window` is set, use the window span (or `runner.corpus_provenance` resolved start/end) as `months_observed`.",
+   "failure_scenario": "A 3-month window on a 24-month corpus with 30 trades reports 30/24 = 1.25 trades per month instead of 10. The G001 trades_per_month check then fails on wrong arithmetic.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/strategy_execution.py",
+   "line": 302,
+   "short_summary": "Warmup-only strategy errors mark report INCOMPLETE",
+   "summary": "`execute_frame` adds every exception to `strategy_errors`, including those on warmup bars before `start` (it counts `warmup_errors` separately but never subtracts them). The status is then INCOMPLETE_STRATEGY_INPUTS whenever any warmup bar raised. `observe_signals` and the scanner path only count errors at `timestamp >= start`, so the two routes disagree. On a holdout run, `holdout_verdict` returns INCOMPLETE_STRATEGY_INPUTS and the one-shot holdout is spent without a verdict. Fix: base the status on `strategy_errors - warmup_errors`, i.e. evaluated-window errors only.",
+   "failure_scenario": "A strategy raises on the first warmup bars because its rolling state is not ready, and never fails inside the window. The report status is INCOMPLETE_STRATEGY_INPUTS and the holdout claim is consumed with no PASS/FAIL.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/research/mt5_cost_calibration.py",
+   "line": 894,
+   "short_summary": "Cost-prior verdict text inverted (conservative/generous)",
+   "summary": "The summary compares the measured round trip `2c` with the 0.40 prior. When the measured cost is higher, it prints that the prior is 'TOO CONSERVATIVE'; when lower, 'TOO GENEROUS'. Both labels are backwards: a prior below the measured cost under-charges trades, which is generous, not conservative. Fix: swap the two strings.",
+   "failure_scenario": "Measured c = $0.35/side gives a $0.70 round trip, above 0.40. The report says the 0.40 prior is too conservative, implying it over-charges, when it actually under-states cost by about 43%.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/passive_benchmark.py",
+   "line": 79,
+   "short_summary": "from_report rebuilds projected reports on M15 rows",
+   "summary": "`from_report` always loads the source M15 corpus and filters it by the report's evaluation start/end. For a projected (H1/H4/D1/W1) report, the original comparison was computed on the projected bars' closes, where `end_utc` is the last HTF bar's open label. The reconstruction therefore uses a different entry close and a different final close, and the last HTF bar's remaining children are dropped. Fix: apply `project_source` and `window_membership` when `report['evaluation']['projection']` is set, or refuse projected reports.",
+   "failure_scenario": "On an H4 report, the original passive entry is the first H4 close (the bar's last M15 close). `from_report` uses the first M15 close at the H4 label and ends at the last H4 open, so the rebuilt passive return and difference_percentage_points disagree with the stored report.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/cross_family_join.py",
+   "line": 27,
+   "short_summary": "Bar join silently misses naive vs aware timestamps",
+   "summary": "`_as_dt` returns a timezone-aware datetime for 'Z'/offset strings and a naive one otherwise. The secondary `(instrument, bar_ts)` join keys a dict on these values, and naive never equals aware, so families with different timestamp spellings for the same bar never join. The result is an empty list, not an error. Fix: normalise every key to naive UTC (or aware UTC) inside `_as_dt`.",
+   "failure_scenario": "Left `bar_ts`='2026-01-01T00:00:00Z' and right `timestamp`='2026-01-01 00:00:00': `join_on_instrument_bar` returns [] (reproduced).",
+   "severity": "nit",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src/research part D": [
+  {
+   "file": "src/research/clean_labels/builder.py",
+   "line": 167,
+   "short_summary": "_feature_vector never returns a vector; all rows dropped",
+   "summary": "Every clean-label unit gets skipped as `bad_features`, so `build_dataset` returns 0 rows whatever the input. `extract_feature_vector` returns all 79 canonical slots, and lines 167-168 remove only `macd_hist_raw`. That leaves 78 values, which fails the `len(vec) != 38` check on line 169, so the function returns None. The v5-v9 slots that `LEGACY_FEATURE_NAMES` excludes are never removed from the vector. Fix: build the vector as `[feats_vec[FEATURE_INDEX_MAP[n]] for n in LEGACY_FEATURE_NAMES]`, not by dropping one index.",
+   "failure_scenario": "feats = {k: 0.1 for k in CANONICAL_FEATURES} gives _feature_vector(feats) = None (reproduced: extract len 79, dim 79, fv None). Legacy 38- and 39-key dicts also return None, so n_clean is 0 and train_eligible is False.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/envelope_offline/train.py",
+   "line": 105,
+   "short_summary": "Spearman IC ignores ties, inflating head IC",
+   "summary": "`_spearman` ranks with `argsort().argsort()`, so tied values get distinct ranks in index order. When both the labels and the predictions have ties, the arbitrary tie-breaks line up and produce a false positive correlation. The integer heads `y_holding_bars` (many 40-bar timeouts) and `y_time_to_mfe`, and the step-wise outputs of the gradient-boosting model, are heavily tied. Those ICs drive the SIGNAL_RETAINED/WEAK/FAIL tags and the shadow `calibration_ok` (same function in shadow.py:57). Fix: use average ranks (`scipy.stats.rankdata` or `spearmanr`).",
+   "failure_scenario": "Constant y=40 with constant pred=3 gives IC 1.0. With independent, heavily tied random data, _spearman gives 0.245 while scipy spearmanr gives 0.055 (reproduced). A null head can therefore be tagged SIGNAL_RETAINED (IC > 0.10).",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/probes/excursion.py",
+   "line": 54,
+   "short_summary": "GAP_THRESHOLD undefined: NameError on every call",
+   "summary": "`excursion()` refers to `GAP_THRESHOLD`, which this module never defines or imports. The constant was left behind in scripts/analysis/p001_excursion_probe.py when the function was extracted. Every call that gets past the twin check raises NameError, which breaks build_decision_atlas.py, p001_excursion_probe.py and phase1_shadow_create_economic_census.py. Fix: define `GAP_THRESHOLD = timedelta(minutes=30)` in excursion.py, or import it.",
+   "failure_scenario": "excursion(corpus_of_10_bars, 0, 1.0, 3) raises NameError: name 'GAP_THRESHOLD' is not defined (reproduced).",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/probes/phase1_replay.py",
+   "line": 72,
+   "short_summary": "math not imported: tb_to_long_short NameError",
+   "summary": "`_tb_to_long_short` calls `math.isnan`, but the module never imports `math`. Any numeric trend_bias raises NameError. scripts/analysis/phase1_resolver_replay_sample_acquisition.py:275 calls `ev._tb_to_long_short(...)` through this module, so that CLI crashes on its first episode. Fix: add `import math`.",
+   "failure_scenario": "_tb_to_long_short(0.3) gets through float() and then raises NameError: name 'math' is not defined.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/sujan_crt/driver.py",
+   "line": 69,
+   "short_summary": "Wrong-side D1 target gets mirrored to the profit side",
+   "summary": "The target is the prior D1 high (long) or low (short), but `reward_to_risk` (geometry.py:225) and `_signal` both use `abs(target - entry)`. If price has already moved past that level, the target sits on the losing side. The Signal still places a TP at entry plus that distance on the profit side, so the walk prices a target nobody chose and `rr_structural` reports a positive RR. R0-R3 funnel rows (and R4 when the overshoot is 5x risk or more) are affected. The random and long-only controls copy the same mirrored reward. Fix: reject candidates where `(target - entry) * sign <= 0` before computing RR.",
+   "failure_scenario": "A long return bar closes at 2010 with stop 1995 and prior D1 high 2000. rr is 10/15 = 0.67, and the walk uses TP = 2020 instead of 2000 (which is below entry).",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/secondlow_v1/depth_metrics.py",
+   "line": 42,
+   "short_summary": "rolling_min_zscore uses the full current day (lookahead)",
+   "summary": "`compute_rolling_min_zscore` builds z from `daily['Low']` for the current day, and the rolling min/std include that day too. There is no `shift(1)`, unlike the second-low and lowest-low series. The result is forward-filled from the day's start onto every bar of that day. A purge bar at 03:00 therefore sees the day's final low, which may form hours later, so `rolling_min_zscore` at purge time leaks future data. Fix: compute on the prior days only (shift(1) on the daily series) or on an intraday running low.",
+   "failure_scenario": "A purge at 02:00 is followed by a lower low at 15:00 the same day. z at the purge bar already reflects the 15:00 low (z near 0), not what was knowable at 02:00.",
+   "severity": "important",
+   "category": "lookahead",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/hypotheses/weekly_sweep_reversal.py",
+   "line": 130,
+   "short_summary": "TP overshoots the opposite weekly boundary",
+   "summary": "The hypothesis and its config say the target is the opposite boundary of the swept weekly range. The code sets `tp_atr_mult = range_width / a`, measured from entry at the sweep-bar close. That close is back inside the range, so the target lands past the opposite boundary by (h_ref - close) for a short, or (close - l_ref) for a long. Every trade gets a larger reward and lower hit rate than the declared geometry. Fix: use `(close - l_ref) / a` for a short and `(h_ref - close) / a` for a long.",
+   "failure_scenario": "h_ref=1.1000, l_ref=1.0900, the sweep bar closes at 1.0990 (short). The declared target is 1.0900, but the walk's TP is 1.0990 - 0.0100 = 1.0890.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/envelope_offline/train.py",
+   "line": 185,
+   "short_summary": "X/Y appended before entry_index check: arrays misalign",
+   "summary": "In `load_l2_matrix`, the X row and the head targets are appended first, and only then does the code check for `entry_index`/`side` and `continue`. A row missing either field puts a row in X/Y but nothing in entry_index/side_long. Every later row is then shifted, so `time_split` and the long/short slices index the wrong samples. Fix: check `entry_index`/`side` before appending anything.",
+   "failure_scenario": "A dataset where row 3 lacks 'side' gives len(X) == len(entry_index) + 1. The time-ordered split then picks train/test rows by the wrong timestamps, and side ICs use the wrong rows.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/mother_range/driver.py",
+   "line": 86,
+   "short_summary": "Holdout split has no embargo/purge despite manifest",
+   "summary": "The split is a bare `ev.timestamp >= holdout_start`, with no purge of train trades whose 40-bar walk runs into the holdout and no embargo. Yet `write_report` writes `embargo_bars: 96` and `purge_horizon` into split_manifest.json. The report claims a purge that never happened, and train rows near the boundary share bars with holdout rows. Fix: drop or purge entries within the horizon/embargo of the boundary, as sujan_crt does, or correct the manifest.",
+   "failure_scenario": "An entry at holdout_start minus 10 bars is labelled train but walks 30 bars into the holdout. The manifest still says embargo_bars=96.",
+   "severity": "nit",
+   "category": "lookahead",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/research/candidate_comparison/barrier.py",
+   "line": 71,
+   "short_summary": "r_bounds assumes every WIN is +2R for all populations",
+   "summary": "`r_bounds` books each WIN at the module constant TARGET_R=2.0. `summarise` applies it to structural and soft_plan rows too, whose barrier target is the engine's tp2 or tp2_multiple (per-row `target_r`). On a registry version with tp2_atr_multiplier other than 2, or where `ev.tp2` comes from target2_price, the expectancy and its bounds are wrong. Fix: sum the per-row target_r for wins, not a constant.",
+   "failure_scenario": "A registry with tp2_atr_multiplier=3: 10 structural wins and 10 losses report definite_expectancy_r=0.5 instead of 1.0.",
+   "severity": "nit",
+   "category": "trade-math",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/research/adapters/spine_signal_source.py",
+   "line": 213,
+   "short_summary": "Entry cache key ignores the pinned CSV window",
+   "summary": "`entries()` caches on (instrument, version+override) only. Inside `pinned_spine_csv`, a cached full-corpus or earlier-window result is returned instead of running the pinned window, and the reverse also happens. The registered SpineHypothesis singleton reuses one ProductionSpineSource for the whole process. Indices keyed to another CSV either trip the timestamp cross-check or, when `opened_at` is empty, silently mislabel bars. Fix: include the resolved csv_path in the cache key.",
+   "failure_scenario": "Two envelope windows for XAUUSD run in one process: the second window returns the first window's entries keyed by the wrong row indices.",
+   "severity": "nit",
+   "category": "correctness",
+   "verdict": "PLAUSIBLE"
+  }
+ ],
+ "Review src slice R5": [
+  {
+   "file": "src/governance/promotion_manager.py",
+   "line": 522,
+   "short_summary": "Promotion activates a config built on the old v1 base",
+   "summary": "A successful promotion overlays only metadata and params on `v1_multi_2026_03` (the declared `promotion_base_version`), then points ACTIVE_VERSION at the result. Compared with the active config, v1 lacks `feature_pipeline`, `parent_crt`, `setup`, `instrument_specs`, `dataset_integrity` and others, and has no `governance.promotion_base_version`. The merge base was already v1 on origin, but this branch's strict config reads depend on those sections. Fix: base the merge on the current full active config, validate the merged payload against strict loaders before writing, and flip ACTIVE_VERSION only if it passes.",
+   "failure_scenario": "The agent's pipeline_mode calls promote_from_tuner_checkpoint and gets APPROVE. ACTIVE_VERSION then names a v1-based file, get_prod_section('feature_pipeline'/'setup') fails, and the next promotion raises on the missing promotion_base_version.",
+   "severity": "important",
+   "category": "promotion",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/promotion_manager.py",
+   "line": 695,
+   "short_summary": "from-report re-validates only the CSVs it finds",
+   "summary": "The new from-report CLI silently skips each requested instrument that has no CSV in --data-dir, and errors only when none is found. The re-validation that guards against stale or tampered reports can therefore run on a subset and still promote. Fix: fail if any requested instrument has no CSV, and check that the set covers the report's instruments_tested.",
+   "failure_scenario": "The report was validated on EURUSD, GBPUSD, BTCUSDT and XAUUSD, but --data-dir holds only XAUUSD_M15.csv. ConfigValidator runs on XAUUSD alone, returns APPROVE, and the config is promoted.",
+   "severity": "important",
+   "category": "fail-open gate",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/portfolio_validation.py",
+   "line": 338,
+   "short_summary": "BacktestConfig lacks required construction_route",
+   "summary": "The branch lists every BacktestConfig field explicitly but omits `construction_route`, which has no default. The constructor sits outside the per-instrument try block, so portfolio validation aborts on the first instrument whose CSV exists. Fix: pass construction_route consistent with decider and entry_semantics.",
+   "failure_scenario": "Running portfolio_validation.py (the control-plane command) with data/EURUSD_M15.csv present raises TypeError for the missing construction_route. A dataclass field comparison confirmed it is the only missing required argument.",
+   "severity": "important",
+   "category": "crash",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/promotion_manager.py",
+   "line": 108,
+   "short_summary": "New required csv_paths breaks promote_v2.py",
+   "summary": "promote_from_report now requires csv_paths, but scripts/governance/promote_v2.py still calls it without one, so every approved non-dry run crashes. Passing the paths would not be enough: MultiStrategyValidator reports carry params={'strategy_system':'10-strategy-v2'}, which are now re-validated with the unrelated ConfigValidator. The script also compares status to lowercase 'promoted'. Fix: pass csv_paths, give multi-strategy reports a matching re-validator, and compare to 'PROMOTED'.",
+   "failure_scenario": "promote_v2.py gets decision APPROVE, calls promote_from_report(report_path, version, notes), and raises TypeError: missing required argument 'csv_paths'.",
+   "severity": "important",
+   "category": "broken caller",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/measurement_result_log.py",
+   "line": 291,
+   "short_summary": "F-083 audit ignores the result line's own mt00",
+   "summary": "audit_instance checks that a result line exists and that artifact hashes match, but never compares the line's trust_mt00 with the instance's declared mt00. A contract claiming PASS passes the audit even if its latest run logged FAIL or UNRUN. SemanticGrounder._ground_measurement_contract has the same gap and reports the instance's value as trust_mt00. Fix: require line['trust_mt00'] to equal the declared mt00 in both places, and report the line's value.",
+   "failure_scenario": "The instance has trust_status.mt00='PASS' and the latest log line has trust_mt00='FAIL' with matching hashes. audit_instance returns ok=True, and CC-MC-RESULT-BINDING grounds with trust_mt00='PASS'.",
+   "severity": "important",
+   "category": "fail-open gate",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/run_identity.py",
+   "line": 131,
+   "short_summary": "Empty records marked VERIFIED are allowed to join",
+   "summary": "from_dict trusts the stored identity_status, and can_join never re-checks that the identity fields are non-empty. Two records with empty run_id and config_hash therefore compare equal and are allowed to join. Only the CRT-bound path re-checks completeness. Fix: in can_join or from_dict, treat a VERIFIED record with any empty required field as UNVERIFIED.",
+   "failure_scenario": "Reproduced: two records built from {'identity_status':'VERIFIED'} give can_join -> (True, 'JOIN ALLOWED'). The validate-join CLI would accept such malformed or hand-edited sidecars.",
+   "severity": "important",
+   "category": "fail-open gate",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/portfolio_validation.py",
+   "line": 522,
+   "short_summary": "Portfolio journal rebuild uses missing import and fields",
+   "summary": "The patched run imports `from backtest_v2`, although only src/governance is added to sys.path here. _build_trade_record also passes ema_momentum_kernel_score, score_*, regime and other keywords that TradeRecord does not declare, and PortfolioAnalytics reads that missing attribute. The same pattern existed on origin under gaussian_score, and the branch only renamed it. Fix: import from runtime.backtest_v2, build only real TradeRecord fields, and read scores from features.",
+   "failure_scenario": "Once the construction_route crash is fixed, an environment where bare backtest_v2 is not importable raises ModuleNotFoundError after the first backtest. If the import resolves, any trade row raises TypeError on unexpected keywords, which the per-instrument except swallows.",
+   "severity": "pre_existing",
+   "category": "crash",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/governance/expansion_integration.py",
+   "line": 241,
+   "short_summary": "Expansion forward test always fails and rejects tiers",
+   "summary": "BacktestRunner.run requires (candle_source, total_candles), but it is called with only the CSV path. BacktestMetrics also has no trades, total_pnl or max_drawdown, which the branch now reads directly instead of through getattr zeros. The broad except turns every tier into a rejected backtest_exception result. Fix: stream through CandleLoader and map approved_trades, total_pnl_rr_net and the drawdown fields.",
+   "failure_scenario": "Any ExpansionGovernanceBridge.run with a real BacktestRunner raises TypeError for every tier, so nothing is ever staged and the cause appears only as a warning.",
+   "severity": "pre_existing",
+   "category": "swallowed exception",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/semantic_objects.py",
+   "line": 246,
+   "short_summary": "Relative imports in __init__.py resolve one level high",
+   "summary": "_package_for removes /__init__ and then also drops the last package segment, so relative imports in any __init__.py resolve against the parent package. The generated imports, imported_by and tests_importing edges are missing or wrong, although they are labelled PROVEN. Fix: for __init__.py files, use the containing directory itself as the base package.",
+   "failure_scenario": "Reproduced: `from .engine import X` in src/expansion/__init__.py yields 'engine', and in src/research/visual_crt/__init__.py yields 'research.engine' instead of 'research.visual_crt.engine'.",
+   "severity": "important",
+   "category": "wrong result",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/semantic_grounding.py",
+   "line": 817,
+   "short_summary": "Paths outside the repo ground as PROVEN",
+   "summary": "ground_implementation joins the raw token to the repo root without a containment check. An absolute Windows path replaces the root, so any existing file on disk grounds as a PROVEN repository implementation. lstrip('./') also rewrites '../x' and dot-prefixed paths. Fix: use _contained_repo_path and strip only a literal leading './'.",
+   "failure_scenario": "ground('IMPLEMENTATION', 'C:/Windows/win.ini') passes is_file() and returns GROUNDED with evidence_class PROVEN. This was traced from the code, not run.",
+   "severity": "nit",
+   "category": "fail-open gate",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/identity_chain.py",
+   "line": 151,
+   "short_summary": "Empty telemetry reports the identity chain closed",
+   "summary": "With a supplied but empty telemetry file, the envelope, lifecycle and monotonicity checks pass over zero rows. In default mode, an empty trades.csv also passes the trade/lifecycle check, so the aggregate verdict is closed with no evidence. Fix: return FAIL when a supplied required stream has no records.",
+   "failure_scenario": "check_run(telemetry_path=<empty file>, trades_path=<header-only csv>) with no layer trace gives PASS for I1-I4, PASS for I6 or SKIP where layer input is absent, no FAIL, and all_pass=True.",
+   "severity": "nit",
+   "category": "empty input passes",
+   "verdict": "PLAUSIBLE"
+  }
+ ],
+ "Review src slice R1": [
+  {
+   "file": "src/bitnet/contract_c_trainer.py",
+   "line": 230,
+   "short_summary": "BitNet labels use ATR/close as a price distance",
+   "summary": "The training labels set TP and SL to close \u00b1 multiplier \u00d7 `atr_relative`, which is ATR divided by close, so on XAUUSD the barriers sit fractions of a cent from entry and the label mostly reflects next-bar noise. `population_label_audit._label_one` and its bearish mirror repeat this, so the audit and R2.5 CSV runs inherit it. Fix: use atr_relative*close as the barrier distance, version the label contract, and regenerate the datasets and bundles.",
+   "failure_scenario": "With close=2000, atr_relative=0.001 (true ATR 2.0) and tp_mult=2, TP is 2000.002 instead of 2004 and SL is 1999.999. Almost any next bar crosses a barrier, and TP is checked first.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/analytics/sl_tp_comparator.py",
+   "line": 138,
+   "short_summary": "Legacy SL/TP use relative ATR in price units",
+   "summary": "`compute_legacy_levels` adds `atr_relative` straight to prices, unlike the execution planner, which multiplies it by close. Legacy risk is therefore near zero, which distorts R, exit reasons and the winner; both `sl_dist_atr` values (lines 381 onward) are also inflated. It is reachable through the control-plane command `analysis.sl_tp_comparator`. Fix: derive absolute ATR as atr_relative*close for both the levels and sl_dist_atr.",
+   "failure_scenario": "With XAUUSD entry and close at 2000, atr_relative=0.001 and sl_mult=1, the stop is 1999.999 instead of 1998. The first forward bar normally spans both levels, and R is measured against 0.001.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/analytics/sl_tp_comparator.py",
+   "line": 406,
+   "short_summary": "Legacy simulation skips the first post-entry bar",
+   "summary": "`TradeRecord.candle_open` is the driver's 1-based `candle_idx`, so the entry bar is `candles[candle_open-1]` and the first later bar is `candles[candle_open]`. The comparator starts at `candle_open+1`, so a stop or target hit on the first bar after entry is ignored. Fix: slice `candles[candle_open : candle_open+max_candles]`.",
+   "failure_scenario": "A trade opens on the first CSV row (candle_open=1) and the second row hits the stop. The walk starts at the third row and can record TP2 instead of SL.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/agent/recipes/campaign_pipeline.py",
+   "line": 20,
+   "short_summary": "CampaignRunner's first step is always refused",
+   "summary": "The seed passes data_dir='data/' to the write tool tuner.run_multi. Executor's path guard rejects any slash-containing write argument outside configs/production, logs or results, and GoalLoop stops on REFUSED, so no campaign can run. The retune and promotion steps pass the same value. Fix: let the guard treat declared read-only inputs such as data_dir separately from write destinations.",
+   "failure_scenario": "'Ask GrokAgenticAI CampaignRunner tune EURUSD until validate' makes tuner.run_multi return \"REFUSED: path 'data/' outside allowed write roots\", and the loop breaks before asking for confirmation.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/agent/grok_agentic.py",
+   "line": 219,
+   "short_summary": "Ordinary words are extracted as instrument symbols",
+   "summary": "`extract_instruments` uppercases the text and accepts any 2-10 letter word apart from a short stop list. GoalLoop then uses instruments[0] as the instrument and CampaignRunner passes every token to the tuner. OpsDoctor therefore diagnoses and labels its incident pack with a word that is not a symbol. Fix: match only against the declared instrument or symbol map.",
+   "failure_scenario": "A standard-library copy of the regex on 'OpsDoctor diagnose throughput on BNBUSDT' returns ['OPSDOCTOR','DIAGNOSE','THROUGHPUT','ON','BNBUSDT'] (first run alongside a repo import, using the same logic). The instrument becomes OPSDOCTOR.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/agent/goal_loop.py",
+   "line": 183,
+   "short_summary": "Failed hygiene checks are reported as success",
+   "summary": "Truth tools report a non-zero exit as status='fail', but GoalLoop treats only status='error' as failure. It also never passes prior_json to hygiene_pack, so the pack defaults to hygiene.passed=True, and writing it marks the goal successful. OpsDoctor's incident pack likewise gets no prior metrics. Fix: treat 'fail' or passed=False as failure, pass the collected observations into both packs, and base success on them.",
+   "failure_scenario": "citation_floor and feature_math_lint both exit 1, then the operator confirms the hygiene pack. The result is outcome=success and success_met=True, and the pack says passed.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/charts/chart_api.py",
+   "line": 521,
+   "short_summary": "Trades and pins in the last higher-TF bar disappear",
+   "summary": "win_end is the opening time of the last displayed bar, and _read_trades and _read_event_pins drop anything later. On H1, H4, D1 or W1, activity inside the final bucket after its open is hidden. The base_window slice used for the aliasing calculation is cut short the same way. Fix: filter to the exclusive end of the last bucket, still bounded by the requested end.",
+   "failure_scenario": "On a D1 chart whose last bar is stamped at that day's start, a trade opened at 13:30 that day is greater than win_end and is missing from payload['trades'].",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/charts/resolver_overlay.py",
+   "line": 319,
+   "short_summary": "Lifecycle track keeps closed or refused trades open",
+   "summary": "compose_lifecycle_track clears trade_id only on events in _CLOSE_EVENTS. TRADE_ADMISSION_REJECTED is not in that set. A gap close also emits no listed event: the journal sets trade.status directly and the engine records only RESET. Every later bar is then assigned to the engine under the old trade_id until another listed close occurs. Fix: clear the id on admission rejection and on an explicit or recognised gap-reset close.",
+   "failure_scenario": "TRADE_OPENED is followed on the same bar by TRADE_ADMISSION_REJECTED. That bar and later ones still show owner=engine with the refused id, which hides resolver formation.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/agent/log_query.py",
+   "line": 325,
+   "short_summary": "log.query returns the oldest records, not newest",
+   "summary": "The query stops once it has collected `limit` ENTRY records while reading files from the start, and sorts only afterwards. The run directories from glob are not time-ordered either. A request for recent entries can therefore return old ones. Fix: scan all matching records while keeping the newest `limit` in a bounded heap.",
+   "failure_scenario": "One fusion file holds 200 chronological entries and the caller uses limit=50. Entries 1-50 are returned in reverse order and entries 151-200 never appear.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/config_layer/crt_engine_v2.py",
+   "line": 2504,
+   "short_summary": "BitNet gets sweep age instead of retest age",
+   "summary": "The RETEST cache now contains candles_since_sweep, and the new Legacy6 encoder reads that key. apply_crt_serve_aliases will not overwrite it with candles_since_retest_state, and the candles_since_retest value set by the engine is no longer read. With use_bitnet on, the model's fifth input is the frozen sweep age rather than the current retest age; the active config has BitNet off. Fix: set the encoder's input key explicitly from FM-070 at this call boundary, without letting the cached value win.",
+   "failure_scenario": "The cache has candles_since_sweep=7 and the current retest age is 2. The alias function returns 7, so the score uses 7 and does not change as the retest ages.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/analytics/sl_tp_comparator.py",
+   "line": 384,
+   "short_summary": "Net CRT returns compared with gross legacy returns",
+   "summary": "The CRT arm uses pnl_rr_net, which includes trading costs. The legacy arm is re-simulated at raw barrier or close prices with no exit cost, spread or commission, and its R uses a different risk distance. This biases expectancy and the winner towards legacy despite the stated fair comparison. Fix: apply one cost model to both arms, or compare both gross.",
+   "failure_scenario": "Two arms with identical levels and exits have a gross result of +1.0R and a CRT net of +0.85R. The report shows legacy ahead by 0.15R purely because of costs.",
+   "severity": "important",
+   "category": "trade-math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/analytics/sl_tp_comparator.py",
+   "line": 109,
+   "short_summary": "Comparator pullback rule ignores trade direction",
+   "summary": "The comparator requires momentum > 0, while ExecutionPlannerV1_2 requires direction*momentum > 0 plus a valid retest depth. Short pullbacks can be classified differently from production, which selects a different legacy TP multiplier despite the claim that the two mirror each other exactly. Fix: share the planner's classifier, or match both conditions and its sweep-semantics setting.",
+   "failure_scenario": "A SHORT has no sweep flags, a recent in-band retest and momentum=-0.5. The planner's pullback condition passes if the depth is valid, but the comparator rejects it and assigns another intent and TP.",
+   "severity": "important",
+   "category": "correctness",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src slice R8": [
+  {
+   "file": "src/strategies/strategy_orchestrator.py",
+   "line": 373,
+   "short_summary": "S11-S17 'zero weight' strategies vote at full weight",
+   "summary": "S11-S15 and S17 say their consensus weight is 0.0, but the active config has `weights: {}` and enables S1-S17, so each agreeing strategy gets 1/len(agree). Even with weight 0, they would still count toward the minimum-signal and direction-agreement gates, so they can create or flip the consensus used by live and backtest. Fix: leave zero-authority strategies out of `actionable`, vote counts and averages unless they have an explicit positive weight.",
+   "failure_scenario": "S1 says SELL, while S11, S12 and S15 say BUY on a trend bar. Agreement is 75%, which passes 0.6, so the consensus is BUY. The live hook also writes that direction into engine_input.",
+   "severity": "important",
+   "category": "authority/logic",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/utils/duckdb_query.py",
+   "line": 171,
+   "short_summary": "Read-only DuckDB guard can be bypassed three ways",
+   "summary": "Comments are stripped before string literals, so a '--' or '/*' inside a string hides the SQL that follows. `_ReadOnlyRelation` has no SQL screening, so `relation.query(name, sql)` runs writes, and `execute()` on a non-string Statement from `extract_statements` is not screened. Fix: tokenize strings and comments in one pass (or check parsed statement types), screen `Relation.query`, and refuse non-string statements and `extract_statements`.",
+   "failure_scenario": "`select '--', 1; COPY (select 1) TO 'x.csv'` passes the screen. In an in-memory test, both `relation.query('t','create table zz ...')` and executing an extracted CREATE statement created tables through the read-only wrapper.",
+   "severity": "important",
+   "category": "guard bypass",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/utils/parquet_store.py",
+   "line": 276,
+   "short_summary": "Mixed int/float dict children read back as strings",
+   "summary": "For a flattened dict child that is int in some rows and float in others, `_kind_name` falls through to 'string'. The values are JSON-encoded and `_decode_row` never decodes them; `iter_records` also serves a FRESH projection even when verification was skipped or failed. Fix: use JSON policy for mixed-type children, and reject projections whose recorded verification failed.",
+   "failure_scenario": "Rows {features:{x:1}} and {features:{x:0.5}}, compacted with verify=False as index_store does, are returned by `iter_records` as x='1' and x='0.5'. I reproduced this.",
+   "severity": "important",
+   "category": "data corruption",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/utils/run_linkage.py",
+   "line": 133,
+   "short_summary": "Another run's logs get attached to any run_id",
+   "summary": "The 'named' step never compares a logs/<INSTR>/ subfolder with the requested run. It keeps the last sorted subfolder containing any known artifact, labels it method='named' and returns early, which skips the registry. The dashboard calls this for the selected run. Fix: accept a subfolder only when a manifest or run ID ties it to the target.",
+   "failure_scenario": "The user selects an old run while logs/XAUUSD/<newer scan>/opportunities.jsonl exists. The newer scan is reported as that run's logs, and a correct registry row is never consulted.",
+   "severity": "important",
+   "category": "wrong data linkage",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/uat/safety_state.py",
+   "line": 141,
+   "short_summary": "Stale entry consumers permanently block resume",
+   "summary": "`entry_guard` records a consumer on every MT5Bridge or OrderManager entry, and those callers never unregister it or send a heartbeat. Resume requires every recorded consumer to have the current revision and to have been seen within 30s, so a dead or idle process blocks it. Fix: expire or remove dead consumers, unregister guarded-entry consumers, or have live workers call `observe()` periodically.",
+   "failure_scenario": "A live process places one order and exits, and the operator later halts and then resumes. `command('resume')` keeps raising 'Workers have not acknowledged the halt' until the state file is edited by hand.",
+   "severity": "important",
+   "category": "state machine",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/validation_access/ladder.py",
+   "line": 241,
+   "short_summary": "Implementation rung passes on empty or failed evidence",
+   "summary": "If an artifact has no acceptance checks, failure-mode summary or execution matrix, `fail_open` becomes 0 and rung I passes. In live mode, a nonzero harness exit code is only stored in details, so whatever LATEST file exists, even an old one, can pass. Fix: require explicit fail-open evidence, and return ERROR on a nonzero exit or a LATEST file not written by this run.",
+   "failure_scenario": "The artifact is `{}`, or the live harness returns 1 without rewriting an earlier clean LATEST file. I is PASS and the ladder goes on to F and E.",
+   "severity": "important",
+   "category": "fail-open guard",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/uat/monte_carlo.py",
+   "line": 167,
+   "short_summary": "Too few trades reports the ruin gate as passed",
+   "summary": "With fewer than 10 trades, the result has status INSUFFICIENT_DATA but also p_ruin=0.0 and p_ruin_pass=True. UAT area 5 reads only the boolean, so it raises no anomaly and reports all_passed=True. Fix: set p_ruin_pass=False for insufficient data and have the summary check status.",
+   "failure_scenario": "`run_area_5` with 3 losing trades exports P(ruin)=0 and all_passed=true, with runs_per_strategy shown as 1000, although no simulation ran.",
+   "severity": "important",
+   "category": "fail-open guard",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/utils/parquet_store.py",
+   "line": 324,
+   "short_summary": "JSON-column fallback sorts dict keys, reordering features",
+   "summary": "When `features` dicts differ in keyset or have nested values, the column falls back to JSON text written with sort_keys=True. Verification ignores key order for these columns, but ReplayMemoryEngine builds its vector from `features_dict.values()` when reading a FRESH projection. Fix: drop sort_keys in this encoder and include JSON-policy dicts in the order check.",
+   "failure_scenario": "One record has an extra feature key. Every projected features dict comes back alphabetized, so replay vectors differ in order from the raw JSONL path even though verification returns ok.",
+   "severity": "important",
+   "category": "data corruption",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/validation_access/ladder.py",
+   "line": 417,
+   "short_summary": "'UNSEALED' contracts would count as sealed",
+   "summary": "The check `\"SEAL\" in life` also matches values such as UNSEALED, NOT_SEALED or SEAL_PENDING. Any such MC-*.json under the two scanned folders would turn the economic rung into PASS. I did not find any of these values in use. Fix: compare against an exact set of sealed statuses.",
+   "failure_scenario": "MC-x.json with lifecycle 'UNSEALED' gives sealed_mc_count=1 and E=PASS.",
+   "severity": "nit",
+   "category": "fail-open guard",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/training/train_pipeline.py",
+   "line": 311,
+   "short_summary": "Temporal split can leak across multiple log files",
+   "summary": "`validate_logs` returns rows in file and argument order without sorting by timestamp, yet training and cross-validation treat X as time-ordered. With several overlapping logs, the validation tail can be older than or concurrent with training rows, and trade label horizons are not purged at the split. Fix: sort by entry timestamp and exclude training trades that exit after validation begins.",
+   "failure_scenario": "With log_paths=(EURUSD.jsonl, GBPUSD.jsonl) over the same year, validation is mostly late GBPUSD rows while training includes EURUSD rows from the same dates and later.",
+   "severity": "pre_existing",
+   "category": "train/test leakage",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/training/stage1_dataset_builder.py",
+   "line": 345,
+   "short_summary": "HIGH_VOLATILITY label is effectively unreachable",
+   "summary": "`regime_for` compares atr_relative, which is ATR divided by close, with 0.8. The runtime classifier it mirrors describes a normalised ATR on a 0-1 range, so these are different scales. Fix: use a threshold on the close-relative scale, or the same normalised ATR input as the runtime classifier.",
+   "failure_scenario": "An XAUUSD bar with an extreme ATR of 1% of price has atr_relative=0.01 and is labelled TRENDING or RANGING; HIGH_VOLATILITY would need ATR above 80% of price.",
+   "severity": "important",
+   "category": "units mismatch",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/uat/uat_runner.py",
+   "line": 232,
+   "short_summary": "UAT trade simulation always reports 100% accuracy",
+   "summary": "Area 2 sets actual_outcome equal to the confidence-based prediction and hardcodes correct=True. The exported summary then shows accuracy_pct=100 as if outcomes had been checked; a code comment says this area tests pipeline fidelity only. Fix: leave outcome and accuracy unknown unless real outcomes are supplied.",
+   "failure_scenario": "Any set of actionable candles, including ones that would all hit the stop, exports accuracy_pct=100.0.",
+   "severity": "nit",
+   "category": "misleading evidence",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src slice R3": [
+  {
+   "file": "src/control_plane/server.py",
+   "line": 1646,
+   "short_summary": "Wildcard CORS lets other websites drive control plane",
+   "summary": "Any website the operator visits can call the local API and read the replies, because JSON responses send Access-Control-Allow-Origin:* and do_OPTIONS approves cross-origin JSON POSTs. Only /api/operations/* checks Origin and a token; command runs, model promotion, research runs and run stop do not (some browsers' local-network restrictions may add a barrier). Fix: remove the wildcard and require a same-origin Host and Origin plus a token on every mutating route.",
+   "failure_scenario": "A malicious page fetches http://127.0.0.1:8787/commands/<id>/runs with a JSON POST, or POSTs /api/promote_model with force=true. The preflight passes, so the command starts or the model is promoted.",
+   "severity": "important",
+   "category": "security",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/server.py",
+   "line": 2005,
+   "short_summary": "/ui_kits/ static route allows path traversal",
+   "summary": "The static route builds REPO_ROOT / path.lstrip('/') from the raw request path and never checks that the result stays under ui_kits. http.server does not collapse '..', so a non-browser client can read any file the process can read, including secret files at the repo root. /files?glob= similarly accepts '..' patterns and lists names outside the repo. Fix: resolve the path, require it to be inside REPO_ROOT/'ui_kits', and reject '..' in glob patterns.",
+   "failure_scenario": "curl --path-as-is http://127.0.0.1:8787/ui_kits/../configs/production/ACTIVE_VERSION returns that file. Any other relative path works the same way, and --host 0.0.0.0 exposes this to the network.",
+   "severity": "important",
+   "category": "path-traversal",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/core/ultron_risk_gate_wrapper.py",
+   "line": 120,
+   "short_summary": "Regime risk scaling no longer changes live size",
+   "summary": "The wrapper still scales trade['risk_percent'] by regime_factors (active config: range 0.8, neutral 0.6), but UltronRiskGate no longer reads risk_percent. Sizing, the exposure check and live_engine_hook's size hint all use AccountRules.max_sl_inr, while the log still reports the factor as applied. The comment saying a missing risk_percent is rejected is also false now. Fix: apply the factor to the Ultron stop budget and exposure, or explicitly retire regime_factors and the wrapper.",
+   "failure_scenario": "In live_engine_hook with regime='neutral', the wrapper changes risk_percent from 3.0 to 1.8. Ultron approves the same lots as in trend, so the trade carries 100% of the stop budget instead of 60%.",
+   "severity": "important",
+   "category": "risk-gate",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/core/model_registry.py",
+   "line": 640,
+   "short_summary": "Gaussian loader looks only for EURUSD, gets none",
+   "summary": "get_active_gaussian() now returns only the EURUSD entry of __active__, and models/gaussian_registry.json has active entries only for ETHUSDT, BNBUSDT and XAUUSD. load_active_gaussian_scorer(), used by backtest_v2 CRTCalibratedScorer under the default scorer_mode='calibrated', therefore always returns NoOpScorer. phase5_calibration's 'no prior active' check is also always true, so it attempts auto-promotion even when the target instrument already has an active model (the promotion regression guard still applies). Fix: pass the instrument through the loader and these callers to get_active_version(instrument).",
+   "failure_scenario": "An XAUUSD calibrated backtest has active model xauusd_nb_20260722T194904Z. get_active_gaussian() returns None, so compute() returns None on every bar and the intended Gaussian scoring never runs; only a warning is logged.",
+   "severity": "important",
+   "category": "wrong-model",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/data_ingestion/corpus_store.py",
+   "line": 580,
+   "short_summary": "Rows with extra field stay on broker time as UTC",
+   "summary": "canonical_data converts a timestamp only when the row's field count equals the header's; other rows pass through unchanged into the frame that is labelled UTC. A row with a trailing comma still passes _stream_candles, which reads by index, and DictReader maps its empty extra field onto the appended source_timestamp column. Fix: raise on any non-blank data row whose width differs from the header.",
+   "failure_scenario": "On a New York-close broker clock, rows '2024-06-03 10:00:00,...,10,' and '2024-06-03 10:15:00,...,10' produced timestamps 10:00 (unconverted) and 07:15 (converted). If every data row has a trailing comma, the whole corpus is served 3 hours off.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/data_ingestion/dataset_integrity.py",
+   "line": 630,
+   "short_summary": "Off-session rows hide missing candles",
+   "summary": "missing = max(expected - rows, 0): expected counts only tradable slots, but rows counts every bar, including bars in slots the calendar marks closed. Each such extra bar cancels one real missing bar, so max_missing_pct, including the strict 0.0 override when its mask excludes some present bars, can pass bad data. The active calendar uses a fixed closed hour 21 while MT5 files are on broker time. Fix: count only rows in tradable slots, or sum the tradable missing slots across gaps.",
+   "failure_scenario": "A weekday series from 10:00 to 21:45 has four bars in closed hour 21 and four single bars removed mid-session. The result is missing_pct=0.0 and '0 missing candle(s)' alongside four reported gaps, with no hard failure.",
+   "severity": "important",
+   "category": "data-integrity",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/core/gate_intelligence.py",
+   "line": 327,
+   "short_summary": "legacy_relative basis now rejects every trade",
+   "summary": "The constructor and live_engine_hook still accept gate_vol_atr_basis='legacy_relative', described as the unchanged legacy arm, but _vol_score now always raises for it. decide() turns that into an INCOMPLETE_INPUT rejection. Many configs still declare this value, including v5_htfcrt_sot_dual_k23 and several shadow configs; the active config uses 'absolute'. Fix: reject legacy_relative at construction, or restore its calculation.",
+   "failure_scenario": "A shadow or comparison run on v2_htfcrt_k23_shadow_2026_09 sends fully valid features to decide(). Every candidate comes back approved=False, so the run shows zero approvals as if the strategy produced none.",
+   "severity": "important",
+   "category": "inverted-behaviour",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/data_ingestion/corpus_store.py",
+   "line": 207,
+   "short_summary": "build() caches old corpus for a newer XAUUSD file",
+   "summary": "load() keeps a different, undeclared XAUUSD_M15* file as its own corpus, but build() calls admit_corpus directly, which rewrites any such request to the legacy canonical file. build() then writes and reports a cache for the old data, while status() and read() look for a cache beside the requested file. Fix: use the same own-identity resolution as load() in build().",
+   "failure_scenario": "ensure_fresh('XAUUSD', csv_path='data/mt5/XAUUSD_M15_<newer range>.csv') rebuilds the old corpus's Parquet, then status() returns ABSENT and it raises the 'bug in build()/status()' error. A direct build() call silently returns old rows.",
+   "severity": "important",
+   "category": "data-substitution",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/data_ingestion/dataset_integrity.py",
+   "line": 387,
+   "short_summary": "Future-bar check compares broker time with UTC",
+   "summary": "validate_dataset compares raw file timestamps with the current UTC time at zero tolerance, without applying the file's configured clock. historical_fetcher writes MT5 server time labelled as UTC, which runs 2-3 hours ahead, so recent bars look like future bars. Fix: convert each timestamp through the resolved clock before the future check.",
+   "failure_scenario": "A reviewed broker-clock file whose last bar closed 15 minutes ago is validated. That bar's wall time is hours later than current UTC, so the file is rejected with 'future timestamp'.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/control_plane/research_execution.py",
+   "line": 498,
+   "short_summary": "Failed job launch permanently spends the holdout",
+   "summary": "launch_execution writes launch_claim.json, request.json and the one-shot holdout claim before manager.create_run, with no rollback. If job creation fails, job.json is never written, and every later attempt raises 'Submission already attempted' while the claim blocks other plans for that key. A lost claim race also leaves request.json in the ledger as a touched window. Fix: roll back the claim files when no job was created, and take the holdout claim before writing ledger entries.",
+   "failure_scenario": "create_run raises, for example an OSError or a command validation error, during a holdout launch. No evaluation ran, but that strategy, direction and timeframe can no longer get its holdout.",
+   "severity": "important",
+   "category": "state-consistency",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/control_plane/server.py",
+   "line": 1641,
+   "short_summary": "Operations token is written to requests.log",
+   "summary": "_send_json logs the first 300 characters of every response. /api/operations/status returns {'ok': true, 'token': TOKEN, ...}, so the token that protects safety, MT5 demo and paper actions is saved in plain text in logs/control_plane/requests.log; the traversal route can also serve that log to non-browser clients. Fix: do not log response bodies, or redact token fields.",
+   "failure_scenario": "Loading the operations page appends a 'RESP 200' line containing the current token. A process that can read the log can send it in X-Operations-Token until the server restarts.",
+   "severity": "nit",
+   "category": "secret-logging",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/core/position_sizing.py",
+   "line": 101,
+   "short_summary": "Float floor drops a whole lot step",
+   "summary": "floor(lots/lot_step) has no tolerance, so exact grid values such as 0.29 become 0.28. UltronRiskGate re-floors the live hook's size hint, which is already on the grid, and then takes the smaller value, so the order shrinks by one step. The error reduces risk but can change the minimum-net-target result. Fix: add a small epsilon before floor and round the result to the step's precision.",
+   "failure_scenario": "floor_to_lot_step(29*0.01, 0.01) returns 0.28. In a pure-math check of n/100 for n from 1 to 999, 125 values lost a step.",
+   "severity": "nit",
+   "category": "float-precision",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src slice R4": [
+  {
+   "file": "src/features/feature_pipeline.py",
+   "line": 1033,
+   "short_summary": "One flat bar aborts the whole feature build",
+   "summary": "A single bar with high == low now makes body_ratio and price_position NaN, and finalize() raises for the whole frame; origin/HEAD emitted 0.0 and 0.5. The fail-closed intent is explicit in comments, but valid OHLC data now stops every FeaturePipeline caller, including BarFeatureFrame.from_csv. Fix: define a declared zero-range state with a validity flag, or have the owner rule on an explicit handling that keeps the run alive.",
+   "failure_scenario": "data/mt5/EURUSD_M15.csv row 29569 (2025-07-30 00:15) has high == low, far past warm-up. By the source path, run() raises 'unavailable canonical values after warmup' for the whole corpus; I did not run the pipeline on it.",
+   "severity": "important",
+   "category": "nan-propagation",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/data_ingestion/historical_fetcher.py",
+   "line": 561,
+   "short_summary": "CSV fallback drops every space-separated timestamp",
+   "summary": "_parse_date accepts only date-only or T-separated timestamps, but the repo CSVs use 'YYYY-MM-DD HH:MM:SS'. _parse_csv_ts returns None and _load_from_csv silently skips each such row. Fix: parse with ohlcv_schema.parse_ohlcv_timestamp and raise on an unparseable row.",
+   "failure_scenario": "With the DB unavailable, load() on a CSV whose first row is '2024-05-22 00:00:00' returns [] with no parse error. fetch_and_store reports no data, and CorrelationEngine, which constructs this fetcher, gets no history from such files.",
+   "severity": "important",
+   "category": "parsing",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/config_layer/crt_gaussian_scorer.py",
+   "line": 79,
+   "short_summary": "CRTGaussianScorer() raises ImportError",
+   "summary": "This branch removed class ScoringEngine from engines/scoring_engine.py, but CRTGaussianScorer.__init__ still imports and instantiates it, so every construction fails. I found no src/ importer of this module (backtest_v2 has its own same-named class); the missing-key test stops before reaching the import. Fix: delete the unused self.scoring_engine import and assignment.",
+   "failure_scenario": "Calling config_layer.crt_gaussian_scorer.CRTGaussianScorer() with a complete config raises ImportError: cannot import name 'ScoringEngine'.",
+   "severity": "important",
+   "category": "broken-import",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/engines/zone_cluster_score.py",
+   "line": 68,
+   "short_summary": "Zone reload schema error lets the bar pass the gate",
+   "summary": "The new hot reload runs inside check(), so ZoneFeatureOrderError, documented as never fail-open, is caught by _model_fn's broad except and replaced with neutral_score(). With the active neutral score 0.5 and threshold 0.25 in hard mode, that bar can pass; later bars keep using the old zones because the new mtime is already latched. Fix: re-raise ZoneFeatureOrderError, or keep the gate blocked after a failed reload.",
+   "failure_scenario": "During a live session the zone registry is rewritten with a feature_order naming a feature absent from the schema. On the next bar check() raises, the cluster score becomes 0.5, and the hard gate passes if the input otherwise validates.",
+   "severity": "important",
+   "category": "fail-open-gate",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/engines/live_engine.py",
+   "line": 421,
+   "short_summary": "Hot reload keeps stale bypass flag and feature order",
+   "summary": "reload() calls only _load_registry, so _underpowered, computed once in __init__, is never recomputed. _validate_feature_order also returns early without clearing self.feature_order when the new registry has none. Fix: reset and recompute both on every reload.",
+   "failure_scenario": "A process starts on an underpowered registry and a well-powered one is promoted: check() reloads but still returns allowed=True, score 1.0. In the reverse case a tiny registry is enforced instead of bypassed, and an old feature order can be applied to new zones that declare none.",
+   "severity": "important",
+   "category": "stale-state",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/events/event_fabric.py",
+   "line": 153,
+   "short_summary": "Event timestamps are local time labelled UTC",
+   "summary": "make_event_envelope formats time.strftime with a trailing Z but passes no time.gmtime(), so it writes host local time as UTC. crt_engine_v2, engine_runner and cognitive_bus use this envelope. Fix: pass time.gmtime() to strftime.",
+   "failure_scenario": "On a host set to IST, an event at 10:00:00 UTC is recorded as 15:30:00Z. Joining it to UTC candles or gmtime-stamped logs is off by 5.5 hours.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/data_ingestion/historical_fetcher.py",
+   "line": 496,
+   "short_summary": "MT5 server time is stored as UTC",
+   "summary": "_fetch_from_mt5 treats MT5's server-time epoch as a UTC epoch and inserts it into the DB. This is the mislabel that broker_clock.py and the clock contract describe; the CSV path has a reviewed-clock gate but this path has none. Fix: normalize through the declared broker clock before storing, or refuse MT5 ingestion without one.",
+   "failure_scenario": "With mt5_enabled on an EET/EEST broker, stored bars are 2-3 hours ahead of true UTC. Session logic and joins with UTC corpora then use the wrong bars.",
+   "severity": "important",
+   "category": "timezone",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/data_ingestion/historical_fetcher.py",
+   "line": 318,
+   "short_summary": "Empty DB result never falls back to CSV",
+   "summary": "load() says it falls back to CSV when the DB is unavailable or empty, but it returns the DB result directly whenever the query succeeds. Only an exception or missing psycopg2 reaches the CSV path. Fix: return DB rows only when non-empty, otherwise continue to _load_from_csv.",
+   "failure_scenario": "The DB is reachable but has no EURUSD H1 rows while the CSV exists: load() returns [], and load_pairs and detect_gaps treat the pair as having no data or no gaps.",
+   "severity": "important",
+   "category": "fallback",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/engines/tradenet_meta_engine.py",
+   "line": 293,
+   "short_summary": "Old TradeNet gets a misaligned truncated vector",
+   "summary": "_inference_base cuts the current 79-slot vector to the model's width by position. Schema changes inserted or renamed slots inside the old prefix, such as the MACD split, so a 35-feature model can score wrong columns without error. CognitiveBus constructs this engine, and I did not check whether load_model rejects old artifacts first; Fix: build the vector by the model's trained feature names, or return neutral on a width mismatch.",
+   "failure_scenario": "A loaded v2 35-input model receives the first 35 current slots. Positions after the inserted MACD slot are shifted, so the capital-quality score uses a plausible but wrong p_win.",
+   "severity": "nit",
+   "category": "schema-alignment",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/features/crt_feature_builder.py",
+   "line": 171,
+   "short_summary": "Legacy macd_hist is required even with the new key",
+   "summary": "The default argument of candle.get is evaluated eagerly, so _require(candle, 'macd_hist') runs even when macd_hist_z is supplied. The module documents that it has no callers today. Fix: require macd_hist only when macd_hist_z is absent.",
+   "failure_scenario": "A candle dict with macd_hist_raw and macd_hist_z but no legacy macd_hist raises KeyError.",
+   "severity": "nit",
+   "category": "eager-default",
+   "verdict": "CONFIRMED"
+  }
+ ],
+ "Review src slice R6": [
+  {
+   "file": "src/governance/strategy_backtest.py",
+   "line": 259,
+   "short_summary": "Governance max drawdown ignores losses from a peak",
+   "summary": "max_drawdown only records how far cumulative P&L falls below zero, not the fall from its highest point, although the field is documented as peak-to-trough. This raises the drawdown part of each score used by MultiStrategyValidator, which scripts/governance/promote_v2.py calls. Fix: track the running equity peak and take the largest value of peak minus equity.",
+   "failure_scenario": "A strategy makes +1000 INR and then loses 900 INR. Equity never drops below 0, so max_drawdown is 0 instead of 900 and the drawdown score is perfect.",
+   "severity": "important",
+   "category": "risk_gate_fail_open",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/identity/hashes.py",
+   "line": 28,
+   "short_summary": "SHA cache can return another buffer's digest",
+   "summary": "sha256_bytes reuses a cached digest when id, length and three 64-byte samples match. A freed buffer's id can be reused by changed bytes, so Identity Check can mark a changed corpus snapshot PRESERVED; put_snapshot can then use the old digest path and overwrite the original object (store.py:99). Fix: remove the cache, or keep a reference to the exact immutable object and require an `is` match.",
+   "failure_scenario": "Hash 100000 bytes, free them, then allocate a copy with byte 1000 changed at the same address. The earlier run reproduced this: the function returned a digest different from hashlib.sha256.",
+   "severity": "important",
+   "category": "hash_collision",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/identity/certify.py",
+   "line": 131,
+   "short_summary": "Reused store can certify a new corpus from old rows",
+   "summary": "If the store already has at least len(rows) L0 lines, certification loads them without checking corpus_sha256; L1, L2 and occupancy are also skipped based only on counts. The old records still pass against their old bound snapshots, while the report names the new corpus path and hash. The default --store path is fixed. Fix: count and load only records matching the current corpus hash, or refuse a store that holds a different one.",
+   "failure_scenario": "Certify corpus A, then run corpus B with the same or fewer rows and the same --store. B is never written to L0 and the engine walks A's candles, yet the report can say PASS with B's hash.",
+   "severity": "important",
+   "category": "identity_replay",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/runtime/live_rail_orchestrator.py",
+   "line": 228,
+   "short_summary": "Live rail hangs when the bar-building task fails",
+   "summary": "run_until_exhausted awaits the tick pump and then tick_q.join() without watching the bar-building task (this file is a caller of the in-scope live_rail code). If BarBuilder.on_tick raises, for example on a symbol mismatch or a time-reversed tick from interleaved streams, that task dies and nothing drains the queue; scripts/live/run_live_rail.py calls this path. Fix: supervise all three tasks together, and on the first exception cancel the others and re-raise.",
+   "failure_scenario": "A replay file has a wrong-symbol tick followed by more ticks. The bar task exits, then join() or a put on the full queue waits forever, and the error never reaches the caller.",
+   "severity": "important",
+   "category": "swallowed_exception_hang",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/live/mt5_bridge.py",
+   "line": 299,
+   "short_summary": "MT5 partial fill is reported as a failed order",
+   "summary": "Orders use IOC filling, but any retcode other than TRADE_RETCODE_DONE, including DONE_PARTIAL, returns None although some volume traded. The position is then untracked and a retry can add exposure; close_position (line 356) likewise reports a partial close as a plain failure. The hook's submit path is currently disabled, so I found no active production route. Fix: handle DONE_PARTIAL separately and return the ticket with filled and remaining volume for reconciliation.",
+   "failure_scenario": "A 1.00 lot IOC buy fills 0.40 and returns DONE_PARTIAL. send_order returns None, and a retry sends another 1.00 lot while 0.40 is already open.",
+   "severity": "important",
+   "category": "broker_io",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/live/order_manager.py",
+   "line": 128,
+   "short_summary": "Late accepted order is rejected and can be resent",
+   "summary": "If the venue returns a ticket after fill_timeout_s, submit() reports REJECTED venue_timeout. It keeps no ticket or working order and does not record the execution_id, so the same plan can be sent again and the first order cannot be closed through OrderManager. Only the instant paper executor is wired today. Fix: record the ticket and execution_id as unresolved before returning a timeout state that requires reconciliation.",
+   "failure_scenario": "send() takes 6s with a 5s timeout and returns ticket 123. The report says rejected with ticket 0, and a second submit of that execution_id places another order.",
+   "severity": "important",
+   "category": "duplicate_orders",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/llm_research/pattern_extractor.py",
+   "line": 163,
+   "short_summary": "Every parsed LLM policy is replaced by fallback",
+   "summary": "This branch removed the ExtractedPolicy field defaults, but _parse_policy still omits trade_count_analyzed. Every valid LLM response raises TypeError, which extract_patterns catches before returning the fixed fallback policy. Fix: pass trade_count_analyzed=0 in _parse_policy; the caller already overwrites it.",
+   "failure_scenario": "_parse_policy('{\"rules\":[]}') raises TypeError for the missing trade_count_analyzed argument (reproduced). extract_patterns then logs an extraction failure and returns source='fallback'.",
+   "severity": "important",
+   "category": "missing_argument",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/llm_research/forward_tester.py",
+   "line": 207,
+   "short_summary": "Forward test crashes at the end on policy._source",
+   "summary": "The branch replaced getattr(policy, \"_source\", \"unknown\") with policy._source, but PolicyEngine never sets that attribute. run_forward_test therefore processes every row and then raises before returning a report; I found no caller outside the module. Fix: store source in PolicyEngine.from_policy, or restore an explicit supported source argument.",
+   "failure_scenario": "run_forward_test(..., PolicyEngine.from_policy(policy)) finishes its loop and raises AttributeError, so the whole run's result is lost.",
+   "severity": "important",
+   "category": "attribute_error",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/replay/replay_memory_engine.py",
+   "line": 511,
+   "short_summary": "v2_gaussian registry puts every record in cluster 0",
+   "summary": "_assign_cluster accepts only zones with center or centroid plus zone_id. The default v2_gaussian registry uses id and mu, so every record goes to cluster 0, while _build_cluster_stats reads ids from zone_N and queries for other clusters find nothing. CognitiveBus is a caller, but the active config returned no cognitive_layer section. Fix: dispatch on schema_version in assignment too, using _zone_cluster_id and mu in the correct feature space.",
+   "failure_scenario": "Passing each of the first four zones' own mu vector to _assign_cluster with models/zone_registry.json returned 0 every time (reproduced), while their statistics keys are 0 to 3.",
+   "severity": "important",
+   "category": "schema_mismatch",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/portfolio/correlation_engine.py",
+   "line": 256,
+   "short_summary": "Correlation pairs closes from different dates",
+   "summary": "_load_closes drops timestamps, and _compute_matrix pairs the last N values by position. Instruments with different calendars or missing days are compared across different dates; it also correlates price levels rather than returns, so two unrelated trending series can look strongly correlated. I found PortfolioAllocator as the consumer but no live-spine caller. Fix: join the two series on date and correlate returns over the shared dates.",
+   "failure_scenario": "BTC D1 includes weekends and EURUSD does not. The last 20 rows of each cover different date ranges, so allocation limits use a meaningless r.",
+   "severity": "important",
+   "category": "data_alignment",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/governance/strategy_backtest.py",
+   "line": 234,
+   "short_summary": "Bar touching both TP and SL is counted as a win",
+   "summary": "The forward scan checks TP before SL for both BUY and SELL. When one candle reaches both, the order within the bar is unknown, yet it is always scored as a win, which raises win rate and profit factor in the promotion gate. Fix: use the repository's canonical walk with its stop-first rule for ties.",
+   "failure_scenario": "A BUY has TP 102 and SL 99, and the next bar has high 103 and low 98. It adds tp_inr as a win, while a stop-first walk records a loss.",
+   "severity": "important",
+   "category": "trade_math",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/inout/live_rail/binance_ws_adapter.py",
+   "line": 129,
+   "short_summary": "Spot bookTicker is dropped, so no ticks may be emitted",
+   "summary": "_coerce rejects any message without E or T before saving bid and ask. From my knowledge of the Binance API (not checked here), spot bookTicker has neither field and current spot trade events carry no b/a quotes, while a repo config points at the spot endpoint with those two streams. The active config's live_rail value is null. Fix: cache bid and ask from bookTicker before requiring event time, and emit only timestamped trade ticks.",
+   "failure_scenario": "On the spot stream every book update is discarded, _last_bid stays None, and every trade returns None, so no bars are ever built.",
+   "severity": "important",
+   "category": "live_feed",
+   "verdict": "PLAUSIBLE"
+  }
+ ],
+ "Review src slice R7": [
+  {
+   "file": "src/semantics/integration/observe.py",
+   "line": 194,
+   "short_summary": "Engine recorder patches the wrong module; run always fails",
+   "summary": "The Semantic OS integration run cannot observe any engine. `observe.py` patches `backtest_v2.CRTEngine`, but the engine is now built by `CRTBarDriver.build_engine`, which uses the `CRTEngine` name imported into `runtime.crt_bar_driver` (line 325). Fix: patch `runtime.crt_bar_driver.CRTEngine`, or wrap `CRTBarDriver.build_engine`.",
+   "failure_scenario": "`scripts/governance/semantic_os_integration.py` calls `observe_backtest`. The factory is never called, so after the whole backtest it raises 'expected one engine, the backtest built 0'.",
+   "severity": "important",
+   "category": "broken cross-module patch",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/semantics/execution/carry.py",
+   "line": 83,
+   "short_summary": "Triple swap is charged on the wrong night",
+   "summary": "DEX-08 tests the triple-swap weekday against the date entered after rollover. The ledger and `ComponentCostModel.swap_night_weight` test the weekday of the day being closed. It also hardcodes 3 instead of using `swap_triple_multiplier`; only tests call it that I found. Fix: use `market_calendar.rollover_weekdays` and `model.swap_night_weight`.",
+   "failure_scenario": "With fx_metals and triple weekday 2, a position held from Tue 12:00 to Wed 12:00 UTC is 1 night in the ledger ([Tuesday]). DEX-08 sees the Wednesday date and charges 3. A Wed-to-Thu hold gets 1 instead of 3.",
+   "severity": "important",
+   "category": "wrong cost",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/semantics/integration/checks.py",
+   "line": 423,
+   "short_summary": "C5/C6 model different entry and exit rules than the engine",
+   "summary": "Every entry mode other than approval_bar_legacy, including the active approval_bar_close, is modelled as resting_order at the retest close, and C5 also expects the retest close as entry. C6 hardcodes a 0.5 partial and 0.5 trail (line 438), while the active config has partial_tp_breakeven_enabled=false, so verdicts do not reflect the engine's settings. Fix: handle approval_bar_close (approval-bar close and bar), and skip the partial and trail when disabled.",
+   "failure_scenario": "The engine enters at the approval-bar close, so TRS-04 is UNEXPLAINED whenever that differs from the retest close. A trade that hits TP1 and retraces stays on its original stop in the engine, but the C6 replay exits on a trailed stop.",
+   "severity": "important",
+   "category": "semantic validation",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/runtime/backtest_v2.py",
+   "line": 5495,
+   "short_summary": "Undefined _corpus_range crashes a zero-candle run",
+   "summary": "`_corpus_range` is never defined; the local variable is `_csv_range`. The short-circuit hides this unless no candle was walked, a case the nearby span_minutes code explicitly handles. Fix: use `_csv_range`.",
+   "failure_scenario": "`BacktestRunner.run(iter([]), 0, out)`, for example with a header-only or fully filtered stream, leaves `_walk_first_ts` as None and raises NameError after the walk, before any report is written.",
+   "severity": "important",
+   "category": "undefined name",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/runtime/backtest_v2.py",
+   "line": 6202,
+   "short_summary": "CLI cost flags leave cost identity stale or do not apply",
+   "summary": "`cost_model_params_hash` is computed in `from_prod_config`, and `--spread` or `--no-slip` change the knobs afterwards without recomputing it. On measured_component, the active basis, these flags do not change ledger fill costs, yet they are recorded as overrides. `--spread` still changes the engine's spread input. Fix: recompute the hash after overrides on the simulated basis, and reject or clearly report these flags on the measured basis.",
+   "failure_scenario": "On the simulated basis, `--no-slip` yields a zero-slippage ledger stamped with the same hash as a run with slippage. On the measured basis, a `--no-slip` sensitivity run still books measured slippage.",
+   "severity": "important",
+   "category": "cost / provenance",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/runtime/live_rail_orchestrator.py",
+   "line": 491,
+   "short_summary": "Paper rail daily loss is gross, backtest gate is net",
+   "summary": "The preflight uses daily_loss_pct from `register_model_close`, which adds up losses only and ignores same-day wins. The backtest's firm day gate uses the net closed result. When the backtest admits an order that preflight rejects, the orchestrator raises and halts the strategy for the rest of the session. Fix: use one daily-loss basis in both places.",
+   "failure_scenario": "On account D, with -$90 full stops, the day goes loss, loss, win, loss. Gross loss is $270 (4.5%, at the cap), but the net loss is smaller and can leave room under the backtest gate. The next admitted order raises 'operational entry safeguard: daily_loss_limit' and sets `_strategy_halted`, provided the trade-count limit allows reaching it.",
+   "severity": "important",
+   "category": "backtest/live divergence",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/runtime/backtest_v2.py",
+   "line": 2278,
+   "short_summary": "Opening-gap stop fill is skipped for the TP1 runner",
+   "summary": "The new gap rule fills a gapped stop at the bar open only for trades without a TP1 partial. The TP1_BE_STOP branch returns first and prices the runner at sl_price even when the bar opens beyond it. This matters only with partial TP enabled, which the active config turns off. Fix: apply the same open-versus-stop clamp to the runner leg before blending.",
+   "failure_scenario": "A LONG is in TP1 with its trailed stop at 2001, and the next bar opens at 1995. The runner is booked at 2001 instead of 1995, which overstates R.",
+   "severity": "important",
+   "category": "stop fill",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/runtime/backtest_v2.py",
+   "line": 5972,
+   "short_summary": "Batch runs stamp another instrument's cost hash",
+   "summary": "MultiInstrumentRunner copies the base BacktestConfig and changes only instrument and pip_size. On the measured basis, `cost_model_params_hash` stays tied to the hint instrument (EURUSD for a directory input), while the ledger uses each instrument's own cost block. Fix: recompute the cost identity for each instrument.",
+   "failure_scenario": "A directory run containing XAUUSD books XAUUSD measured costs but stamps the hint instrument's hash, or UNDECLARED if it has no cost block.",
+   "severity": "nit",
+   "category": "provenance",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/scanner/spine_adapter.py",
+   "line": 94,
+   "short_summary": "Missing or zero direction becomes BUY",
+   "summary": "On execute, a missing or zero `selected_direction` becomes BUY because the test is `direction >= 0`. The trailing `**result` can also overwrite the adapter's normalized keys. I found no production caller, only a validation script, and did not check whether EngineRunner can return execute with no direction. Fix: require +1 or -1, otherwise NO_SIGNAL, and spread `result` first.",
+   "failure_scenario": "A runner returns {'decision':'execute','final_score':0.7} with no selected_direction, and the adapter emits action BUY.",
+   "severity": "nit",
+   "category": "fail-open direction",
+   "verdict": "PLAUSIBLE"
+  }
+ ],
+ "Review src slice R2": [
+  {
+   "file": "src/control_plane/registry.py",
+   "line": 432,
+   "short_summary": "Dashboard backtests silently override active config",
+   "summary": "A backtest.v2 run launched through the generic command route always passes --sweep-age 20, --decay 0.10 and --threshold 0.75. The branch changed backtest_v2's argparse defaults to None (take config values) and applies any non-None value as a CRT override, but the registry kept the old literals. Fix: set these three ArgSpec defaults to None.",
+   "failure_scenario": "POST /commands/backtest.v2/runs with only csv set: merge_command_args fills the defaults, so the run uses 20/0.10/0.75 instead of the active config's 40/0.05/0.45, changing which trades are taken. backtest_lab_api passes None explicitly to avoid this.",
+   "severity": "important",
+   "category": "config",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/jobs.py",
+   "line": 240,
+   "short_summary": "Log monitors point at a log file no longer written",
+   "summary": "JobManager now writes the combined log to logs/<INSTR>/<INSTR>_<id8>.log and no longer creates <state_dir>/<run_id>/. monitors.resolve_path still expands {log_dir} to state_dir/run_id, and monitors.json reads {log_dir}/combined.log. Fix: resolve the monitor path from record.log_paths['combined'].",
+   "failure_scenario": "On any new backtest.v2 run, the trade_count, pnl_rr, win_rate and max_dd monitors read a nonexistent file, live and in the final snapshot. The auto_tuner_multi best_fitness monitor does the same.",
+   "severity": "important",
+   "category": "cross-file",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/dashboard_api.py",
+   "line": 604,
+   "short_summary": "Gaussian promote reports success but runtime ignores it",
+   "summary": "promote_model_payload (POST /api/promote_model) only toggles the per-entry 'active' flags and clears them for every instrument. gaussian_registry.json has an __active__ per-instrument map, which EmaMomentumKernel and model_resolver read first. Fix: promote through core.model_registry so __active__[instrument] is updated under its lock, and deactivate only same-instrument entries.",
+   "failure_scenario": "The operator promotes a new XAUUSD version. The UI says 'promoted', but __active__.XAUUSD is unchanged and the runtime keeps loading the old model, while the ETHUSDT and BNBUSDT entry flags are also cleared.",
+   "severity": "important",
+   "category": "state-consistency",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/registry.py",
+   "line": 498,
+   "short_summary": "Scanner and auto_train commands always fail",
+   "summary": "On this branch scripts/research/opportunity_scanner.py and scripts/auto_train_from_opportunities.py made --trace-id and --analysis-id required=True. Neither CommandSpec (training.opportunity_scanner, training.auto_train) declares them, so the control plane cannot supply them. Fix: add both ArgSpecs, or generate the IDs when the run is created.",
+   "failure_scenario": "Launching either command from the dashboard exits with argparse's 'the following arguments are required: --trace-id, --analysis-id', whatever the user fills in.",
+   "severity": "important",
+   "category": "cross-file",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/config_layer/execution_planner.py",
+   "line": 353,
+   "short_summary": "Ambiguous-sweep return is in the wrong function",
+   "summary": "_validate_features, which should return a list of missing keys, returns the tuple ('UNKNOWN','AMBIGUOUS_EVENT...') when both _e01_sweep_upper and _e01_sweep_lower are set. This looks meant for _derive_intent; plan() treats the tuple as missing features. The active config uses e01_direction_aligned, and strategy_context can pass these keys to the live planner. Fix: move the check into _derive_intent.",
+   "failure_scenario": "A bar sweeps both sides: plan() returns reject_invalid with 'missing_features: (UNKNOWN, ...)' even though nothing is missing. The intended UNKNOWN/reject_unknown_intent path, including reject_unknown_intent=false, is bypassed.",
+   "severity": "important",
+   "category": "logic",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/registry.py",
+   "line": 474,
+   "short_summary": "live.inout_runner points to a removed module",
+   "summary": "The registry still offers live.inout_runner with script 'inout.runner', but src/inout/runner.py exists on origin/HEAD and is gone on this branch; only an archived copy remains. Fix: remove or disable the command and its monitors, or restore the module.",
+   "failure_scenario": "Starting the 'Live Runner' command runs python -m inout.runner, which fails immediately with No module named inout.runner.",
+   "severity": "important",
+   "category": "cross-file",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/jobs.py",
+   "line": 275,
+   "short_summary": "Stop on a queued run is silently ignored",
+   "summary": "stop_run returns without changing anything when no Popen is registered yet. The worker thread then launches the process anyway. Fix: mark the record stopped under the lock, and have _execute_run check it before and just after Popen.",
+   "failure_scenario": "Stop is clicked between create_run and process registration. The response shows queued or running, and the command runs to completion.",
+   "severity": "pre_existing",
+   "category": "concurrency",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/registry.py",
+   "line": 1200,
+   "short_summary": "String 'false' enables boolean CLI flags",
+   "summary": "_coerce converts bool args with bool(value), so any non-empty string is True and build_command_line appends the flag. Fix: accept only real booleans or explicitly parse 'true' and 'false'.",
+   "failure_scenario": "An API client sends args {\"promote_if_approved\":\"false\"} to training.auto_train. The command line gets the promote-if-approved flag, the opposite of the request.",
+   "severity": "pre_existing",
+   "category": "input-validation",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/jobs.py",
+   "line": 236,
+   "short_summary": "Free-text instrument used as a directory path",
+   "summary": "The new per-instrument layout joins the unsanitised instrument value onto logs/ and results/ and runs mkdir. At least one command (the Groq retrospective spec near registry.py:714) declares instrument as free-text str. Fix: allow only [A-Z0-9_-] in _extract_instrument and reject or replace anything else.",
+   "failure_scenario": "instrument='../../x' creates directories and writes the run's logs and state JSON outside logs/ and results/. A value containing ':' or '*' makes mkdir or the file open fail on Windows.",
+   "severity": "nit",
+   "category": "path-traversal",
+   "verdict": "PLAUSIBLE"
+  },
+  {
+   "file": "src/config_layer/model_resolver.py",
+   "line": 126,
+   "short_summary": "Unmapped instrument resolves another symbol's model",
+   "summary": "For per-instrument families, if the requested instrument is not in __active__, the resolver returns the first sorted map value instead of failing or filtering by instrument. The real map also contains a non-instrument key, canonical_schema_version_at_stamp. I found no current production caller that passes an unmapped instrument. Fix: when an instrument is given but unmapped, use only entries matching that instrument, otherwise return None.",
+   "failure_scenario": "resolve_model('ema_momentum_kernel', instrument='EURUSD', require_identity_parity=False) returns the BNBUSDT model.",
+   "severity": "nit",
+   "category": "silent-fallback",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/control_plane/context_report.py",
+   "line": 331,
+   "short_summary": "Missing API key raises instead of returning an error",
+   "summary": "For provider='api', _env_required raises ConfigKeyMissingError when ANTHROPIC_API_KEY is absent. The friendly ok:false branch below only handles a key that is present but empty. Fix: use os.environ.get('ANTHROPIC_API_KEY', '').strip() and keep the existing check.",
+   "failure_scenario": "With the context report provider set to api and no key, the request gets a generic server exception instead of the documented 'ANTHROPIC_API_KEY not set' result. The current config uses 'export', so this is not triggered today.",
+   "severity": "nit",
+   "category": "error-handling",
+   "verdict": "CONFIRMED"
+  },
+  {
+   "file": "src/config_layer/htf_state.py",
+   "line": 107,
+   "short_summary": "expansion_min_range_ratio has no effect",
+   "summary": "Both the thresholded breakout branch and the following unthresholded breakout branch return EXPANSION. The required, validated expansion_min_range_ratio therefore never changes the classification. Fix: define the state for a below-threshold breakout, or remove the setting.",
+   "failure_scenario": "A non-reversal breakout with range ratio 0.1 and expansion_min_range_ratio=2.0 is still classified EXPANSION.",
+   "severity": "nit",
+   "category": "dead-config",
+   "verdict": "CONFIRMED"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-20261130-control-plane-access",
+  "objective": "Close two control-plane security holes: /ui_kits/ static serving reading files outside ui_kits via '..', and wildcard CORS letting other websites call or read the localhost API.",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": ["src/control_plane/server.py", "src/control_plane/request_guard.py", "tests/control_plane/test_request_guard.py", "assistant_project.md", "HtmlArtifacts/control_plane_access_fix_20261130.html", "HtmlArtifacts/system_flow_atlas.html"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "unknowns": [],
+  "rollback_boundary": "request_guard.py, its test, and the guard/static-path hunks in server.py.",
+  "pre_build_search": {"authorities": ["src/control_plane/server.py", "src/control_plane/operations.py", "ui_kits/", ".claude/launch.json", "Dockerfile"], "findings": "No change class is specific to control-plane security; CONTROL_PLANE_OBSERVABILITY_CHANGE is the nearest (same surface and checks). operations.authorize already enforces loopback Host and same-origin for /api/operations/. Dashboard pages opened on 127.0.0.1:8787 call http://localhost:8787, so both loopback names must stay allowed. No ui_kits page links outside ui_kits and ui_kits has no symlinks. file:// pages send Origin 'null', which sandboxed frames on any website also send, so it is refused."}
+}

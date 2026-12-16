@@ -1,0 +1,12 @@
+{
+  "authorization_id": "D6-LC-S3-20261201-ONE-RUN",
+  "owner_instruction": "Authorize one Stage 3 historical economic run using reviewed V4 and sealed economic driver V1. Preserve the frozen 135/85/50 scope and existing scoring rules. Research and simulation only; no live trading or production changes.",
+  "issued_at": "2026-12-01T07:04:18.349887+00:00",
+  "expires_at": "2026-12-03T07:04:18.349887+00:00",
+  "economic_scoring": true,
+  "driver_id": "LC-S3-ECONOMIC-DRIVER-V1",
+  "driver_seal_sha256": "27bfc448a742c34e9fd69f8270cc5eebe3e0c5fbcb99adceea29259a7eb8370d",
+  "method_seal_sha256": "dd11088cb708c5e595c6f99bb41cedb493ce8119a0a2f0f3343450fc95e96dbc",
+  "scope_sha256": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+  "checkpoint": "d1af23f8360344c4aa574747905837c50277e608"
+}

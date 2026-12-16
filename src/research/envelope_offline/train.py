@@ -102,8 +102,9 @@ def _spearman(a: np.ndarray, b: np.ndarray) -> float | None:
     if int(m.sum()) < 30:
         return None
     aa, bb = a[m], b[m]
-    ra = aa.argsort().argsort().astype(float)
-    rb = bb.argsort().argsort().astype(float)
+    from scipy.stats import rankdata
+    ra = rankdata(aa, method="average")
+    rb = rankdata(bb, method="average")
     ra -= ra.mean()
     rb -= rb.mean()
     den = float(np.sqrt((ra ** 2).sum() * (rb ** 2).sum()))
@@ -182,11 +183,11 @@ def load_l2_matrix(
                 vals[h] = fv
             if not ok:
                 continue
+            if "entry_index" not in r or "side" not in r:
+                continue
             X_rows.append([float(x) for x in vec])
             for h in HEADS:
                 ys[h].append(vals[h])
-            if "entry_index" not in r or "side" not in r:
-                continue
             entry_index.append(float(r["entry_index"]))
             side_long.append(1.0 if str(r["side"]).lower() == "long" else 0.0)
             n += 1

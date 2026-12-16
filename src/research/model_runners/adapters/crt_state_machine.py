@@ -45,8 +45,10 @@ class CrtStateMachineAdapter:
         crt_cfg = load_prod_config_from_registry(version, instrument)
         self._engine = CRTEngine.from_production(crt_cfg, version)
 
-        # Seed range from first N candles of the CSV (engine requires initialise_range).
-        df = pd.read_csv(ohlcv_csv)
+        # Use the substrate's admitted UTC corpus, and defer seeding until the
+        # first scored timestamp establishes the actual window boundary.
+        from research.model_runners.substrate import load_ohlcv_csv
+        df, _ = load_ohlcv_csv(ohlcv_csv)
         cols = {c.lower(): c for c in df.columns}
         # minimal normalize
         rename = {}
@@ -76,20 +78,8 @@ class CrtStateMachineAdapter:
             raise RuntimeError(
                 f"crt_state_machine needs >= {seed_n + 10} candles, have {len(df)}"
             )
-        candles: list[Candle] = []
-        for i, row in df.iloc[:seed_n].iterrows():
-            candles.append(
-                Candle(
-                    timestamp=pd.Timestamp(row["timestamp"]).to_pydatetime(),
-                    open=float(row["open"]),
-                    high=float(row["high"]),
-                    low=float(row["low"]),
-                    close=float(row["close"]),
-                    volume=float(row["volume"]),
-                    index=int(i),
-                )
-            )
-        self._engine.initialise_range(candles, htf_candle_id="offline", session="LONDON")
+        self._seed_frame = df
+        self._seeded = False
         self._bar_i = seed_n
         self._seed_n = seed_n
 
@@ -115,6 +105,17 @@ class CrtStateMachineAdapter:
     def score_bar(self, bar: BarContext) -> dict[str, Any]:
         o = bar.ohlcv
         ts = bar.timestamp
+        if not self._seeded:
+            seed = self._seed_frame[self._seed_frame["timestamp"] < pd.Timestamp(ts)].tail(self._seed_n)
+            if len(seed) != self._seed_n:
+                raise ValueError(f"first scored bar needs {self._seed_n} preceding UTC seed bars")
+            candles = [Candle(timestamp=pd.Timestamp(r.timestamp).to_pydatetime(),
+                              open=float(r.open), high=float(r.high), low=float(r.low),
+                              close=float(r.close), volume=float(r.volume), index=i)
+                       for i, r in enumerate(seed.itertuples(index=False))]
+            self._engine.initialise_range(candles, htf_candle_id="offline", session="LONDON")
+            self._seeded = True
+            self._seed_frame = None
         # Chronological order is a hard precondition: process_candle() mutates
         # persistent engine state, so an out-of-order bar silently corrupts the
         # FSM trajectory. Fail loudly instead.

@@ -45,24 +45,28 @@ def project_candles(candles, rule: str, calendar):
 
 
 FIRST_BAR = "first_bar"
+LAST_BAR = "last_bar"
 
 
 def window_membership(frame, start, end):
     """Boolean mask of the projected bars inside [start, end] (naive canonical UTC).
 
     A projected bar belongs to a window when ALL of its M15 children do: its first child is at or after `start`
-    and its label (open) is at or before `end`. Membership by label alone would drop the bar whose label precedes
+    and its last child is at or before `end`. Membership by label alone would drop the bar whose label precedes
     the first M15 bar of the window (the market day opens before the first bar of a Sunday-night window), which
     for D1 is the whole first trading day. A bar that straddles `start` is excluded: it would mix earlier data
     into the window. A frame without a `first_bar` column (a native or M15 series) falls back to its label."""
     first = frame[FIRST_BAR] if FIRST_BAR in frame else frame["timestamp"]
-    return (first >= start) & (frame["timestamp"] <= end)
+    if FIRST_BAR in frame and LAST_BAR not in frame:
+        raise TimeframeBuildError("projected window membership requires last_bar provenance")
+    last = frame[LAST_BAR] if LAST_BAR in frame else frame["timestamp"]
+    return (first >= start) & (last <= end)
 
 
 def project_frame(frame, rule: str, calendar):
     """A canonical-UTC M15 frame (timestamp/open/high/low/close/volume) projected to `rule`.
 
-    Same columns plus `first_bar`, the open of the bar's first M15 child (see `window_membership`)."""
+    Same columns plus `first_bar` and `last_bar`, the first/last M15 child opens (see `window_membership`)."""
     from config_layer.crt_engine_v2 import Candle
     from features.calendar_periods import period_key, period_start
     import pandas as pd
@@ -74,15 +78,19 @@ def project_frame(frame, rule: str, calendar):
                                                              frame["close"], frame["volume"]))]
     parents = project_candles(candles, rule, calendar)
     first_child = {}
+    last_child = {}
     for candle in candles:    # the same bucket functions the producer uses
-        first_child.setdefault(period_start(period_key(candle.timestamp, rule, calendar), rule, calendar), candle.timestamp)
+        bucket = period_start(period_key(candle.timestamp, rule, calendar), rule, calendar)
+        first_child.setdefault(bucket, candle.timestamp)
+        last_child[bucket] = candle.timestamp
     missing = [p.timestamp for p in parents if p.timestamp not in first_child]
     if missing:
         raise TimeframeBuildError(f"{rule}: {len(missing)} projected bar(s) have no first child, e.g. {missing[0]}")
     return pd.DataFrame({"timestamp": [p.timestamp for p in parents], "open": [p.open for p in parents],
                          "high": [p.high for p in parents], "low": [p.low for p in parents],
                          "close": [p.close for p in parents], "volume": [p.volume for p in parents],
-                         FIRST_BAR: [first_child[p.timestamp] for p in parents]})
+                         FIRST_BAR: [first_child[p.timestamp] for p in parents],
+                         LAST_BAR: [last_child[p.timestamp] for p in parents]})
 
 
 def projection_identity(corpus, rule: str) -> dict:

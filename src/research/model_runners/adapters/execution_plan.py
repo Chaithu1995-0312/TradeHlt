@@ -131,6 +131,9 @@ class ExecutionPlanAdapter:
         self._account = AccountRules.from_capital_management(
             require_section(prod_config, "capital_management"), consumer="ExecutionPlanAdapter")
         self._risk_percent = self._account.max_sl_fraction_of_capital * 100.0
+        self._instrument_specs = require_section(prod_config, "instrument_specs")
+        self._usd_to_inr = float(require_key(
+            require_section(prod_config, "capital_management"), "usd_to_inr_rate", path="capital_management"))
         require_key(ep, "precision_default", path="execution_planner")
 
         # GateIntelligence thresholds are merged into the planner config live
@@ -167,7 +170,7 @@ class ExecutionPlanAdapter:
         sections = sorted(
             set(self._decision.config_sections_read)
             | {"execution_planner", "gate_intelligence", "crt_engine", "engine_runner",
-               "capital_management"}
+               "capital_management", "instrument_specs"}
         )
         self.config_sections_read = sections
         self.config_keys_read = list(self._decision.config_keys_read) + [
@@ -176,6 +179,8 @@ class ExecutionPlanAdapter:
             "capital_management.accounts",
             "capital_management.per_trade_investment_pct",
             "capital_management.max_sl_fraction_of_trade",
+            "capital_management.usd_to_inr_rate",
+            f"instrument_specs.{instrument}.*",
             "execution_planner.precision_default",
             "crt_engine.sl_atr_buffer",
             "crt_engine.tp1_atr_multiplier(+per-intent)",
@@ -321,11 +326,20 @@ class ExecutionPlanAdapter:
 
         out["risk_percent"] = self._risk_percent
         risk_dist = float(crt["risk_dist"])
-        out["position_size_hint"] = (
-            round(self._account.max_sl_inr / risk_dist, 4)
-            if risk_dist > 0
-            else None
-        )
+        from core.position_sizing import instrument_spec, size_trade_lots, stop_round_trip_cost_per_unit
+        hint, hint_reason = None, "non_positive_risk_distance"
+        if risk_dist > 0:
+            spec = instrument_spec(self._instrument_specs, self._instrument, consumer="ExecutionPlanAdapter")
+            stop_cost = stop_round_trip_cost_per_unit(
+                self._instrument_specs, self._instrument, consumer="ExecutionPlanAdapter",
+                price=max(entry_px, out["stop_loss"])) or 0.0
+            hint, hint_reason = size_trade_lots(
+                self._account.max_sl_inr, self._usd_to_inr, risk_dist + stop_cost,
+                float(spec["contract_size"]), float(spec["lot_step"]),
+                float(spec["lot_min"]), float(spec["lot_max"]))
+        out["position_size_hint"] = hint
+        out["position_size_hint_unit"] = "lots"
+        out["position_size_hint_reason"] = hint_reason
         out["risk_dist"] = risk_dist
         out["tp1_mult_used"] = tp1_mult
         out["tp2_mult_used"] = tp2_mult

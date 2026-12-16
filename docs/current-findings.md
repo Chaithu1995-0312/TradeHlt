@@ -335,6 +335,7 @@ every row to have a block. Add or update the row in the same turn as the block.
 | F-145 | ECON | Daily timing-flow entries on XAUUSD M15 (London open 08:00, LBMA AM 10:30, PM 15:00 London time × follow / fade the 60-min pre-event move), scored as subsets of the every-bar rows of the 7 V4 train windows (same walk, 1×/2×ATR, 96 bars, active cost), 200-rotation null bar 0.040: only LO_WITH passes (n 447, excess +0.152R, p 0.028, window rule) but nets +0.047R/trade vs ≈+0.19R account D needs, and its edge is 2024-25 only (2026 windows ≈0). Fix-time variants null. Not tradeable; holdout unspent; no authority | Likely |
 | F-146 | ECON | Buying the first M15 dip of the day (≥ 0.5 / 1.0 / 1.5 D1 ATR below the 5-day high) inside a D1 close > SMA50 or W1 close > SMA20 uptrend, long only, as subsets of the F-145 every-bar long rows (same M15-ATR exit), 200-rotation null bar 0.068: only D_dip0.5 passes (n 262, excess +0.199R, p 0.034, net +0.134R) but the no-dip reference "first bar of a D1-uptrend day" does as well (n 315, excess +0.207R, net +0.145R); 62% of D_dip0.5 entries are the 22:00/23:00 UTC day-open bar, and the baseline's pre-rollover longs carry 0.34–0.45R swap. Trend at the day open, not dip; below the ≈+0.19R account D needs; holdout unspent; no authority | Likely |
 | F-147 | ECON | One-shot pre-registered test (DOT-20261129) on unseen 2023-07..2024-11 bars: long at the first M15 bar of the market day with a D1-sized exit (1×D1 ATR14 stop, 2R, 480 bars, active cost with swap), D1 close > SMA50 days vs a swap-matched control of the other days at the same bar: D = −0.081R, rotation p 0.63 (FAIL); treated n 261 net +0.123R, one trade at a time +0.084R; all days +0.144R (+0.044R one at a time). The F-146 day-open D1-trend lead was the train period's uptrend, not a trend signal; only gold drift remains and it is below the ≈+0.19R account D needs; 2023-07..2024-11 spent for day-open D1-trend rules; holdout unspent; no authority | Likely |
+| F-148 | ECON | Two leads from a descriptive scan of 5 live post-holdout days (2026-11-23..27), one-shot pre-registered test on 66 unseen market days 2023-08-01..2023-10-31 (entries held to 17:00 UTC, spread cost): Asia-range first break (enter at the broken Asia high/low) net −0.341 Asia ranges per trade, rotation p 0.95, sign-flip p 0.97 (FAIL); prior-day-low sweep-reclaim long n 27, −0.067% vs hour-matched longs, p 0.78 (FAIL). A bug audit (clock offset, raw-vs-frame OHLC, hand-checked days, independent recomputation) found no defect. The live patterns were noise, consistent with ORB = random and the H1 PDL-sweep FAIL; 2023-08..10 spent for these rules; fading the break (+0.33) is post-hoc only; holdout unspent; no authority | Likely |
 
 ---
 
@@ -371,6 +372,29 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 ---
 
 ## Findings (non-terminal)
+
+### F-148 · The two live-chart leads (Asia-range first break, prior-day-low sweep-reclaim) fail a one-shot test on unseen 2023 bars; the live pattern was noise
+- Type: ECONOMIC
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Likely
+- Validated: 2026-11-29
+- Revalidate-by: 2027-02-27
+- Evidence: `docs/analysis/live_leads_f148_20261129/` (README with sha256; `live_scan.py` + log, `leads_test.py` + log, `leads_audit.py` + log); pre-registration and results in `assistant_project.md` SESSION LOG 2026-11-29 ("PRE-REGISTRATION … validate the two live-scan leads", "RESULTS …", "Bug audit …")
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+Owner 2026-11-29 asked to "analyse patterns in live charts" (post-holdout bars only), then "validate Leads", then a bug audit before accepting the result, then "Register F-148". **Live scan (descriptive, 441 M15 bars, 2026-11-23..27, MT5 ICMarketsSC-Demo, clock `mt5_icmarkets_xau`).** Day ranges 3.6 / 3.6 / 4.6 / 1.6% of price (11-26 US holiday) against a 2.60% mean over the 250 days before 2026-08-21; H1/H4 higher-high share 0.45 against lower-low 0.43–0.48 (two-sided). Leads: the first break of the Asia range matched the day's direction on 2 of 3 days; 11-25 swept the prior-day low and closed at its high. The W1 print briefly showed 3 holdout weekly bars (disclosed; removed from the archived script).
+
+**Rules, fixed before the run.** Market day 17:00 New York; Asia window = day open to the first 07:00 UTC bar; session 07:00–17:00 UTC; exit = last session close; cost = entry-bar spread. L1: first session bar breaking the Asia high (long at it) or low (short at it), both in one bar = skip; r in Asia ranges; null 1,000 circular rotations of the direction vector (≥ 5 days, seed 20261129); PASS needs p ≤ 0.05 and mean > 0. L2: first session bar closing above the prior-day low after any bar of the day traded below it, long at that close; excess over every-M15 longs at the same UTC hour; null 1,000 random same-hour draws.
+
+**One-shot test (corpus `data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv`, sha256 af115c90…, 66 market days 2023-08-01..2023-10-31).** L1 n 66 (35 long, 31 short): net −0.341 Asia ranges (gross −0.333, cost 0.007, se 0.183), rotation p 0.952 → FAIL; months −0.67 / −0.36 / +0.03; break side = day direction 0.591 against a null 0.495 (p 0.134, and inflated because the day direction includes the Asia move). L2 n 27: net −0.101% against a −0.034% hour-matched control, excess −0.067% (se 0.076), p 0.779 → FAIL. Mirror short (prior-day-high sweep-reject, no verdict): n 20, excess +0.043%, p 0.312.
+
+**Bug audit.** Broker − UTC = 3.0 h on all 6,059 window bars (EDT, correct); frame OHLC equals the raw CSV row for row (84,390); 0 duplicate timestamps, 0 impossible bars; market day = broker date, 3 days hand-checked from the raw CSV with a separate conversion; L1 recomputed vectorized (66/66 directions, max |r| difference 0.0), 0 break bars opened beyond the level; L2 27/27 events re-found, 0 prior-day-low mismatches, entries point-in-time. Weak points that do not change the verdict: the L1 rotation null keeps each day's real entry (a sign-flip test agrees, p 0.966, t −1.87); cost is spread only (median $0.05, no commission), so true results are worse.
+
+**Reading.** The live patterns were noise. Both rules match earlier nulls (the gold opening-range break is random; the H1 prior-day-low sweep-reclaim failed out of sample). The first breaks tended to reverse (fade +0.33 Asia ranges), but that was seen after the run, so it is a lead for fresh data only. 2023-08..2023-10 is now spent for Asia-range break and prior-day-low sweep rules. Holdout unspent; no authority.
 
 ### F-147 · Being long at the day open in a D1 uptrend fails its one-shot test on unseen 2023–24 bars; what is left is gold's drift, below account D's bar
 - Type: ECONOMIC

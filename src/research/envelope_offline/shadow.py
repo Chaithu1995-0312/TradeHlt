@@ -54,8 +54,9 @@ def _spearman(a: np.ndarray, b: np.ndarray) -> float | None:
     if int(m.sum()) < 30:
         return None
     aa, bb = a[m], b[m]
-    ra = aa.argsort().argsort().astype(float)
-    rb = bb.argsort().argsort().astype(float)
+    from scipy.stats import rankdata
+    ra = rankdata(aa, method="average")
+    rb = rankdata(bb, method="average")
     ra -= ra.mean()
     rb -= rb.mean()
     den = float(np.sqrt((ra ** 2).sum() * (rb ** 2).sum()))

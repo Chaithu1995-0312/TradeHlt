@@ -1,0 +1,8 @@
+{
+  "change_id": "CH-20261130-control-plane-access",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "declared_files": ["src/control_plane/server.py", "src/control_plane/request_guard.py", "tests/control_plane/test_request_guard.py"],
+  "checks_executed": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED"
+}

@@ -148,6 +148,54 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-11-30 01:45 (IST)
+Topic: Agent code review of all changed src/ code (also covers the earlier unlogged review turns)
+Decision/Output: Read-only review of branch semanticos_impl vs origin/HEAD. (1) Earlier /code-review of the uncommitted chart/server diff: 7 findings, 4 fixed, 3 skipped. (2) src/research trial, 4 agents, 307 files: 35 findings (21 important), ~1.73M agent tokens. (3) Rest of src/, 8 agents, 496 files: 90 findings (71 important, 5 pre-existing, 14 nit), ~3.80M tokens. All 125 saved in docs/analysis/src_code_review_20261130/ (README.md + findings.json). Verdicts are agents' own except those marked re-checked. Five slices hit the 12-finding cap; coverage partial in several (changed hunks only; some files unread). Nothing fixed or committed. Security: control_plane/server.py serves files outside ui_kits via '..' (reproduced with ACTIVE_VERSION) and approves cross-origin preflight (reproduced; no POST sent). Process deviation: before a mid-run rule, agents imported repo modules; two (R5, R6) saw the loader log that .env was loaded in their process; others unverified. Agents report no .env open/print/search and no secret values in output. Import-time writes under logs/ not checked. docs/governance/build_manifests/CH-research-audit-repairs-20261130.impact.json appeared during reporting, not written by this session; left alone. No task HTML artifact (7.5) for the review.
+Belief Update / ROI / Goal: Goal: trustworthy runtime and research results. Belief: branch has serious defects in governance gates, config handling and the control plane. Knowledge ROI: high. Action: fix security and active-config/promotion items before relying on dashboard runs or promoting; reproduce each finding before fixing.
+Open Questions: fix order; rest of branch outside src/ unreviewed.
+Next Step: user chooses what to fix.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Backend start/stop/restart bat files; 8787 server restarted
+Decision/Output: `ui_kits/server/server.ps1` gains `Restart` action and a `Stop-Backend` helper (stops the listener and its venv-launcher parent if it is control_plane.server, waits up to 15 s for port 8787 to free). New `ui_kits/server/start-backend.bat` / `stop-backend.bat` / `restart-backend.bat` (CRLF, -NoBrowser). Existing start.bat/stop.bat unchanged. Ran restart-backend.bat: stopped old server, new PID 29520, dashboard ready. `/api/chart_series` for study run 20261126T124428Z-40d2aa H4: ok, 392 bars, 4 trades, 13 gap bands.
+Belief Update / ROI / Goal: none (pure mechanics).
+Open Questions: none.
+Next Step: commit when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Fixed the two important review findings (study-run integrity REJECT; restart with two servers on 8787)
+Decision/Output: `src/charts/chart_api.py · _integrity_cached` takes `saved_run_verified` (positional; True only when the run's recorded corpus sha256 already matched, line ~380). Then validate_dataset runs with bar_minutes=15 and cfg_override {"enforce_path_consistency": False}: only the path/filename rule is skipped, every data check runs, and a warning says so; separate cache entry. Study run 20261126T124428Z-40d2aa H4 integrity REJECT -> WARN (65 gaps, 11 missing candles, plus the skip note). `ui_kits/server/server.ps1 · Stop-Backend` now finds every `control_plane.server --port 8787` process by command line (Windows let a second server bind 8787 and Get-NetTCPConnection listed only one; reproduced live), asserts any listener first, stops all, waits for port + processes gone; Stop/Restart also act when only processes exist. Live: restart with two servers running stopped 4 processes, started 1; stop twice + start OK. Tests: 7 new synthetic tests in tests/charts/test_chart_api.py; tests/charts + test_chart_series 156 passed + same 3 pre-existing line-56 failures; flow_review files using the _integrity_cached stub 2 passed, 26 xfailed. Skipped review nits: private _TF_MINUTES import, no task HTML artifact, no construction-protocol manifest.
+Belief Update / ROI / Goal: none (pure mechanics).
+Open Questions: none.
+Next Step: commit when asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Closed the two control-plane security holes from the src/ review (CH-20261130-control-plane-access)
+Decision/Output: User chose dashboard security. New src/control_plane/request_guard.py: every GET/POST/OPTIONS needs a loopback Host, and any Origin must be loopback on the server port (null and file:// refused); /ui_kits/ must resolve inside ui_kits. server.py wired, wildcard CORS removed. New tests/control_plane/test_request_guard.py passes. Docs: control-plane.md Access Rules, entry-exit-map.md line citations. Backend restarted (no running jobs) and verified live: traversal 404, foreign preflight/POST/Host 403, both UI pages load with no console errors. Four tests fail: test_paper_daily_limit_uses_isolated_risk_state (failed before the edit) and three command-list/doc-alignment tests this change does not touch. Completion validator BLOCKED on undeclared src/ changes in the shared tree. Geometry census freshness check was still running when this was written. Not committed. Page: HtmlArtifacts/control_plane_access_fix_20261130.html (indexed in system_flow_atlas.html). Remaining nit: operations token reaches requests.log.
+Belief Update / ROI / Goal: Goal: safe local control plane. Belief: same-origin must be enforced by the server, since a text/plain POST skips CORS preflight. Knowledge ROI: medium. Action: next fix candidate is dashboard config overrides and promotion base.
+Open Questions: commit; whether any file:// or LAN use existed that now gets 403.
+Next Step: user decides on config and promotion fixes.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-29 23:50 (IST)
+Topic: Chart gap bands now use the displayed timeframe's bar length
+Decision/Output: `src/charts/chart_api.py · _gap_bands_for` (new) looks up bar minutes from `data_ingestion.dataset_integrity._TF_MINUTES` (same table corpus_gate imports; no new copy) and calls `_find_gap_bands`; MN1 (no fixed length) returns none. chart_payload uses it. Study run 20261126T124428Z-40d2aa: H4 bands 391 -> 13 (weekends, 3120 min); D1 13; W1/MN1 0. New synthetic test `test_gap_bands_use_the_displayed_timeframe_cadence`; tests/charts/test_chart_api.py 10 passed; tests/charts + test_chart_series 149 passed + same 3 pre-existing line-56 failures. No topic/citation doc covers gap bands.
+Belief Update / ROI / Goal: none (pure mechanics).
+Open Questions: dataset_integrity REJECT badge for results/ study inputs still open.
+Next Step: restart the 8787 server to load both chart fixes.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-29 23:35 (IST)
+Topic: Saved study-run charts failed with "saved run corpus is outside the repository data directory"
+Decision/Output: `src/charts/chart_api.py · _saved_chart_corpus` accepted only `data/`; timeframe-stack study runs record their window corpus under `results/studies/<id>/inputs/`. Allowed roots widened to `data/` + `results/` (still repo-confined, .csv, file must exist; chart_payload still rejects on corpus sha mismatch). Direct call for run_20261126_124606 (study 20261126T124428Z-40d2aa) H4: ok, 392 bars, 4 trades. tests/charts: 109 passed, 3 failed — all at line 56 (no-ssot branch, test fakes lack `.instrument`), untouched code, pre-existing. Running 8787 server not restarted (not mine). Not fixed, reported: `_find_gap_bands` uses bar_minutes=15 on every timeframe (H4 -> 391 bands / 392 bars); dataset_integrity still shows REJECT for non-`data/` paths (its own canonical-roots rule). No topic/citation doc cites these lines (checked by grep: none). No HTML artifact for this one-function fix.
+Belief Update / ROI / Goal: none (pure mechanics).
+Open Questions: fix gap-band bar size per timeframe? should dataset_integrity accept study inputs?
+Next Step: restart the 8787 control-plane server to load the fix.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-11-29 IST
 Topic: One-shot test of the pre-registered H4 with-trend swing turn on 2023-04-30..2024-11-19 -> FAIL (F-144)
 Decision/Output: swing_trend_oos.py ran once, rule unchanged. 2,424 H4 bars, median ATR $9.7. With-trend n 39, 2R 0.231, -0.034 +/-0.206R; random +0.045 +/-0.020R; diff -0.08 +/-0.21R (-0.38 errors) -> FAIL. Against-trend +0.331 +/-0.197R (sign flipped vs train). Recorded F-144 (index row + section) in docs/current-findings.md; scripts + logs copied to docs/analysis/swing_trend_oos_20261129/; artifact v15.
@@ -252,64 +300,6 @@ Open Questions: Commit the uncommitted research?
 Next Step: owner decision.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: Validation of ideas #236–#255 (scratch, read-only, training windows only); task page RV-216-255 updated
-Decision/Output: Re-walked CRT and random pools (1,458 each, exact reproduction) under 3 tie rules, later-signal rules, 5 stop lengths, edge curve and stage split. Random's loss = its shorts (−0.147R), not the walker; wider stop at fixed $ risk payout 0.166/0.185 vs 0.095, mostly lower cost per R. 5 refuted or reversed, 1 null (#240), 1 lead (#241), 13 done, consistent, adopted, partly true, reframed or not applicable. Page, atlas card and findings note updated.
-Belief Update / ROI / Goal: Goal: account-D payout. Belief: the random baseline is a short-side drift artifact; a wider stop is the first lever that moves payout, but mostly through cost, not edge. Knowledge ROI: high. Action: stop testing tie rules and signal-order rules; the next test is a stop-width rule pre-registered against its own no-edge twin, plus a stop-matched random twin.
-Open Questions: Pre-register ×1.5 / ×2 stop (fixed $ risk) for a rotation null? Build a stop-matched random twin? Holdout still sealed; cost fix still uncommitted.
-Next Step: Owner's choice.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: Validation of ideas #256–#275 (scratch, read-only, training windows only); task page RV-216-275 updated
-Decision/Output: Resolved 8 of 19 tie trades with M5/M15 (stop-first right 5 of 6). Re-walked both pools with a next-bar-open fill (no change: CRT kept +0.049R, gap +0.075R H1-only). CRT vs every-bar twins matched on signal-bar shape, direction, session block and CRT's own stop: +0.101 ± 0.048R pool, +0.119 ± 0.056R kept (≈2 errors, not pre-registered; twins −0.02/−0.07R). Phase-1 TIMEOUT split: 0.535 stuck ~$460 down by admission `firm_max_loss_room` with the user-side $90 max_loss_buffer_usd, 0.012 period stand-in, 0 data-end — corrects the #245 row and the findings note at source. Holdout (~122 trades) detects ≥0.31R one-sided only. 10 refuted/reversed/no, 1 null, 9 done/supported/partly/adopted. Scratch ideas256_*.py.
-Belief Update / ROI / Goal: Goal: account-D payout. Belief: phase-1 failure is mostly the account freezing near the floor under the user's own one-stop buffer, not time; CRT has a relative edge over matched entries (~2 se) but no absolute edge yet. Knowledge ROI: high. Action: stop testing fills, tie rules and signal order; owner to decide on the buffer/sizing-near-floor question and on pre-registering the stop-width + matched-twin test.
-Open Questions: Keep max_loss_buffer_usd 90, or model smaller size near the floor? Pre-register ×1.5/×2 stop + twin test? Holdout sealed; cost fix uncommitted.
-Next Step: Owner's choice.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: Renamed task page file to match its #216–#275 scope
-Decision/Output: HtmlArtifacts/rules_216_235_validation_20261127.html moved (not deleted) to HtmlArtifacts/rules_216_275_validation_20261127.html; links updated in system_flow_atlas.html and docs/current-findings.md; artifact republished at the same URL (v4). Older log entries keep the old name as history.
-Belief Update / ROI / Goal: none (mechanics)
-Open Questions: near-floor sizing vs $90 margin; pre-register stop + matched-entry test; cost fix uncommitted; holdout sealed.
-Next Step: Owner's choice.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: Account D drops C's $90 max-loss margin (owner: "No more dual contracts go with account d")
-Decision/Output: accounts.D.firm_rules.max_loss_buffer_usd 90 -> 0 in the active config (capital_management, outside params, hash-neutral) and in configs/research/accounts/account_d_stellar_2step_6k.json; C keeps 90. target_state_equation.md C8d.2 + Card 10 corrected (D floor $5,490, freeze after a $510 fall); target page rebuilt; findings note, task page v5, atlas card, memory updated. 64 account/firm tests pass. CRT kept book: phase 1 pass 0.419 -> 0.453, max-loss breach 0 -> 0.030, funded 0.198 -> 0.235, any breach 0.061 -> 0.131, paid 0.095 -> 0.128; random paid 0.005 -> 0.008.
-Belief Update / ROI / Goal: Goal: account-D payout. Belief: the margin was costing about a third of the payout chance, at the price of twice the breaches; trade edge unchanged. Knowledge ROI: medium. Action: D is judged on its own firm rules only.
-Open Questions: Are the other C-copied D limits (4.5% day cap $270 vs firm $300, $90 stop, 1.5% open risk, 0.15 min net) also to go? Nothing committed.
-Next Step: Owner's choice.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: FundedNext programs registered as individual research accounts (owner: "One per program: E at 6K, F at 5K, plus the Instant code change for G later")
-Decision/Output: New configs/research/accounts/account_e_stellar_1step_6k.json (target $600, daily $180, max $360, 2 days, 7-day cycles) and account_f_stellar_lite_5k.json ($400/$200, daily $200, max $400, 2 days/phase, 14-day cycles), firm rules only (buffer 0, EAs true), values from the FundedNext knowledge base + plan catalog read 2026-11-28. D, E, F load through FirmRules.from_account + PayoutRules.from_account_record. Task page v6, findings note, atlas card, memory updated. Active config untouched.
-Belief Update / ROI / Goal: Goal: compare FundedNext deals on their own contracts. Belief: E and F have tighter loss limits than D at similar size. Knowledge ROI: medium. Action: G waits for a FirmRules version (trailing max loss, optional daily limit and target).
-Open Questions: Lite 5K catalog 3%/4% vs help centre 4%/8%; 15% challenge-phase reward (1-Step/2-Step) not modelled and D's record says none; $20 min / 3.5% fee not re-read per program; no payout run for E/F. Nothing committed.
-Next Step: Owner's choice.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: Payout run for account E (Stellar 1-Step 6K) vs D (owner: "Payout run for E Stellar 1")
-Decision/Output: scratch account_e_payout.py / _stop54.py. CRT: E at $90 stop daily-breaches 0.861, paid 0.023; E at $54 stop passes 0.300, any breach 0.156, paid 0.204, mean $69/world; D at $90 passes 0.241, breach 0.136, paid 0.127, mean $86. Random on E $54 paid 0.014. Task page v7, findings note.
-Belief Update / ROI / Goal: Goal: pick the FundedNext deal with the best payout odds. Belief: E needs a smaller stop; sized to its limits it pays more often than D, but smaller amounts, still on a book with no proven edge. Knowledge ROI: medium. Action: compare per-fee value before choosing.
-Open Questions: 15% challenge reward and "enough growth" not modelled; lot rounding at $54; F not run. Nothing committed.
-Next Step: Owner's choice.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-28 IST
-Topic: Pick the FundedNext account with the best payout per fee (D, E, F at matched stops)
-Decision/Output: Payout per fee dollar F 1.73, D 1.43, E 1.05 (CRT book, training only). Random trades paid 0.008-0.014 and lost most of the fee on all three. Scratch account_def_payout.log; page section account-pick.
-Belief Update / ROI / Goal: Goal: choose an account the system can pass and get paid on. Belief: account choice moves value ~1.6x but cannot rescue a book with no proven edge. Knowledge ROI: medium. Action: confirm F's real limits before picking.
-Open Questions: F limits (plan list vs help centre); fee refund and 15% challenge reward not modelled.
-Next Step: Owner picks an account or asks for F's limits to be re-checked.
----
-
----
-📝 SESSION LOG ENTRY
 Date: 2026-11-29 IST
 Topic: Governance floor repair before the research commit (owner: "Fix the 12 unrelated failures first")
 Decision/Output: Of 13 floor failures, 12 fixed in the working tree (nothing staged): definition pages rebuilt (FM-335/336, this session); data/findings.jsonl re-exported; session log rotated 126->20 (106 archived to docs/analysis/session-log-archive/session-log-2026-11-18_to_2026-11-28.md); 3 probes registered (stubs via script_census on a copy, only those 3 rows added) + overlays for them and for fm_input_selection / timeframe_stack / timeframe_stack_pooled; stale model-path debt row dropped (src/bitnet/_smoke_test.py moved to tests/ in 3edfd52f); corpus-read allowlist re-keyed (5 new UNKNOWN sites checked in source: trades CSV, inputs.csv, every_bar parquet, engine *_trades.csv, test tmp CSV; none read the corpus; 212->212); geometry census: HEAD census + 1 occurrence (scale_free_frame total_wick = upper+lower, FAM-15-F5-TOTALW, MATHEMATICALLY_EQUIVALENT_VARIANT, research-only) with an override record and gate2b re-run (+1 adjudication row). The regenerated census was not used because it pulls in other sessions' untracked scripts. findings evidence paths resolve once the cited files are staged. Remaining: test_decision_chain_source_and_alias_floor, 92 pin errors: 61 file-hash only (function unchanged), 13 function-body changes: crt_engine_v2 compute_soft_confirmation/score_retest (other session, uncommitted), execution_planner._derive_intent (committed 8016b114/d8c486a4), backtest_v2 TradeJournal.on_trade_closed (committed); 5 source-surface hashes (crt_engine_v2 + retest_geometry uncommitted WIP; position_sizing, execution_planner, backtest_v2 committed).
@@ -320,10 +310,274 @@ Next Step: owner decision, then the commit.
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-29 IST
-Topic: Decision-chain registry reviewed and re-pinned (owner: "Review and re-pin all"); governance floor green apart from staging
-Decision/Output: Reviewed the 4 changed producer functions. crt_engine_v2 score_retest / compute_soft_confirmation (uncommitted, CH-crt-shared-geometry-step1): the three band lines moved into retest_geometry.retest_depth_band; same math (Range.size == h_ref - l_ref; ATR > 0 already enforced in both callers). execution_planner._derive_intent: docstring only (code AST equal ignoring the docstring). backtest_v2 TradeJournal.on_trade_closed: reviewed-execution branch (SEM-042, 09b1ce04) + reconciliation tax-rate fix (2b87986f); FM-154 journal_net_r observed_behaviour extended with the reviewed branch (denominator execution.ordinary_loss, commission + signed swap) and the uncommitted gap-stop fill-at-open rule. 92 pins re-pinned (87 producer hashes + 5 source-surface hashes) by scratch repin.py; validate_decision_chain_registry() = 0 errors. Script matrix regenerated. Floor --all: 3 failed / 988 passed before the matrix rebuild; the 2 matrix tests now pass; only test_findings_evidence_paths_resolve remains (clears when the cited files are staged).
-Belief Update / ROI / Goal: Goal: commit F-142..F-147 with code. Belief: the research cost-rule code (walk.py, stack_walk.py, stack_pooled.py, stack_search.py) is interleaved with session 0135e636's uncommitted swap / audit-fix hunks and calls its market_calendar.rollover_weekdays, so committing only this session's hunks would leave HEAD unrunnable. Knowledge ROI: medium. Action: owner decision on scope.
-Open Questions: Commit the shared files whole (with 0135e636's idle hunks) or everything idle (incl. the active-config edit), or only the cleanly separable set?
-Next Step: owner decision, then stage by name and commit.
+Date: 2026-11-30 (IST)
+Topic: Research audit repairs
+Decision/Output: 34 source fixes and one compatibility correction; 48 final regression/sizing checks passed. Required completion checks passed; validator blocked by unrelated shared-tree edits. No commit.
+Belief Update / ROI / Goal: Historical results need a separate impact audit.
+Open Questions: Missing historical Sujan ledger; shared-tree completion.
+Next Step: Resolve validation scope and audit affected historical artifacts.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Dashboard backtest overrides and promotion instrument coverage fixed; promotion base awaits decision (CH-20261130-config-promotion-fixes)
+Decision/Output: backtest.v2 registry defaults for sweep_age/decay/threshold are now None (were 20/0.10/0.75; active config 40/0.05/0.45); mockApi.js and one cli-matrix.md row synced. promote_from_report requires CSVs for every instruments_tested entry; promote and from-report CLI require every requested instrument (new resolve_csv_paths). tests/governance/test_config_promotion_fixes.py: 8 failed before, 10 passed after. Related and required tests 152 passed, 4 skipped; test_geometry_census.py 41 passed (also closes the earlier freshness check). Backend restarted with no running jobs; live defaults empty. 567 run_manifest.json under results/ scanned: none records both --sweep-age 20 and --threshold 0.75. Completion validator BLOCKED, only on undeclared changes in the shared tree. Behaviour change declared; no finding filed. No config or ACTIVE_VERSION edit, no promotion run, not committed. NOT fixed: promotion base governance.promotion_base_version=v1_multi_2026_03 (against active: drops 18 sections, reverts 21); promote_v2.py mismatch. Page: HtmlArtifacts/config_promotion_fix_20261130.html (indexed).
+Belief Update / ROI / Goal: Goal: dashboard runs and promotion use the stated config and evidence. Belief: generic command defaults were a hidden config authority; promotion stays unsafe until the base is decided. Knowledge ROI: high. Action: do not run any promotion before the base decision.
+Open Questions: which base promotion should merge onto; retire or repair promote_v2.py.
+Next Step: user decides the promotion base.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Promotion base pointed at today's active version (CH-20261130-promotion-base, user-approved config edit)
+Decision/Output: User chose to set governance.promotion_base_version in v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json to that version (was v1_multi_2026_03). One line; params and config_hash unchanged; file SHA-256 784a9ba0.. -> b26a2a9b... ACTIVE_VERSION unchanged. Mock promotion in a temp folder with temp log: no section dropped or changed beyond metadata; real registry and log untouched. Promoted copy inherits the same base name, so the setting goes stale at the next version; nothing enforces updating it. Tests: 64 passed, 4 skipped, 2 failed (test_reachability_golden: committed goldens still name v2_htfcrt_2026_08; not regenerated). No reference to the old file hash in results/research_execution JSON (a wider results/ search timed out). Completion manifest BLOCKED. Not committed. Open: promote_v2.py.
+Belief Update / ROI / Goal: Goal: promotion keeps the live config intact. Belief: safe for a promotion made now; the same defect returns after any new version. Knowledge ROI: medium. Action: add a stale-base refusal before relying on promotion again.
+Open Questions: add the stale-base check; repair or retire promote_v2.py.
+Next Step: user decides on the stale-base check.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Stale-base promotion check added (CH-20261130-promotion-stale-base); lifecycle calibration design reviewed against the repo
+Decision/Output: (1) User approved a check: promotion is refused unless governance.promotion_base_version equals the target registry's ACTIVE_VERSION, on every entry point. 6 new tests failed before and pass after (16 in the file); related and required tests 90 passed, 4 skipped; test_geometry_census.py 41 passed; temp-folder mock: first promotion succeeded, second refused. Docs, topic, citations and status page updated. Completion manifest written BLOCKED; validator result not yet returned. Not committed. (2) Discussion only, no design file or code: user objective is to calibrate the multi-timeframe lifecycle against profitable entry-SL-TP opportunities. Checked: PyTorch 2.14.0+cpu, CUDA false; src/research/gpu ports the exit walk and runs full CPU engines per candidate (recorded 58-68 s per candidate on 4,013 bars); lifecycle_alignment.py declares barrier-only labels without engine-exit parity; F-086 and F-139..F-143 are close prior negatives (train only, Likely). Not verified: which all-bar labeler is meant, the stated GPU-plan safeguards, the named FM binding defects. Task HTML artifact deferred until the design is confirmed.
+Belief Update / ROI / Goal: Goal: a stable profitable lifecycle parameter region. Belief: the new part is varying lifecycle numbers with full replay; trade count and unused history limit it more than GPU speed. Knowledge ROI: high. Action: measure which numbers change trades and how many trades result before any search design.
+Open Questions: whether to run that sensitivity check; which FM binding defects are meant; what data stays unseen for the final test.
+Next Step: user chooses the first step.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Completion validator result for CH-20261130-promotion-stale-base
+Decision/Output: COMPLETION: BLOCKED. The one listed problem is undeclared governed-surface changes in the shared uncommitted tree (earlier changes from this session and other work). A reader thread inside the run also raised UnicodeDecodeError (byte 0x97); the validator still printed its result, and whether that lost any of its input was not checked. Manifest already records BLOCKED; no change.
+Belief Update / ROI / Goal: none
+Open Questions: measure-first or design-first for the lifecycle calibration study (awaiting user).
+Next Step: user chooses.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T08:09:37+05:30
+Topic: FM binding defects and comparable entry/exit semantics
+Decision/Output: Corrected ontology-owned transport resolution in research.study.input_selection; rejects noncurrent normalization/sweep profiles and excludes legacy FM-061 under E01. Exactly 13 old identities removed in all 31 saved audit frames (116 to 103). Added research.study.comparison_contract freeze_contract/require_comparable: version-pinned approval-bar-close, sweep-extreme, TP2-only, canonical full-engine versus separate fixed-ATR barrier scope; explicit cohort, cost/config/source fingerprints; 12 lifecycle numeric fields may vary. Guard is an explicit API for future experiment wiring, not proof of actual execution. Final targeted tests 32 passed; broader input_selection 17 passed, 1 failed on unchanged purge expectation 17 versus 16. Eight required test files passed through construction completion validator; whole-tree completion blocked by unrelated existing governed changes. Historical outputs and profit scores not rebuilt. No GPU or profit run.
+Belief Update / ROI / Goal: Binding correctness is necessary before lifecycle profit calibration; 103 bound identities are not blanket formula certification. Parent profit research remains OPEN.
+Open Questions: Separate FM-025/breaker/W1-reference defects, experiment wiring and source-score regeneration remain unresolved.
+Next Step: Resolve or quarantine remaining audited defects, regenerate inputs and refit; wire frozen comparison guard into lifecycle replay before any ranking.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Draft design for multi-timeframe lifecycle calibration (owner chose "design first")
+Decision/Output: Wrote docs/implementation_plan/lifecycle-calibration-study-design-2026-11-30.md (DRAFT) and HtmlArtifacts/lifecycle_calibration_design_20261130.html (indexed). Corrected before delivery after finding DC-FM-GPU-02 and another session's comparison ruler (CH-fm-binding-comparison-20261130, uncommitted; its 13 binding repairs and tests not rerun here): pass rules, 7 train windows and holdouts follow the card (n>=100); extension_reset_fib is fixed by the ruler and was replaced by atr_min_displacement. Round 1: 27 full replays x 5 entry points = 135 cells, CPU only. Earlier entry stages need their own execution contracts. Card's "not searching CRT thresholds now" decision appears to conflict with the objective (owner decision D6). Correction to my previous replies: the GPU-plan safeguards I could not find are in DC-FM-GPU-02, and the FM binding defects are listed on the new page; the earlier sweep (10-31, older version) already tested which numbers change trades. Estimates only; no engine run, test or measurement. No code, config or finding changed. Not committed.
+Belief Update / ROI / Goal: Goal: a stable profitable lifecycle parameter region. Belief: trade count probably decides the study first; earlier-stage entries are the open route and are new hypotheses; reuse the frozen G0 rules, not new ones. Knowledge ROI: high. Action: agree D1-D6 before any run.
+Open Questions: D1 base version; D2 earlier entry stages; D3 numbers; D4 confirmation data; D5 pass floor and forward test; D6 reopening the threshold-search decision.
+Next Step: owner reviews the design.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T08:48:04+05:30
+Topic: FM reference repairs and unavailable input exclusions
+Decision/Output: Implemented user-selected dependency 1. FM-025 declaration v3 now names the existing prior-bar ACTIVE swing book (no BOS); numeric producer unchanged. Breaker scan now starts after structural confirmation (break_pos+1), correcting FM-077/099/254; declarations revised to v3/v2/v2 and price-unit ATR/unavailable policy clarified. W1 FM-079/080/256/257 excluded from research admission with D1_REFERENCE_UNAVAILABLE; raw W1 day columns are not certified. FM-325 excluded on all stack timeframes with QUOTE_SPREAD_NOT_ADMITTED, even if populated. Exclusion reasons visible in frame/window metadata. Updated stale invalid-ATR test to the existing NaN contract; no helper arithmetic change. Final targeted regression set: 88 passed. All eight required check files passed through validate-completion after refreshing two feature-pipeline file pins with unchanged producer ASTs. Whole-tree completion BLOCKED solely by pre-existing unrelated governed changes. All 31 saved-frame admission maps checked: 102 inputs M15/H1/H4/D1, 98 W1. Historical values and scores not rebuilt. Active-model descriptive row synchronized, no activation or production parameter changes.
+Belief Update / ROI / Goal: Goal remains defensible lifecycle profit calibration. This closes the listed source-reference/admission prerequisite in scope; it does not establish an economic edge or validate the remaining entire FM universe.
+Open Questions: Re-enabling W1 daily references requires a separately clock-reviewed closed-D1 feed; FM-325 requires admitted same-bar quote spread. Shared-tree gate remains blocked outside this change.
+Next Step: Regenerate feature inputs under corrected breaker/admission semantics and refit combinations, then use fresh actual-cohort comparison contracts.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Lifecycle calibration decisions D1-D6 accepted; decision record created
+Decision/Output: Owner: "Accept all six" and asked for an artifact recording responses to prevent drift. Design doc status set to decisions accepted, not approved to run; section 11 marked accepted. New HtmlArtifacts/lifecycle_calibration_decisions_20261130.html (owner answers verbatim or marked summary, accepted decisions, locked rules, stage gates, risks, response log), indexed in the atlas and published privately at https://claude.ai/artifact/UcDf9LQyGh1DdAnp2igduB. Status page and memory updated. Rule recorded: a new owner answer goes in the response log before work changes. No code, config, run or finding. Not committed.
+Belief Update / ROI / Goal: Goal: a stable profitable lifecycle parameter region. Belief: unchanged; trade count likely decides it first. Knowledge ROI: low (process). Action: start stage 0 only when asked.
+Open Questions: when to start stage 0.
+Next Step: owner asks for stage 0 readiness.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Lifecycle calibration stage 0 readiness (owner: "Stage 0")
+Decision/Output: Report docs/analysis/lifecycle_calibration_stage0_20261130/README.md (+ grid_legality_check.py). D1 base recorded: active file SHA-256 b26a2a9b..., params hash 7de09f62... (file has the uncommitted promotion-base line). All 27 grid combinations accepted at CRTConfig/Setup/CRTEngine.from_setup construction (no bars run). Nine open FM defects: not read by the CRT state machine or stack walk; FM-025/099 feature-slot use by scored gates not traced (UNVERIFIED); proposed exclusion, no input-frame rebuild for round 1. Map B: state/reason carried, founding/age/expiry/available_at derivable, setup id missing (linked by order). One existing 3-month M15 run (no outcomes read): ~20 sweeps, 13 displacements, 9 expansions, 1.3 retests, 0.3 trades per month. Windows and corpus af115c90 (84,390 rows) confirmed; corpus clock declaration not checked; a stack_search manifest lists the reserved window as source.window (not investigated). Proposed SE-1 entry rules, B-1 matched-risk baseline; asked S0-C on other session's uncommitted ruler. Decision record republished (v2); status page and atlas updated. No code, config or finding changed. Not committed.
+Belief Update / ROI / Goal: Goal: a stable profitable lifecycle parameter region. Belief: engine-booked and retest entries cannot reach the n>=100 floor; sweep, displacement and expansion entries might, before overlap. Knowledge ROI: high. Action: settle S0-A..C, then stage 1.
+Open Questions: S0-A entry rules; S0-B baseline; S0-C commit of the ruler and repairs.
+Next Step: owner answers S0-A..C.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30 (IST)
+Topic: Stage 0 answers accepted (owner: "Accept all three")
+Decision/Output: S0-A SE-1 entry rules, S0-B B-1 matched-risk baseline and S0-C accepted, with the nine-FM exclusion and no input-frame rebuild. Checked: comparison_contract.py, its test and impact manifest untracked; input_selection.py modified; HEAD still 43daee75. Decision record republished (v3), stage 0 report, status page, atlas and memory updated. No code, config, replay or finding. Not committed.
+Belief Update / ROI / Goal: none
+Open Questions: who commits the other session's ruler and repairs.
+Next Step: commit those files, then stage 1 CPU reference.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T10:27:29+05:30
+Topic: Corrected seven-window FM input rebuild and fixed-model combination refit
+Decision/Output: User requested next step after FM reference repairs. Completed EVERY_BAR barrier-reference rebuild on the current V4 seven frozen train windows via canonical study envelope, clock-admitted CandleLoader, FeaturePipeline, scale_free_frame, every_bar_rows, component cost/swap, and input_selection.combine. New aggregate run 20261130T045029Z-fmfix-combine. 89,264 raw rows; 3,154 rows had no admitted FM observation and were excluded from fitting under an outcome-independent policy frozen before the first model fit. Raw labels retained. Initial driver stopped before fitting; five completed raw runs reused after source/artifact hash verification; final driver completed all seven. 86,110 eligible rows, 102 FM columns globally, 76 tests, 7 BH survivors at q=.10; only 2 positive selected-minus-rest differences, only 1 also positive selected net mean: M15 SHORT ridge horizon16, n857, +.007208R versus rest -.166905R; selected mean positive 5/7 windows, above cell baseline 6/7 (descriptive). All 35 purge overlap checks passed; source/config/data and artifact hashes unchanged/verified. Required research-execution checks passed. Whole-tree completion BLOCKED by unrelated governed edits. No historical CRT events reused as new engine results; no reserved-holdout source spec, claim/evaluation, lifecycle grid, payout ranking or GPU execution. The corpus SSOT can read/hash full backing bytes internally before filtering; no holdout rows entered analysis. V4 warmup/corpus, exit/cost, eligibility and purge differences prevent causal FM-only before/after attribution. Outputs: fm_rebuild_report.html, JSON, all tests/survivors/eligibility/window CSVs and 26MB reproduction ZIP in workspace outputs.
+Belief Update / ROI / Goal: The corrected fixed-model study supplies regenerated research inputs but no convincing profitable lifecycle region. Statistical separation from a losing control group is not sufficient; the only positive mean is tiny. Parent lifecycle calibration remains OPEN.
+Open Questions: Full-engine matched reference and lifecycle frequency gate remain separate; W1 prior-day re-enablement and FM-325 source admission remain excluded.
+Next Step: Replay current lifecycle baseline twice with explicit full-engine contracts, then the accepted counts-only frequency gate before threshold scoring.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T11:42:15+05:30
+Topic: SE-1, B-1 and lifecycle-round-one quarantine implementation closure
+Decision/Output: User asked to discuss and close the reviewed gaps. Consumer trace established the active M15 engine scoring gate trains on FM-025 (and proximity alias). Owner clarified: "Research context/Map B only; preserve and record frozen engine inputs (Recommended)". Recorded as S0-D in the source decisions page, now 10 accepted decisions. Added lifecycle_profiles.py: SE-1 uses canonical sweep-anchor geometry for all four earlier stages; causal full-14-TR decision ATR; 96 observed M15 bars; stop first; canonical overlap/cost/swap; counts-only output. B-1 is an explicit target-bound matched-risk all-bar benchmark with execution_equivalent=false; same-ruler comparison remains strict. Added lifecycle_round1 input profile and projected Map-B view excluding nine FMs plus dependency descendants; original engine vector untouched, trained input order/registry hash recorded. Research policy JSON pins accepted b26a2a9b base and three-parameter grid; stage-3 approval gate remains. 130 scoped synthetic tests passed; all eight required check files passed. Whole-tree completion blocked by unrelated governed edits. S0-C committed checkpoint still pending; no unrelated changes staged/committed; no stage-1 market replay, threshold scoring or GPU work. Updated source decision page and historical stage-0 note; published v3 SHA remains 9724f5b92f0e1bc2e4c3a6dd1b3787f4cd310443306266a004b9d185393f8a2b.
+Belief Update / ROI / Goal: The three implementation gaps are closed without changing the frozen engine baseline or pretending B-1 is identical execution. Parent lifecycle calibration remains gated by the accepted commit prerequisite and subsequent CPU reference/frequency stages.
+Open Questions: None for the clarified quarantine scope. S0-C checkpoint remains pending in the mixed working tree.
+Next Step: Establish the scoped committed checkpoint before stage-1 deterministic baseline replay; do not treat these synthetic checks as market or economic validation.
+
+---
+SESSION LOG ENTRY
+Date: 2026-11-30
+Topic: Owner-authorized lifecycle FM registration
+Decision/Output: Owner instructed "Register fm and continue no gaps". Registered FM-337 lifecycle_event_age_bars, FM-338 lifecycle_invalidation_distance_atr, FM-339 parent_child_direction_agreement with canonical features.lifecycle_math implementations and registry dispatch. Added immutable typed observation/reference identities, publication checks, explicit price-basis and ATR-definition identities, same-clock child binding and higher-timeframe parent linkage. round1_lifecycle_measurements emits JSON-safe values, unavailable reasons, reference snapshots and definition hashes. Excluded event-bound quantities from generic per-candle candidates. Existing engine vector and research quarantine unchanged; expiry remains ledger metadata. Focused suite: 177 passed. Construction checks still in progress at this entry; final evidence in workspace outputs/lifecycle_fm_completion.txt. Published v3 remains separate and unchanged.
+Belief Update / Goal: The lifecycle can now measure freshness, structural distance and directional relationship without inventing new candle proxies. No profitable region or calibrated threshold is established by registration.
+Open dependencies: S0-C requires a committed checkpoint before stage-1 replay. The shared working tree contains unrelated changes; no unrelated changes staged or committed. Counts and separate D6 scoring approval still follow.
+Final validation: All 12 required construction check files passed. Whole-tree validator returned BLOCKED solely for undeclared governed surfaces in the pre-existing mixed working tree, not a required-check failure. Registry role coverage additionally passed with one inapplicable draft-refusal test skipped because the role catalogue is approved. Census generation and adjudication succeeded. No commit, market replay or threshold scoring was performed. User report and definition/source hashes: workspace outputs/lifecycle_fm_registration.html and lifecycle_fm_registration.json.
+Next Step: Establish the S0-C scoped committed checkpoint, replay the frozen baseline twice, run counts only, then obtain the separate D6 scoring decision. Registration closes the three measurement gaps; it does not waive these gates.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T22:15:29+05:30
+Topic: S0-C checkpoint, baseline and counts completed
+Decision/Output: Isolated commit d1af23f8; native hooks 991 passed, 4 skipped. Baseline 7/7 matches across 14 independent replays. All 189 corrected grid replays verified; 85/135 cells meet n ≥ 100. Report: outputs/s0c_lifecycle_counts.html. Original edits/index and published v3 preserved.
+Belief Update / ROI / Goal: Frequency supports 27 sweep, 27 displacement, 27 expansion and 4 retest cells; zero approval cells qualify. Profitability remains untested.
+Open Questions: Separate D6 authority for economic scoring.
+Next Step: Review the verified frequency report before deciding on stage 3.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T22:48:34+05:30
+Topic: Frequency review before stage 3
+Decision/Output: Sealed evidence unchanged. Counts admit 85 pooled cells; 64 have at least 100 long trades. Largest-window subtraction retains the floor for all 81 early-stage cells; four eligible retest cells have only 100–104 trades. Historical-rate planning supports 72 pooled cells for 100 new trades within 12 months.
+Belief Update / ROI / Goal: Frequency supports further early-stage research, not profitability. The upward-move goal requires an explicit direction scope before outcomes.
+Open Questions: Long-only versus pooled scoring; separate D6 authorization.
+Next Step: Freeze scope and search accounting before any economic scoring; stage 3 remains unstarted.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-30T23:44:43+05:30
+Topic: Stage-3 scope and search accounting freeze
+Decision/Output: Frozen LC-S3-SCOPE-20261130-V1: accepted pooled-direction family of 135 cells; 85 eligible unscored and 50 frequency failures retained. SHA-256 sealed scope and ledger. BH family and declared search trial count stay 135; failed slots/neighbors retained. No additional directional family, grid refinement or extra rotation test.
+Belief Update / ROI / Goal: Freeze chronology and full accounting prevent changing the search after outcomes. Frequency is not profit evidence.
+Open Questions: Separate D6 scoring authorization and scoring-method/implementation preflight remain required.
+Next Step: Validate and seal the scoring method before any authorized economic run. Stage 3 remains unstarted.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T00:21:55+05:30
+Topic: Scoring-method validation and seal
+Decision/Output: LC-S3-METHOD-V1 sealed against the unchanged 135-cell scope. 141 synthetic tests passed under a market/outcome read barrier; varying 10000-path bootstrap repeats matched exactly. Explicit canonical Account D buffer0 excludes the older mirror buffer90. DSR constants/degenerate guards, clustered inference, B-1, sizing, fees and chronology are pinned.
+Belief Update / ROI / Goal: Pre-outcome component conformance is established; it is not market performance evidence or economic execution authority.
+Open Questions: Separate D6 authorization and future market-driver input/integration attestation remain required.
+Next Step: Review the sealed package before any authorized economic run. Stage 3 remains unstarted.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T00:44:01+05:30
+Topic: Sealed scoring-package review
+Decision/Output: CONFIRMED DEFECT; V1 is blocked for an economic run. Synthetic shared-boundary clocks produced five duplicate entry times and six out-of-window entries; payout rejected the sample. A disposable revalidation passed 141 tests but changed its sealed XML hash. ZIP scope-page navigation is incomplete. Original V1 bytes/source hashes remain intact; no repairs performed.
+Belief Update / ROI / Goal: Component tests do not establish boundary integration or safe revalidation. Repair and reseal V2 before outcomes.
+Open Questions: V2 repairs, market-driver integration and separate D6 authorization remain required.
+Next Step: Address the two P1 findings in a new method version; stage 3 remains unstarted.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T01:10:07+05:30
+Topic: Lifecycle scoring method V2 P1 repairs
+Decision/Output: V2 sealed; both P1 findings closed by synthetic regressions. Exact V1 boundary counterexample now has zero duplicate times and zero out-of-window entries. Fresh-attempt revalidation preserves package and V1 evidence. Two attempts each passed 155 tests with identical 10,000-path toy hashes. Frozen 135/85/50 accounting unchanged.
+Belief Update / ROI / Goal: Boundary-safe inference is conditional on original partial firm-day segments; no observation deletion or rerolls. Revalidation evidence belongs outside immutable seals.
+Open Questions: Separate D6 authorization and market-driver population/clock/publication/B-1 integration remain pending. Stage 3 NOT STARTED.
+Next Step: Review V2 and complete authorized preflight before any economic run.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T01:28:10+05:30
+Topic: V2 review and authorized non-economic preflight
+Decision/Output: Scoped V2 review confirms both original P1 fixes; no new P1 confirmed. Static preflight matched all 86 job pins, dependencies, reviewed clock and seven sidecars. New metadata adapter plus unchanged V2 tests passed 197 cases. V1/V2 and frozen 135/85/50 accounting preserved.
+Belief Update / ROI / Goal: Source-clock identity does not prove event close/publication time or admitted-population membership. Actual producer receipt remains required; no silent label-to-close shift is permitted.
+Open Questions: Actual candidate/clock/publication/B-1 producer attestation and separate D6 authorization remain missing. Economic readiness BLOCKED; stage 3 NOT STARTED.
+Next Step: Produce metadata-only canonical integration receipts, resolve any clock/window conflict before outcomes, and pass the new adapter before any authorized economic run.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T02:12:34+05:30
+Topic: Canonical integration receipts and V3 clock resolution
+Decision/Output: Owner-authorized counts-only reconstruction preserves frozen135/85/50 accounting. Actual metadata adapter passed85eligible populations/28,526IDs;41,105clock rows,189event sources,28HTF publication frames and29,873admission/exit timestamps bound. Independent reconstruction repeats admissions byte-for-byte. Sealed exported V3 suite244passed; no economic scoring.
+Belief Update / ROI / Goal: Keep label cohorts separate from physical close decisions. Include reset/expiry and verified absence in context history. Retain43nontrading boundary records as fixed bootstrap segments. V3 requires canonical re-costing for candidate/B1 on clarified clocks;237grid records change night basis, so old label-clock netR/cache reuse is forbidden.
+Open Questions: Separate D6 authority and a V3-compliant economic driver remain required. No actual return/PnL values exported; stage3 NOT STARTED. Prior seals and measured source unchanged.
+Next Step: Review sealed V3 metadata/binding package before any authorized economic run; do not score with stale V2 label-clock inputs.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T10:48:08+05:30
+Topic: Sealed V3 non-economic review
+Decision/Output: Economic clearance BLOCKED by two reproduced P1 guards: bootstrap accepts a synthetic close 15 minutes beyond the original cutoff; metadata validator accepts a stale V2 entry label in a disposable exit receipt. All 244 existing tests pass on that shadow copy. Original package and all 29,873 actual exit associations remain intact and correct.
+Belief Update / ROI / Goal: Separate decision-domain bounds from source observation cutoff. Byte seals and aggregate counts cannot replace exact admission/exit/clock joins.
+Open Questions: New-version repairs and regressions, verified V3 re-costing driver and separate D6 authority remain required. No economic scoring; stage 3 NOT STARTED.
+Next Step: Preserve V3; repair cutoff enforcement and exit-identity/clock binding in a new immutable version before any economic run.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T11:14:31+05:30
+Topic: Immutable V4 cutoff and exit-clock repairs
+Decision/Output: Both V3 P1 findings repaired in sealed V4. Historical cutoff is mandatory, pinned independently of decision bounds and retained in the prepared plan. All 29,873 exits join exactly to admissions, canonical clocks and V3 producer references. Draft and exported suites each passed 274 tests; four coherent-shadow negative cases reject stale labels, duplicates, wrong bars and altered producer references.
+Belief Update / ROI / Goal: Preserve fixed source history separately from simulated inherited settlements; use producer anchors plus semantic joins rather than trusting checksums or aggregate counts alone.
+Open Questions: Review V4 and verify the future canonical re-costing/clock/cache driver before separate D6 economic authorization. No economic scoring; stage 3 NOT STARTED. V3, prior seals and frozen 135/85/50 accounting preserved.
+Next Step: Review sealed V4 before any authorized economic run; retain the closed economic entry and prohibit stale label-clock net R/cache inputs.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T12:23:27+05:30
+Topic: V4-bound economic driver readiness
+Decision/Output: Sealed LC-S3-ECONOMIC-DRIVER-V1 supplies canonical SE-1/B1 recosting and full frozen-family orchestration. Exported 54 synthetic tests and metadata preflight pass: 189 source caches, 29,873 exit joins, 28,526 eligible B1 bindings. Missing D6 and inactive-template probes reject before loaders; no actual outcomes or economic scoring. V4/V3 preserved.
+Belief Update / ROI / Goal: Technical integration readiness is distinct from economic authorization. Rebuild both candidate and B1 net R from canonical gross R and joined physical clocks; never reuse label-clock net caches.
+Open Questions: Only later explicit owner D6 authorization remains for an actual run; runtime and economic results remain unmeasured. Stage 3 NOT_STARTED; production authority absent. Global shared-tree completion remains separately blocked by unrelated changes.
+Next Step: Supply a later D6 owner record bound to driver seal 27bfc448a742c34e9fd69f8270cc5eebe3e0c5fbcb99adceea29259a7eb8370d, reviewed V4, scope and checkpoint before any economic run.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-01T12:37:06+05:30
+Topic: Owner-authorized Stage 3 historical economic run
+Decision/Output: Recorded the owner's exact D6 instruction for ONE run with reviewed V4 and sealed driver V1. Preflight passed; process launched in a fresh attempt. Preserve 135/85/50 accounting and all scoring rules. No live trading or production changes; no completed economic results yet.
+Belief Update / ROI / Goal: Technical readiness is now followed by explicit research economic authorization; frozen-scope evaluation may return qualifying regions or no qualifying region.
+Open Questions: Canonical outcome reconstruction, matched B1 recosting and all frozen statistical/payout gates remain in progress. No automatic retry or post-outcome tuning. Parent lifecycle remains open.
+Next Step: Monitor this single attempt and publish its verified result or explicit guard failure, preserving all sealed packages.
 ---

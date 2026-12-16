@@ -61,15 +61,17 @@ def classify_barrier(direction: str, entry: float, risk: float, future: Sequence
     }
 
 
-def r_bounds(counts: dict) -> dict:
+def r_bounds(counts: dict, *, wins_r: float | None = None, ambiguous_r: float | None = None) -> dict:
     """Definite-outcome expectancy plus the bounds ambiguity leaves open (gross R, descriptive)."""
     w, l, a = counts.get(WIN, 0), counts.get(LOSS, 0), counts.get(AMBIGUOUS, 0)
+    win_reward = w * TARGET_R if wins_r is None else wins_r
+    ambiguous_reward = a * TARGET_R if ambiguous_r is None else ambiguous_r
     n = w + l
     out = {"definite_n": n, "ambiguous_n": a}
     if n:
         out["definite_win_rate"] = w / n
-        out["definite_expectancy_r"] = (w * TARGET_R - l) / n
+        out["definite_expectancy_r"] = (win_reward - l) / n
     if n + a:
-        out["lower_bound_r"] = (w * TARGET_R - l - a) / (n + a)     # every ambiguous bar a loss
-        out["upper_bound_r"] = (w * TARGET_R - l + a * TARGET_R) / (n + a)   # every one a win
+        out["lower_bound_r"] = (win_reward - l - a) / (n + a)     # every ambiguous bar a loss
+        out["upper_bound_r"] = (win_reward - l + ambiguous_reward) / (n + a)   # every one a win
     return out

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifecycle Calibration Design</title>
+<style>
+  :root{--bg:#fff;--text:#17202c;--muted:#556274;--line:#d5dce5}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1724;--text:#e6edf7;--muted:#9fb0c8;--line:#2a3d56}}
+  body{margin:0 auto;max-width:860px;padding:24px 16px;background:var(--bg);color:var(--text);font:15px/1.55 Segoe UI,Arial,sans-serif}
+  h1{font-size:22px}h2{font-size:17px;margin-top:26px}.muted{color:var(--muted)}
+  .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  a{color:inherit}
+</style>
+</head>
+<body>
+<h1>Multi-timeframe lifecycle calibration</h1>
+<p class="muted">Task status: PLANNED (design decisions D1–D6 accepted 2026-11-30; stage 0 not started; nothing run). Parent: lifecycle calibration objective, stated 2026-11-30. Updated 2026-11-30 (IST).</p>
+<p>Full design: <a href="../docs/implementation_plan/lifecycle-calibration-study-design-2026-11-30.md">lifecycle-calibration-study-design-2026-11-30.md</a>. Builds on the <a href="../multi_llm/design_cards/draft/DC-FM-GPU-02.md">GPU plan card</a> and the <a href="fm_binding_comparison_20261130.html">FM binding and comparison ruler page</a> (another session's work). Owner answers: <a href="lifecycle_calibration_decisions_20261130.html">decision record</a> (also published at https://claude.ai/artifact/UcDf9LQyGh1DdAnp2igduB).</p>
+
+<h2>Goal and scope</h2>
+<p>Find whether a region of lifecycle numbers selects entries that earn more, net of cost and swap, than entries chosen without them. Research only. No production config, code or finding changes.</p>
+
+<h2>Acceptance criteria</h2>
+<ul>
+<li>Trade count is checked before any result is read: at least 100 one-at-a-time trades per cell over the 7 training windows.</li>
+<li>Pass rules frozen on 2026-11-25: edge over same-window entries, positive in 5 of 7 windows, positive account D payout after fees, enough passing neighbouring settings, and correction for the size of the search.</li>
+<li>One frozen rule is tested once on bars that arrive after the freeze.</li>
+</ul>
+
+<h2>Round 1 shape (proposed)</h2>
+<p>27 combinations of retrace reset, sweep age and minimum displacement, each replayed in full and read at five entry points: 135 cells. Only the M15 lifecycle varies; all five timeframes are recorded. CPU only.</p>
+
+<h2>Action items</h2>
+<div class="wrap"><table>
+<tr><th>Item</th><th>Status</th><th>Depends on</th></tr>
+<tr><td>Design</td><td>VERIFIED (owner accepted D1–D6)</td><td>none</td></tr>
+<tr><td>Owner decisions D1–D6</td><td>COMPLETE (all accepted as recommended)</td><td>owner</td></tr>
+<tr><td>Remaining FM defects, regenerated study inputs</td><td>COMPLETE (owner accepted: exclude the nine FMs; no input rebuild for round 1)</td><td>owner review</td></tr>
+<tr><td>Stage 0 readiness (<a href="../docs/analysis/lifecycle_calibration_stage0_20261130/README.md">report</a>)</td><td>BLOCKED: answers accepted (SE-1, B-1, S0-C); waiting for the comparison ruler and repairs to be committed</td><td>owner</td></tr>
+<tr><td>Stages 1–4</td><td>PLANNED</td><td>stage 0 gate</td></tr>
+</table></div>
+
+<h2>Evidence and limits (2026-11-30, uncommitted tree on 43daee75)</h2>
+<ul>
+<li>Earlier results and the GPU card were read, not rerun. The comparison ruler's test results are that session's report and were not rerun here.</li>
+<li>Trade-count, edge-size and compute figures are estimates with stated assumptions.</li>
+<li>Stage 0: all 27 grid combinations accepted at config, setup and engine construction (no bars run). Base file SHA-256 b26a2a9b…; params hash 7de09f62….</li>
+<li>Stage 0 counts from one existing 3-month M15 run (no outcomes read): about 20 sweeps, 13 displacements, 9 expansions, 1.3 retests and 0.3 trades a month.</li>
+<li>No engine replay or outcome measurement has been made.</li>
+</ul>
+
+<h2>Main risks and conflicts</h2>
+<ul>
+<li>The study is likely to stop at the trade-count gate for engine-booked entries. Earlier entry points have not been counted.</li>
+<li>At 100 trades only an edge of about +0.29R per trade stands out from zero, above the +0.19R that account D is noted to need.</li>
+<li>The GPU card records a decision not to search the engine thresholds now. This study appears to reopen it (D6).</li>
+</ul>
+
+<h2>Next steps</h2>
+<p>Stage 1 once the comparison ruler and repairs are committed.</p>
+
+<h2>History</h2>
+<p>2026-11-30: owner stated the objective and chose "design first"; draft written.</p>
+<p>2026-11-30: draft corrected after finding the GPU card and the new comparison ruler: pass rules, windows and holdouts now follow the card; one fixed number replaced in the grid; own 233-trade gate replaced by the card's 100.</p>
+<p>2026-11-30: owner answered "Accept all six"; decision record page created.</p>
+<p>2026-11-30: owner said "Stage 0"; readiness checks done, report written, three answers requested.</p>
+<p>2026-11-30: owner answered "Accept all three"; stage 1 waits on the commit.</p>
+</body>
+</html>

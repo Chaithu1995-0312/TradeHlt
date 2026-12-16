@@ -139,7 +139,7 @@ class ProductionSpineSource:
             )
         self._out_root = Path(out_root)
         # cache keyed by (instrument, prod_version) so v2 and v4 entries coexist in one process.
-        self._cache: dict[tuple[str, str], dict[int, SpineEntry]] = {}
+        self._cache: dict[tuple[str, str, str], dict[int, SpineEntry]] = {}
         self._spine_cfg: dict | None = None
 
     # -- config (lazy) --------------------------------------------------------
@@ -210,7 +210,8 @@ class ProductionSpineSource:
 
     # -- public ---------------------------------------------------------------
     def entries(self, instrument: str) -> dict[int, SpineEntry]:
-        key = (instrument, self._resolve_version() + self._override_tag())
+        key = (instrument, self._resolve_version() + self._override_tag(),
+               str(Path(self._resolve_csv(instrument)).resolve()))
         if key not in self._cache:
             self._cache[key] = self._compute_entries(instrument, self._resolve_version())
         return self._cache[key]

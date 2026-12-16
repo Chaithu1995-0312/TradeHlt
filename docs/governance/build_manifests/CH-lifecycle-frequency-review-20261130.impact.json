@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-frequency-review-20261130",
+  "objective": "Record a counts-only review of the verified frequency report before a separate D6 decision on economic scoring",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-frequency-review-20261130.impact.json", "docs/governance/build_manifests/CH-lifecycle-frequency-review-20261130.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this review's documentation additions; preserve the measured isolated commit, sealed count artifacts and their existing hashes, published version 3, prior owner responses and unrelated shared-tree edits",
+  "decisions": ["Do not change the accepted n>=100 pooled-direction gate or reinterpret frequency as profitability", "Count subtraction and 12n/21 confirmation-rate arithmetic are diagnostics, not new acceptance rules, replay results or forecasts", "Flag that 85 pooled-direction eligible cells differ from 64 cells with at least 100 long trades; direction scope must be frozen before economic outcomes", "Keep D6 pending; no economic scoring, holdout use, parameter search or production action"]
+}

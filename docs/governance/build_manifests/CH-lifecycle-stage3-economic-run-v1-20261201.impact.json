@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-stage3-economic-run-v1-20261201",
+  "objective": "Execute the one owner-authorized historical economic run with reviewed V4 and sealed driver V1; publish outcome or explicit abort without changing frozen methods",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_stage3_economic_run_v1/authorization.json", "docs/analysis/lifecycle_stage3_economic_run_v1/status.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-stage3-economic-run-v1-20261201.impact.json", "docs/governance/build_manifests/CH-lifecycle-stage3-economic-run-v1-20261201.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "New external authorization, one economic attempt and scoped status documentation only. Never overwrite V4/driver V1/prior seals or retry an aborted economic attempt silently. No live trading or production changes.",
+  "decisions": ["Owner explicitly authorizes one Stage 3 historical economic run using reviewed V4 and sealed driver V1", "Preserve frozen 135 hypotheses, 85 eligible cells and 50 retained frequency failures; unchanged statistics, costs and account rules", "Run exact sealed driver from the measured clean checkpoint with fresh outputs and bound D6 record", "Report qualifying regions or no qualifying region; preserve any failure without post-outcome driver tuning"]
+}

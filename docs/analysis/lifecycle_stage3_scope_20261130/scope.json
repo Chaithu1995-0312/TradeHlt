@@ -1,0 +1,218 @@
+{
+  "freeze_id": "LC-S3-SCOPE-20261130-V1",
+  "status": "FROZEN_SCOPE_AND_ACCOUNTING_ONLY",
+  "frozen_at": "2026-11-30T23:44:43+05:30",
+  "owner_instruction": "Freeze scope and search accounting before any economic scoring; stage 3 remains unstarted.",
+  "authorization": {
+    "scope_accounting_freeze": true,
+    "economic_scoring": false,
+    "stage_3_status": "NOT_STARTED",
+    "d6_scoring_answer": "NOT_GIVEN",
+    "production_authority": false
+  },
+  "authorities": {
+    "accepted_design_path": "D:\\Tradelatest_s0c_20261130\\docs\\implementation_plan\\lifecycle-calibration-study-design-2026-11-30.md",
+    "accepted_design_sha256": "4fe435e9ffff15c3bd5eead0f2e83acb38cebb10ef1ae33e22d3fbf873ea1947",
+    "policy_path": "D:\\Tradelatest_s0c_20261130\\configs\\research\\lifecycle_calibration_round1.json",
+    "policy_sha256": "f7834120f17f977a52bae1b3b67fc8e19baa84ee51223e5428e6559f68e864ec",
+    "g0_card_path": "D:\\Tradelatest_s0c_20261130\\multi_llm\\design_cards\\draft\\DC-FM-GPU-02.md",
+    "g0_card_sha256": "50a2588fe8d6d3a411275db868dbb8d3e5a4388ffab324fa82882a2832c013bb"
+  },
+  "frozen_execution": {
+    "checkpoint_commit": "d1af23f8360344c4aa574747905837c50277e608",
+    "base_version": "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11",
+    "base_file_sha256": "b26a2a9b9369a95a067af0d04b84ddec33de06213be0466a8b909cd0eefde4c3",
+    "source_corpus_path": "data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv",
+    "source_corpus_sha256": "af115c901c8cb22ba987cedf0956a2ad7e09f87c61c7e289004ccb45182b684e",
+    "source_job_path": "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\work\\s0c\\replay_complete\\job.json",
+    "source_job_sha256": "cd15721c44e62a880a3bb9b746b144adaf500b85c4286e3acd3a24c2e946e62c",
+    "source_job_binds": "Model inputs, trained assets, source code, data lineage, fixed higher-timeframe inputs and complete-cache identity remain pinned by the original job manifest"
+  },
+  "data": {
+    "instrument": "XAUUSD",
+    "trigger": "M15",
+    "train_windows": [
+      {
+        "index": 1,
+        "start": "2024-11-21",
+        "end": "2025-02-20"
+      },
+      {
+        "index": 2,
+        "start": "2025-02-21",
+        "end": "2025-05-20"
+      },
+      {
+        "index": 3,
+        "start": "2025-05-21",
+        "end": "2025-08-20"
+      },
+      {
+        "index": 4,
+        "start": "2025-08-21",
+        "end": "2025-11-20"
+      },
+      {
+        "index": 5,
+        "start": "2025-11-21",
+        "end": "2026-02-20"
+      },
+      {
+        "index": 6,
+        "start": "2026-02-21",
+        "end": "2026-05-20"
+      },
+      {
+        "index": 7,
+        "start": "2026-05-21",
+        "end": "2026-08-19"
+      }
+    ],
+    "cutoff_exclusive": "2026-08-20",
+    "new_data_or_holdouts_allowed": false,
+    "maximum_engine_run_months": 3,
+    "already_used_train_data": true,
+    "confirmation": "Only new bars after a later selected-rule freeze; 100 new one-at-a-time trades within 12 months; not part of this freeze"
+  },
+  "scope": {
+    "primary_direction": "pooled_long_short",
+    "direction_authority": "Preserve the explicitly accepted design: 27 lifecycle settings x 5 entry stages, directions pooled",
+    "directional_subgroups": "Diagnostic only; no separate long-only/short-only hypothesis testing, ranking, winner selection or 64-cell family",
+    "grid": {
+      "retrace_reset_pct": [
+        0.618,
+        0.786,
+        1.0
+      ],
+      "max_sweep_age_candles": [
+        20,
+        40,
+        80
+      ],
+      "atr_min_displacement": [
+        0.9,
+        1.2,
+        1.5
+      ]
+    },
+    "entry_stages": [
+      "ENTER_SWEEP",
+      "ENTER_DISPLACEMENT",
+      "ENTER_EXPANSION",
+      "ENTER_RETEST",
+      "EXECUTION_AT_APPROVAL"
+    ],
+    "fixed_context_timeframes": [
+      "W1",
+      "D1",
+      "H4",
+      "H1"
+    ],
+    "monthly": "Completed-month description only, never a round-1 search input",
+    "new_fm_filters_or_thresholds": false,
+    "model_retraining": false,
+    "gpu": false,
+    "grid_refinement": false
+  },
+  "execution": {
+    "se1": {
+      "stop_anchor": "sweep_extreme",
+      "sl_atr_buffer": 0.2,
+      "tp2_r": 2.0,
+      "partial_fraction": 0.0,
+      "horizon": 96,
+      "horizon_clock": "observed_bars",
+      "atr_period": 14
+    },
+    "occupancy": "One occupied SE-1 trade per entry stage/direction, carried across window boundaries on the joined train clock; pool the two strata without changing them",
+    "engine_approval": "Preserve full-engine fills/exits and frozen gate inputs; all 27 approval cells fail the frequency gate",
+    "b1": {
+      "identity": "B-1",
+      "same_execution_as_target": false,
+      "engine_invalidation_in_baseline": false
+    },
+    "baseline": "Accepted B-1: same window, direction and target trade stop-distance in ATR; same horizon/TP2/costs; explicitly not engine-execution equivalent",
+    "require_comparable": true,
+    "quarantine_scope": "research_context_and_map_b_only",
+    "quarantined_fm_ids": [
+      "FM-025",
+      "FM-077",
+      "FM-099",
+      "FM-254",
+      "FM-079",
+      "FM-080",
+      "FM-256",
+      "FM-257",
+      "FM-325"
+    ],
+    "derived_context_policy": "exclude_dependency_descendants_of_quarantined_fms",
+    "engine_inputs": "preserve_frozen_trained_inputs"
+  },
+  "search_accounting": {
+    "family_id": "LC-ROUND1-POOLED-135",
+    "family_size": 135,
+    "eligible_cells": 85,
+    "frequency_failures": 50,
+    "replicate_windows_per_cell": 7,
+    "windows_and_directions_are_not_new_families": true,
+    "frequency_floor": 100,
+    "ledger_sha256": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+    "bh_q": 0.1,
+    "bh_family_slots": 135,
+    "frequency_failure_slot": "Fixed p=1 conservative accounting placeholder, not an estimated economic p-value",
+    "eligible_slot": "No p-value exists until an authorized validated run; retain all eligible cells, including negative or non-significant results",
+    "missing_data_or_code_failure": "Do not silently drop cells or shrink the family. Unexpected execution/contract failures abort scoring; any genuinely untestable hypothesis remains recorded and cannot pass",
+    "declared_dsr_search_trials": 135,
+    "no_data_driven_effective_trial_reduction": true,
+    "prior_research": "Retain prior study history; this family registration does not make reused training data fresh",
+    "selection": "No ranking by frequency; no hidden directional, timeframe, window, FM, geometry, stop/target or horizon subgroup search"
+  },
+  "neighborhood": {
+    "topology": "In-bounds same-stage Manhattan-distance-one neighbors on the three ordered grid-index axes",
+    "changes_per_neighbor": 1,
+    "include_diagonals": false,
+    "include_self": false,
+    "minimum_zone_ratio": 0.6,
+    "failed_frequency_neighbors": "Remain in the denominator and cannot count as economic passes",
+    "no_boundary_extrapolation": true,
+    "no_neighbors_from_other_stages": true
+  },
+  "accepted_economic_pass_rules": {
+    "primary": "Positive detrended net R per trade after matched B-1 reference; BH q=0.10 on the full family; n>=100",
+    "stability": "Positive detrended net R in at least 5 of 7 train windows",
+    "payout": "Positive net-of-fee payout per challenge under strict frozen Account D; positive Monte Carlo median per G0, with five-firm-day block bootstrap",
+    "zone": "At least 0.6 of the frozen neighbors meet G0 edge and payout rules",
+    "dsr": "DSR > 0.95 using the declared full search accounting",
+    "rank_objective": "Net-of-fee payout per challenge only after required pass rules; no cross-scope execution-equivalence claim",
+    "account_rules": "Unchanged strict Account D and fee treatment under pinned G0/configuration; no sizing or rule tuning"
+  },
+  "additional_rotation_test": {
+    "adopted": false,
+    "status": "PROPOSAL_NOT_ADOPTED_IN_THIS_FREEZE",
+    "reason": "The lifecycle design explicitly labels the extra whole-search rotation null as needing agreement; no new test is silently imposed"
+  },
+  "execution_readiness": {
+    "ready_to_score": false,
+    "required_before_any_economic_read": [
+      "Separate explicit D6 economic-scoring authorization",
+      "Seal a scoring implementation/method appendix with test/DSR definitions, random seeds and replication budgets before outcomes; it must implement this frozen scope/accounting and G0 rules",
+      "Validate B-1 target binding, canonical geometry/exits/costs, day clustering/dependence handling, strict Account D chronology and statistical implementation parity on synthetic data",
+      "Verify all source/data/model/contract/ledger hashes and sufficient storage; no unexpected run failures or stale evidence"
+    ]
+  },
+  "change_control": "Never overwrite this freeze or reuse its identity for a changed family. Record a new version and reason before any outcomes if scope/methods change; preserve prior ledgers and results.",
+  "evidence": {
+    "sealed_frequency_artifacts_sha256": {
+      "s0c_lifecycle_counts.html": "1ca996bb4d9815befa15a6269848573fe9d897ac0b62cf2f0b3ef4e1b9e809d6",
+      "s0c_frequency_summary.json": "6fe17ab3cb2d0db7422b6761ccb4129a7311fba64e128809948bcdf259f452fa",
+      "s0c_frequency_cells.csv": "8cbcc3dc898970b183eebaa82d382065e52b2c7639cb14c69b4f4f17ebe9d954",
+      "s0c_frequency_windows.csv": "85cd7ea54c7cbf03b457a3c4f55e978ce7161bfffd27279a5dfc148460091574",
+      "s0c_final_verification.json": "40b149e2c1aaea7901460f1128a4b42ab03ca8022303b882438f08913066da80",
+      "s0c_documentation_completion.json": "b5f52290a265fe1bc6b1fc89a518695e772d64a46b27fa5e4e7a66b34fff0ede",
+      "s0c_browser_verification.json": "c3a764bba48509f3bfb4d9cf7c0018bce50b35f4a53fdd690ee310c7667e89ff"
+    },
+    "review_sha256": "a5f0fe22cc155b774901f383c809b8439fae5c6502ff3c7f8184906b9b224878",
+    "source_verification_sha256": "40b149e2c1aaea7901460f1128a4b42ab03ca8022303b882438f08913066da80"
+  },
+  "economic_outcomes_read": false
+}

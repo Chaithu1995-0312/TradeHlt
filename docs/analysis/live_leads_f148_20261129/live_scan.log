@@ -1,0 +1,55 @@
+server ICMarketsSC-Demo
+M15 1821 2026-11-01 23:00:00+00:00 -> 2026-11-27 19:15:00+00:00
+H1 944 2026-10-01 15:00:00+00:00 -> 2026-11-27 18:00:00+00:00
+H4 509 2026-08-02 21:00:00+00:00 -> 2026-11-27 14:00:00+00:00
+D1 281 2025-10-26 21:00:00+00:00 -> 2026-11-25 22:00:00+00:00
+W1 127 2024-06-15 21:00:00+00:00 -> 2026-11-14 22:00:00+00:00
+M15 bars with ts in 11-20..11-23: {datetime.date(2026, 11, 20): 88, datetime.date(2026, 11, 22): 4}
+
+live M15 bars 441 2026-11-22 23:00:00+00:00 -> 2026-11-27 19:15:00+00:00
+
+D1 live days
+       day    open    high     low   close  range_atr  ret_atr  close_loc swept_pdh swept_pdl  inside
+2026-11-23 3576.24 3689.73 3558.66 3635.24       3.67     1.65       0.58       NaN       NaN   False
+2026-11-24 3641.43 3678.28 3546.62 3555.79       3.62    -2.35       0.07     False      True   False
+2026-11-25 3562.25 3589.54 3426.59 3588.41       4.57     0.73       0.99     False      True   False
+2026-11-26 3588.97 3607.27 3551.14 3566.74       1.56    -0.62       0.28      True     False   False
+
+reference 250 days before 2026-08-21: mean range/1% 2.60, up-day share 0.55, sweep PDH 0.52 PDL 0.43, inside 0.13
+
+session ranges / moves in % of price, and Asia-range breaks
+       day  Asia_rng  Asia_mv  Late_rng  Late_mv  London_rng  London_mv  NY_rng  NY_mv  brk_asia_hi  brk_asia_lo first day_dir
+2026-11-23      2.01     1.26      1.28    -1.04        1.02      -0.07    2.19   1.49         True        False    hi      up
+2026-11-24      1.77    -0.50      0.75    -0.25        0.82       0.34    2.41  -1.94        False         True    lo      dn
+2026-11-25      1.75    -1.30      3.47     3.39        1.58      -0.71    2.91  -0.64        False         True    lo      up
+2026-11-26      1.56    -0.54      0.22    -0.15        0.69      -0.06    0.67   0.14        False        False     -      dn
+2026-11-27       NaN      NaN       NaN      NaN         NaN        NaN     NaN    NaN         True        False    hi      up
+
+live M15 by UTC hour (price units)
+    mean_signed  mean_abs   n
+h                            
+0          0.17      4.81  20
+1          2.64     11.22  20
+2          1.33      8.60  20
+3          0.04      4.20  20
+4          1.12      3.28  20
+5         -1.07      6.19  20
+6         -0.56      4.16  20
+7          0.06      3.77  20
+8          1.57      5.07  20
+9         -0.09      3.04  20
+10         0.28      3.32  20
+11        -1.79      4.83  20
+12         1.65      4.56  20
+13        -2.86      8.37  20
+14         0.98      7.82  20
+15        -4.81      8.17  20
+16         1.35      6.11  20
+17         1.99      6.11  20
+18         0.07      3.27  20
+19         0.24      4.45  17
+20         1.38      7.00  12
+21         1.42      3.14  12
+23        -1.10      4.97  20
+H4: bars 29, share higher-high 0.45, lower-low 0.48, net move 72.0
+H1: bars 110, share higher-high 0.45, lower-low 0.43, net move 65.3

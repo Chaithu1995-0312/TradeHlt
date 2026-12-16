@@ -299,7 +299,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         rejections.append(row)
     incomplete = any(row.get('carry_status') == 'UNMEASURED' for row in trades)
     stats = _group_stats([{'r':row['pnl_rr_net']} for row in trades])
-    return {'status':'INCOMPLETE_STRATEGY_INPUTS' if counters['strategy_errors'] else 'INCOMPLETE_CARRY_COSTS' if incomplete else 'COMPLETED',
+    return {'status':'INCOMPLETE_STRATEGY_INPUTS' if counters['strategy_errors'] > counters['warmup_errors'] else 'INCOMPLETE_CARRY_COSTS' if incomplete else 'COMPLETED',
         'counters':dict(counters),'strategy_errors':errors,'trades':trades,
         'rejections':rejections, 'statistics':stats,
         'controls':(route_controls.compute(trades,[float(r['close']) for r in price_rows],direction=direction,first_position=first_position)

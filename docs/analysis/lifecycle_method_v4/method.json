@@ -1,0 +1,243 @@
+{
+  "method_id": "LC-S3-METHOD-V4",
+  "status": "VALIDATED_SOURCE_CUTOFF_AND_EXIT_IDENTITY_REPAIRS",
+  "sealed_at": "2026-12-01T11:08:49+05:30",
+  "owner_instruction": "Preserve V3; repair cutoff enforcement and exit-identity/clock binding in a new immutable version before any economic run.",
+  "authorization": {
+    "method_validation": true,
+    "economic_scoring": false,
+    "stage_3_status": "NOT_STARTED",
+    "d6": "NOT_GIVEN",
+    "production_authority": false
+  },
+  "scope_binding": {
+    "freeze_id": "LC-S3-SCOPE-20261130-V1",
+    "scope_sha256": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+    "ledger_sha256": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+    "family_size": 135,
+    "eligible_cells": 85,
+    "frequency_failures_retained": 50,
+    "direction": "pooled_long_short"
+  },
+  "execution": {
+    "working_directory": "D:\\Tradelatest_s0c_20261130",
+    "checkpoint": "d1af23f8360344c4aa574747905837c50277e608",
+    "components": "V4 numerical helpers and producer-anchored metadata validators; no authorized economic orchestration shipped",
+    "economic_entry_point": "start_economic_run and clock_binding.economic_entry remain closed; no D6 authority given",
+    "future_job": "A separate D6-authorized driver must verify every pin, attest canonical input/clock lineage, and pass synthetic integration checks before processing market outcomes"
+  },
+  "input_contract": {
+    "candidate_population": "Exactly the frozen SE-1 admitted trades and their 7-window/direction counts; preserve source event/clock identities and source order. Count mismatch aborts. No economic filter, outcome-dependent row drop or new subgroup.",
+    "point_in_time": "Require these actual producer-bound identity/clock/publication/exit/B1 receipts and the V3 outer clock binding. Statistical UTC day uses decision_time; window ID retains original label cohort.",
+    "outcomes": "After D6 only: canonical SE-1 geometry/costs and joined-clock occupancy, using frozen sources; all 27 engine-approval cells remain frequency-ineligible.",
+    "benchmark": "Per trade, B-1 exact initial risk/ATR, same window/direction/horizon/target/cost basis. No risk bins or realized-duration horizon. B-1 remains a non-execution-equivalent reference.",
+    "stratum_binding": "Derive window/direction benchmark target contracts from the frozen pooled parent as explicit statistical-stratum projections. Preserve original row basis; require equality of all other parent/child contract axes and candidate parameters, then call require_b1_benchmark on each child. No relabeling of the parent as execution equivalent.",
+    "benchmark_cache": "Cache only exact window,direction,risk_atr.hex(),target_basis_sha256 and source/clock hashes. Do not round risk or share across unmatched strata."
+  },
+  "edge_test": {
+    "authority": "research.study.stack_search._cluster_test",
+    "effect": "x_i = canonical net R_i - matched B-1 mean net R_i",
+    "pooling": "Trade-weighted pooled long/short excess, after direction-specific references; shared window/UTC decision day is one cluster across both directions",
+    "n_min": 100,
+    "minimum_day_clusters": 20,
+    "cluster_count": "G = count of nonempty (window, UTC decision day) groups",
+    "mean": "mu=sum(S_d)/sum(n_d)",
+    "variance_of_mean": "G/(G-1) * sum((S_d-n_d*mu)^2) / n^2",
+    "p_value": "Two-sided Student-t with G-1 degrees of freedom; positive mean separately required; no one-sided p halving",
+    "statistical_fail_closed": "Insufficient days/n, nonfinite variance, or exact-constant cluster means cannot pass. Untestable slots retain p=1 with explicit reason; unexpected code/contract failures abort the run.",
+    "stability": "Strict positive excess in >=5 of all seven windows; empty windows do not count positive; no extra five-trades-per-window rule"
+  },
+  "multiple_testing": {
+    "authority": "research.evidence.context_attribution.benjamini_hochberg",
+    "q": 0.1,
+    "slots": 135,
+    "frequency_failures": "Fixed p=1 bookkeeping placeholders, not computed economic values",
+    "eligible": "Retain every eligible hypothesis including negative/non-significant/untestable results. No None/NaN omissions to the canonical BH routine.",
+    "source_population": "Existing counts and all prior study history remain disclosed; reused training data cannot confirm a new rule"
+  },
+  "dsr": {
+    "authority": "Bailey and Lopez de Prado 2014, equation2; G0 source expression in strategy/g2_f138_v1.py used as a source reference only, never imported/executed",
+    "primary_source": "https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf",
+    "primary_source_version": "2014-07-31",
+    "input": "Unannualized per-trade detrended net R (x_i), consistent with the G0 excess-Sharpe source convention",
+    "sample_sr": "mean(x)/std(x,ddof=1)",
+    "moments": "skew=m3/m2^(3/2); Pearson non-excess kurtosis=m4/m2^2; central population moments, matching scipy bias=True",
+    "declared_trials": 135,
+    "effective_trial_reduction": false,
+    "trial_variance": "Sample variance ddof=1 across ALL frequency-eligible finite trial Sharpes BEFORE BH/payout/window/winner selection, including negatives. Frequency failures have no fabricated zero Sharpe. Explicit reasons for undefined trials; fewer than two finite or exact-constant/zero variance refuses DSR.",
+    "expected_max": "sqrt(V)*[(1-gamma)*Phi_inv(1-1/135)+gamma*Phi_inv(1-1/(135*e))], gamma=0.5772156649015328606",
+    "probability": "Phi((SR-SR0)*sqrt(T-1)/sqrt(1-skew*SR+(kurtosis-1)*SR^2/4))",
+    "pass_rule": "Strict DSR>0.95; nonpositive denominator/undefined moments refuse; no epsilon fallback",
+    "limitation": "Model-based asymptotic selection adjustment under the paper assumptions, not a calibrated IID or familywise probability guarantee for overlapping trade R. Day-clustered inference and future confirmation remain distinct required controls."
+  },
+  "account_and_cash": {
+    "simulator": "G0-designated payout/sim.py simulate_account; phase1 parity checked against frozen core.firm_rules.replay_trials",
+    "account_record": "D:\\Tradelatest_s0c_20261130\\configs\\research\\accounts\\account_d_stellar_2step_6k.json",
+    "canonical_loss_buffer_usd": 0,
+    "excluded_old_mirror_buffer_usd": 90,
+    "stop_budget_usd": 90,
+    "own_daily_cap_usd": 270,
+    "one_trade_at_a_time": "Global across long and short, continuous across seven windows; no window resets",
+    "same_time_order": "Long before short, then stable source identity. Never order by exit time, return or future outcome.",
+    "cash_sizing": "Canonical size_trade_lots on the broker grid with initial stop distance PLUS canonical stop round-trip cost; USD pnl=lots*contract_size*price_risk*net_R. Do not use net_R*90 or divide by realized exit cost.",
+    "sizing_refusals": "Record broker-size refusals explicitly in account execution; never silently change the statistical hypothesis family or its frozen population. Forward confirmation feasibility must use the actual admitted ledger.",
+    "fee": "5999 integer cents per oracle challenge/restart; paid payouts already include 3.5% processing fee; do not charge twice and do not credit refundable fee",
+    "net": "Integer payout cents minus 5999*challenges; exact Fraction(net_cents,100*challenges) for per-challenge value",
+    "oracle_restart_convention": "Preserve the strict oracle convention that every restart creation is charged, including a pending terminal restart; an empty strategy attempt purchases one challenge. No post-outcome fee reinterpretation.",
+    "endpoints": "Reject historical unresolved trades beyond measurement end; no fabricated realized P/L",
+    "timestamp_basis": "V3 entry close and conservative exit availability clocks",
+    "cost_clock": "Re-cost with canonical functions on V3 clocks for both candidate and B1; reject old label-clock net R.",
+    "comparison": "Canonical execution comparison basis plus identical V3 outer clock/cost binding; never rank against old label-clock outputs."
+  },
+  "payout_monte_carlo": {
+    "paths_per_cell": 10000,
+    "block_firm_days": 5,
+    "windows": "Use explicit shifted decision-domain bounds associated one-to-one with frozen label windows.",
+    "day_axis": "Derive observed firm-day bins from every canonical bar CLOSE, including empty-entry bars. Retain nontrading boundary bins as fixed observations, not full trading days.",
+    "block_sampling": "Five observed fully owned WEEKDAY firm-day blocks, with zero-entry days preserved. No deletion, rerolls or grid changes.",
+    "time_mapping": "Interior source-day groups shift by canonical firm-day start difference; preserve elapsed holding time and cash P/L. Validate destination firm day and UTC entry ownership, then global duplicate/chronology invariants. Invalid input or draw aborts without reroll.",
+    "scenario_scope": "Validate source closes against required independent historical_cutoff; start MC horizon at this cutoff, not shifted decision end. Extend only for inherited simulated settlements; no new source observations.",
+    "master_seed": 20261130,
+    "cell_seed": "int(sha256(\"LC-S3-METHOD-V4:20261130:{cell_id}:payout-mc\")[:8],16)",
+    "rng": "numpy Generator PCG64; pinned dependency versions",
+    "outputs": [
+      "P(first payout)",
+      "exact-rational median net-of-fee payout per challenge",
+      "linear-interpolated 10th percentile",
+      "mean restarts",
+      "replicate float64 values SHA-256"
+    ],
+    "median_gate": "Sort exact per-path Fraction values and form the exact median before converting for display; strictly positive required",
+    "all_replicates": "Retain negative and zero cases; no rerolls, seed selection or early stopping",
+    "additional_rotation_null": false,
+    "boundary_policy": "Condition on original partial/shared UTC boundary segments AND observed nontrading firm-day boundary instants. Nonweekday entries must be exactly at canonical firm-day start. Keep all of them unchanged once per replicate; resample only full owned weekday firm-days."
+  },
+  "selection": {
+    "zone": "Frozen same-stage one-axis neighbor IDs; retain failed-frequency neighbors in denominator. Numerator requires positive detrended edge+BH and positive historical AND Monte Carlo median net-of-fee payout (G0 rules1 and3).",
+    "final": "All frozen frequency, testability, positive edge, full-family BH, 5/7 stability, strict historical/MC payout, zone>=0.6 and DSR>0.95 clauses must hold.",
+    "ranking": "Only after clauses pass, by net-of-fee payout per challenge within declared comparable execution scope; deterministic cell-ID ties, never frequency ranking",
+    "no_pass": "Record no qualifying region; do not expand/refine/re-scope to search harder"
+  },
+  "source_bindings_sha256": {
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\study\\stack_search.py": "4932cc6110eb4be018e0278e287e1dd7eb63d784a65e3f863036a8f39e3c270d",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\evidence\\context_attribution.py": "8b5bfb1364878a9318f7826cd14e6e6f35056971c93cd56b5907199fef345844",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\study\\lifecycle_profiles.py": "a0fbd68a7bc9d44767923aa25f776982041df1827385c4a019b8f0fe280ad075",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\study\\comparison_contract.py": "b542625d49305ee09ae75a0e1ef3b3624fb75eea10084436e5817c6171b88273",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\state_entry\\walk.py": "ade043f1aec3db3420162c809524c9a3a27a1cf9bdec8321d44fae05d7072a14",
+    "D:\\Tradelatest_s0c_20261130\\src\\research\\state_entry\\extract.py": "3f6d925810ee27454d8e342add34ce1810d1984ed431cea6e289f45bf43c301c",
+    "D:\\Tradelatest_s0c_20261130\\src\\core\\firm_rules.py": "201819aeafbd1f70033e49812674e21f3e9dfe42c1de6e57b070a0774abcdd4b",
+    "D:\\Tradelatest_s0c_20261130\\src\\core\\position_sizing.py": "8c6a08868fc9384ad33eaa6aae63ae3b6a8945ec978c25176b58e6515b3c2141",
+    "D:\\Tradelatest_s0c_20261130\\src\\execution\\primitives\\costs.py": "51a1be997b83ed9c9b73bc40cf0e3d69a2b52fa8345405cd1b3519569e253275",
+    "D:\\Tradelatest_s0c_20261130\\src\\execution\\primitives\\multi_tp_walk.py": "5c4a16dc16db3832bd733dc47498eb2acace1179be450aacaa5518acebc7617a",
+    "D:\\Tradelatest_s0c_20261130\\src\\execution\\primitives\\forward_walk.py": "3e38fc232bccdfba4ad51fb4317d3efe66361a115336bdadbc4088284b176244",
+    "D:\\Tradelatest_s0c_20261130\\src\\features\\market_calendar.py": "ed0f2efd70e955466300affd5385da04da77f90e2c9a4cbf05117276013c4236",
+    "D:\\Tradelatest_s0c_20261130\\configs\\research\\accounts\\account_d_stellar_2step_6k.json": "30050e80a4df17adf8506dbb40141632cf8e9e611d0728d61a51bbe03ab2f117",
+    "D:\\Tradelatest_s0c_20261130\\configs\\production\\v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json": "b26a2a9b9369a95a067af0d04b84ddec33de06213be0466a8b909cd0eefde4c3",
+    "C:\\Users\\Hi\\bitnet_services\\payout\\sim.py": "eb3c1b1ddc015539f76111d0d056f1a91697fc8970167122ad099de5119a3850",
+    "C:\\Users\\Hi\\bitnet_services\\payout\\account_d_bitnet.json": "7997c595cf80b66b129b3f83946c7ceff18efcc790a202519300117afde454a1",
+    "C:\\Users\\Hi\\bitnet_services\\docs\\gpu_plan_v2.md": "ecb8ff4bc070a4d60c0363b8d22fa661c0af0634b60fcb804c81eb53175afae8",
+    "C:\\Users\\Hi\\bitnet_services\\strategy\\g2_f138_v1.py": "d9f607ff59e8d4e07162d3aa368bd18a5554ee53a4c55149ba5a1a029b8ae6aa"
+  },
+  "dependencies": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "pytest": "9.1.1",
+    "tzdata": "2026.3",
+    "python": "3.12.14"
+  },
+  "validation": {
+    "tests": 274,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "all_synthetic": false,
+    "market_outcome_read_barrier": true,
+    "market_outcome_read_attempts": 0,
+    "bootstrap_repeat": "Each attempt repeats the 10,000-path toy twice exactly; after sealing, repeat the entire exported suite in a new attempt and compare hashes.",
+    "null_sanity": "200 toy positively correlated Gaussian families; synthetic sanity check only, not adoption of a whole-search rotation test",
+    "boundary_regression": "Exact V1 455-trade counterexample reproduces 5 duplicate times and 6 out-of-window entries; V2 produces zero/zero and payout accepts. Additional 467-trade fixture preserves all 18 positive/negative boundary trades; first/last and 100 seeded draws validated.",
+    "metadata_cells": 85,
+    "nontrading_boundary_grid_admission_records": 43,
+    "actual_cash_values_used": false,
+    "component_validation": "244 existing cases plus30new repair cases passed before seal; exported sealed revalidation is recorded externally.",
+    "synthetic_or_zero_cash_and_metadata_only": true,
+    "market_outcome_tests": false,
+    "repair_regressions": [
+      "Original cutoff -1second/exact/+1second/+15minutes with shifted bounds",
+      "Missing or caller-loosened cutoff; bad history rejected before RNG/payout",
+      "Inherited simulated holdings may settle after valid source cutoff",
+      "Valid cross-window exit accepted",
+      "Stale entry labels, swaps/duplicates/missing/extra exits, wrong bar IDs, producer references and outcome fields rejected",
+      "All29,873actual metadata joins pass; original135/85/50 accounting retained"
+    ]
+  },
+  "preseal_corrections": [
+    "Explicit pinned-checkout working directory instead of implicit config-root lookup",
+    "Reject exact-constant Sharpe populations and cluster means rather than floating-point variance residue",
+    "Use a bootstrap fixture with multiple valid block starts and DST tests, not a degenerate one-block repeat",
+    "Integer-cent fee and exact-fraction median arithmetic enforce strict zero boundaries"
+  ],
+  "change_control": "Never mutate this method seal, frozen scope or ledger. New method versions and reasons must be recorded before any affected outcome read; no statistical-method selection on economic results.",
+  "economic_scoring_started": false,
+  "holdout_observations_read": false,
+  "supersedes": {
+    "method_id": "LC-S3-METHOD-V3",
+    "seal_sha256": "ad39cc89358e202b9c1b82b307b0ca8f3a4437eac535a29f0538b921609e46de",
+    "reason": "Close V3-REVIEW-01 andV3-REVIEW-02 without changing frozen populations, price geometry, clock interpretation or economic rules."
+  },
+  "revalidation": {
+    "command": "D:/Tradelatest/venv/Scripts/python.exe -B <package>/code/run_method_validation_v4.py --run-dir C:/Users/Hi/Documents/Codex/2026-11-30/p/work/lifecycle_s3_validation_runs/<NEW_ATTEMPT>",
+    "cwd": "D:/Tradelatest_s0c_20261130",
+    "inputs": "Hash-pinned package/inputs; package and canonical source hashes checked before sealed revalidation.",
+    "outputs": "Mandatory fresh absolute direct child of designated work run root. Atomic creation, no existing paths, no package or sealed-output overlap. XML, toy reports, temporary files, logs and Numba caches belong to attempt only.",
+    "enforcement": "In-process Python audit hook denies file mutations outside the attempt; NUL discard device allowed. Expected destructive-open probes are denied before truncation. Canonical import attempts at checkout logs/backtest_debug.log remain denied; no source changes. Unknown denied writes or prohibited data reads fail validation.",
+    "limit": "Synthetic harness write/read guards are validation controls, not an adversarial operating-system sandbox. No economic driver is shipped."
+  },
+  "method_amendment_limits": [
+    "Bootstrap uncertainty is conditional on partial/shared and nontrading boundary observations; their uncertainty is not resampled.",
+    "43 nontrading-boundary admission records remain in the research population. Close-price entries and exit bar-close timestamps are hypothetical/conservative timing proxies, not proof of broker fill feasibility. Actual execution feasibility remains distinct from statistical selection.",
+    "No V1/V2/preflight seal is rewritten. No economic score, candidate ranking or actual payout is computed. Separate D6 authority remains required."
+  ],
+  "clock_binding": {
+    "policy_id": "LC-S3-CLOCK-BINDING-V2",
+    "label_cohort": "Original frozen bar-label windows and all135/85/50 accounting remain exact. B1 source cohort stays label-based.",
+    "decision_domain": "Canonical M15 available_at = label+15min. Entry decision instant equals this physical close. Decision-domain bounds are label bounds+15min, solely as the corresponding time domain; never reassign original window IDs.",
+    "exit_clock": "Conservative exit availability proxy = canonical exit bar label+15min for account chronology and cost-clock comparison. This is not a claim of an observed exact intrabar execution time. Canonical gross geometry and fill prices remain the original kernel.",
+    "historical_cutoff": "V4 shared source-cutoff validator enforces original2026-08-20T00:00Z cap independently in bootstrap and cost-clock validation; see historical_cutoff_enforcement.",
+    "contexts": "Use complete canonical lifecycle-event publication history including RESET and SWEEP_EXPIRED. Select only events published by decision; retain explicit catalog-bound absence proofs where none exists; never backfill or filter those entries.",
+    "cost_clock": "canonical_cost_function_on_entry_close_and_conservative_exit_availability",
+    "cost_rule": "During a separately authorized economic run, obtain nights with canonical swap_nights(calendar,cost_model,entry_close,exit_availability_proxy); use the same canonical cost_model.cost_r and recompute net R from canonical gross R. Apply identically to candidate and B1. Never consume old label-clock y_net as V3 net R; no new financial formula or measured rate.",
+    "cost_evidence": "237 grid-admission records (232 in eligible cells) change weighted-night basis. These are dependent hypothesis records, not237 independent trades. No monetary effect was inspected.",
+    "cache_rule": "Exact-risk B1 cache IDs additionally bind method V4, clock-binding policyV2 and the unchanged cost-clock policy. Reject V3/V2 cache namespaces; original risk/geometry records remain pinned to V3.",
+    "economic_driver": "No authorized economic orchestration is shipped. A future D6 driver must enforce these clock/cost/outer-comparison bindings before reading/scoring economic outcomes."
+  },
+  "historical_cutoff_enforcement": {
+    "scope_sha256": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+    "frozen_source_cutoff": "2026-08-20T00:00:00+00:00",
+    "implementation": "code/frozen_source.py",
+    "required_argument": "historical_cutoff is mandatory for prepare_bootstrap, resample_firm_days and payout_mc; missing value fails closed.",
+    "bounds_separation": "Decision-domain bounds stay shifted by15minutes for original cohort ownership. They never set the source observation cutoff.",
+    "narrowing": "Explicit narrower cutoffs support bounded synthetic fixtures; no caller can extend the fixed source cap.",
+    "source_check": "Reject every source close after the independently validated cutoff before RNG creation or payout simulation. Exactly-at-cutoff source closes are allowed.",
+    "settlement": "The immutable prepared plan stores its validated historical cutoff. MC starts its horizon there; inherited simulated holdings may settle later without new market data."
+  },
+  "exit_identity_binding": {
+    "implementation": "code/exit_binding.py",
+    "producer_anchor": "inputs/original_v3_seal.json must match published ad39cc89358e202b9c1b82b307b0ca8f3a4437eac535a29f0538b921609e46de; original clock/population/producer-exit/B1 input hashes are verified against it.",
+    "identity": "Require unique exact(cell_id,source_id) coverage across ALL29,873SE1admissions, exits and pinned producer references; duplicate/missing/extra/swapped identities refuse.",
+    "entry": "exit.entry_decision must equal candidate.entry_time, candidate.decision_time and canonical clock.closed_at; entry_label must equal clock.timestamp; entry window/row IDs must agree.",
+    "exit": "Bind exit_row_id to canonical joined train clock, verify its label and publication/close, compare original producer receipt fingerprint, and derive cost clocks from the joined clock records. Cross-window exits remain valid.",
+    "integrity": "A self-consistent new seal cannot substitute for the independent producer anchor or semantic joins; original V3 source fields remain byte-preserved in reference copies."
+  },
+  "repairs": [
+    {
+      "id": "V3-REVIEW-01",
+      "status": "CLOSED_BY_REQUIRED_PINNED_SOURCE_CUTOFF"
+    },
+    {
+      "id": "V3-REVIEW-02",
+      "status": "CLOSED_BY_PRODUCER_ANCHORED_EXACT_IDENTITY_CLOCK_JOINS"
+    }
+  ]
+}

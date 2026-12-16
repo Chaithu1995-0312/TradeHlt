@@ -1,0 +1,81 @@
+{
+  "receipt_id": "LC-METADATA-RECEIPTS-V2",
+  "status": "ACTUAL_METADATA_INTEGRATION_VALIDATED",
+  "sealed_at": "2026-12-01T02:05:50+05:30",
+  "verification": {
+    "status": "ACTUAL_METADATA_INTEGRATION_PASS",
+    "method_binding_version": "LC-S3-METHOD-V3",
+    "clock_binding_policy": "LC-S3-CLOCK-BINDING-V1",
+    "clock_windows_passed": 7,
+    "clock_rows": 41105,
+    "event_metadata_sources_verified": 189,
+    "extracted_units": 30542,
+    "eligible_population_cells_passed": 85,
+    "eligible_admitted_ids_bound": 28526,
+    "all_reconstructed_admissions": 29873,
+    "frozen_counts_and_drops_exact_all_grids": 27,
+    "htf_publication_frames_verified": 28,
+    "exact_risk_b1_bindings": 28526,
+    "unique_absence_proofs": 912,
+    "exit_availability_clocks_verified": 29873,
+    "swap_clock_recost_required_grid_admission_records": 237,
+    "old_label_net_r_reuse_allowed": false,
+    "negative_cases_rejected": [
+      "omitted admission",
+      "substituted source identity",
+      "decision at open label",
+      "row in wrong frozen cohort",
+      "context reference replaced",
+      "unbound producer digest",
+      "old label-domain decision bounds rejected on actual eligible boundary cell",
+      "economic gate closed"
+    ],
+    "boundary_conflict_reproduced_then_resolved": true,
+    "boundary_admitted": [
+      {
+        "source_id": "6c617012a2b39dfb435cd12ba68e8dd851e4cf09e35e3c39aa552f3d07a2c2d7:220:ENTER_RETEST:short:6113",
+        "cell_id": "LC-R1-G04-ENTER_RETEST",
+        "window": 3,
+        "event_label": "2025-08-20T23:45:00+00:00",
+        "decision_time": "2025-08-21T00:00:00+00:00"
+      },
+      {
+        "source_id": "7bbceac48b5a46183a79280e4a6f6979c34eae9030153feae60b7cceabcf0929:217:ENTER_RETEST:short:6113",
+        "cell_id": "LC-R1-G13-ENTER_RETEST",
+        "window": 3,
+        "event_label": "2025-08-20T23:45:00+00:00",
+        "decision_time": "2025-08-21T00:00:00+00:00"
+      },
+      {
+        "source_id": "8bbf7e90dc5a837f7a10dd3f13ac0e5e8116f854ca035c74a2177272f6444bf3:216:ENTER_RETEST:short:6113",
+        "cell_id": "LC-R1-G22-ENTER_RETEST",
+        "window": 3,
+        "event_label": "2025-08-20T23:45:00+00:00",
+        "decision_time": "2025-08-21T00:00:00+00:00"
+      }
+    ],
+    "economic_authority": false,
+    "economic_scoring_performed": false,
+    "stage_3_status": "NOT_STARTED",
+    "source_receipt_hashes": {
+      "metadata": "85e709f973c6cb7f59354c246ae4155925be68c5cf24e98f657c60a5c1f146ed",
+      "population": "e6624b5fdadfae10230dae0cafb06d717b25f0a24de90289343d36e1ed096a35",
+      "benchmark_contracts": "82efef4f335bb2e18c56bcee40a32af58eb344ebdc8d4ec3a4ac72c224717f46"
+    }
+  },
+  "method_id": "LC-S3-METHOD-V3",
+  "owner_authorized_counts_only_reconstruction": true,
+  "independent_reconstruction_admission_bytes_equal": true,
+  "all_135_search_slots_preserved": true,
+  "nontrading_boundary_records_retained": 43,
+  "cost_clock_rebind_required_records": 237,
+  "eligible_cost_clock_rebind_records": 232,
+  "context_catalog_complete_including_reset_expiry": true,
+  "stage_3_status": "NOT_STARTED",
+  "d6_authorized": false,
+  "economic_scoring_performed": false,
+  "actual_return_or_pnl_values_exported": false,
+  "next": "Review the sealed V3 binding before any D6 economic run. Any future driver must enforce V3 clock/cost namespaces and canonical re-costing for both candidate and B1; never use stale label-clock net R.",
+  "package_revision": 2,
+  "preserved_revision_1_seal_sha256": "54eeeb3d7ebcab18b5fb807728274391ab691375b6bf8f879590dd135fb609d2"
+}

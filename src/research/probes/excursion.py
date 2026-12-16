@@ -1,12 +1,15 @@
 """Uncapped ATR excursion via governed forward_walk (from p001 probe)."""
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Optional
 
 from execution.primitives.contracts import Signal
 from execution.primitives.forward_walk import forward_walk
 
 UNREACHABLE_ATR_MULT = 1e9
+# Preserve the original p001 probe's gap policy after helper extraction.
+GAP_THRESHOLD = timedelta(minutes=30)
 
 
 class Bar:

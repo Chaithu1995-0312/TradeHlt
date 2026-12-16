@@ -48,11 +48,13 @@ def find_active_breaker(
             continue
         origin = bars[origin_pos]
         ob_zone = Zone(high=origin.high, low=origin.low, formed_at_index=origin.index, bullish=bullish)
+        # The OB only exists once break_pos confirms it. An earlier adverse close
+        # between its origin and confirmation cannot break an unconfirmed zone.
         # Full violation: a later bar CLOSES beyond the OB's far edge (opposite of the OB's
         # own favorable side) -- for a bullish OB the far edge is its low; for a bearish OB
         # the far edge is its high.
         violated_at: Optional[int] = None
-        for p in range(origin_pos + 1, len(bars)):
+        for p in range(break_pos + 1, len(bars)):
             c = bars[p]
             if bullish and c.close < ob_zone.low:
                 violated_at = p

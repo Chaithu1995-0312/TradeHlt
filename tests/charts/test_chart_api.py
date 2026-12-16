@@ -164,6 +164,69 @@ def test_chart_payload_gap_bands_are_time_ordered_windows():
         assert g["span_minutes"] > 0
 
 
+def test_gap_bands_use_the_displayed_timeframe_cadence():
+    """H4 bars 4h apart are not gaps; a weekend is. MN1 has no fixed cadence -> none."""
+    from types import SimpleNamespace
+    t0 = datetime(2026, 5, 18, 1, 0)            # Monday
+    times = [t0 + timedelta(hours=4 * i) for i in range(6)]
+    times.append(times[-1] + timedelta(days=3))  # weekend-sized jump
+    bars = [SimpleNamespace(timestamp=t) for t in times]
+
+    h4 = chart_api._gap_bands_for(bars, "H4")
+    assert [g["span_minutes"] for g in h4] == [4320.0]
+    assert len(chart_api._gap_bands_for(bars, "M15")) == 6
+    assert chart_api._gap_bands_for(bars, "MN1") == []
+
+
+def test_integrity_skips_only_the_path_rule_for_hash_verified_saved_runs(monkeypatch, tmp_path):
+    from data_ingestion import dataset_integrity
+    calls = []
+
+    def fake_validate(path, **kw):
+        calls.append(kw)
+        return {"decision": "WARN", "hard_failures": [], "warnings": ["gap"], "missing_pct": 0.1}
+
+    monkeypatch.setattr(dataset_integrity, "validate_dataset", fake_validate)
+    monkeypatch.setattr(chart_api, "_INTEGRITY_CACHE", {})
+    csv_path = tmp_path / "XAUUSD_W2026-05-21-to-2026-08-19.csv"
+    csv_path.write_text("x\n")
+
+    verified = chart_api._integrity_cached(csv_path, "XAUUSD", True)
+    plain = chart_api._integrity_cached(csv_path, "XAUUSD")
+    assert calls[0]["cfg_override"] == {"enforce_path_consistency": False}
+    assert calls[0]["bar_minutes"] == 15
+    assert "cfg_override" not in calls[1]          # separate cache entry, full rules
+    assert verified["warnings"] == ["gap", chart_api._SAVED_RUN_PATH_NOTE]
+    assert plain["warnings"] == ["gap"]
+
+
+def _saved_manifest(path: str) -> tuple:
+    from types import SimpleNamespace
+    run = SimpleNamespace(instrument="XAUUSD")
+    summary = {"run_id": "r1", "dataset_hash": "abc"}
+    manifest = {"run_id": "r1", "instrument": "XAUUSD", "corpus": {"ssot": {
+        "corpus_path": path, "corpus_sha256": "abc", "instrument": "XAUUSD", "timeframe": "M15"}}}
+    return run, summary, manifest
+
+
+@pytest.mark.parametrize("rel", ["data/mt5/XAUUSD_M15.csv", "results/studies/s1/inputs/XAUUSD_W.csv"])
+def test_saved_chart_corpus_accepts_data_and_results(tmp_path, rel):
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True)
+    target.write_text("x\n")
+    path, digest = chart_api._saved_chart_corpus(*_saved_manifest(rel), tmp_path)
+    assert path == target.resolve() and digest == "abc"
+
+
+@pytest.mark.parametrize("rel", ["results/../outside.csv", "other/XAUUSD.csv", "results/s1/XAUUSD.txt"])
+def test_saved_chart_corpus_refuses_paths_outside_or_non_csv(tmp_path, rel):
+    target = (tmp_path / rel)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("x\n")
+    with pytest.raises(ValueError):
+        chart_api._saved_chart_corpus(*_saved_manifest(rel), tmp_path)
+
+
 # ── degrade path: corpus/run mismatch, via a monkeypatched events file ──────
 
 def test_chart_payload_engine_track_unavailable_on_corpus_mismatch(monkeypatch, tmp_path):

@@ -1,0 +1,92 @@
+{
+  "review_id": "LC-S3-METHOD-V3-REVIEW-20261201",
+  "reviewed_at": "2026-12-01T10:48:08+05:30",
+  "target_method": "LC-S3-METHOD-V3",
+  "target_package": "lifecycle_metadata_receipts_v2",
+  "target_seal_sha256": "ad39cc89358e202b9c1b82b307b0ca8f3a4437eac535a29f0538b921609e46de",
+  "outcome": "CONFIRMED_VALIDATION_DEFECTS",
+  "economic_run_readiness": "BLOCKED_REQUIRES_NEW_VERSION",
+  "findings": [
+    {
+      "id": "V3-REVIEW-01",
+      "priority": "P1",
+      "title": "Keep the historical observation cutoff separate from shifted decision-window bounds",
+      "source": {
+        "file": "code/lifecycle_s3_method_v3.py",
+        "line": 59
+      },
+      "contract": "method_v3.json clock_binding.historical_cutoff fixes source observations at 2026-08-20T00:00Z; the shifted decision bounds must not allow extra outcomes.",
+      "observed": {
+        "synthetic_only": true,
+        "pnl_usd": 0,
+        "historical_cutoff": "2026-08-20T00:00:00",
+        "shifted_decision_end": "2026-08-20T00:15:00",
+        "synthetic_open": "2026-08-19T23:45:00",
+        "synthetic_close": "2026-08-20T00:15:00",
+        "prepare_bootstrap_accepted": true,
+        "strict_cost_clock_rejected": true,
+        "unobserved_minutes_admitted": 15
+      },
+      "why_it_matters": "prepare_bootstrap and therefore payout_mc accept a synthetic source close at00:15, fifteen minutes beyond the fixed source cutoff, because they use the shifted window end as the historical source cutoff. The strict cost-clock guard rejects the same source close; these components disagree.",
+      "coverage_gap": "Existing after-cutoff test places the source close a full day beyond its supplied bounds; it does not test the newly introduced15minute gap.",
+      "required_action": "In a new immutable method/package version, carry a separate pinned historical measurement cutoff into bootstrap preparation. Reject source closes beyond it before sampling; retain shifted bounds for cohort ownership only. Preserve the separate rule allowing simulated inherited holdings to settle later without new market observations.",
+      "regression": "Test source close just before, exactly at, and just after the original cutoff while using shifted decision bounds, with zero cash. Do not repair by reverting cohort clocks, deleting boundary admissions or rerolling."
+    },
+    {
+      "id": "V3-REVIEW-02",
+      "priority": "P1",
+      "title": "Join exit-clock records to their admitted entry identity and close clock",
+      "source": {
+        "file": "code/validate_metadata_receipts.py",
+        "line": 59
+      },
+      "contract": "V3 requires every exit receipt to belong to its admitted source and use its physical close decision; stale V2 labels cannot stand in for entry_decision.",
+      "observed": {
+        "disposable_copy_only": true,
+        "shadow_seal_recomputed": true,
+        "only_data_change": "One exit record entry_decision replaced by its V2 open label; candidate population entry_time remained V3 close",
+        "cell_id": "LC-R1-G01-ENTER_SWEEP",
+        "source_id": "4d8c3bb076193cdaa57dab72b8316296b6772ec116a6bb09e0b6c5a34959f518:0:ENTER_SWEEP:short:124",
+        "original_entry_decision": "2024-11-21T11:45:00+00:00",
+        "submitted_entry_decision": "2024-11-21T11:30:00+00:00",
+        "unchanged_entry_label": "2024-11-21T11:30:00+00:00",
+        "unchanged_exit_availability": "2024-11-21T13:00:00+00:00",
+        "metadata_validator_exit_code": 0,
+        "validator_status": "ACTUAL_METADATA_INTEGRATION_PASS",
+        "wrong_clock_accepted": true
+      },
+      "why_it_matters": "The exit loop trusts the entry_decision inside the exit file and validates only timestamp ordering, cutoff, total row count and aggregate237flag count. It never joins that field to the candidate entry_time/decision_time or canonical clock row. A self-consistent producer/shadow seal therefore can carry a stale V2 entry label and still receive ACTUAL_METADATA_INTEGRATION_PASS.",
+      "coverage_gap": "The244existing tests also pass on the shadow package with this wrong clock. The zero-cash resampling fixture reads candidate entry_time and exit_availability_proxy, ignoring exit.entry_decision.",
+      "required_action": "In a new immutable validator/package, enforce unique exact coverage of(cell_id,source_id) across admission and exit receipts. Require exit.entry_decision to equal candidate.entry_time, candidate.decision_time and clock.closed_at; require entry_label to equal clock.timestamp, bind the exit bar to the canonical clock/producer receipt, then derive cost-clock times from the joined data. Treat hashes as byte integrity, not semantic association.",
+      "regression": "Reject a stale open-label entry_decision, swapped or duplicate exit identities, missing/extra exits, and mismatched entry/exit bar-clock references even when checksums and aggregate counts are self-consistent."
+    }
+  ],
+  "current_original_data": {
+    "sealed_package_intact": true,
+    "all29873_original_exit_records_match_their_admitted_entry_and_bar_clocks": true,
+    "all_original_historical_exits_within_fixed_cutoff": true,
+    "no_actual_stale_V2_clock_found_in_original_receipts": true
+  },
+  "evidence": {
+    "existing244tests_pass_on_shadow_with_wrong_exit_entry_clock": true,
+    "shadow_suite_totals": {
+      "tests": 244,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "probe_scope": "Zero-cash synthetic source trade and disposable altered metadata copy only. Shadow checksums deliberately refreshed to isolate semantic validation; this is not evidence of bypassing the trusted published original seal.",
+    "original_package_unchanged": true,
+    "canonical_source_and86job_pins_match": true,
+    "dependency_versions_match": true,
+    "measured_isolate_clean": true,
+    "published_v3_unchanged": true,
+    "zip_bytes_and_crc_valid": true
+  },
+  "known_remaining_gate": "No economic orchestration is shipped. A future driver must prove V3 canonical re-costing and outer clock/cache comparison bindings for both candidate andB1; accepting opaque cache-ID metadata does not establish that the monetary conversion was executed.",
+  "remediation_performed": false,
+  "economic_scoring_performed": false,
+  "actual_market_return_values_read": false,
+  "stage_3_status": "NOT_STARTED",
+  "d6_authorized": false
+}

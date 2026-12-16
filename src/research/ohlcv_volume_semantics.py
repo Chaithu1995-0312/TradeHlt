@@ -425,7 +425,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         from data_ingestion.corpus_store import load as _corpus_load
 
         for row in _corpus_load(admitted_path, "XAUUSD").records():
-            frozen_by_ts[row["timestamp"]] = int(float(row["volume"]))
+            frozen_by_ts[row["source_timestamp"]] = int(float(row["volume"]))
     for s in snap.payload["test2_samples"]:
         # snap.payload's test2_samples T is still the raw ISO string here
         # (_payload_bars_from_iso deliberately leaves it, per its own docstring).

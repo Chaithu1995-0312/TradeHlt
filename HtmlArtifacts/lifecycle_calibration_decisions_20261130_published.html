@@ -1,0 +1,158 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lifecycle Calibration Decisions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one ledger column; summary strip, then decisions, locked rules, stage gates, response log. */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --fg:#1b232c; --muted:#5a6673; --line:#d9dee3;
+  --accent:#1f6f78; --ok:#2f7a3b; --ok-bg:#e5f2e7; --wait:#8a5a00; --wait-bg:#fbefd6;
+  --stop:#a33b2b; --stop-bg:#f8e3df; --lock:#3d4f8f; --lock-bg:#e6e9f6;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171c; --surface:#1a2128; --fg:#e4e9ee; --muted:#9aa6b2; --line:#2d3843;
+  --accent:#5fb8c2; --ok:#8fd19a; --ok-bg:#1e3323; --wait:#e8bf6a; --wait-bg:#3a2e14;
+  --stop:#f0907f; --stop-bg:#3d201b; --lock:#a9b6ef; --lock-bg:#252b48; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171c; --surface:#1a2128; --fg:#e4e9ee; --muted:#9aa6b2; --line:#2d3843;
+  --accent:#5fb8c2; --ok:#8fd19a; --ok-bg:#1e3323; --wait:#e8bf6a; --wait-bg:#3a2e14;
+  --stop:#f0907f; --stop-bg:#3d201b; --lock:#a9b6ef; --lock-bg:#252b48; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans)}
+.page{max-width:920px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:28px}
+h1{font-size:1.6rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 10px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.muted{color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.eyebrow{font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.cell b{display:block;font-size:.78rem;font-weight:500;color:var(--muted)}
+.cell span{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font:500 .72rem/1.6 var(--mono);padding:0 7px;border-radius:4px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--ok-bg)} .wait{color:var(--wait);background:var(--wait-bg)}
+.stop{color:var(--stop);background:var(--stop-bg)} .lock{color:var(--lock);background:var(--lock-bg)}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:.75rem;font-weight:500;color:var(--muted);letter-spacing:.03em}
+td.id{font-family:var(--mono);font-weight:500;white-space:nowrap}
+blockquote{margin:0;padding:2px 0 2px 10px;border-left:2px solid var(--accent);font-style:italic}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px;max-width:70ch}
+.log{display:flex;flex-direction:column;gap:10px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:11px 13px;display:grid;grid-template-columns:150px 1fr;gap:4px 14px}
+.entry .when{font:500 .8rem/1.5 var(--mono);color:var(--muted)}
+.entry > div{min-width:0}
+@media (max-width:560px){.entry{grid-template-columns:1fr}}
+.rule{font-size:.9rem;color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="page">
+<header>
+  <div class="eyebrow">Decision record · XAUUSD research · account D</div>
+  <h1>Multi-timeframe lifecycle calibration: owner decisions</h1>
+  <p>Every owner answer for this study is recorded here, word for word, with what it fixes. The study follows these answers. Changing one needs a new owner answer added to the response log first; nothing on this page is changed silently.</p>
+</header>
+
+<section class="strip" aria-label="Summary">
+  <div class="cell"><b>Design</b><span class="chip ok">Decisions accepted</span></div>
+  <div class="cell"><b>Stage 0</b><span class="chip wait">Waiting on commit (S0-C)</span></div>
+  <div class="cell"><b>Next stage</b><span>1 · CPU reference</span></div>
+  <div class="cell"><b>Decisions</b><span>9 of 9 accepted</span></div>
+  <div class="cell"><b>Last updated</b><span class="mono">2026-11-30 IST</span></div>
+</section>
+
+<section>
+  <h2>Accepted decisions</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Question</th><th>Accepted answer</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">D1</td><td>Which config version do candidates start from?</td><td>The version active when stage 0 begins, locked by its file hash. Today that is <code>v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11</code>; the hash is recorded at stage 0, not now.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">D2</td><td>May an earlier lifecycle stage be an entry?</td><td>Yes. Sweep, displacement, expansion and retest entries are allowed beside the engine's own entry. Each earlier entry is a new idea with its own trade rules, defined at stage 0.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">D3</td><td>Which numbers are varied in round 1?</td><td><code>retrace_reset_pct</code> 0.618 / 0.786 / 1.0; <code>max_sweep_age_candles</code> 20 / 40 / 80; <code>atr_min_displacement</code> 0.9 / 1.2 / 1.5. 27 full replays, read at 5 entry points: 135 cells. M15 lifecycle only.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">D4</td><td>What data confirms a result?</td><td>Only bars arriving after the rule is frozen. The reserved holdouts stay unread.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">D5</td><td>Minimum trades and forward-test length</td><td>At least 100 one-at-a-time trades per cell in training; confirmation needs 100 new trades within 12 months. Accepted limit: at 100 trades only an edge near +0.29R per trade stands out, so smaller edges may be missed.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">D6</td><td>Reopen the 2026-11-25 hold on searching engine thresholds?</td><td>Yes, for trade counting only (stage 2). Whether to score their profit is decided after the counts are seen.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">S0-A</td><td>Trade rules for earlier-stage entries</td><td>SE-1: enter at the transition bar's close; stop at the sweep extreme ± 0.2 ATR for every stage; TP2 = 2R; stop first; one trade at a time per direction; one-day horizon; measured cost and swap. Reported apart from engine trades.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">S0-B</td><td>Baseline for rule 1 when stops are structural</td><td>B-1: for each trade, the mean net R of every M15 bar in the same window and direction with a stop at the same distance in ATR, TP2 = 2R, same horizon and costs.</td><td><span class="chip ok">Accepted</span></td></tr>
+      <tr><td class="id">S0-C</td><td>Another session's uncommitted comparison ruler and repairs</td><td>Committed by you or that session before stage 1, so stage 1 fingerprints fixed files. This session does not commit them. Checked 2026-11-30: still uncommitted.</td><td><span class="chip ok">Accepted</span> <span class="chip wait">Commit pending</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Fixed for the whole study</h2>
+  <p class="muted" style="margin-bottom:10px">These come from earlier owner decisions and are not open in this study.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Rule</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Account</td><td>Account D (FundedNext Stellar 2-Step 6K) rules, unchanged</td><td>owner, 2026-11-16 and 2026-11-28 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Pass rules</td><td>Edge over same-window entries with n ≥ 100 and BH q 0.10; positive in 5 of 7 windows; positive payout after fees; ≥ 0.6 of neighbouring settings pass; DSR &gt; 0.95</td><td>G0 metric, frozen 2026-11-25 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Training data</td><td>7 windows, 2024-11-21 to 2026-08-19, walks cut at 2026-08-20</td><td>GPU plan card §11 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Timeframes</td><td>W1, D1, H4, H1, M15 in every run; monthly as description only</td><td>owner, 2026-11-20 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Execution</td><td>One comparison ruler: approval-bar close entry, sweep-extreme stop, TP2 = 2R, measured cost and swap, no partials</td><td>comparison contract, 2026-11-30 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Replays</td><td>Every candidate is a full engine replay; old trade lists are never filtered</td><td>owner objective, 2026-11-30 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Compute</td><td>CPU only; the GPU stays on hold</td><td>GPU plan card <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Run size</td><td>At most 3 months per run; tests on synthetic bars only</td><td>owner, 2026-11-19 <span class="chip lock">Locked</span></td></tr>
+      <tr><td>Out of scope</td><td>Production config, promotion, live wiring, exit-rule research, new FM definitions, other instruments</td><td>design §12 <span class="chip lock">Locked</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Stages and gates</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Stage</th><th>Work</th><th>Gate to continue</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">0</td><td>Readiness: resolve or exclude FM-025, FM-077/099/254, FM-079/080/256/257; rebuild study inputs; list lifecycle record fields; write entry rules for earlier stages; settle the baseline for engine trades; check that every grid value is accepted; record the D1 hash</td><td>Owner sees the list; blocking items fixed</td><td><span class="chip wait">Answers accepted · commit pending</span></td></tr>
+      <tr><td class="id">1</td><td>CPU reference: replay current numbers twice per window</td><td>Identical events and trades</td><td><span class="chip wait">Not started</span></td></tr>
+      <tr><td class="id">2</td><td>Trade counts for 27 replays per window, no results read</td><td>A cell reaches 100 one-at-a-time trades; otherwise the study ends with "cannot be calibrated at this trade count"</td><td><span class="chip wait">Not started</span></td></tr>
+      <tr><td class="id">3</td><td>Scoring against the pass rules and search correction</td><td>A region passes; scoring engine thresholds needs a new owner answer (D6)</td><td><span class="chip wait">Not started</span></td></tr>
+      <tr><td class="id">4</td><td>One frozen rule tested once on new bars</td><td>Pass or fail, reported once</td><td><span class="chip wait">Not started</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Known risks</h2>
+  <ul>
+    <li><span class="chip stop">Likely stop</span> for engine-booked trades and retests: one existing 3-month M15 run shows about 0.3 trades and 1.3 retests a month, against about 4.8 needed. The same run shows about 20 sweeps, 13 displacements and 9 expansions a month, before overlap is removed.</li>
+    <li>Account D is noted to need about +0.19R per trade; at 100 trades only about +0.29R reliably stands out.</li>
+    <li>The binding repairs and comparison ruler are another session's uncommitted work; its completion check is blocked.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Response log</h2>
+  <p class="rule" style="margin-bottom:10px">Owner answers in order. Quotes are verbatim; long messages are summarised and marked as such.</p>
+  <div class="log">
+    <div class="entry"><div class="when">2026-11-30</div><div><b>Objective stated</b> <span class="muted">(summary of a long message)</span><br>Calibrate the multi-timeframe lifecycle against profitable entry–SL–TP opportunities: map net trade outcomes; record the lifecycle across timeframes with founding, age, transition, invalidation and expiry; vary lifecycle numbers and replay the whole sequence; measure capture and selection quality, then net expectancy, drawdown, payout and stability; aim for a stable profitable region, with the whole search counted. Account rules stay fixed.</div></div>
+    <div class="entry"><div class="when">2026-11-30</div><div><b>Order of work</b><blockquote>Design first</blockquote>Chosen over measuring first. Draft design written.</div></div>
+    <div class="entry"><div class="when">2026-11-30</div><div><b>Decisions D1–D6</b><blockquote>Accept all six</blockquote>All six recommendations accepted. This approves the design choices, not running the study.</div></div>
+    <div class="entry"><div class="when">2026-11-30</div><div><b>Tracking</b><blockquote>And create an artifact and record the responses so you cannot drift and for better way of tracking</blockquote>This page created. Later answers are added here before work changes.</div></div>
+    <div class="entry"><div class="when">2026-11-30</div><div><b>Start readiness</b><blockquote>Stage 0</blockquote>Checks done: base file SHA-256 <code>b26a2a9b…</code> recorded (D1); all 27 grid combinations accepted by the engine at construction; nine open FM defects found outside the lifecycle path (proposed: exclude); lifecycle fields listed; training windows and corpus confirmed. Three answers requested: S0-A, S0-B, S0-C.</div></div>
+    <div class="entry"><div class="when">2026-11-30</div><div><b>Stage 0 answers</b><blockquote>Accept all three</blockquote>SE-1 entry rules, B-1 baseline and S0-C accepted. Also accepted with them: exclude the nine FMs and skip rebuilding input frames for round 1. Stage 1 starts once the comparison ruler and repairs are committed (checked: <code>comparison_contract.py</code>, its test and manifest are untracked; <code>input_selection.py</code> modified).</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Where the detail lives</h2>
+  <ul class="muted">
+    <li>Design: <code>docs/implementation_plan/lifecycle-calibration-study-design-2026-11-30.md</code></li>
+    <li>Status page: <code>HtmlArtifacts/lifecycle_calibration_design_20261130.html</code></li>
+    <li>Stage 0 report: <code>docs/analysis/lifecycle_calibration_stage0_20261130/README.md</code></li>
+    <li>Pass rules and holdouts: <code>multi_llm/design_cards/draft/DC-FM-GPU-02.md</code></li>
+    <li>Execution ruler: <code>src/research/study/comparison_contract.py</code></li>
+  </ul>
+</section>
+</div>
+
+</body></html>

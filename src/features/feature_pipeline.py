@@ -1295,14 +1295,14 @@ class FeaturePipeline:
         the state BEFORE the current bar opens.
 
         Populates:
-          liquidity_distance       — abs(close - nearest_level) / (atr * close);
-                                     NaN when atr=0 or no level available
-          liquidity_proximity_score — exp(-0.5 * liquidity_distance), clipped [0, 1];
+          liquidity_distance       — abs(close - nearest_level) / (atr_relative * close);
+                                     NaN for invalid ATR or no level available
+          liquidity_proximity_score — exp(liquidity_decay_coeff * liquidity_distance), clipped [0, 1];
                                      higher = price is closer to a sweep zone
 
         Live safety note (FC1-A):
-          Production last_swing_*_price are causal-delayed (available_at=t+k).
-          This method shifts them again by 1 so refs are pre-open state. Live
+          Swing publications are causal-delayed (available_at=t+k).
+          This method shifts the ACTIVE level book by 1 so refs are pre-open state. Live
           FeatureStore re-derives the same causal structure from OHLCV history.
         """
         df = self.df

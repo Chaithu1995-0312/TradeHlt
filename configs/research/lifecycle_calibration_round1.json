@@ -1,0 +1,20 @@
+{
+  "policy_id": "LC-ROUND1-20261130",
+  "base_version": "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11",
+  "base_file_sha256": "b26a2a9b9369a95a067af0d04b84ddec33de06213be0466a8b909cd0eefde4c3",
+  "quarantine_scope": "research_context_and_map_b_only",
+  "engine_inputs": "preserve_frozen_trained_inputs",
+  "quarantined_fm_ids": ["FM-025", "FM-077", "FM-099", "FM-254", "FM-079", "FM-080", "FM-256", "FM-257", "FM-325"],
+  "derived_context_policy": "exclude_dependency_descendants_of_quarantined_fms",
+  "grid": {
+    "retrace_reset_pct": [0.618, 0.786, 1.0],
+    "max_sweep_age_candles": [20, 40, 80],
+    "atr_min_displacement": [0.9, 1.2, 1.5]
+  },
+  "se1": {"stop_anchor": "sweep_extreme", "sl_atr_buffer": 0.2, "tp2_r": 2.0, "partial_fraction": 0.0, "horizon": 96, "horizon_clock": "observed_bars", "atr_period": 14},
+  "b1": {"identity": "B-1", "same_execution_as_target": false, "engine_invalidation_in_baseline": false},
+  "execution_stages": ["ENTER_SWEEP", "ENTER_DISPLACEMENT", "ENTER_EXPANSION", "ENTER_RETEST", "EXECUTION_AT_APPROVAL"],
+  "stage_2_output": "counts_only",
+  "stage_3_requires_new_owner_answer": true,
+  "production_authority": false
+}

@@ -136,10 +136,10 @@ def test_window_membership_keeps_the_opening_bar_and_drops_a_bar_that_straddles_
     # window opens at the first M15 bar after the market day opened: the 06 22:00 bar's children all start at 22:15
     start = datetime(2026, 1, 6, 22, 15)
     inside = frame.loc[tb.window_membership(frame, start, datetime(2026, 1, 9, 12, 0)), 'timestamp']
-    assert [t.strftime('%d %H:%M') for t in inside] == ['07 22:00', '08 22:00']        # the 06 22:00 bar straddles: excluded
+    assert [t.strftime('%d %H:%M') for t in inside] == ['07 22:00']  # 06 straddles start; 08 straddles end
     start_on_open = datetime(2026, 1, 6, 22, 0)
     inside = frame.loc[tb.window_membership(frame, start_on_open, datetime(2026, 1, 9, 12, 0)), 'timestamp']
-    assert [t.strftime('%d %H:%M') for t in inside] == ['06 22:00', '07 22:00', '08 22:00']
+    assert [t.strftime('%d %H:%M') for t in inside] == ['06 22:00', '07 22:00']
     # A bar whose first child is inside the window but whose label precedes `start` (the opening-stub case).
     stub = frame.copy()
     stub['first_bar'] = stub['timestamp'] + timedelta(hours=1)

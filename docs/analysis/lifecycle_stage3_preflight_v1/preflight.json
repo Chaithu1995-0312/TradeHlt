@@ -1,0 +1,59 @@
+{
+  "preflight_id": "LC-S3-PREFLIGHT-V1",
+  "checked_at": "2026-12-01T01:28:10+05:30",
+  "status": "STATIC_AND_SYNTHETIC_PASS_MARKET_INTEGRATION_BLOCKED",
+  "authorized_work_complete": "Sealed-V2 review, static pins, count accounting and synthetic adapter validation completed. Actual market readiness is not claimed.",
+  "stage_3_status": "NOT_STARTED",
+  "d6_authorized": false,
+  "economic_run_started": false,
+  "semantic_market_data_ingestion": false,
+  "raw_data_hashing": "Frozen inputs byte-hashed only; no market CSV parsing, cache deserialization, price walk or outcome extraction.",
+  "source_pin_count": 86,
+  "source_details": "source_preflight.json",
+  "tests": {
+    "tests": 197,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "new_preflight_cases": 42,
+  "unchanged_v2_and_canonical_cases": 155,
+  "accounting": {
+    "hypotheses": 135,
+    "eligible": 85,
+    "frequency_failures_retained": 50,
+    "window_count_records": 945,
+    "window_direction_slots": 1890
+  },
+  "adapter_contracts": [
+    "All frozen family and per-window/direction counts; no missing zero strata or failed-frequency hypotheses",
+    "Pinned producer identities/order digest prevents count-preserving event substitution",
+    "Full canonical row identity/digest includes empty-entry bars; no active-day clock compression",
+    "Explicit timezone-aware close/available times; all W1/D1/H4/H1 contexts source- and clock-bound before decision",
+    "Exact parent-to-window/direction B-1 projections; preserve all other axes and candidate parameters; exact risk.hex cache keys",
+    "Metadata-only schemas reject outcome fields; economic entry remains closed"
+  ],
+  "readiness": {
+    "method_components": "PASS",
+    "static_source_identity": "PASS",
+    "synthetic_input_integration": "PASS",
+    "actual_market_producer_attestation": "NOT_PRESENT",
+    "d6": "NOT_GIVEN",
+    "can_start_economic_run": false
+  },
+  "next_required": "Produce metadata-only receipts from the canonical candidate/clock producer, preserving the frozen count population and explicit timestamp semantics, then run this adapter on them. No economic scoring until that integration passes and D6 is separately authorized.",
+  "known_limits": [
+    "Synthetic tests do not establish real point-in-time lineage or universal statistical calibration.",
+    "V2 conditions on observed boundary segments; their uncertainty is not resampled.",
+    "The adapter validates externally pinned expected identities/digests; it cannot manufacture or independently prove a producer receipt.",
+    "The Python audit guard is a validation control, not an adversarial OS sandbox."
+  ],
+  "failed_draft_attempt": {
+    "name": "preflight_v1_attempt_01",
+    "result": "1 failed,196 passed",
+    "reason": "New metadata gate incorrectly expected NOT_SCORED on all135; fixed to retain50 NOT_TESTABLE_FREQUENCY states."
+  },
+  "v2_unchanged": true,
+  "v1_unchanged": true,
+  "scope_unchanged": true
+}

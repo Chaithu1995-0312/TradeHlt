@@ -10,6 +10,7 @@ length must never produce a result that could only be known from LATER bars (for
 from __future__ import annotations
 
 import sys
+import math
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -41,9 +42,10 @@ def _day(i: int) -> datetime:
 
 
 # ── _geometry.py ─────────────────────────────────────────────────────────────────
-def test_signed_atr_distance_zero_atr_returns_zero_not_nan():
-    assert signed_atr_distance(100, 90, 0.0, favorable_sign=1) == 0.0
-    assert signed_atr_distance(100, 90, -1.0, favorable_sign=1) == 0.0
+@pytest.mark.parametrize("atr", [0.0, -1.0, math.nan, math.inf])
+def test_signed_atr_distance_invalid_atr_is_unavailable(atr):
+    # Invalid normalization is unavailable, not the valid zero-distance state.
+    assert math.isnan(signed_atr_distance(100, 90, atr, favorable_sign=1))
 
 
 def test_signed_atr_distance_bounded_by_tanh():

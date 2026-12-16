@@ -1,0 +1,45 @@
+{
+  "change_id": "CH-fm-study-rebuild-20261130",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "declared_files": [
+    "docs/governance/build_manifests/CH-fm-study-rebuild-20261130.impact.json",
+    "docs/governance/build_manifests/CH-fm-study-rebuild-20261130.completion.json",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py"
+  ],
+  "repo_state_hash": "43daee754cea+c96c33eb2cc8",
+  "completion_status": "BLOCKED",
+  "reason": "Rebuild and bounded validation completed; whole-tree completion blocked only by unrelated pre-existing governed edits.",
+  "external_driver": "C:/Users/Hi/Documents/Codex/2026-11-30/p/work/fm_rebuild/rebuild_eligible.py",
+  "external_result": "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\outputs\\fm_rebuild_results.json",
+  "result_summary": {
+    "aggregate_run_id": "20261130T045029Z-fmfix-combine",
+    "raw_rows": 89264,
+    "eligible_rows": 86110,
+    "excluded_no_feature_rows": 3154,
+    "fm_columns": 102,
+    "family_size": 76,
+    "survivors": 7,
+    "survivors_positive_difference": 2,
+    "survivors_positive_difference_and_positive_net": 1
+  },
+  "validation_evidence": {
+    "required_checks": "All five class-required test files passed through validate-completion",
+    "required_checks_repo_state": "43daee754cea+d159a9ebd69c",
+    "purge_checks": "35 folds, zero remaining interval overlaps",
+    "artifact_checks": "Seven inputs and aggregate manifests complete; artifact hashes verified",
+    "source_checks": "Pinned code, active config, clock registry, data and train freeze hashes unchanged",
+    "eligibility": "Outcome-independent rule set before model fit; raw rows retained",
+    "scope": "No pristine OOS or lifecycle/account/GPU claim"
+  }
+}

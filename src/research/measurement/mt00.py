@@ -337,6 +337,24 @@ def _dotted_module(rel_path: str) -> str:
     return ".".join(parts) if parts else ""
 
 
+def _runtime_imports(src: str, module_path: str) -> set[str]:
+    """Exact absolute module names, including from-imported modules and aliases."""
+    import ast
+    import importlib.util
+    package = _dotted_module(module_path).rpartition(".")[0]
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                base = importlib.util.resolve_name("." * node.level + base, package)
+            names.add(base)
+            names.update(f"{base}.{alias.name}" for alias in node.names if alias.name != "*")
+    return names
+
+
 def _strip_type_checking(src: str) -> str:
     """Drop `if TYPE_CHECKING:` blocks — their imports never execute at runtime.
 
@@ -488,6 +506,11 @@ def _probes_e2(doc: Mapping[str, Any], root: Path) -> list[Probe]:
         # A TYPE_CHECKING-guarded import is not a runtime path (research/contracts.py imports
         # crt_engine_v2 that way purely for a type annotation). Strip those blocks first.
         runtime_src = _strip_type_checking(src)
+        try:
+            imported = _runtime_imports(runtime_src, module)
+        except (SyntaxError, ImportError, ValueError) as exc:
+            undecidable.append(f"{module}: imports could not be resolved ({exc})")
+            continue
         for banned in structural:
             dotted = _dotted_module(banned)
             if not dotted:
@@ -495,7 +518,7 @@ def _probes_e2(doc: Mapping[str, Any], root: Path) -> list[Probe]:
             # Match the FULL dotted path, never the bare stem: `research/mother_range/driver.py`
             # and `research/evidence/driver.py` share the stem `driver`, and stem-matching reported
             # the second as a violation of a declaration about the first.
-            if (f"import {dotted}" in runtime_src or f"from {dotted} import" in runtime_src):
+            if dotted in imported:
                 leaks.append(f"{module} imports {banned}")
 
     if leaks:

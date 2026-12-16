@@ -379,9 +379,12 @@ def _corpus_ref(corpus: Any) -> dict:
     }
 
 
-def stamp_fields(corpus: Any, spec: PopulationSpec, risk_source: RiskSource) -> dict:
+def stamp_fields(corpus: Any, spec: PopulationSpec, risk_source: RiskSource, *, risk_values=None) -> dict:
     """Everything a row depends on. Equal stamp_fields => the ledger is valid for these inputs."""
     c = _corpus_ref(corpus)
+    if risk_values is None:
+        risk_values = risk_source.compute(corpus, corpus.frame())
+    risk_array = np.nan_to_num(np.asarray(risk_values, dtype="float64"), nan=-1.0)
     return {
         "kind": KIND,
         "corpus_sha256": c["sha256"],
@@ -392,6 +395,7 @@ def stamp_fields(corpus: Any, spec: PopulationSpec, risk_source: RiskSource) -> 
         "spec": spec.identity(),
         "risk_basis": risk_source.basis,
         "risk_source": risk_source.descriptor,
+        "risk_array_sha256": hashlib.sha256(risk_array.tobytes()).hexdigest(),
     }
 
 
@@ -428,7 +432,7 @@ def _sha256_file(path: Path) -> str:
 
 def status(corpus: Any, spec: PopulationSpec, risk_source: RiskSource, *,
            root: "Path | str | None" = None) -> tuple[str, str]:
-    """(FRESH | STALE | ABSENT, reason). Cheap: no walking, no risk computation."""
+    """(FRESH | STALE | ABSENT, reason). Recompute risk identity, never walk outcomes."""
     want = stamp_fields(corpus, spec, risk_source)
     key = stamp_key(want)
     pq_path, ptr_path = _paths(corpus, spec, risk_source, key, root)
@@ -456,7 +460,7 @@ def write(frame: pd.DataFrame, corpus: Any, spec: PopulationSpec, risk_source: R
           risk: np.ndarray, meta: Optional[dict] = None,
           root: "Path | str | None" = None) -> dict:
     """Write the immutable parquet (named by key) and move the pointer manifest to it."""
-    fields = stamp_fields(corpus, spec, risk_source)
+    fields = stamp_fields(corpus, spec, risk_source, risk_values=risk)
     key = stamp_key(fields)
     pq_path, ptr_path = _paths(corpus, spec, risk_source, key, root)
     pq_path.parent.mkdir(parents=True, exist_ok=True)

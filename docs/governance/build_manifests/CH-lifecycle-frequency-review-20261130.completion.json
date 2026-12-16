@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-lifecycle-frequency-review-20261130",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-frequency-review-20261130.impact.json", "docs/governance/build_manifests/CH-lifecycle-frequency-review-20261130.completion.json"],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "boundary_note": "Counts-only review documentation; the original shared working tree has unrelated governed behavior changes. No claim of whole-tree completion, D6 authorization or economic validation. The measured isolated source and sealed evidence stay unchanged."
+}

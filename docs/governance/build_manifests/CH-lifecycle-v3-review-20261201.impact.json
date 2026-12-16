@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-v3-review-20261201",
+  "objective": "Review immutable V3 metadata package and record reproduced cutoff and exit-clock association guard defects before economic use",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_metadata_receipts_v1/review_v3_20261201.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-v3-review-20261201.impact.json", "docs/governance/build_manifests/CH-lifecycle-v3-review-20261201.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Append review records and current task status only. Preserve all sealed packages, V3 method/code/metadata bytes, original scope and count seals, measured source, published page and unrelated working-tree edits. No fixes, market outcome ingestion or economic scoring.",
+  "decisions": ["Hash-check original V3 package and canonical sources", "Synthetic zero-cash input proves shifted decision bound admits a close fifteen minutes beyond original observation cutoff", "Disposable shadow package with recomputed internal hashes isolates semantic exit-entry binding: one stale V2 entry label is accepted by metadata validator", "Verify actual original exit records still match their admitted entry clocks; distinguish a validation hole from current-data corruption", "Block economic clearance until repairs in a new immutable version plus regression tests and V3-compliant recosting-driver validation; D6 remains absent"]
+}

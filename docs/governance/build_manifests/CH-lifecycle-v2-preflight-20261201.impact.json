@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-v2-preflight-20261201",
+  "objective": "Review immutable V2 and validate a synthetic-only integration preflight without economic scoring",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_stage3_preflight_v1/review.json", "docs/analysis/lifecycle_stage3_preflight_v1/preflight.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-v2-preflight-20261201.impact.json", "docs/governance/build_manifests/CH-lifecycle-v2-preflight-20261201.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "New external synthetic preflight artifacts and scoped documentation only. Preserve V1/V2 seals, frozen scope and measured checkout. No market outcome ingestion, economic run, production change or D6 authorization.",
+  "decisions": ["Review code and verify current hashes, dependencies, search accounting and fixed source metadata", "Test complete frozen per-window/direction population, explicit publication/clock metadata and exact B-1 stratum projections using synthetic fixtures", "Do not claim actual market input integration from synthetic conformance; leave missing market producer attestations explicit and fail closed", "Keep all preflight attempt evidence separate from immutable V2 package"]
+}

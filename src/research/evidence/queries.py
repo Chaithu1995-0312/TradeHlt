@@ -458,7 +458,7 @@ def exit_research(cols: dict[str, list]) -> list[EvidenceRecord]:
             effect_size=rate,
             confidence=descriptive_confidence(k),
             candidate_finding=(
-                f"Observed path hit {label}={rate:.4f} n={k}. "
+                f"Observed path hit {label}={format(rate, '.4f') if rate is not None else 'n/a'} n={k}. "
                 "COUNTERFACTUAL on stored paths — not a t=0 policy, not an edge."
             ),
             extra={"lookahead": True, "rerun_detection": False},

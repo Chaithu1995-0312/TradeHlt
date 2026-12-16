@@ -11,20 +11,21 @@ No I/O. No economic claims. Does not mutate family trace_id meanings.
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Iterable, Mapping, MutableMapping, Optional, Sequence
 
 
 def _as_dt(value: Any) -> datetime:
     if isinstance(value, datetime):
-        return value
+        return value.astimezone(timezone.utc).replace(tzinfo=None) if value.tzinfo is not None else value
     if value is None:
         raise ValueError("bar timestamp is None")
     s = str(value)
     # Accept ISO-8601; strip trailing Z
     if s.endswith("Z"):
         s = s[:-1] + "+00:00"
-    return datetime.fromisoformat(s)
+    parsed = datetime.fromisoformat(s)
+    return parsed.astimezone(timezone.utc).replace(tzinfo=None) if parsed.tzinfo is not None else parsed
 
 
 def normalize_run_id(run_id: str, alias_map: Optional[Mapping[str, str]] = None) -> str:

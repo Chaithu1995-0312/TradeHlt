@@ -1,0 +1,8 @@
+{
+  "change_id": "CH-20261130-config-promotion-fixes",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "declared_files": ["src/control_plane/registry.py", "src/control_plane/backtest_lab_api.py", "src/governance/promotion_manager.py", "tests/governance/test_config_promotion_fixes.py"],
+  "checks_executed": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED"
+}

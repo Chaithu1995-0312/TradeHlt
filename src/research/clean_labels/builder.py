@@ -165,7 +165,7 @@ def _feature_vector(feats: dict) -> list[float] | None:
         except (TypeError, ValueError):
             return None
     if len(vec) == CANONICAL_FEATURE_DIM:
-        vec = [v for i, v in enumerate(vec) if i != MACD_HIST_RAW_IDX]
+        vec = [vec[FEATURE_INDEX_MAP[name]] for name in LEGACY_FEATURE_NAMES]
     if len(vec) != LEGACY_FEATURE_DIM:
         return None
     if not all(math.isfinite(float(v)) for v in vec):

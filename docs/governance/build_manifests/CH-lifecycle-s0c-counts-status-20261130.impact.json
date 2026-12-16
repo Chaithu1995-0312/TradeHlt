@@ -1,0 +1,23 @@
+{
+  "change_id": "CH-lifecycle-s0c-counts-status-20261130",
+  "objective": "Record the owner-authorized isolated S0-C checkpoint, deterministic baseline replay and counts-only grid results in the existing task status surfaces after final verification",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html",
+    "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-lifecycle-s0c-counts-status-20261130.impact.json",
+    "docs/governance/build_manifests/CH-lifecycle-s0c-counts-status-20261130.completion.json"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only the named task documentation and index additions in the original shared tree. Preserve all prior responses and unrelated edits. Do not modify the measured isolated checkout, frozen job, active configuration, models, raw event/trade payloads or downloaded published version 3.",
+  "decisions": [
+    "Existing task HTML and owner-response history are the documentation authorities; preserve history and mark current status explicitly",
+    "Checkpoint and frequency completion do not imply economic validation or parent lifecycle closure",
+    "Record complete-cache repair, exclusion of 162 incomplete-cache runs, disk-full interruption, lossless trace archives, reuse of 121 verified runs and completion of the remaining 68",
+    "No finding downgrade/reversal, production parameter change, threshold expansion or economic scoring is authorized by this documentation update",
+    "Original shared tree contains unrelated governed changes; report scoped documentation checks separately from any whole-tree completion restriction"
+  ]
+}

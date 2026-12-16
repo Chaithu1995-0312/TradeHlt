@@ -43,7 +43,7 @@ DEFAULT_CLEAN_LABELS = Path("results/clean_labels/XAUUSD/20260723T083443Z/clean_
 
 #: Top-level keys only — the projection stores `features.*` as flattened columns but
 #: `iter_records` reconstructs the nested dict shape.
-_COLUMNS = ("decision_ts", "side", "features")
+_COLUMNS = ("decision_ts", "entry_index", "side", "features")
 
 #: One side is enough: the ledger duplicates each bar across long/short.
 _KEEP_SIDE = "long"
@@ -116,6 +116,7 @@ def _projection_rows(path: Path) -> Iterable[dict[str, Any]]:
             continue
         yield {
             "timestamp": ts,
+            "entry_index": int(rec["entry_index"]),
             RANKING_RANGE: feats.get("candle_range"),
             RANKING_BODY: feats.get("body_size"),
         }
@@ -150,7 +151,7 @@ def cross_check(
         )
 
     csv_by_ts = {
-        bar.timestamp: (
+        bar.index: (
             candle_range(bar.high, bar.low),
             body_size(bar.open, bar.close),
         )
@@ -159,14 +160,17 @@ def cross_check(
 
     rows_read = 0
     compared = 0
-    seen: set[datetime] = set()
+    seen: set[int] = set()
     mismatches: list[dict[str, Any]] = []
 
     for row in _projection_rows(source):
         rows_read += 1
         ts = row["timestamp"]
-        seen.add(ts)
-        expected = csv_by_ts.get(ts)
+        # Clean-label timestamps may be broker time; corpus positions name the
+        # same candles without guessing an offset or matching another M15 bar.
+        position = row["entry_index"]
+        seen.add(position)
+        expected = csv_by_ts.get(position)
         if expected is None:
             continue
         compared += 1

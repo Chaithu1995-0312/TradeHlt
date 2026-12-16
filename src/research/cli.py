@@ -114,7 +114,12 @@ def cmd_run(args: argparse.Namespace) -> int:
             months_by_instrument = {}
             for instr, csv_path in csv_map.items():
                 try:
-                    months_by_instrument[instr] = corpus_span_months(csv_path)
+                    if cfg.window is not None:
+                        import pandas as pd
+                        span = pd.to_datetime(cfg.window["end"], utc=True) - pd.to_datetime(cfg.window["start"], utc=True)
+                        months_by_instrument[instr] = max(span.total_seconds() / 86400.0, 1.0) / 30.437
+                    else:
+                        months_by_instrument[instr] = corpus_span_months(csv_path)
                 except Exception:
                     months_by_instrument[instr] = None
             pooled_months = next(iter(m for m in months_by_instrument.values() if m), None)

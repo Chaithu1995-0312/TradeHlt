@@ -64,13 +64,17 @@ def _saved_chart_corpus(run, summary: dict, manifest: dict, repo_root: Path) -> 
         raise ValueError("saved run corpus is not an M15 chart source")
     if not isinstance(path, str) or not path.strip():
         raise ValueError("saved run corpus path is invalid")
-    data_root = (repo_root / "data").resolve()
+    # Allowed roots: data/ (shared corpora) and results/ (study runs write their window
+    # corpus under results/studies/<id>/inputs/). The digest is re-checked against the
+    # loaded candles in chart_payload, so a wrong file still fails closed.
+    allowed_roots = tuple((repo_root / name).resolve() for name in ("data", "results"))
     candidate = repo_root / path
-    if not candidate.is_relative_to(data_root):
-        raise ValueError("saved run corpus is outside the repository data directory")
+    if not any(candidate.is_relative_to(root) for root in allowed_roots):
+        raise ValueError("saved run corpus is outside the repository data/results directories")
     candidate = candidate.resolve()
-    if not candidate.is_relative_to(data_root) or candidate.suffix.lower() != ".csv" or not candidate.is_file():
-        raise ValueError("saved run corpus is unavailable or outside the repository data directory")
+    if (not any(candidate.is_relative_to(root) for root in allowed_roots)
+            or candidate.suffix.lower() != ".csv" or not candidate.is_file()):
+        raise ValueError("saved run corpus is unavailable or outside the repository data/results directories")
     return candidate, digest
 
 
@@ -99,18 +103,35 @@ def _load_base_cached(path: Path, instrument: str) -> tuple[list, Optional[str]]
     return bars, None
 
 
-def _integrity_cached(path: Path, instrument: str) -> dict:
+_SAVED_RUN_PATH_NOTE = (
+    "Path/filename rule skipped: saved-run corpus identity is verified by its recorded sha256."
+)
+
+
+def _integrity_cached(path: Path, instrument: str, saved_run_verified: bool = False) -> dict:
+    """`saved_run_verified`: the file's sha256 already matched the run's recorded corpus.
+    Then only the path/filename rule is skipped (study runs keep their window corpus
+    under results/ with a non-canonical name); every data check still runs, at M15
+    (the timeframe `_saved_chart_corpus` confirmed)."""
     key = _cache_key(path)
     if key is None:
         return {"decision": "REJECT", "hard_failures": [f"corpus not found: {path}"],
                 "warnings": [], "missing_pct": None}
+    key = (*key, saved_run_verified)
     if key in _INTEGRITY_CACHE:
         return _INTEGRITY_CACHE[key]
     try:
         from data_ingestion.dataset_integrity import validate_dataset
-        report = validate_dataset(
-            str(path), instrument=instrument, write_report=False, raise_on_fail=False,
-        )
+        if saved_run_verified:
+            report = validate_dataset(
+                str(path), instrument=instrument, bar_minutes=15, write_report=False,
+                raise_on_fail=False, cfg_override={"enforce_path_consistency": False},
+            )
+            report = {**report, "warnings": [*report.get("warnings", []), _SAVED_RUN_PATH_NOTE]}
+        else:
+            report = validate_dataset(
+                str(path), instrument=instrument, write_report=False, raise_on_fail=False,
+            )
     except Exception as exc:                                       # noqa: BLE001
         report = {"decision": "WARN", "hard_failures": [],
                   "warnings": [f"integrity check failed to run ({type(exc).__name__}: {exc})"],
@@ -138,6 +159,14 @@ def _find_gap_bands(bars: list, bar_minutes: float = 15.0, factor: float = 2.5) 
                 "span_minutes": round(delta / 60.0, 1),
             })
     return out
+
+
+def _gap_bands_for(bars: list, timeframe: str) -> list[dict]:
+    """Gap bands at the displayed timeframe's own cadence. Calendar timeframes without a
+    fixed bar length (MN1) get none."""
+    from data_ingestion.dataset_integrity import _TF_MINUTES
+    bar_minutes = _TF_MINUTES.get(timeframe.upper())
+    return _find_gap_bands(bars, bar_minutes=bar_minutes) if bar_minutes else []
 
 
 def _parse_iso(raw: Optional[str]) -> Optional[datetime]:
@@ -356,7 +385,8 @@ def chart_payload(
                      "warnings": ["Fresh source-clock validation is unavailable. The chart uses the sealed UTC run snapshot."]}
         base_bars, load_err = archived_bars, None
     else:
-        integrity = _integrity_cached(corpus_path, instrument)
+        # Reaching here with expected_sha set means corpus_sha == expected_sha (checked above).
+        integrity = _integrity_cached(corpus_path, instrument, expected_sha is not None)
         base_bars, load_err = _load_base_cached(corpus_path, instrument)
     if load_err:
         return {"ok": False, "instrument": instrument, "run_id": run.run_id,
@@ -490,7 +520,7 @@ def chart_payload(
         "recorded_clock": clock.describe(),
         "trades": _read_trades(run.trades_path, instrument, win_start, win_end, clock.convert) if clock.status == "RESOLVED" else [],
         "event_pins": _read_event_pins(run.events_path, win_start, win_end, clock.convert) if clock.status == "RESOLVED" else [],
-        "gap_bands": _find_gap_bands(windowed_bars),
+        "gap_bands": _gap_bands_for(windowed_bars, timeframe),
         "integrity": {
             "decision": integrity.get("decision"),
             "missing_pct": integrity.get("missing_pct"),

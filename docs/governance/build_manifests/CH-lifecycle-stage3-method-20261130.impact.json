@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-stage3-method-20261130",
+  "objective": "Validate and seal a pre-outcome scoring-method appendix and synthetic conformance evidence; keep stage 3 unstarted",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_stage3_method_v1/method.json", "docs/analysis/lifecycle_stage3_method_v1/validation.json", "docs/analysis/lifecycle_stage3_method_v1/seal.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-stage3-method-20261130.impact.json", "docs/governance/build_manifests/CH-lifecycle-stage3-method-20261130.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Research method documentation and sealed synthetic-validation artifacts only. Executable validation adapters remain task artifacts outside the measured repository. Do not modify the measured checkpoint, frozen scope, prior sealed frequency outputs, production code/configuration or the external payout library.",
+  "decisions": ["Use canonical day-clustered Student-t, BH, SE-1/B-1, cost and sizing authorities; bind the G0-designated payout oracle explicitly", "The older external Account D mirror buffer90 must not override the frozen canonical Account D buffer0; construct the account from its pinned canonical record", "Define and independently validate the missing DSR numerical adapter against Bailey-Lopez de Prado Eq2 and the existing G0 source expression before outcomes", "Freeze seeds and the G0 10000-path five-firm-day Monte Carlo protocol; no whole-search rotation test", "No economic outcomes, holdouts or market-price CSVs may be read by the synthetic validator; no D6 authorization is granted"]
+}

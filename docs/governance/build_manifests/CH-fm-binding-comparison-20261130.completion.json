@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-fm-binding-comparison-20261130",
+  "change_classes": [
+    "MODEL_INPUT_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "declared_files": [
+    "src/research/study/input_selection.py",
+    "src/research/study/comparison_contract.py",
+    "tests/research/test_fm_comparison_contract.py",
+    "docs/governance/build_manifests/CH-fm-binding-comparison-20261130.impact.json",
+    "docs/governance/build_manifests/CH-fm-binding-comparison-20261130.completion.json",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_active_models_registry.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py",
+    "tests/research/test_fm_comparison_contract.py",
+    "tests/research/test_input_selection.py"
+  ],
+  "repo_state_hash": "43daee754cea+45216a5c820c",
+  "completion_status": "BLOCKED",
+  "reason": "Shared working tree contains unrelated pre-existing governed edits; do not claim ownership of them. Scoped input_selection suite also has an unrelated purge-boundary failure (17 vs 16).",
+  "validation_evidence": {
+    "targeted": "32 passed",
+    "input_selection": "17 passed, 1 failed: unchanged purge boundary",
+    "required_checks": "all eight required files passed via validate-completion",
+    "required_checks_repo_state": "43daee754cea+a1d32e3a94dd",
+    "final_refinements": "version-pinned loader, feature config snapshot and candidate-key allowlist verified by final targeted suite",
+    "historical_frame_bindings": "31 frames, each 116 -> 103; exactly 13 removals"
+  }
+}

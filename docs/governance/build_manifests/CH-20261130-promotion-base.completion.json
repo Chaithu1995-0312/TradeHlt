@@ -1,0 +1,8 @@
+{
+  "change_id": "CH-20261130-promotion-base",
+  "change_classes": ["PRODUCTION_CONFIG_CHANGE"],
+  "declared_files": ["configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json"],
+  "checks_executed": ["tests/test_config_reachability.py", "tests/test_reachability_golden.py", "tests/test_active_models_registry.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED"
+}

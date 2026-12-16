@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-fm-binding-comparison-20261130",
+  "objective": "Correct research FM column identity binding and freeze comparable entry/exit semantics without changing formulas or production configuration",
+  "change_classes": [
+    "MODEL_INPUT_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/study/input_selection.py",
+    "src/research/study/comparison_contract.py",
+    "tests/research/test_fm_comparison_contract.py",
+    "docs/governance/build_manifests/CH-fm-binding-comparison-20261130.impact.json",
+    "docs/governance/build_manifests/CH-fm-binding-comparison-20261130.completion.json",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_active_models_registry.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only task-specific hunks and newly added files; preserve all pre-existing dirty changes. No formulas, active model, production config, historical results or holdout edits.",
+  "prebuild_authorities": [
+    "configs/formulas/market_ontology.yaml lineage.vector_key",
+    "src/features/feature_schema.py",
+    "src/features/feature_pipeline.py semantic_contract",
+    "src/config_layer/setup.py",
+    "src/research/study/stack_walk.py",
+    "src/research/trade_trace/kernel.py",
+    "src/governance/measurement_basis.py"
+  ],
+  "validation_limit": "Completion validator will report unrelated pre-existing governed changes; those are not owned by this change."
+}

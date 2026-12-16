@@ -1,0 +1,141 @@
+{
+  "method_id": "LC-S3-METHOD-V2",
+  "validated_at": "2026-12-01T01:08:33+05:30",
+  "suite_totals": {
+    "tests": 155,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "adapter_test_cases": 77,
+  "canonical_profile_cost_swap_test_cases": 78,
+  "attempt": {
+    "synthetic_validation_exit_code": 0,
+    "elapsed_seconds": 78.352,
+    "run_dir": "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\work\\lifecycle_s3_validation_runs\\v2_attempt_05",
+    "immutable_inputs_dir": "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\work\\lifecycle_stage3_method_v2\\package\\inputs",
+    "package_unchanged": true,
+    "package_files_sha256": {
+      "code/lifecycle_s3_method_v1.py": "c8c5b02d572045f323e1083bb970bc69d2aca76be00b7216225e564c1f0be760",
+      "code/lifecycle_s3_method_v2.py": "f57b894d860c20423cf9f249f61f085617c589e3707dabcdfbc5c64b750fd153",
+      "code/run_lifecycle_method_validation_v2.py": "9fc6b0b353869d0a8285330671f755c337dc3c03ec2649cd66b0382d1243280e",
+      "code/test_lifecycle_s3_method_v2.py": "917f22e44c7b1f0e4895e51b869b53ee02df0934a40bf872b150ea0a95bdbd74",
+      "code/validation_paths_v2.py": "053a91429ad11b8b19d21bd9061e5e0ed3c71b071b35bfca02a5f297cd80fe3e",
+      "inputs/lifecycle_stage3_cells.csv": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+      "inputs/lifecycle_stage3_scope.json": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+      "inputs/lifecycle_stage3_seal.json": "f7667a531eff282f99a0ee567311fcfb6af7340840a20039d26b13261143c9f4"
+    },
+    "market_outcome_read_barrier_enabled": true,
+    "write_barrier_enabled": true,
+    "blocked_read_attempts": [],
+    "blocked_write_attempts": [
+      "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\work\\lifecycle_stage3_method_v2\\package\\negative_write_probe.txt",
+      "C:\\Users\\Hi\\Documents\\Codex\\2026-11-30\\p\\outputs\\lifecycle_stage3_synthetic_tests.xml",
+      "D:\\Tradelatest_s0c_20261130\\logs",
+      "D:\\Tradelatest_s0c_20261130\\logs",
+      "D:\\Tradelatest_s0c_20261130\\logs\\backtest_debug.log"
+    ],
+    "economic_run_started": false,
+    "unexpected_blocked_writes": [],
+    "known_import_log_writes_denied": [
+      "D:\\Tradelatest_s0c_20261130\\logs",
+      "D:\\Tradelatest_s0c_20261130\\logs\\backtest_debug.log"
+    ]
+  },
+  "boundary": {
+    "synthetic_only": true,
+    "source_trades": 467,
+    "fixed_boundary_trades": 18,
+    "duplicate_times": 0,
+    "out_of_window_entries": 0,
+    "payout_adapter_accepted": true,
+    "shared_days": {
+      "1/2": [
+        "2025-02-21"
+      ],
+      "2/3": [
+        "2025-05-21"
+      ],
+      "3/4": [
+        "2025-08-21"
+      ],
+      "4/5": [
+        "2025-11-21"
+      ],
+      "5/6": [],
+      "6/7": [
+        "2026-05-21"
+      ]
+    }
+  },
+  "exact_v1_counterexample": {
+    "synthetic_only": true,
+    "source_trades": 455,
+    "v1_duplicate_times": 5,
+    "v1_out_of_window_entries": 6,
+    "v2_duplicate_times": 0,
+    "v2_out_of_window_entries": 0,
+    "v2_payout_accepted": true
+  },
+  "synthetic_mc": {
+    "synthetic_only": true,
+    "protocol": {
+      "paths": 10000,
+      "block_firm_days": 5,
+      "seed": 3260010819,
+      "median_net_per_challenge_usd": 804.65,
+      "median_strictly_positive": true,
+      "p10_net_per_challenge_usd": 464.97,
+      "probability_first_payout": 1.0,
+      "mean_restarts": 0.0,
+      "distinct_replicate_net_values": 97,
+      "replicate_values_sha256": "0b3d9878077e892637e509d994ecde4b4ee107a52ac1529ca1c03da813e29270",
+      "boundary_policy": "condition_on_original_partial_firm_day_segments",
+      "fixed_boundary_trades": 0,
+      "resampled_interior_days": 42
+    }
+  },
+  "null_sanity": {
+    "synthetic_only": true,
+    "families": 200,
+    "any_bh_survivor_families": 4,
+    "tolerance_max": 30,
+    "seed": 20261130
+  },
+  "v1_preserved_sha256": {
+    "lifecycle_stage3_method_v1.json": "fc552e2a4a9e87f906624cd0e762087a63783f3dc16234867157123e67dd63a4",
+    "lifecycle_stage3_method_validation_v1.json": "28c781c0c08233e67b2b351ab71f61065656155b0ede470832361aa5fc475d50",
+    "lifecycle_stage3_method_seal_v1.json": "c6f7a52867166400e70a6093a911f5f2f89cb12d17e94f4c4dd5cf040ef3eced",
+    "lifecycle_stage3_synthetic_tests.xml": "641ef50e971ed995d0adab0e52261ad72e506243bd6b800480f2c0dfebfe5143",
+    "lifecycle_stage3_synthetic_validation.json": "bdd9bdb9c963149c8884f06de36d8ec5e205d8bbc12982e896635f15854da122",
+    "lifecycle_stage3_synthetic_mc_check.json": "98b3b17bdb8ddf8a2b9003bc2c46f37f443785525f779022febdfcf16d9a2c5b",
+    "lifecycle_stage3_synthetic_null_check.json": "d9e9997d35c48868373502ecea4ddf2c3c8f96eb49c8fcf7f00b678c28249767",
+    "lifecycle_stage3_scope.json": "52295b9c4a2a0d0136856d644cd39526fc5d0e127e02720ac2f75dd90db15434",
+    "lifecycle_stage3_cells.csv": "3b8fbf2e0c0c6fe16e432b98443fd27590a90ce13916a9d6e3eeb9b9a20b258f",
+    "lifecycle_stage3_method_v1.zip": "b9a07b4598f47665abb75961df3ccc9f8533b40bd624e6336b3daaa9fa45f772",
+    "lifecycle_s3_method_v1.py": "c8c5b02d572045f323e1083bb970bc69d2aca76be00b7216225e564c1f0be760",
+    "test_lifecycle_s3_method_v1.py": "31382af5403c785484390dd835dc2486c7b40c798c269556daf05932d66ba31b",
+    "run_lifecycle_method_validation.py": "c4805d9f4c6f45005cf4a097878827b52fe2675a10779f1500373ad68513b1d3"
+  },
+  "failed_draft_attempts": [
+    {
+      "attempt": "01",
+      "reason": "Windows NUL device blocked before tests"
+    },
+    {
+      "attempt": "02",
+      "reason": "Import-time cache/log writes denied; collection failed"
+    },
+    {
+      "attempt": "03",
+      "reason": "Temporary cwd violated canonical config-root guard"
+    },
+    {
+      "attempt": "04",
+      "reason": "154 tests passed; before adding exact original counterexample and final source-pin enforcement"
+    }
+  ],
+  "postseal_revalidation": "Recorded separately outside immutable package",
+  "stage_3_status": "NOT_STARTED",
+  "economic_run_started": false
+}

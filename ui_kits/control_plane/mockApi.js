@@ -189,9 +189,9 @@ const COMMANDS = [
       { key: "spread", flag: "--spread", kind: "float", default: null },
       { key: "no_slip", flag: "--no-slip", kind: "bool", default: false },
       { key: "no_gap_reset", flag: "--no-gap-reset", kind: "bool", default: false },
-      { key: "sweep_age", flag: "--sweep-age", kind: "int", default: 20 },
-      { key: "decay", flag: "--decay", kind: "float", default: 0.10 },
-      { key: "threshold", flag: "--threshold", kind: "float", default: 0.75 },
+      { key: "sweep_age", flag: "--sweep-age", kind: "int", default: null },
+      { key: "decay", flag: "--decay", kind: "float", default: null },
+      { key: "threshold", flag: "--threshold", kind: "float", default: null },
     ],
     artifacts: ["results/**/*.json","results/**/*_trades.csv","results/**/*_summary.csv"],
     quickstart_notes: [
@@ -317,7 +317,7 @@ const SEED_RUNS = [
   { run_id: "9b23a8c0e9dd4a1b86f2c742", command_id: "backtest.v2", status: "succeeded", exit_code: 0,
     started_at: "2026-05-13T07:14:09Z", ended_at: "2026-05-13T07:17:44Z",
     args: { csv: "data/EURUSD_M15.csv", instrument: "EURUSD", output: "results", threshold: 0.75 },
-    cmdline: "python src/runtime/backtest_v2.py --csv data/EURUSD_M15.csv --instrument EURUSD --output results --threshold 0.75",
+    cmdline: "python src/runtime/backtest_v2.py --csv data/EURUSD_M15.csv --instrument EURUSD --output results",
     artifact_paths: ["results/EURUSD_2024_summary.csv","results/EURUSD_2024_trades.csv","results/EURUSD_2024_summary.json"],
     fields: [
       { label: "Summary Size", value: 14823, format: "int", unit: "bytes" },

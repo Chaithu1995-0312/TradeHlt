@@ -1,0 +1,44 @@
+{
+  "change_id": "CH-fm-study-rebuild-20261130",
+  "objective": "Regenerate corrected every-bar FM inputs across the seven V4 frozen train windows and refit the existing ridge/GBM combinations through the study envelope and canonical walkers; no lifecycle threshold search",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "docs/governance/build_manifests/CH-fm-study-rebuild-20261130.impact.json",
+    "docs/governance/build_manifests/CH-fm-study-rebuild-20261130.completion.json",
+    "HtmlArtifacts/fm_binding_comparison_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only new research outputs under workspace work/fm_rebuild and outputs, plus task-specific documentation records. Preserve all historical studies/freezes/holdout claims and unrelated working-tree edits. No production config/model/strategy changes.",
+  "prebuild_authorities": [
+    "scripts/research/fm_input_selection.py",
+    "src/research/study/input_selection.py",
+    "src/research/study/timeframe_stack.py",
+    "src/research/study/stack_pooled.py",
+    "src/research/study/stack_walk.py",
+    "src/research/study/envelope.py",
+    "src/research/study/comparison_contract.py",
+    "src/runtime/backtest_v2.py CandleLoader",
+    "results/studies/stack_pooled_claims/MC-STATEENTRY-STACK-XAUUSD-V4/train_freeze.json"
+  ],
+  "execution_scope": {
+    "entry_set": "every_bar only; no replay or reuse of historical CRT event decisions",
+    "sources": "V4 frozen train bars with canonical clock admission, feature recomputation and current measured cost/TP2-only stop-first barrier labels",
+    "aggregation": "Existing input_selection.combine; descriptive leave-one-window-out with current purge, not pristine OOS",
+    "holdout": "No holdout rows passed to feature, outcome or model routines; no holdout claim/evaluation. Canonical corpus loader may hash/read its full backing source internally before selecting train rows.",
+    "envelope": "One inputs run per <=3-month train window; aggregate run uses first TRAIN window for metadata instead of CLI reserved-holdout source loading. All seven input lineage paths/hashes are recorded.",
+    "limits": "No new lifecycle parameter grid, payout ranking, promotion or GPU execution; changed source/config/lead-in means no causal before-after attribution to FM repairs alone.",
+    "feature_eligibility": "Primary fit excludes rows with no nonmissing admitted FM observation, independent of outcome. Raw labels retained. Rule frozen in workspace work/fm_rebuild/feature_eligibility_rule.json before any model fit; initial driver interrupted after five completed raw-input runs; those immutable artifacts reused after source and artifact hash verification.",
+    "driver": "workspace work/fm_rebuild/rebuild_eligible.py"
+  }
+}

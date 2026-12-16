@@ -181,7 +181,9 @@ def liquidity_distance(close: float, atr: float, *levels: float) -> float:
 
     Returns NaN when atr*close <= 0 or no finite level is supplied. Canonical:
     feature_pipeline.py:1017-1043. The registry owns this DISTANCE MATH; the pipeline owns which
-    levels (trailing swing highs/lows, ffill'd BOS) — that structural resolution is out of scope.
+    levels (nearest ACTIVE swing high/low from the previous completed bar,
+    MKT-L01 lifecycle). No BOS or consumed level is admitted by the current FM-025
+    pipeline contract. Scalar callers own this same reference selection.
     """
     atr_abs = atr * close
     if not all(math.isfinite(v) for v in (close, atr, atr_abs)) or not (atr_abs > 0):

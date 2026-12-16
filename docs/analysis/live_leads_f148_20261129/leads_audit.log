@@ -1,0 +1,34 @@
+corpus SSOT: data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv is its own corpus (not rewritten to D:\Tradelatest\data\mt5\XAUUSD_M15.csv)
+== A. clock / corpus
+frame columns: ['timestamp', 'open', 'high', 'low', 'close', 'volume', 'spread', 'source_timestamp']
+source - utc hours in window: {3.0: 6059} (expect 3 in EDT: server = NY+7, NY = UTC-4)
+rows raw 84390 frame 84390 | same OHLC by row: True
+window bars 6059 dup ts 0 bad OHLC 0
+gaps > 15 min inside weekdays: 55 | largest: [2955.0, 2955.0, 2955.0]
+spread points: min/median/max 0 5.0 17 | price ~ 1920.2
+first bar hour (UTC) per market day: {22: 74, 0: 1} (expect 21 in EDT, 22 after 11-05)
+last bar hour per day: {20: 73, 18: 1, 23: 1}
+bars per market day: {'min': 8.0, '50%': 92.0, 'max': 92.0}
+
+== B. independent L1 recomputation (vectorized)
+days: 66 | direction agree: 66 / 66 | no-break days: 0
+gross r max |diff| vs test: 0.0
+gap-through entries (bar opened beyond the Asia level): 0
+break bar opened beyond the level: 0 | break-hour counts: {7: 32, 8: 9, 9: 6, 10: 5, 11: 5, 12: 6, 13: 2, 16: 1}
+Asia bars per day min/median: 35 36.0
+
+== C. hand check of 3 days from RAW csv (broker time, independent of the frame)
+2023-08-01 | test: short 1955.86 exit 1943.16 rng 10.19 | raw: asia 1966.05 1955.86 exit 1943.16
+2023-09-12 | test: short 1918.91 exit 1912.4 rng 5.59 | raw: asia 1924.5 1918.91 exit 1912.4
+2023-10-31 | test: long 1997.31 exit 1990.77 rng 6.61 | raw: asia 1997.31 1990.7 exit 1990.77
+
+== D. null design
+sign-flip p(mean>=obs): 0.9657 | t = -1.87
+mean r if ALWAYS long from Asia high: -0.530 | ALWAYS short from Asia low: -0.470
+  (these trade even when that side never broke - upper bound reference only)
+fade of first break, net: +0.326
+
+== E. L2 recomputation
+L2 events re-found: 27 / 27
+PDL = prior market day low mismatches: 0
+L2 entries where entry bar is the SAME bar that swept (close>PDL after low<PDL in-bar): 19

@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-method-review-20261201",
+  "objective": "Record adversarial sealed-method review evidence and economic-run blockers without changing V1 or starting stage 3",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_stage3_method_v1/review_20261201.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-method-review-20261201.impact.json", "docs/governance/build_manifests/CH-lifecycle-method-review-20261201.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Append-only review records and current task status only. Preserve every V1 sealed byte, source dependency, prior scope/count artifact and published v3; no code remediation in a review turn.",
+  "decisions": ["Existing 141-test conformance evidence and seal integrity remain true; additional synthetic boundary/write-target probes expose coverage gaps", "Record confirmed fixed-window bootstrap duplicate/out-of-window behavior and revalidation overwrite behavior, with disposable-copy evidence", "Keep known market-input/integration preflight dependency distinct from newly reproduced defects", "Stage 3 stays unstarted; repair and reseal a new method version before D6/economic execution"]
+}

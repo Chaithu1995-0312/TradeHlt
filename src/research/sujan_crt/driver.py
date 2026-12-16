@@ -58,7 +58,9 @@ def _atr_series(bars: list[Bar]) -> list[float]:
 
 def _signal(c: SujanCandidate, instrument: str) -> Signal:
     risk = abs(c.entry - c.stop)
-    reward = abs(c.target - c.entry)
+    reward = (c.target - c.entry) if c.direction == "long" else (c.entry - c.target)
+    if risk <= 0 or reward <= 0:
+        raise ValueError("Sujan signal requires a protective stop and a profitable target")
     return Signal(
         instrument=instrument,
         timestamp=c.timestamp if isinstance(c.timestamp, datetime) else _parse_ts(str(c.timestamp)),

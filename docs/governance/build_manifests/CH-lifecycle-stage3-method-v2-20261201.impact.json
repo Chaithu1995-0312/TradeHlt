@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-lifecycle-stage3-method-v2-20261201",
+  "objective": "Repair the two reproduced P1 findings in a new V2 research method, preserving V1 and keeping stage 3 unstarted",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/lifecycle_stage3_method_v2/method.json", "docs/analysis/lifecycle_stage3_method_v2/validation.json", "docs/analysis/lifecycle_stage3_method_v2/seal.json", "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html", "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html", "HtmlArtifacts/system_flow_atlas.html", "assistant_project.md", "docs/governance/build_manifests/CH-lifecycle-stage3-method-v2-20261201.impact.json", "docs/governance/build_manifests/CH-lifecycle-stage3-method-v2-20261201.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "New versioned method artifacts and current task documentation only. Numerical components are reused from hash-pinned V1. Preserve all V1 bytes, prior scope/count seals, measured isolated source and external libraries. No economic run or production mutation.",
+  "decisions": ["Conditional bootstrap: preserve partial/shared UTC-boundary firm-day segments unchanged; sample five-full-firm-day interior blocks independently within each window", "Use explicit UTC window bounds and reject invalid inputs; no observation deletion, collision suppression, seed rerolls or outcome-dependent boundary selection", "Validator requires a fresh attempt directory outside all package/sealed inputs; tests write only into that attempt, with audit enforcement and no-overwrite behavior", "Validate the original boundary counterexample, input/output UTC ownership, global identities, deterministic repeats and preservation of old seals", "New reproduction package uses included local link targets; no scope/grid/account/statistical rule expansion and no D6 authorization"]
+}

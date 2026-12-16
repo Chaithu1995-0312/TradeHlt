@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-20261130-config-promotion-fixes",
+  "objective": "Stop dashboard backtests overriding active CRT config with stale registry defaults, and stop promotion re-validating a report on only some of its instruments.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": ["src/control_plane/registry.py", "src/control_plane/backtest_lab_api.py", "src/governance/promotion_manager.py", "ui_kits/control_plane/mockApi.js", "tests/governance/test_config_promotion_fixes.py", "docs/current-findings.md", "assistant_project.md", "HtmlArtifacts/config_promotion_fix_20261130.html", "HtmlArtifacts/system_flow_atlas.html"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "unknowns": [{"item": "Which full config promotion should merge onto (declared governance.promotion_base_version is stale)", "blocking": false, "note": "Not changed until the user decides."}],
+  "rollback_boundary": "The three argument defaults, the instrument coverage check and their tests.",
+  "pre_build_search": {"authorities": ["src/control_plane/registry.py", "src/runtime/backtest_v2.py argparse", "src/governance/promotion_manager.py", "tests/test_promotion_engine_overrides.py"], "findings": "backtest_v2 defaults the three flags to None and applies any supplied value. Active crt_engine has 40/0.05/0.45; registry sends 20/0.10/0.75. backtest_lab_api already passes None to avoid this."}
+}

@@ -396,8 +396,8 @@ def evaluate_stratum(
     rho_abs, p_abs = _perm_spearman_p(abs_d_oos, y_oos)
 
     terc_d = _tercile_econ(d_oos, y_oos, d_edges)
-    terc_h = _score_tercile_econ(h_oos, y_oos)
-    terc_ml = _score_tercile_econ(ml_oos, y_oos)
+    terc_h = _tercile_econ(h_oos, y_oos, _tercile_edges(h_is))
+    terc_ml = _tercile_econ(ml_oos, y_oos, _tercile_edges(ml_is))
 
     base.update(
         {

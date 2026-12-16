@@ -569,7 +569,7 @@
     "shadow_data_csv": "data/AUDUSD_M15.csv",
     "shadow_output_csv": "results/shadow_trades.csv",
     "promotion_margin": 0.02,
-    "promotion_base_version": "v1_multi_2026_03"
+    "promotion_base_version": "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
   },
   "strategy_orchestrator": {
     "fail_open": true,

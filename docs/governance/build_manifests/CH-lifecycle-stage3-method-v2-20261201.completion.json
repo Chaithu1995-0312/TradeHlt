@@ -1,0 +1,25 @@
+{
+  "change_id": "CH-lifecycle-stage3-method-v2-20261201",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/lifecycle_stage3_method_v2/method.json",
+    "docs/analysis/lifecycle_stage3_method_v2/validation.json",
+    "docs/analysis/lifecycle_stage3_method_v2/seal.json",
+    "HtmlArtifacts/lifecycle_s0c_checkpoint_20261130.html",
+    "HtmlArtifacts/lifecycle_calibration_decisions_20261130.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-lifecycle-stage3-method-v2-20261201.impact.json",
+    "docs/governance/build_manifests/CH-lifecycle-stage3-method-v2-20261201.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "boundary_note": "New V2 research artifacts plus scoped task documentation. Original mixed shared-tree completion remains blocked by unrelated governed behavior edits; no global COMPLETE claim. V1 preserved and stage 3 unstarted."
+}
