@@ -1,0 +1,99 @@
+"""Run from the TradeHlt checkout with python -m tradehlt_research."""
+import argparse
+import csv
+import http.client
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+from .loop import cycle, read_context
+from .model import configuration, local_completion
+
+
+def demo():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        source = root / "example.csv"
+        lines = ["trade_id,instrument,direction,pnl_rr_net"]
+        for i in range(60):
+            lines.append(f"T{i},SYNTHETIC,{'LONG' if i % 2 else 'SHORT'},{i % 4 - 1}")
+        source.write_text("\n".join(lines), encoding="utf-8")
+        def fixture(system, task):
+            return json.dumps(dict(choice=1, prediction="higher", reason="Synthetic demonstration",
+                                   confounder="The row generator determines both groups"))
+        result = cycle(source, root / "out", read_context(root, None)[1], fixture,
+                       {"provider": "fixture"}, 30)
+        result.pop("plan")
+        result.pop("result")
+        result["demo"] = "Synthetic fixture, scripted proposal, temporary records removed"
+        return result
+
+
+def run(args):
+    if args.command == "demo":
+        return demo()
+    root = args.repo.resolve()
+    if args.source:
+        source = args.source.resolve()
+    else:
+        reports = sorted((root / "results/research_execution").glob("*/report.json"))
+        if len(reports) != 1:
+            raise ValueError("Select one discovery report.json or *_trades.csv with --source. "
+                             f"Found {len(reports)} research reports.")
+        source = reports[0]
+    out = root / "results/local_research"
+    for folder in (root / "results", out):
+        if folder.is_symlink():
+            raise ValueError("Refusing symlinked output directory")
+    path, context = read_context(root, args.context)
+    notes = args.notes.read_text(encoding="utf-8-sig") if args.notes else ""
+    if len(notes) > 6000:
+        raise ValueError("Use a research note under 6001 characters")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        raise ValueError("Invalid timeout")
+    metadata = {"provider": "local_llama_gate", "context_file": path.name}
+
+    def propose(system, task):
+        gate, version = configuration(root)
+        metadata.update(version)
+        return local_completion(gate, system, task, args.timeout)
+
+    if args.cycles < 1:
+        raise ValueError("--cycles must be positive")
+    output = []
+    for _ in range(1 if args.command == "inspect" else args.cycles):
+        result = cycle(source, out, context, propose, metadata, args.min_group,
+                       notes, args.focus, inspect=args.command == "inspect")
+        result["context_file"] = str(path) if not result.get("resumed") else "frozen plan (no new prompt)"
+        output.append(result)
+        if result.get("status") == "exhausted":
+            break
+    return output[0] if len(output) == 1 else output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("demo", "inspect", "run"))
+    parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
+    parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
+    parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
+    parser.add_argument("--notes", type=Path, help="Short prior findings or unresolved questions")
+    parser.add_argument("--focus", default="", help="Research question")
+    parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
+    parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")
+    parser.add_argument("--timeout", type=float, default=120, help="Model HTTP socket timeout in seconds")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(run(args), indent=2, allow_nan=False))
+    except (OSError, ValueError, TypeError, KeyError, ArithmeticError, csv.Error,
+            http.client.HTTPException) as error:
+        print(f"Research stopped: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
