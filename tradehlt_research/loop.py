@@ -104,11 +104,15 @@ def history(folder, sample):
     return records, used, None
 
 
-def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", inspect=False):
+def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", inspect=False, admission=None):
     sample = read_sample(source)
+    if admission is not None and admission["sha256"] != sample.source["sha256"]:
+        raise ValueError("Discovery admission fingerprint mismatch")
     folder = out / sample.source["sha256"]
     if folder.is_symlink():
         raise ValueError("Refusing symlinked research history")
+    if admission is not None and not inspect and any((folder / "v2").glob("*.plan.json")):
+        raise ValueError("V2 history exists; use research to avoid duplicate V1 comparisons")
     records, used, pending = history(folder, sample)
     options = list(sample.options(used))
     if inspect:
@@ -116,6 +120,8 @@ def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", 
                 "remaining": len(options), "prior": records, "pending": bool(pending)}
     if pending:
         path, plan = pending
+        if admission is not None and plan.get("admission") != admission:
+            raise ValueError("Pending V1 plan needs its original admission; inspect legacy plan manually")
     else:
         if not options:
             return {"status": "exhausted", "tested": len(records), "source": sample.source}
@@ -142,7 +148,7 @@ def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", 
                 "minimum_per_group": minimum, "model": metadata, "focus": focus, "choices": choices,
                 "context_sha256": digest(context.encode()), "notes_sha256": digest(notes.encode()),
                 "prompt_sha256": digest((system + "\n" + task).encode()),
-                "attempts": attempt + 1, "scope": "exploratory_only"}
+                "attempts": attempt + 1, "scope": "exploratory_only", "admission": admission}
         path = folder / f"{len(records)+1:06}.plan.json"
         save_once(path, plan)
     hypothesis = plan["hypothesis"]
