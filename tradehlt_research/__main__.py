@@ -10,6 +10,9 @@ import sys
 import tempfile
 
 from .loop import cycle, read_context
+from .admission import receipt
+from .agent import research_cycle
+from .memory import Memory
 from .model import configuration, local_completion
 
 
@@ -63,25 +66,34 @@ def run(args):
 
     if args.cycles < 1:
         raise ValueError("--cycles must be positive")
+    admission = receipt(source, args.admission) if args.command in ("run", "research") else None
+    memory = Memory.load(args.memory + ([args.notes] if args.notes else [])) if args.command == "research" else None
     output = []
     for _ in range(1 if args.command == "inspect" else args.cycles):
-        result = cycle(source, out, context, propose, metadata, args.min_group,
-                       notes, args.focus, inspect=args.command == "inspect")
+        if args.command == "research":
+            result = research_cycle(source,out,context,propose,metadata,args.min_group,admission,
+                                    memory,args.focus,args.max_steps)
+        else:
+            result = cycle(source, out, context, propose, metadata, args.min_group,
+                           notes, args.focus, inspect=args.command == "inspect", admission=admission)
         result["context_file"] = str(path) if not result.get("resumed") else "frozen plan (no new prompt)"
         output.append(result)
-        if result.get("status") == "exhausted":
+        if result.get("status") != "measured":
             break
     return output[0] if len(output) == 1 else output
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
     parser.add_argument("--notes", type=Path, help="Short prior findings or unresolved questions")
     parser.add_argument("--focus", default="", help="Research question")
+    parser.add_argument("--admission", type=Path, help="Operator-reviewed discovery receipt JSON")
+    parser.add_argument("--memory", type=Path, action="append", default=[], help="Explicit local research note, repeatable")
+    parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
     parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
     parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")
     parser.add_argument("--timeout", type=float, default=120, help="Model HTTP socket timeout in seconds")

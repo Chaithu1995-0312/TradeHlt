@@ -56,12 +56,12 @@ class ResearchTests(unittest.TestCase):
     def test_report(self):
         path = self.root / "report.json"
         report = {"execution_id": "a"*64, "selection": {"instrument": "XAUUSD",
-                  "method": "account_backtest"}, "status": "COMPLETED", "statistics": {"trades": 2},
+                  "method": "account_backtest"}, "status": "COMPLETED", "validation":"EXPLORATORY_NOT_HOLDOUT", "statistics": {"trades": 2},
                   "trades": [{"trade_id": "A", "direction": "long", "pnl_rr_net": -1},
                              {"trade_id": "B", "direction": "short", "pnl_rr_net": 1}]}
         path.write_text(json.dumps(report))
         self.assertEqual(read_sample(path).source["trades"], 2)
-        for bad in ({"status": "INCOMPLETE_CARRY_COSTS"}, {"statistics": {"trades": 3}},
+        for bad in ({"status": "INCOMPLETE_CARRY_COSTS"}, {"validation":"HOLDOUT_ONE_SHOT"}, {"statistics": {"trades": 3}},
                     {"selection": {"method": "holdout"}}, {"selection": {"method": "scanner_results"}}):
             path.write_text(json.dumps({**report, **bad}))
             with self.assertRaises(ValueError):
@@ -167,7 +167,11 @@ class ResearchTests(unittest.TestCase):
                     "chat_temperature": 0, "chat_max_tokens": 512, "chat_stop_sequences": ["</s>"]}}))
                 (self.root / "CONTEXT.md").write_text("Private local context")
                 with patch.dict("os.environ", {"TRADEHLT_CONTEXT": ""}):
-                    steps = self.cli("run", "--cycles", "3")
+                    from .evidence import digest
+                    admission = self.root / "admission.json"
+                    admission.write_text(json.dumps({"schema_version":1,"dataset_id":"fixture","role":"discovery",
+                        "sha256":digest(self.source.read_bytes()),"reviewed_by":"fixture","review_note":"synthetic"}))
+                    steps = self.cli("run", "--admission", str(admission), "--cycles", "3")
                 self.assertEqual([r["status"] for r in steps], ["measured", "measured", "exhausted"])
                 self.assertEqual(len(calls), 2)
                 self.assertEqual(calls[0][0], "/completion")

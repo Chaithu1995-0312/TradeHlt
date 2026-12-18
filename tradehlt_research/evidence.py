@@ -66,8 +66,8 @@ def read_sample(path):
         if not isinstance(report, dict) or report.get("status") != "COMPLETED":
             raise ValueError("Expected COMPLETED research report")
         selection = report["selection"]
-        if selection["method"] != "account_backtest":
-            raise ValueError("Only account_backtest discovery reports are eligible")
+        if selection["method"] != "account_backtest" or report.get("validation") != "EXPLORATORY_NOT_HOLDOUT" or report.get("economic_claims_allowed", False) is not False:
+            raise ValueError("Expected consistent account_backtest discovery validation markers")
         key = report["execution_id"]
         if not HEX.fullmatch(key) or (HEX.fullmatch(path.parent.name) and path.parent.name != key):
             raise ValueError("Invalid or mismatched execution ID")
