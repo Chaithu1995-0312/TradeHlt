@@ -38,6 +38,18 @@ def demo():
 def run(args):
     if args.command == "demo":
         return demo()
+    if args.command in ("memory-search", "retrieval-eval"):
+        if not args.memory:
+            raise ValueError("Choose explicit reviewed memory files with --memory")
+        memory = Memory.load(args.memory)
+        if args.command == "memory-search":
+            return {"backend":memory.backend, "sources":list(memory.sources),
+                    "hits":memory.search(args.focus,args.top_k)}
+        if args.benchmark is None:
+            raise ValueError("Use --benchmark with a user-labeled retrieval benchmark")
+        from .retrieval_eval import evaluate
+        with args.benchmark.open("rb") as stream:
+            return evaluate(memory,stream.read(1_000_001),args.top_k)
     root = args.repo.resolve()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         raise ValueError("Invalid timeout")
@@ -98,7 +110,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -107,6 +119,8 @@ def main():
     parser.add_argument("--features", type=Path, help="Reviewed recorded feature manifest for dynamic experiments")
     parser.add_argument("--admission", type=Path, help="Operator-reviewed discovery receipt JSON")
     parser.add_argument("--memory", type=Path, action="append", default=[], help="Explicit local research note, repeatable")
+    parser.add_argument("--benchmark", type=Path, help="Labeled retrieval-eval cases JSON")
+    parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")
     parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
     parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
     parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")

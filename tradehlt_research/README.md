@@ -2,9 +2,12 @@
 
 This is an additive Python 3.10+ extension for TradeHlt, checked against selected
 files from semanticos_impl at 9b297c32bfc5b740a9e79cc77afee64c5db6c9f9.
-It has no third-party runtime dependencies. Run from the TradeHlt checkout
-with tradehlt_research next to src and configs. Optional packaging is via
-`python -m pip install ./tradehlt_research` (setuptools build dependency).
+It uses Pydantic 2 and scikit-learn for strict model-output contracts and
+scoped memory retrieval. Run from the TradeHlt checkout with
+tradehlt_research next to src and configs. Install the isolated package
+and its declared dependencies:
+
+    python -m pip install ./tradehlt_research
 The included impact manifest records the intended scope. It does not certify
 full repository integration. No earlier assistant patch is required.
 
@@ -15,7 +18,7 @@ proposal in a temporary directory. It neither needs a running model nor saves
 anything to your research history.
 
     python -m tradehlt_research demo
-    python -m unittest tradehlt_research.test_loop tradehlt_research.test_agent tradehlt_research.test_experiments -v
+    python -m unittest tradehlt_research.test_loop tradehlt_research.test_agent tradehlt_research.test_experiments tradehlt_research.test_frameworks -v
 
 ## Use your model
 
@@ -112,10 +115,22 @@ agent. This is explicit file-based retrieval; the local program does not
 have direct access to ChatGPT Library, conversations or scheduler service.
 Text files are read once per invocation. Every excerpt carries SHA-256,
 filename, line, character offset and historical/unverified status.
+This bounded memory corpus now uses scikit-learn TF-IDF (unigrams and
+bigrams) and cosine similarity. No external messages or market files are
+automatically retrieved. The selected documents must be reviewed for
+discovery-only scope by the operator; retrieval scores measure lexical
+relevance, not factual truth or causal validity.
 
 The model can inspect the sample (group counts only), search relevant notes,
 read previous verified measurements, and propose or stop. A strict JSON
-envelope dispatches only those tools. No model-authored code is executed.
+envelope dispatches only those tools. Pydantic validates strict data types,
+required fields and forbidden extras, and generates JSON Schemas for the
+model's available tool arguments. Duplicate keys/non-finite JSON values
+are rejected before validation. Dynamic checks for observed groups,
+approved features, previous experiments and retrieved IDs remain mandatory.
+No model-authored code is executed. Schema validation guarantees that only
+valid structures are accepted, not that the model always emits one or that
+its reasoning is correct. No decoder-level schema enforcement is claimed.
 The model selects group fields and labels, can choose a second categorical
 field as a stratum, and declares direction, mechanism, confounder and any
 retrieved evidence IDs. Within each common stratum the evaluator compares
@@ -140,6 +155,44 @@ to create more V1 runs once tool-driven plans exist.
 The agent does not automatically open a different dataset or transfer a
 hypothesis to unseen data. The operator controls source and review. A small
 local model may need a short context and concise memory files.
+
+## Framework-backed retrieval evaluation (0.4)
+
+Inspect retrieval before connecting it to experiments:
+
+    python -m tradehlt_research memory-search --memory Trad-Evidence-Register.md --focus "volatility compression" --top-k 3
+
+Use labeled queries to compare the earlier word-overlap algorithm and
+scikit-learn retrieval on the same reviewed memory corpus. Gold labels refer
+to the exact source hash and one-based line, not an LLM's opinion.
+
+```json
+{
+  "version": 1,
+  "cases": [
+    {
+      "query": "Which study investigated volatility compression?",
+      "relevant": [{"sha256": "<reviewed memory file SHA-256>", "line": 42}]
+    }
+  ]
+}
+```
+
+    python -m tradehlt_research retrieval-eval --memory Trad-Evidence-Register.md --benchmark labeled-retrieval.json --top-k 5
+
+Reports include mean recall, mean reciprocal rank, and exact hit IDs per
+case. These commands do not read trade exports, call the model or write
+research records. Benchmark labels must be supplied independently of
+retrieval results. The test suite includes only synthetic gold labels; no
+improvement on the real research corpus is established here.
+
+Each newly frozen plan records the Pydantic version, generated tool schema
+hash, retrieval library version and backend. Older plans remain replayable
+with their original deterministic measurements. The repository's broader
+truth-tier BM25/DuckDB index and Sentence Transformers/Chroma adapters are
+not opened by this agent: its source scope is intentionally restricted to
+the chosen memory files. Dense retrieval, LangGraph, Ragas and external
+observability frameworks are not dependencies of this release.
 
 ## V3 dynamic feature experiments
 
@@ -246,7 +299,8 @@ Hashes support replay checks, not protection from a writer replacing all files.
 
 ## Verification scope
 
-The offline tests exercise V1–V3, including reviewed feature admission,
+The offline tests exercise V1–V3 and the framework-backed contracts and
+retrieval evaluator, including reviewed feature admission,
 rank and median measurements, manifest tampering, approval revocation and
 chronological summaries, as well as including synthetic confounding, evidence retrieval, malformed tool calls, discovery receipt checks, replay, and local HTTP protocol via a
 temporary test server, invalid input, output rejection, resumption and replay.

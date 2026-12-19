@@ -1,0 +1,27 @@
+{
+  "change_id": "local-research-frameworks",
+  "objective": "Use Pydantic for strict local LLM wire contracts and scikit-learn for scoped TF-IDF retrieval; measure retrieval quality against the previous lexical baseline. No change to experiment mathematics, production settings or protected data.",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/agent.py",
+    "tradehlt_research/contracts.py",
+    "tradehlt_research/loop.py",
+    "tradehlt_research/memory.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/retrieval_eval.py",
+    "tradehlt_research/test_frameworks.py",
+    "docs/governance/build_manifests/local-research-frameworks.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the isolated framework extension; keep any previously written research plans and results and preserve the underlying data.",
+  "base": "57eb6d5941daf81fa4e75ce247780557991bd23b",
+  "basis": "Replace ad hoc wire validation and word-overlap ranking with established library functionality; existing market measurement logic remains unchanged."
+}
