@@ -417,3 +417,74 @@ The active config was read successfully from a selected-file checkout.
 1,000 synthetic group comparisons agreed with the extracted TradeHlt
 backtest_lab_api._group_stats to its four-decimal reporting precision.
 The feature branch contains the isolated extension. The scheduler and production settings were left unchanged. V1 impact-class checks passed in a separate checkout; baseline repository-wide failures were also reproduced. V3 targeted tests do not certify the repository-wide completion gate. The live model and real reviewed datasets remain unverified. Treat this as a local extension pending integration checks.
+
+### V7 — Offline AI evaluation (Ragas + DeepEval)
+
+This is an explicit, read-only evaluation workflow, separate from research cycles,
+the earlier retrieval benchmark, and financial validation. The optional evaluation
+extra pins Ragas 0.4.4 and DeepEval 4.2.4; run in a dedicated environment/process.
+
+```bash
+python -m pip install './tradehlt_research[evaluation]'
+python -m tradehlt_research eval-export --plan path/to/000001.plan.json \
+  --result path/to/000001.result.json > candidate.json
+# Independently review the question, evidence, and intended tool sequence.
+# Replace reference_context_ids and expected_tools (null) with reviewed arrays.
+python -m tradehlt_research ai-eval --benchmark reviewed-benchmark.json
+# Optional: use the existing loopback llama_gate for judge-based metrics.
+python -m tradehlt_research ai-eval --benchmark reviewed-benchmark.json --judge-local
+```
+
+An example **synthetic** reviewed benchmark (IDs and expected calls must be
+independently labeled for real records):
+
+```json
+{
+  "version": 1,
+  "cases": [{
+    "id": "synthetic-1",
+    "input": "Locate the reviewed finding",
+    "retrieved_context_ids": ["M-example-1", "M-example-2"],
+    "reference_context_ids": ["M-example-1"],
+    "tools_called": [{"name":"search_research","args":{"query":"finding","limit":2}}],
+    "expected_tools": [{"name":"search_research","args":{"query":"finding","limit":2}}],
+    "invalid_tool_turns": 0,
+    "actual_output": "The recorded sample was descriptive.",
+    "grounding_context": ["The recorded sample was descriptive."],
+    "reference_contexts": []
+  }]
+}
+```
+
+| Metric | Implementation | What it checks |
+|---|---|---|
+| ID context precision / recall | Ragas ID-based metrics | Retrieved evidence IDs versus independently reviewed IDs; no LLM |
+| Tool exact match | DeepEval ToolCorrectnessMetric | Exact accepted tool sequence, names and input parameters; no LLM |
+| Invalid tool turns | Recorded rejected turns | Schema/tool rejections tracked separately from accepted calls |
+| Reflection faithfulness | DeepEval FaithfulnessMetric | Optional local judge checks interpretation against supplied discovery context; ambiguous claims penalized |
+| Reference context agreement | DeepEval HallucinationMetric (pinned release) | Optional local judge checks agreement with independently supplied reference contexts; higher is better in this pinned release |
+
+Export accepts matching V2/V3 discovery plan/result records and records their SHA-256
+digests. This verifies the link between the records, not authenticity or independently
+replayed measurement. The retrieval scope covers only logged `search_research` replies,
+**not** initial memory prefetch or history context. For a full retrieval benchmark use
+`retrieval-eval` against reviewed memory. Export evaluates only the reflection's
+interpretation, not its limitation or future question. Review the input, contexts and
+observations before scoring; don't copy retrieved IDs or executed tools into the gold
+labels just to make scores high. Empty labels mean the reviewer expects no evidence or
+tools; missing labels are errors. No retrieved IDs means precision is undefined; no
+gold IDs means recall is undefined. Empty gold cases report context abstention
+separately. Aggregate scores include only scored cases and report their denominators.
+
+The default evaluator does not call a model; optional judging uses the existing
+loopback HTTP adapter, in-memory temperature zero override, at most 12 judge calls
+per case, and no external model fallback. Ragas and DeepEval telemetry opt-outs,
+Confident trace sample rate zero, and disabled LangSmith tracing are set before
+framework import in the dedicated CLI process. No hosted evaluation or trace upload
+is requested. Use an egress-restricted runtime for additional assurance. A judge
+failure, unsupported schema output, missing claims or incomplete verdict coverage
+produces an unavailable metric, not a pass. The same local model may be biased toward
+its own output; none of these scores guarantees truth, a causal effect, a trading
+edge, or independent holdout validation. No research records are modified. Optional
+framework tests require their installed dependencies; the ordinary unit tests exercise
+the adapter contracts with fixtures rather than claiming real metric execution.
