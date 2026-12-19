@@ -36,6 +36,11 @@ def demo():
 
 
 def run(args):
+    if args.orchestrator!="python" and args.command!="research":
+        raise ValueError("LangGraph orchestration applies only to the research command")
+    if args.orchestrator=="langgraph":
+        from .orchestration import load_langgraph
+        load_langgraph()
     if args.command not in ("memory-search","retrieval-eval","research") and (
             args.retrieval!="tfidf" or args.embedding_model is not None):
         raise ValueError("Semantic options apply only to memory-search, retrieval-eval or research")
@@ -106,7 +111,8 @@ def run(args):
         for _ in range(1 if args.command == "inspect" else args.cycles):
             if args.command == "research":
                 result = research_cycle(source,out,context,propose,metadata,args.min_group,admission,
-                                        memory,args.focus,args.max_steps, recheck=recheck, features_path=args.features)
+                                        memory,args.focus,args.max_steps, recheck=recheck,
+                                        features_path=args.features,orchestrator=args.orchestrator)
             else:
                 result = cycle(source, out, context, propose, metadata, args.min_group,
                                notes, args.focus, inspect=args.command == "inspect", admission=admission, recheck=recheck)
@@ -137,6 +143,8 @@ def main():
                         help="Memory retrieval method; dense modes require the optional extra")
     parser.add_argument("--embedding-model", type=Path,
                         help="Explicit saved local Sentence Transformers model directory (no downloads)")
+    parser.add_argument("--orchestrator", choices=("python","langgraph"), default="python",
+                        help="Research workflow driver (LangGraph requires the orchestration extra)")
     parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
     parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
     parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")

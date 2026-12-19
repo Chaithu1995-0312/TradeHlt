@@ -18,7 +18,7 @@ proposal in a temporary directory. It neither needs a running model nor saves
 anything to your research history.
 
     python -m tradehlt_research demo
-    python -m unittest tradehlt_research.test_loop tradehlt_research.test_agent tradehlt_research.test_experiments tradehlt_research.test_frameworks tradehlt_research.test_semantic -v
+    python -m unittest tradehlt_research.test_loop tradehlt_research.test_agent tradehlt_research.test_experiments tradehlt_research.test_frameworks tradehlt_research.test_semantic tradehlt_research.test_orchestration -v
 
 ## Use your model
 
@@ -191,8 +191,8 @@ hash, retrieval library version and backend. Older plans remain replayable
 with their original deterministic measurements. The repository's broader
 truth-tier BM25/DuckDB index and persistent Chroma collection are not opened
 by this agent: its source scope is intentionally restricted to the chosen
-memory files. LangGraph, Ragas and external observability frameworks are not
-dependencies of this release.
+memory files. Ragas and hosted observability frameworks are not required
+dependencies. The optional LangGraph orchestration extra is described below.
 
 ## Optional semantic and hybrid RAG (0.5)
 
@@ -248,6 +248,60 @@ model requiring no pretrained download). Set
 additional actual-model smoke. A passing fixture is not evidence of real
 semantic improvement. Measure with independent labels before making
 semantic/hybrid the default.
+
+## Optional LangGraph orchestration (0.6)
+
+Install the optional workflow driver:
+
+    python -m pip install "./tradehlt_research[orchestration]"
+
+For both optional features:
+
+    python -m pip install "./tradehlt_research[semantic,orchestration]"
+
+Select the graph on an existing, reviewed discovery research command:
+
+    python -m tradehlt_research research --source results/run_example/XAUUSD_trades.csv --admission discovery-review.json --memory Trad-Evidence-Register.md --focus "Review prior findings" --orchestrator langgraph
+
+Both drivers use exactly the same research stages and domain functions.
+With LangGraph the directed workflow is:
+
+```text
+prepare (verify source/review, replay history)
+  ├─ existing frozen plan ────────────────────────┐
+  └─ model → dispatch ── validated proposal → freeze
+       ↑       │                                   │
+       └─ tool reply / invalid response            │
+               └─ stop / bounded step limit → END  │
+                                                  ▼
+                                     measure → reflect → publish → END
+```
+
+Dispatch checks Pydantic schemas and the existing domain tool allowlist.
+Only a validated proposal reaches the immutable freeze node. The same
+deterministic measurement functions, source and manifest checks and
+write-once result publication remain authoritative. The model step budget
+is unchanged (default seven, range 1–12); the graph has an additional finite
+recursion limit. A publication race fails immediately instead of retrying
+another model proposal. The original Python driver is the default; opting
+into an unavailable LangGraph installation fails before data access, rather
+than silently switching drivers.
+
+LangGraph uses an **in-memory** checkpointer with a fresh thread ID for each
+invocation. Its checkpoints are not a restartable persistent database.
+Durable recovery still uses the existing frozen plan and result ledger; a
+restart after freeze skips a fresh proposal, even when changing drivers.
+An interruption before freeze starts planning anew. No arbitrary graph
+checkpoint is accepted as approval to execute or publish an experiment.
+Hosted LangSmith tracing is disabled within the graph invocation. No chat
+interface, external API or remote checkpoint service is introduced.
+
+New frozen plans record the orchestration backend, its version (when
+LangGraph is used), and recovery method. Results also record the driver
+that actually published them. The offline suite covers both the shared
+Python stages and graph-construction contracts; the actual LangGraph
+integration tests run only if the optional package is installed. Do not
+infer live framework execution or research accuracy from skipped tests.
 
 ## V3 dynamic feature experiments
 
