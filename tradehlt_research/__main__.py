@@ -36,20 +36,26 @@ def demo():
 
 
 def run(args):
+    if args.command not in ("memory-search","retrieval-eval","research") and (
+            args.retrieval!="tfidf" or args.embedding_model is not None):
+        raise ValueError("Semantic options apply only to memory-search, retrieval-eval or research")
     if args.command == "demo":
         return demo()
     if args.command in ("memory-search", "retrieval-eval"):
         if not args.memory:
             raise ValueError("Choose explicit reviewed memory files with --memory")
-        memory = Memory.load(args.memory)
-        if args.command == "memory-search":
-            return {"backend":memory.backend, "sources":list(memory.sources),
-                    "hits":memory.search(args.focus,args.top_k)}
-        if args.benchmark is None:
-            raise ValueError("Use --benchmark with a user-labeled retrieval benchmark")
-        from .retrieval_eval import evaluate
-        with args.benchmark.open("rb") as stream:
-            return evaluate(memory,stream.read(1_000_001),args.top_k)
+        memory = Memory.load(args.memory,method=args.retrieval,embedding_model=args.embedding_model)
+        try:
+            if args.command == "memory-search":
+                return {"backend":memory.backend, "sources":list(memory.sources),
+                        "hits":memory.search(args.focus,args.top_k)}
+            if args.benchmark is None:
+                raise ValueError("Use --benchmark with a user-labeled retrieval benchmark")
+            from .retrieval_eval import evaluate
+            with args.benchmark.open("rb") as stream:
+                return evaluate(memory,stream.read(1_000_001),args.top_k)
+        finally:
+            memory.close()
     root = args.repo.resolve()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         raise ValueError("Invalid timeout")
@@ -92,20 +98,26 @@ def run(args):
     out = out / "reviewed-v3" / admission["dataset_id"]
     if out.is_symlink() or out.parent.is_symlink():
         raise ValueError("Refusing symlinked reviewed history")
-    memory = Memory.load(args.memory + ([args.notes] if args.notes else [])) if args.command == "research" else None
-    output = []
-    for _ in range(1 if args.command == "inspect" else args.cycles):
-        if args.command == "research":
-            result = research_cycle(source,out,context,propose,metadata,args.min_group,admission,
-                                    memory,args.focus,args.max_steps, recheck=recheck, features_path=args.features)
-        else:
-            result = cycle(source, out, context, propose, metadata, args.min_group,
-                           notes, args.focus, inspect=args.command == "inspect", admission=admission, recheck=recheck)
-        result["context_file"] = str(path) if not result.get("resumed") else "frozen plan (no new prompt)"
-        output.append(result)
-        if result.get("status") != "measured":
-            break
-    return output[0] if len(output) == 1 else output
+    memory = (Memory.load(args.memory + ([args.notes] if args.notes else []),
+                          method=args.retrieval,embedding_model=args.embedding_model)
+              if args.command == "research" else None)
+    try:
+        output = []
+        for _ in range(1 if args.command == "inspect" else args.cycles):
+            if args.command == "research":
+                result = research_cycle(source,out,context,propose,metadata,args.min_group,admission,
+                                        memory,args.focus,args.max_steps, recheck=recheck, features_path=args.features)
+            else:
+                result = cycle(source, out, context, propose, metadata, args.min_group,
+                               notes, args.focus, inspect=args.command == "inspect", admission=admission, recheck=recheck)
+            result["context_file"] = str(path) if not result.get("resumed") else "frozen plan (no new prompt)"
+            output.append(result)
+            if result.get("status") != "measured":
+                break
+        return output[0] if len(output) == 1 else output
+    finally:
+        if memory is not None:
+            memory.close()
 
 
 def main():
@@ -121,6 +133,10 @@ def main():
     parser.add_argument("--memory", type=Path, action="append", default=[], help="Explicit local research note, repeatable")
     parser.add_argument("--benchmark", type=Path, help="Labeled retrieval-eval cases JSON")
     parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")
+    parser.add_argument("--retrieval", choices=("tfidf","semantic","hybrid"), default="tfidf",
+                        help="Memory retrieval method; dense modes require the optional extra")
+    parser.add_argument("--embedding-model", type=Path,
+                        help="Explicit saved local Sentence Transformers model directory (no downloads)")
     parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
     parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
     parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")
