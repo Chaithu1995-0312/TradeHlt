@@ -1,0 +1,518 @@
+{
+  "aggregate": {},
+  "bars": [
+    {
+      "close": 4100.69,
+      "high": 4116.34,
+      "low": 4083.68,
+      "open": 4087.98,
+      "timestamp": "2026-07-27 00:00:00",
+      "volume": 70300.0
+    },
+    {
+      "close": 4090.29,
+      "high": 4112.51,
+      "low": 4085.2,
+      "open": 4100.69,
+      "timestamp": "2026-07-27 04:00:00",
+      "volume": 87017.0
+    },
+    {
+      "close": 4095.26,
+      "high": 4106.07,
+      "low": 4084.41,
+      "open": 4090.29,
+      "timestamp": "2026-07-27 08:00:00",
+      "volume": 80788.0
+    },
+    {
+      "close": 4083.76,
+      "high": 4104.2,
+      "low": 4081.71,
+      "open": 4095.26,
+      "timestamp": "2026-07-27 12:00:00",
+      "volume": 73077.0
+    },
+    {
+      "close": 4082.38,
+      "high": 4093.96,
+      "low": 4065.36,
+      "open": 4083.77,
+      "timestamp": "2026-07-27 16:00:00",
+      "volume": 160257.0
+    },
+    {
+      "close": 4076.53,
+      "high": 4089.48,
+      "low": 4070.57,
+      "open": 4082.38,
+      "timestamp": "2026-07-27 20:00:00",
+      "volume": 67465.0
+    },
+    {
+      "close": 4058.07,
+      "high": 4082.77,
+      "low": 4057.75,
+      "open": 4079.44,
+      "timestamp": "2026-07-28 00:00:00",
+      "volume": 42594.0
+    },
+    {
+      "close": 4042.18,
+      "high": 4060.32,
+      "low": 4040.31,
+      "open": 4058.07,
+      "timestamp": "2026-07-28 04:00:00",
+      "volume": 78815.0
+    },
+    {
+      "close": 4045.53,
+      "high": 4055.19,
+      "low": 4034.94,
+      "open": 4042.18,
+      "timestamp": "2026-07-28 08:00:00",
+      "volume": 85062.0
+    },
+    {
+      "close": 4029.55,
+      "high": 4045.95,
+      "low": 4017.1,
+      "open": 4045.52,
+      "timestamp": "2026-07-28 12:00:00",
+      "volume": 97649.0
+    },
+    {
+      "close": 4037.56,
+      "high": 4047.09,
+      "low": 4011.48,
+      "open": 4029.6,
+      "timestamp": "2026-07-28 16:00:00",
+      "volume": 167960.0
+    },
+    {
+      "close": 4028.5,
+      "high": 4041.58,
+      "low": 4021.66,
+      "open": 4037.56,
+      "timestamp": "2026-07-28 20:00:00",
+      "volume": 90113.0
+    },
+    {
+      "close": 4021.9,
+      "high": 4030.55,
+      "low": 4013.9,
+      "open": 4027.12,
+      "timestamp": "2026-07-29 00:00:00",
+      "volume": 62046.0
+    },
+    {
+      "close": 4027.32,
+      "high": 4038.01,
+      "low": 4010.35,
+      "open": 4021.9,
+      "timestamp": "2026-07-29 04:00:00",
+      "volume": 104400.0
+    },
+    {
+      "close": 4037.6,
+      "high": 4047.81,
+      "low": 4026.62,
+      "open": 4027.32,
+      "timestamp": "2026-07-29 08:00:00",
+      "volume": 67687.0
+    },
+    {
+      "close": 4022.67,
+      "high": 4038.37,
+      "low": 4009.19,
+      "open": 4037.62,
+      "timestamp": "2026-07-29 12:00:00",
+      "volume": 68096.0
+    },
+    {
+      "close": 4027.35,
+      "high": 4032.89,
+      "low": 3995.97,
+      "open": 4022.67,
+      "timestamp": "2026-07-29 16:00:00",
+      "volume": 160554.0
+    },
+    {
+      "close": 4066.15,
+      "high": 4116.6,
+      "low": 4027.32,
+      "open": 4027.36,
+      "timestamp": "2026-07-29 20:00:00",
+      "volume": 327763.0
+    },
+    {
+      "close": 4072.22,
+      "high": 4100.38,
+      "low": 4062.84,
+      "open": 4069.02,
+      "timestamp": "2026-07-30 00:00:00",
+      "volume": 80883.0
+    },
+    {
+      "close": 4046.06,
+      "high": 4093.0,
+      "low": 4044.48,
+      "open": 4072.19,
+      "timestamp": "2026-07-30 04:00:00",
+      "volume": 132111.0
+    },
+    {
+      "close": 4061.42,
+      "high": 4072.95,
+      "low": 4028.51,
+      "open": 4046.07,
+      "timestamp": "2026-07-30 08:00:00",
+      "volume": 140271.0
+    },
+    {
+      "close": 4068.98,
+      "high": 4086.81,
+      "low": 4060.37,
+      "open": 4061.42,
+      "timestamp": "2026-07-30 12:00:00",
+      "volume": 116545.0
+    },
+    {
+      "close": 4110.75,
+      "high": 4120.51,
+      "low": 4065.09,
+      "open": 4069.0,
+      "timestamp": "2026-07-30 16:00:00",
+      "volume": 239939.0
+    },
+    {
+      "close": 4103.58,
+      "high": 4117.54,
+      "low": 4098.32,
+      "open": 4110.75,
+      "timestamp": "2026-07-30 20:00:00",
+      "volume": 102500.0
+    },
+    {
+      "close": 4094.72,
+      "high": 4111.74,
+      "low": 4090.47,
+      "open": 4107.56,
+      "timestamp": "2026-07-31 00:00:00",
+      "volume": 34486.0
+    },
+    {
+      "close": 4080.04,
+      "high": 4101.66,
+      "low": 4071.91,
+      "open": 4094.72,
+      "timestamp": "2026-07-31 04:00:00",
+      "volume": 66034.0
+    },
+    {
+      "close": 4060.99,
+      "high": 4087.53,
+      "low": 4054.23,
+      "open": 4080.05,
+      "timestamp": "2026-07-31 08:00:00",
+      "volume": 80936.0
+    },
+    {
+      "close": 4040.84,
+      "high": 4063.96,
+      "low": 4040.56,
+      "open": 4060.9,
+      "timestamp": "2026-07-31 12:00:00",
+      "volume": 75542.0
+    },
+    {
+      "close": 4043.37,
+      "high": 4052.58,
+      "low": 4020.93,
+      "open": 4040.82,
+      "timestamp": "2026-07-31 16:00:00",
+      "volume": 182571.0
+    },
+    {
+      "close": 4043.65,
+      "high": 4055.68,
+      "low": 4041.53,
+      "open": 4043.37,
+      "timestamp": "2026-07-31 20:00:00",
+      "volume": 75792.0
+    }
+  ],
+  "bars_sha256": "2f63d81e77b98466047aff36826ddacf524bc350ab19c04532f1e84e989b72f6",
+  "benchmark_sha256": null,
+  "clock": "source file time, timezone unverified",
+  "columnar": {
+    "status": "not_requested"
+  },
+  "evaluation": {
+    "status": "not_requested"
+  },
+  "frameworks": {},
+  "goal": "How often did a lower H4 close rebound at the next close and regain the pre-drop close?",
+  "instrument": "XAUUSD",
+  "lookup": {
+    "actor": "fixed_query",
+    "expected_ids": [
+      "M-120ce34472cacb88-1-0",
+      "M-120ce34472cacb88-2-0",
+      "M-120ce34472cacb88-3-0",
+      "M-120ce34472cacb88-4-0",
+      "M-120ce34472cacb88-5-0"
+    ],
+    "hits": [
+      {
+        "character_offset": 0,
+        "excerpt": "2026-07-30 XAUUSD H4 lower close observations by drop date. 04:00 4046.06 next 4061.42 partial 20:00 4103.58 next 4094.72 no rebound",
+        "file": "h4-days.txt",
+        "heading": "",
+        "id": "M-120ce34472cacb88-4-0",
+        "line": 4,
+        "retrieval_method": "tfidf",
+        "retrieval_score": 0.2358872677689985,
+        "sha256": "120ce34472cacb889c6ea10740b23f81a750de597e5ace7b3ce4b5a60cb3205f",
+        "trust": "historical_note_unverified"
+      },
+      {
+        "character_offset": 0,
+        "excerpt": "2026-07-27 XAUUSD H4 lower close observations by drop date. 04:00 4090.29 next 4095.26 partial 12:00 4083.76 next 4082.38 no rebound 16:00 4082.38 next 4076.53 no rebound 20:00 4076.53 next 4058.07 no rebound",
+        "file": "h4-days.txt",
+        "heading": "",
+        "id": "M-120ce34472cacb88-1-0",
+        "line": 1,
+        "retrieval_method": "tfidf",
+        "retrieval_score": 0.20183100538903184,
+        "sha256": "120ce34472cacb889c6ea10740b23f81a750de597e5ace7b3ce4b5a60cb3205f",
+        "trust": "historical_note_unverified"
+      },
+      {
+        "character_offset": 0,
+        "excerpt": "2026-07-31 XAUUSD H4 lower close observations by drop date. 00:00 4094.72 next 4080.04 no rebound 04:00 4080.04 next 4060.99 no rebound 08:00 4060.99 next 4040.84 no rebound 12:00 4040.84 next 4043.37 partial",
+        "file": "h4-days.txt",
+        "heading": "",
+        "id": "M-120ce34472cacb88-5-0",
+        "line": 5,
+        "retrieval_method": "tfidf",
+        "retrieval_score": 0.19277275912833108,
+        "sha256": "120ce34472cacb889c6ea10740b23f81a750de597e5ace7b3ce4b5a60cb3205f",
+        "trust": "historical_note_unverified"
+      },
+      {
+        "character_offset": 0,
+        "excerpt": "2026-07-28 XAUUSD H4 lower close observations by drop date. 00:00 4058.07 next 4042.18 no rebound 04:00 4042.18 next 4045.53 partial 12:00 4029.55 next 4037.56 partial 20:00 4028.5 next 4021.9 no rebound",
+        "file": "h4-days.txt",
+        "heading": "",
+        "id": "M-120ce34472cacb88-2-0",
+        "line": 2,
+        "retrieval_method": "tfidf",
+        "retrieval_score": 0.18713907129212212,
+        "sha256": "120ce34472cacb889c6ea10740b23f81a750de597e5ace7b3ce4b5a60cb3205f",
+        "trust": "historical_note_unverified"
+      },
+      {
+        "character_offset": 0,
+        "excerpt": "2026-07-29 XAUUSD H4 lower close observations by drop date. 00:00 4021.9 next 4027.32 partial 12:00 4022.67 next 4027.35 partial",
+        "file": "h4-days.txt",
+        "heading": "",
+        "id": "M-120ce34472cacb88-3-0",
+        "line": 3,
+        "retrieval_method": "tfidf",
+        "retrieval_score": 0.1797459227554724,
+        "sha256": "120ce34472cacb889c6ea10740b23f81a750de597e5ace7b3ce4b5a60cb3205f",
+        "trust": "historical_note_unverified"
+      }
+    ],
+    "tool": {
+      "args": {
+        "limit": 5,
+        "query": "XAUUSD H4 rebound after a lower close"
+      },
+      "name": "search_research"
+    }
+  },
+  "measurement": {
+    "bars": 30,
+    "close": 4043.65,
+    "eligible_drops": 16,
+    "events": [
+      {
+        "before": 4100.69,
+        "drop_at": "2026-07-27 04:00:00",
+        "evaluated_at": "2026-07-27 08:00:00",
+        "lower": 4090.29,
+        "next": 4095.26,
+        "outcome": "partial"
+      },
+      {
+        "before": 4095.26,
+        "drop_at": "2026-07-27 12:00:00",
+        "evaluated_at": "2026-07-27 16:00:00",
+        "lower": 4083.76,
+        "next": 4082.38,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4083.76,
+        "drop_at": "2026-07-27 16:00:00",
+        "evaluated_at": "2026-07-27 20:00:00",
+        "lower": 4082.38,
+        "next": 4076.53,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4082.38,
+        "drop_at": "2026-07-27 20:00:00",
+        "evaluated_at": "2026-07-28 00:00:00",
+        "lower": 4076.53,
+        "next": 4058.07,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4076.53,
+        "drop_at": "2026-07-28 00:00:00",
+        "evaluated_at": "2026-07-28 04:00:00",
+        "lower": 4058.07,
+        "next": 4042.18,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4058.07,
+        "drop_at": "2026-07-28 04:00:00",
+        "evaluated_at": "2026-07-28 08:00:00",
+        "lower": 4042.18,
+        "next": 4045.53,
+        "outcome": "partial"
+      },
+      {
+        "before": 4045.53,
+        "drop_at": "2026-07-28 12:00:00",
+        "evaluated_at": "2026-07-28 16:00:00",
+        "lower": 4029.55,
+        "next": 4037.56,
+        "outcome": "partial"
+      },
+      {
+        "before": 4037.56,
+        "drop_at": "2026-07-28 20:00:00",
+        "evaluated_at": "2026-07-29 00:00:00",
+        "lower": 4028.5,
+        "next": 4021.9,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4028.5,
+        "drop_at": "2026-07-29 00:00:00",
+        "evaluated_at": "2026-07-29 04:00:00",
+        "lower": 4021.9,
+        "next": 4027.32,
+        "outcome": "partial"
+      },
+      {
+        "before": 4037.6,
+        "drop_at": "2026-07-29 12:00:00",
+        "evaluated_at": "2026-07-29 16:00:00",
+        "lower": 4022.67,
+        "next": 4027.35,
+        "outcome": "partial"
+      },
+      {
+        "before": 4072.22,
+        "drop_at": "2026-07-30 04:00:00",
+        "evaluated_at": "2026-07-30 08:00:00",
+        "lower": 4046.06,
+        "next": 4061.42,
+        "outcome": "partial"
+      },
+      {
+        "before": 4110.75,
+        "drop_at": "2026-07-30 20:00:00",
+        "evaluated_at": "2026-07-31 00:00:00",
+        "lower": 4103.58,
+        "next": 4094.72,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4103.58,
+        "drop_at": "2026-07-31 00:00:00",
+        "evaluated_at": "2026-07-31 04:00:00",
+        "lower": 4094.72,
+        "next": 4080.04,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4094.72,
+        "drop_at": "2026-07-31 04:00:00",
+        "evaluated_at": "2026-07-31 08:00:00",
+        "lower": 4080.04,
+        "next": 4060.99,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4080.04,
+        "drop_at": "2026-07-31 08:00:00",
+        "evaluated_at": "2026-07-31 12:00:00",
+        "lower": 4060.99,
+        "next": 4040.84,
+        "outcome": "no_rebound"
+      },
+      {
+        "before": 4060.99,
+        "drop_at": "2026-07-31 12:00:00",
+        "evaluated_at": "2026-07-31 16:00:00",
+        "lower": 4040.84,
+        "next": 4043.37,
+        "outcome": "partial"
+      }
+    ],
+    "full": 0,
+    "high": 4120.51,
+    "low": 3995.97,
+    "no_rebound": 9,
+    "open": 4087.98,
+    "partial": 7,
+    "rebounds": 7,
+    "unresolved_final_drop": false
+  },
+  "model": {},
+  "orchestrator": "python",
+  "pydantic": "2.13.4",
+  "reflection": {
+    "status": "not_requested"
+  },
+  "retrieval": {
+    "backend": {
+      "method": "tfidf",
+      "name": "sklearn_tfidf_cosine",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "scope": "explicit_memory_only",
+      "version": "1.8.0"
+    },
+    "date_lookup_top1": {
+      "legacy": {
+        "mean_recall": 1.0,
+        "mrr": 1.0,
+        "no_answer_abstention_rate": null
+      },
+      "tfidf": {
+        "mean_recall": 1.0,
+        "mrr": 1.0,
+        "no_answer_abstention_rate": null
+      }
+    },
+    "label_count": 5,
+    "notes_sha256": "120ce34472cacb889c6ea10740b23f81a750de597e5ace7b3ce4b5a60cb3205f"
+  },
+  "rule": "Compare consecutive closes within this week. After B < A, C > B is a rebound. C >= A fully recovers the drop. Count overlapping observations, never infer trades.",
+  "scope": "Historical discovery only. Overlapping observations. No trading or economic claims.",
+  "source": "userinvestigation/xauusd_h4_20260706_20260807.csv",
+  "source_sha256_lf": "601b85da176314f58315664d14aae384507eeb761e4a5434241ea8fede6cdcd6",
+  "status": "h4_described",
+  "timeframe": "H4",
+  "week": "2026-07-27 / 2026-07-31"
+}

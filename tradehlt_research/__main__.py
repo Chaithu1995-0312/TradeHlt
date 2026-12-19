@@ -43,6 +43,11 @@ def run_observed(args, operation, metadata=None):
 
 
 def run(args):
+    if args.command == "h4-week":
+        from .h4_week import run_week
+        return run_week(args)
+    if args.full_stack or args.local_llm or args.ai_eval or args.columnar:
+        raise ValueError("Weekly workflow options require h4-week")
     if args.monitor_demo and args.command!="monitor":
         raise ValueError("--monitor-demo applies only to monitor")
     if args.command=="monitor":
@@ -183,7 +188,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -195,6 +200,10 @@ def main():
     parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON")
     parser.add_argument("--plan", type=Path, help="Recorded discovery plan for eval-export")
     parser.add_argument("--result", type=Path, help="Matching discovery result for eval-export")
+    parser.add_argument("--full-stack",action="store_true",help="H4 replay with all research extras and local models")
+    parser.add_argument("--columnar",action="store_true",help="Cross-check H4 Parquet rows with DuckDB")
+    parser.add_argument("--local-llm",action="store_true",help="Local H4 tool lookup and reflection")
+    parser.add_argument("--ai-eval",action="store_true",help="Evaluate H4 model lookup with Ragas and DeepEval")
     parser.add_argument("--monitor-port",type=int,default=8765,help="Local read-only monitor port")
     parser.add_argument("--monitor-demo",action="store_true",help="Show clearly labeled synthetic monitor preview")
     parser.add_argument("--observe", action="store_true", help="Opt in to local OpenTelemetry and MLflow tracking")
