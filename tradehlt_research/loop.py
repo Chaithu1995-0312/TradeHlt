@@ -104,8 +104,10 @@ def history(folder, sample):
     return records, used, None
 
 
-def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", inspect=False, admission=None):
-    sample = read_sample(source)
+def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", inspect=False, admission=None, recheck=None):
+    if recheck is not None and recheck() != admission:
+        raise ValueError("Discovery approval changed")
+    sample = read_sample(source, admission["sha256"] if admission is not None else None)
     if admission is not None and admission["sha256"] != sample.source["sha256"]:
         raise ValueError("Discovery admission fingerprint mismatch")
     folder = out / sample.source["sha256"]
@@ -150,6 +152,8 @@ def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", 
                 "prompt_sha256": digest((system + "\n" + task).encode()),
                 "attempts": attempt + 1, "scope": "exploratory_only", "admission": admission}
         path = folder / f"{len(records)+1:06}.plan.json"
+        if recheck is not None and recheck() != admission:
+            raise ValueError("Discovery approval changed before freeze")
         save_once(path, plan)
     hypothesis = plan["hypothesis"]
     if digest(Path(source).read_bytes()) != sample.source["sha256"]:
@@ -161,6 +165,8 @@ def cycle(source, out, context, propose, metadata, minimum, notes="", focus="", 
               "measurement": measure(sample, hypothesis["pair"], hypothesis["prediction"],
                                      plan["minimum_per_group"])}
     target = path.with_suffix("").with_suffix(".result.json")
+    if recheck is not None and recheck() != admission:
+        raise ValueError("Discovery approval changed before publication")
     save_once(target, result)
     return {"status": "measured", "resumed": bool(pending), "plan": str(path),
             "result": str(target), "hypothesis": hypothesis, **result}

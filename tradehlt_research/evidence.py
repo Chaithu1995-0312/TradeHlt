@@ -50,9 +50,11 @@ class Sample:
                     yield pair
 
 
-def read_sample(path):
+def read_sample(path, expected_sha=None):
     path = Path(path)
     raw = path.read_bytes()
+    if expected_sha is not None and digest(raw) != expected_sha:
+        raise ValueError("Evidence bytes differ from reviewed source; no parsing performed")
     text = raw.decode("utf-8-sig")
     source = {"file": path.name, "sha256": digest(raw)}
     if path.suffix.lower() == ".csv":

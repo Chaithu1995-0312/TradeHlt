@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradehlt-research"
+version = "0.3.0"
+description = "Offline discovery research extension for TradeHlt"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[tool.setuptools]
+packages = ["tradehlt_research"]
+package-dir = {tradehlt_research = "."}
+
+[tool.setuptools.package-data]
+tradehlt_research = ["CONTEXT.md"]

@@ -35,7 +35,7 @@ class AgentTests(unittest.TestCase):
             writer=csv.writer(f);writer.writerow(["trade_id","instrument","direction","session","pnl_rr_net"]);writer.writerows(rows)
         self.admission=self.root/"admission.json"
         self.entry={"schema_version":1,"dataset_id":"RAW-TEST","role":"discovery",
-                    "sha256":digest(self.source.read_bytes()),"reviewed_by":"test","review_note":"synthetic fixture"}
+                    "sha256":digest(self.source.read_bytes()),"path":str(self.source),"reviewed_by":"test","review_note":"synthetic fixture"}
         self.admission.write_text(json.dumps(self.entry))
         self.review=receipt(self.source,self.admission)
         note=self.root/"research.md"
