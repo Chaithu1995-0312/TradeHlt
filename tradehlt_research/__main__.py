@@ -44,6 +44,26 @@ def run(args):
     if args.command not in ("memory-search","retrieval-eval","research") and (
             args.retrieval!="tfidf" or args.embedding_model is not None):
         raise ValueError("Semantic options apply only to memory-search, retrieval-eval or research")
+    if args.judge_local and args.command != "ai-eval":
+        raise ValueError("--judge-local applies only to ai-eval")
+    if args.command in ("eval-export", "ai-eval"):
+        from .ai_evaluation import read_bytes, export_case, evaluate
+        if args.command == "eval-export":
+            if args.plan is None or args.result is None:
+                raise ValueError("Use --plan and --result for eval-export")
+            return export_case(read_bytes(args.plan), read_bytes(args.result))
+        if args.benchmark is None:
+            raise ValueError("Use --benchmark with independently reviewed AI evaluation labels")
+        completion = metadata = None
+        if args.judge_local:
+            if not math.isfinite(args.timeout) or args.timeout <= 0:
+                raise ValueError("Invalid timeout")
+            gate, metadata = configuration(args.repo.resolve())
+            gate = {**gate, "chat_temperature": 0.0}
+            metadata = {**metadata, "temperature": 0.0, "provider": "local_llama_gate"}
+            def completion(system, task):
+                return local_completion(gate, system, task, args.timeout)
+        return evaluate(read_bytes(args.benchmark), completion, metadata)
     if args.command == "demo":
         return demo()
     if args.command in ("memory-search", "retrieval-eval"):
@@ -128,7 +148,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -137,7 +157,10 @@ def main():
     parser.add_argument("--features", type=Path, help="Reviewed recorded feature manifest for dynamic experiments")
     parser.add_argument("--admission", type=Path, help="Operator-reviewed discovery receipt JSON")
     parser.add_argument("--memory", type=Path, action="append", default=[], help="Explicit local research note, repeatable")
-    parser.add_argument("--benchmark", type=Path, help="Labeled retrieval-eval cases JSON")
+    parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON")
+    parser.add_argument("--plan", type=Path, help="Recorded discovery plan for eval-export")
+    parser.add_argument("--result", type=Path, help="Matching discovery result for eval-export")
+    parser.add_argument("--judge-local", action="store_true", help="Opt in to local model judging for ai-eval")
     parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")
     parser.add_argument("--retrieval", choices=("tfidf","semantic","hybrid"), default="tfidf",
                         help="Memory retrieval method; dense modes require the optional extra")
