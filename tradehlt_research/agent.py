@@ -94,12 +94,18 @@ class ResearchStages:
     """
 
     def __init__(self,source,out,context,propose,metadata,minimum,admission,memory,
-                 focus,max_steps,recheck,features_path,backend):
+                 focus,max_steps,recheck,features_path,backend,observer=None):
         self.source,self.out,self.context,self.propose = source,out,context,propose
         self.metadata,self.minimum,self.admission,self.memory = metadata,minimum,admission,memory
         self.focus,self.max_steps,self.recheck,self.features_path = focus,max_steps,recheck,features_path
         self.backend = backend
+        self.observer = observer
         self.features = None
+
+    def observed_call(self, name, fn, *args, **kwargs):
+        if self.observer is None:
+            return fn(*args, **kwargs)
+        return self.observer.call(name, fn, *args, **kwargs)
 
     def verify(self):
         if self.recheck is not None and self.recheck()!=self.admission:
@@ -143,7 +149,7 @@ class ResearchStages:
         old = [{"id":f"H-V1-{i+1:06}",**record} for i,record in enumerate(v1)]
         self.history = old + self.previous
         registry = {item["id"]:item for item in self.history[-5:]}
-        initial = self.memory.search(self.focus,2) if self.focus.strip() else []
+        initial = self.observed_call("retrieval.search",self.memory.search,self.focus,2) if self.focus.strip() else []
         registry.update((item["id"],item) for item in initial)
         self.system = self.context + "\n\n" + SYSTEM
         if self.features:
@@ -160,7 +166,7 @@ class ResearchStages:
                        "prior":self.history[-3:],"initial_evidence":state["initial_evidence"],
                        "last_tool_replies":state["calls"][-2:]})
         prompt_hash = digest((self.system+"\n"+task).encode())
-        raw = self.propose(self.system,task)
+        raw = self.observed_call("llm.proposal",self.propose,self.system,task)
         self.verify()
         return {"route":"dispatch","steps":state["steps"]+1,"raw_response":raw,
                 "prompt_hashes":state["prompt_hashes"]+[prompt_hash]}
@@ -184,7 +190,7 @@ class ResearchStages:
             elif tool=="inspect_features" and self.features:
                 answer = self.features.catalog
             elif tool=="search_research":
-                answer = self.memory.search(args["query"],args["limit"])
+                answer = self.observed_call("retrieval.search",self.memory.search,args["query"],args["limit"])
                 registry.update((x["id"],x) for x in answer)
             elif tool=="read_history":
                 answer = self.history[-5:]
@@ -236,7 +242,9 @@ class ResearchStages:
     def reflect(self,state):
         self.verify()
         self.verify_source()
-        return {"route":"publish","reflection":reflect(self.propose,self.context,state["plan"],state["measurement"])}
+        def propose(system, task):
+            return self.observed_call("llm.reflection",self.propose,system,task)
+        return {"route":"publish","reflection":reflect(propose,self.context,state["plan"],state["measurement"])}
 
     def publish(self,state):
         path = Path(state["path"])
@@ -254,7 +262,7 @@ class ResearchStages:
 
 
 def research_cycle(source,out,context,propose,metadata,minimum,admission,memory=None,
-                   focus="",max_steps=7,*,recheck=None,features_path=None,orchestrator="python"):
+                   focus="",max_steps=7,*,recheck=None,features_path=None,orchestrator="python",observer=None):
     if type(minimum) is not int or minimum<1 or type(max_steps) is not int or not 1<=max_steps<=12:
         raise ValueError("Invalid research limits")
     if not isinstance(focus,str) or len(focus)>500:
@@ -266,5 +274,8 @@ def research_cycle(source,out,context,propose,metadata,minimum,admission,memory=
                 "durable_recovery":"immutable_plan_ledger"} if components else
                {"name":"python","durable_recovery":"immutable_plan_ledger"})
     stages = ResearchStages(source,out,context,propose,metadata,minimum,admission,memory,
-                            focus,max_steps,recheck,features_path,backend)
+                            focus,max_steps,recheck,features_path,backend,observer)
+    if observer is not None:
+        from .observability import ObservedStages
+        stages = ObservedStages(stages,observer)
     return orchestration.run_langgraph(stages,components) if components else orchestration.run_python(stages)
