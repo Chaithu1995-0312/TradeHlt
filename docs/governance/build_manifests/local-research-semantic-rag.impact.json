@@ -1,0 +1,25 @@
+{
+  "change_id": "local-research-semantic-rag",
+  "objective": "Add optional local Sentence Transformers/Chroma semantic retrieval and reciprocal rank fusion alongside TF-IDF, with a shared labeled offline comparison. No change to trading calculations, protected data access or production runtime.",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/memory.py",
+    "tradehlt_research/semantic.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/retrieval_eval.py",
+    "tradehlt_research/test_semantic.py",
+    "docs/governance/build_manifests/local-research-semantic-rag.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the isolated optional retrieval changes; leave research records and source data intact.",
+  "base": "44b06d501b039dfab5caf6f689d7916342e43084",
+  "basis": "Use the repository's existing library choices in a local-only memory scope; keep all financial measurement code unchanged."
+}

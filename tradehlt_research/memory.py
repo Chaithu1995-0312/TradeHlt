@@ -14,6 +14,22 @@ MAX_BYTES = 1_000_000
 MAX_FILES = 12
 MAX_EXCERPT = 1600
 MAX_CHUNKS = 20_000
+METHODS = ("tfidf", "semantic", "hybrid")
+FUSION_DEPTH = 20
+RRF_K = 60
+
+
+def reciprocal_rank_fusion(lexical, semantic, limit):
+    """Standard equal-weight reciprocal-rank fusion; do not mix raw score scales."""
+    scores, records = {}, {}
+    for ranking in (lexical, semantic):
+        for rank, item in enumerate(ranking, 1):
+            cid = item["id"]
+            scores[cid] = scores.get(cid, 0.) + 1 / (RRF_K + rank)
+            records[cid] = item
+    ordered = sorted(scores, key=lambda cid:(-scores[cid],cid))[:limit]
+    return [{**records[cid], "retrieval_score":scores[cid],
+             "retrieval_method":"hybrid_rrf"} for cid in ordered]
 
 
 @dataclass(frozen=True)
@@ -22,11 +38,15 @@ class Memory:
     sources: tuple
     vectorizer: object = field(default=None, repr=False, compare=False)
     index: object = field(default=None, repr=False, compare=False)
+    method: str = "tfidf"
+    semantic_index: object = field(default=None, repr=False, compare=False)
 
     @classmethod
-    def load(cls, paths):
+    def load(cls, paths, *, method="tfidf", embedding_model=None):
         if len(paths) > MAX_FILES:
             raise ValueError("At most 12 explicit memory files")
+        if method not in METHODS or (method == "tfidf") != (embedding_model is None):
+            raise ValueError("Semantic/hybrid retrieval requires --embedding-model; TF-IDF does not")
         records, sources, seen = [], [], set()
         for path in paths:
             p = Path(path)
@@ -66,18 +86,36 @@ class Memory:
                                      ngram_range=(1, 2))
         usable = any(re.search(r"(?u)\b[\w-]+\b", row["excerpt"]) for row in records)
         index = vectorizer.fit_transform([row["excerpt"] for row in records]) if usable else None
-        return cls(tuple(records), tuple(sources), vectorizer, index)
+        dense = None
+        if method != "tfidf":
+            from .semantic import SemanticIndex
+            dense = SemanticIndex(records,embedding_model)
+        return cls(tuple(records), tuple(sources), vectorizer, index, method, dense)
 
     @property
     def backend(self):
-        return {"name":"sklearn_tfidf_cosine", "version":sklearn.__version__,
-                "ngram_range":[1,2], "scope":"explicit_memory_only"}
+        backend = {"name":"sklearn_tfidf_cosine" if self.method=="tfidf" else
+                   "sentence_transformers_chroma" if self.method=="semantic" else "hybrid_rrf",
+                   "version":sklearn.__version__, "method":self.method,
+                   "ngram_range":[1,2], "scope":"explicit_memory_only"}
+        if self.semantic_index is not None:
+            backend["semantic"] = self.semantic_index.info
+            backend["fusion"] = {"algorithm":"reciprocal_rank_fusion","k":RRF_K,
+                                 "candidate_depth":FUSION_DEPTH,"weights":"equal"}
+        return backend
 
-    def search(self, query, limit=3):
+    def close(self):
+        if self.semantic_index is not None:
+            self.semantic_index.close()
+
+    @staticmethod
+    def validate_query(query,limit):
         if not isinstance(query, str) or not 1 <= len(query.strip()) <= 240:
             raise ValueError("Memory query must contain 1 to 240 characters")
         if type(limit) is not int or not 1 <= limit <= 5:
             raise ValueError("Memory limit must be 1 to 5")
+
+    def _tfidf(self,query,limit):
         if self.index is None:
             return []
         vector = self.vectorizer.transform([query])
@@ -86,4 +124,22 @@ class Memory:
         scores = cosine_similarity(vector, self.index).ravel()
         ranked = sorted((i for i, score in enumerate(scores) if score > 0),
                         key=lambda i: (-scores[i], self.entries[i]["id"]))[:limit]
-        return [{**self.entries[i], "retrieval_score":float(scores[i])} for i in ranked]
+        return [{**self.entries[i], "retrieval_score":float(scores[i]),
+                 "retrieval_method":"tfidf"} for i in ranked]
+
+    def compare(self,query,limit=3):
+        """Evaluate all configured methods against the same immutable corpus."""
+        self.validate_query(query,limit)
+        lexical = self._tfidf(query,FUSION_DEPTH if self.semantic_index is not None else limit)
+        results = {"tfidf":lexical[:limit]}
+        if self.semantic_index is not None:
+            semantic = self.semantic_index.search(query,FUSION_DEPTH)
+            results["semantic"] = semantic[:limit]
+            results["hybrid"] = reciprocal_rank_fusion(lexical,semantic,limit)
+        return results
+
+    def search(self,query,limit=3):
+        self.validate_query(query,limit)
+        if self.method=="tfidf":
+            return self._tfidf(query,limit)
+        return self.compare(query,limit)[self.method]

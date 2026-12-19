@@ -15,7 +15,7 @@ class Gold(StrictContract):
 
 class Case(StrictContract):
     query: Annotated[str, StringConstraints(min_length=1, max_length=240)]
-    relevant: Annotated[list[Gold], Field(min_length=1, max_length=20)]
+    relevant: Annotated[list[Gold], Field(max_length=20)]
 
 
 class Benchmark(StrictContract):
@@ -39,6 +39,8 @@ def legacy_overlap(memory, query, k):
 
 
 def metrics(hits, gold):
+    if not gold:
+        return {"recall":None,"reciprocal_rank":None,"abstained":not hits}
     # Gold labels refer to source lines; duplicate chunks of a line count once.
     found = {key(item) for item in hits} & gold
     return {"recall":len(found)/len(gold),
@@ -58,13 +60,21 @@ def evaluate(memory, raw, k=5):
         if len(gold) != len(case["relevant"]) or not gold <= universe:
             raise ValueError("Gold labels must uniquely identify lines in the selected memory snapshots")
         query = case["query"]
-        old, new = legacy_overlap(memory, query, k), memory.search(query, k)
-        cases.append({"query":query, "legacy":metrics(old,gold), "tfidf":metrics(new,gold),
-                      "legacy_hits":[x["id"] for x in old], "tfidf_hits":[x["id"] for x in new]})
-    aggregate = {name:{"mean_recall":sum(c[name]["recall"] for c in cases)/len(cases),
-                       "mrr":sum(c[name]["reciprocal_rank"] for c in cases)/len(cases)}
-                 for name in ("legacy","tfidf")}
+        rankings = {"legacy":legacy_overlap(memory,query,k),**memory.compare(query,k)}
+        cases.append({"query":query, "answerable":bool(gold),
+                      **{name:metrics(hits,gold) for name,hits in rankings.items()},
+                      **{name+"_hits":[x["id"] for x in hits] for name,hits in rankings.items()}})
+    methods = list(rankings)
+    answerable = [c for c in cases if c["answerable"]]
+    no_answer = [c for c in cases if not c["answerable"]]
+    aggregate = {}
+    for name in methods:
+        aggregate[name] = {
+            "mean_recall":sum(c[name]["recall"] for c in answerable)/len(answerable) if answerable else None,
+            "mrr":sum(c[name]["reciprocal_rank"] for c in answerable)/len(answerable) if answerable else None,
+            "no_answer_abstention_rate":sum(c[name]["abstained"] for c in no_answer)/len(no_answer) if no_answer else None}
     return {"status":"retrieval_evaluated", "top_k":k, "count":len(cases),
+            "answerable_count":len(answerable),"no_answer_count":len(no_answer),
             "memory_sources":list(memory.sources), "backend":memory.backend,
             "aggregate":aggregate, "cases":cases,
             "scope":"User-labeled retrieval quality only; not factual-answer, causal or financial accuracy."}

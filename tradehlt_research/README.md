@@ -18,7 +18,7 @@ proposal in a temporary directory. It neither needs a running model nor saves
 anything to your research history.
 
     python -m tradehlt_research demo
-    python -m unittest tradehlt_research.test_loop tradehlt_research.test_agent tradehlt_research.test_experiments tradehlt_research.test_frameworks -v
+    python -m unittest tradehlt_research.test_loop tradehlt_research.test_agent tradehlt_research.test_experiments tradehlt_research.test_frameworks tradehlt_research.test_semantic -v
 
 ## Use your model
 
@@ -189,10 +189,65 @@ improvement on the real research corpus is established here.
 Each newly frozen plan records the Pydantic version, generated tool schema
 hash, retrieval library version and backend. Older plans remain replayable
 with their original deterministic measurements. The repository's broader
-truth-tier BM25/DuckDB index and Sentence Transformers/Chroma adapters are
-not opened by this agent: its source scope is intentionally restricted to
-the chosen memory files. Dense retrieval, LangGraph, Ragas and external
-observability frameworks are not dependencies of this release.
+truth-tier BM25/DuckDB index and persistent Chroma collection are not opened
+by this agent: its source scope is intentionally restricted to the chosen
+memory files. LangGraph, Ragas and external observability frameworks are not
+dependencies of this release.
+
+## Optional semantic and hybrid RAG (0.5)
+
+The same Sentence Transformers and ChromaDB library choices used in the
+main repository are supported in an isolated, in-memory adapter. Unlike
+the repo-wide persistent index, it cannot automatically download a model,
+scan the repository, or reuse a shared vector collection.
+
+Install the optional extra once in your local environment:
+
+    python -m pip install "./tradehlt_research[semantic]"
+
+Provide a trusted, self-contained Sentence Transformers model directory
+(for example, a previously saved all-MiniLM-L6-v2 model containing
+`modules.json`, configuration, tokenizer and weights). A remote model ID
+is not accepted. The folder must not contain symlinks. The model loads on
+CPU with local-files-only and remote-code-disabled settings; the agent
+records a SHA-256 fingerprint over its filenames and file contents.
+No cloud endpoint is used. Chroma receives only chunk IDs and vectors in a
+unique ephemeral collection, with its telemetry setting disabled. Source
+text, review labels and evidence identities remain in the selected memory
+snapshot; the collection is deleted at command exit.
+
+    python -m tradehlt_research memory-search --memory Trad-Evidence-Register.md --focus "volatility contraction" --retrieval semantic --embedding-model "data/models/local-minilm" --top-k 3
+    python -m tradehlt_research memory-search --memory Trad-Evidence-Register.md --focus "volatility contraction" --retrieval hybrid --embedding-model "data/models/local-minilm" --top-k 3
+    python -m tradehlt_research retrieval-eval --memory Trad-Evidence-Register.md --benchmark labeled-retrieval.json --retrieval hybrid --embedding-model "data/models/local-minilm" --top-k 5
+
+With a semantic/hybrid configuration, retrieval-eval reports all four
+methods on the same questions and snapshot: legacy overlap, TF-IDF,
+Sentence Transformers/Chroma cosine retrieval, and equal-weight reciprocal
+rank fusion (fixed rank constant 60 and candidate depth 20 per method).
+The requested top-k controls the final output size. There is no automatic
+fallback when the dense dependencies/model are missing or a dense query
+fails. TF-IDF remains the default until real benchmark results support a
+different choice. Semantic candidates use a nearest-neighbor search and
+may be irrelevant; their scores do not establish truth or financial edge.
+
+Add independently labeled unanswerable queries with `"relevant": []` to
+measure no-answer abstention separately from recall/MRR on answerable
+queries. The evaluator does not tune thresholds or choose a winner.
+On each new experiment plan, the retrieval backend and local model
+fingerprint are recorded.
+
+To use the selected backend in actual discovery research, append
+`--retrieval hybrid --embedding-model data/models/local-minilm` to the
+existing research command. The usual operator admission and feature
+review rules are unchanged.
+
+The integration suite contains synthetic adapter-contract fixtures and
+optional real-library round trips (including a locally constructed BoW
+model requiring no pretrained download). Set
+`TRADEHLT_TEST_EMBEDDING_MODEL` to a trusted saved model directory for the
+additional actual-model smoke. A passing fixture is not evidence of real
+semantic improvement. Measure with independent labels before making
+semantic/hybrid the default.
 
 ## V3 dynamic feature experiments
 
