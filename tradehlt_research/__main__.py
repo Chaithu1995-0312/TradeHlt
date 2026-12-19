@@ -43,6 +43,14 @@ def run_observed(args, operation, metadata=None):
 
 
 def run(args):
+    if args.monitor_demo and args.command!="monitor":
+        raise ValueError("--monitor-demo applies only to monitor")
+    if args.command=="monitor":
+        if args.observe:
+            raise ValueError("Monitor is read-only; run research or evaluation separately with --observe")
+        from .monitor import serve
+        serve(args.repo,args.monitor_port,args.monitor_demo)
+        return {"status":"monitor_stopped"}
     if args.observe and args.command not in ("research","ai-eval","retrieval-eval"):
         raise ValueError("--observe applies only to research, ai-eval or retrieval-eval")
     if args.orchestrator!="python" and args.command!="research":
@@ -175,7 +183,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -187,6 +195,8 @@ def main():
     parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON")
     parser.add_argument("--plan", type=Path, help="Recorded discovery plan for eval-export")
     parser.add_argument("--result", type=Path, help="Matching discovery result for eval-export")
+    parser.add_argument("--monitor-port",type=int,default=8765,help="Local read-only monitor port")
+    parser.add_argument("--monitor-demo",action="store_true",help="Show clearly labeled synthetic monitor preview")
     parser.add_argument("--observe", action="store_true", help="Opt in to local OpenTelemetry and MLflow tracking")
     parser.add_argument("--judge-local", action="store_true", help="Opt in to local model judging for ai-eval")
     parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")

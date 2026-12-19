@@ -544,3 +544,60 @@ remain the research authorities. This extension does not modify production setti
 financial calculations, data admission, or scheduling. Use an egress-restricted
 runtime for additional assurance. Optional real-framework tests require installation;
 the default suite checks the adapter using explicitly labeled fixtures.
+
+### V9 — Local research monitor
+
+Open the read-only dashboard in your browser:
+
+```bash
+python -m tradehlt_research monitor
+# Open http://127.0.0.1:8765
+```
+
+In another terminal, use the existing reviewed commands with `--observe` to record
+research or evaluation runs. The monitor refreshes every three seconds while
+enabled. Choose a run using the run selector or the recent runs table. The new
+monitor has five views:
+
+- **Overview:** observed latency, model calls, retrieval hits, errors and recent runs.
+- **Execution trace:** OpenTelemetry span waterfall, status, duration and tool metadata.
+- **Framework responses:** hash-linked, reviewed discovery records show the accepted
+  Pydantic-validated proposal, recorded tool calls/results/rejections, cited evidence,
+  unverified model reflection and deterministic measurement. They do not claim
+  independent replay, factual accuracy or the raw model completion.
+- **Evaluation:** Ragas and DeepEval (or retrieval-comparison) aggregates, scored
+  denominators and per-case status/score metadata. Unavailable scores remain unavailable.
+- **Framework inventory:** actual installed package versions, not a health or accuracy test.
+
+New observed runs expose throttled, atomic progress snapshots and immutable final
+monitor summaries in `results/local_research_observability/progress/` and
+`summaries/`. Progress shows completed spans, not streaming model tokens. A run
+without a final summary that has not updated for two minutes is marked stale, not
+failed. The final trace and summary are preferred over progress. The UI reads these
+derived metadata files; the existing research ledger remains authoritative. MLflow
+continues to store its own run metadata. Older V8 trace-only runs can display
+observable trace metrics, but do not have the new response links or per-case reports.
+Use a newly observed run for full functionality.
+
+For a clearly labeled **synthetic preview** without running any framework:
+
+```bash
+python -m tradehlt_research monitor --monitor-demo
+```
+
+The demo stays entirely in memory and never creates research or tracking files;
+the inventory still reflects the actual Python environment. No additional UI library
+is required. It is a local-only browser service on IPv4 loopback, with exact GET-only
+record routes, host/origin checks, a restrictive content security policy, bounded
+record scans and no arbitrary filesystem browsing. It cannot invoke an LLM, execute
+a tool, launch a trade, or modify a plan. It displays reviewed discovery-record
+contents locally when a plan hash, dataset identity, admission markers and linked
+result match; this is not an authenticity certification. Keep the monitor private.
+No raw prompt or rejected model payload is recovered from telemetry; displayed
+tool responses are the accepted/rejected records already in the reviewed ledger.
+A local monitor is not designed as a multi-user or internet-exposed service.
+
+Run the monitor tests with
+`python -m unittest tradehlt_research.test_monitor -v`. The optional browser smoke
+test needs Playwright and an actual Chromium executable; set
+`TRADEHLT_BROWSER_EXECUTABLE` to a local executable if necessary.

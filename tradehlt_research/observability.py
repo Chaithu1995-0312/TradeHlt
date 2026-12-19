@@ -11,6 +11,8 @@ import math
 import os
 import re
 import sys
+import tempfile
+import time
 
 from .loop import save_once
 
@@ -53,11 +55,11 @@ def local_store(repo):
     folder = root / "results" / "local_research_observability"
     # Honor the repository's file-backed architecture; no mutable database.
     for path in (root, *root.parents, root/"results", folder, folder/"traces",
-                 folder/"artifacts", folder/"mlruns"):
+                 folder/"artifacts", folder/"mlruns", folder/"summaries", folder/"progress"):
         if path.is_symlink():
             raise ValueError("Refusing symlinked observability storage")
     folder.mkdir(parents=True, exist_ok=True)
-    for name in ("traces", "artifacts", "mlruns"):
+    for name in ("traces", "artifacts", "mlruns", "summaries", "progress"):
         target = folder/name
         target.mkdir(exist_ok=True)
         # MLflow may follow nested paths while enumerating runs.
@@ -115,6 +117,23 @@ class TraceRun:
         self.provider.add_span_processor(fw["processor"](self.exporter))
         self.tracer = self.provider.get_tracer("tradehlt_research.observability")
         self.parent = None
+        self.on_progress = None
+        self.last_progress = 0.0
+
+    def progress(self, force=False):
+        # Progress is a disposable view, not a research record. Throttle writes;
+        # a tracking failure must never change the operation's outcome.
+        if self.on_progress is None or not hasattr(self,"trace_id"):
+            return
+        now = time.monotonic()
+        if not force and now-self.last_progress < 1:
+            return
+        self.last_progress = now
+        try:
+            payload, metrics = self.report()
+            self.on_progress(payload,metrics)
+        except Exception:
+            self.on_progress = None
 
     def error(self, span):
         span.set_status(self.fw["trace"].Status(self.fw["trace"].StatusCode.ERROR))
@@ -130,43 +149,50 @@ class TraceRun:
         return self.tracer.start_as_current_span(name, **options)
 
     def call(self, name, fn, *args, **kwargs):
-        with self.span(name) as span:
-            try:
-                value = fn(*args, **kwargs)
-                if name == "retrieval.search":
-                    span.set_attribute("retrieval.hit_count", len(value))
-                return value
-            except BaseException:
-                self.error(span)
-                raise
+        try:
+            with self.span(name) as span:
+                try:
+                    value = fn(*args, **kwargs)
+                    if name == "retrieval.search":
+                        span.set_attribute("retrieval.hit_count", len(value))
+                    return value
+                except BaseException:
+                    self.error(span)
+                    raise
+        finally:
+            self.progress()
 
     def stage(self, name, fn, state):
-        with self.span("stage."+name, stage=True) as span:
-            try:
-                result = fn(state)
-                if name == "dispatch":
-                    calls = result.get("calls", [])
-                    if calls and "error" in calls[-1]:
-                        span.set_attribute("tool.rejected", True)
+        try:
+            with self.span("stage."+name, stage=True) as span:
+                try:
+                    result = fn(state)
+                    if name == "dispatch":
+                        calls = result.get("calls", [])
+                        if calls and "error" in calls[-1]:
+                            span.set_attribute("tool.rejected", True)
+                            self.error(span)
+                        else:
+                            tool = (calls[-1].get("tool") if calls else
+                                ("propose_feature_experiment" if "design" in result.get("hypothesis",{}) else "propose_experiment")
+                                if result.get("route") == "freeze" else "stop" if result.get("route") == "end" else None)
+                            if tool in TOOL_NAMES:
+                                span.set_attribute("tool.name", tool)
+                    if name == "reflect" and result.get("reflection",{}).get("status") == "unavailable":
+                        span.set_attribute("reflection.unavailable", True)
                         self.error(span)
-                    else:
-                        tool = (calls[-1].get("tool") if calls else
-                            ("propose_feature_experiment" if "design" in result.get("hypothesis",{}) else "propose_experiment")
-                            if result.get("route") == "freeze" else "stop" if result.get("route") == "end" else None)
-                        if tool in TOOL_NAMES:
-                            span.set_attribute("tool.name", tool)
-                if name == "reflect" and result.get("reflection",{}).get("status") == "unavailable":
-                    span.set_attribute("reflection.unavailable", True)
+                    return result
+                except BaseException:
                     self.error(span)
-                return result
-            except BaseException:
-                self.error(span)
-                raise
+                    raise
+        finally:
+            self.progress()
 
     def execute(self, command, operation):
         with self.span("tradehlt."+command, root=True) as span:
             self.parent = self.fw["trace"].set_span_in_context(span, self.fw["context"]())
             self.trace_id = f"{span.get_span_context().trace_id:032x}"
+            self.progress(force=True)
             try:
                 result = operation(self)
                 status = result.get("status")
@@ -251,7 +277,27 @@ class Tracking:
             raise
         return run_id
 
-    def finish(self, run_id, command, trace, result, metadata, failed):
+    def progress(self, run_id, command, params, payload, metrics):
+        target = self.folder/"progress"/(run_id+".json")
+        data = {"state":"running","command":command,"trace_id":payload["trace_id"],
+                "metrics":metrics,"params":safe_params(command,params),
+                "trace":{**payload,"spans":payload["spans"][-300:]}}
+        # Replace only the local derived progress view. Final records use save_once.
+        with tempfile.NamedTemporaryFile(dir=target.parent,delete=False,mode="w",encoding="utf-8") as fp:
+            name = fp.name
+            try:
+                json.dump(data,fp,allow_nan=False)
+            except BaseException:
+                fp.close()
+                os.unlink(name)
+                raise
+        try:
+            os.replace(name,target)
+        finally:
+            if os.path.exists(name):
+                os.unlink(name)
+
+    def finish(self, run_id, command, trace, result, metadata, failed, params):
         payload, metrics = trace.report()
         save_once(self.folder/"traces"/(run_id+".json"), payload)
         self.client.log_param(run_id,"trace_id",payload["trace_id"],synchronous=True)
@@ -275,6 +321,22 @@ class Tracking:
         for key,value in {**metrics, **metric_summary(command,result)}.items():
             self.client.log_metric(run_id,key,value,synchronous=True)
         self.client.set_terminated(run_id,status="FAILED" if failed else "FINISHED")
+        from .monitor_data import evaluation_projection
+        summary = {"state":"failed" if failed else "finished","command":command,
+                   "outcome":status if status in STATUSES else None,"trace_id":payload["trace_id"],
+                   "metrics":metrics,"params":safe_params(command,params),"frameworks":trace.fw["versions"]}
+        for key in ("plan_sha256","benchmark_sha256"):
+            value = result.get(key)
+            if isinstance(value,str) and SHA.fullmatch(value):
+                summary[key] = value
+        if isinstance(config_hash,str) and SHA.fullmatch(config_hash):
+            summary["model_config_sha256"] = config_hash
+        if command in ("ai-eval","retrieval-eval") and not failed:
+            summary["evaluation"] = evaluation_projection(command,result)
+            summary["frameworks"] = {**summary["frameworks"],**{k:v for k,v in versions.items()
+                                     if k in ("ragas","deepeval") and isinstance(v,str)
+                                     and re.fullmatch(r"[0-9][A-Za-z0-9.+-]{0,59}",v)}}
+        save_once(self.folder/"summaries"/(run_id+".json"),summary)
         return {"status":"recorded", "run_id":run_id, "trace_id":payload["trace_id"],
                 "trace_file":str(self.folder/"traces"/(run_id+".json")), "metrics":metrics}
 
@@ -296,6 +358,7 @@ def observed(root, command, params, operation, metadata=None, *, frameworks=None
                 raise
     except Exception as error:
         raise ValueError(f"Observability preflight failed ({type(error).__name__}); no operation executed") from None
+    trace.on_progress = lambda payload,metrics: tracking.progress(run_id,command,params,payload,metrics)
     result, failed = {}, True
     try:
         result = trace.execute(command,operation)
@@ -303,7 +366,7 @@ def observed(root, command, params, operation, metadata=None, *, frameworks=None
     finally:
         try:
             with redirect_stdout(sys.stderr):
-                record = tracking.finish(run_id,command,trace,result,metadata or {},failed)
+                record = tracking.finish(run_id,command,trace,result,metadata or {},failed,params)
         except Exception as error:
             # Preserve published records and the original exception; make failed tracking explicit.
             record = {"status":"unavailable", "run_id":run_id, "reason":type(error).__name__}
