@@ -19,7 +19,7 @@ from .loop import save_once
 STAGES = ("prepare", "model", "dispatch", "freeze", "measure", "reflect", "publish")
 TOOL_NAMES = ("inspect_dataset", "search_research", "read_history", "inspect_features",
               "propose_experiment", "propose_feature_experiment", "stop")
-STATUSES = ("measured", "stopped", "step_limit", "ai_evaluated", "retrieval_evaluated")
+STATUSES = ("h4_described", "measured", "stopped", "step_limit", "ai_evaluated", "retrieval_evaluated")
 SHA = re.compile(r"[0-9a-f]{64}")
 RUN_ID = re.compile(r"[0-9a-f]{32}")
 AI_METRICS = ("id_context_precision", "id_context_recall", "tool_exact_match",
@@ -76,7 +76,7 @@ def number(value):
 def metric_summary(command, result):
     """Never log arbitrary result keys or financial measurements."""
     values = {}
-    if command == "ai-eval":
+    if command in ("ai-eval","h4-week"):
         for key in AI_METRICS:
             row = result.get("aggregate", {}).get(key, {})
             for field in ("mean", "scored", "total"):
@@ -92,6 +92,12 @@ def metric_summary(command, result):
                     values[f"{method}.{field}"] = val
         if number(result.get("count")):
             values["benchmark_cases"] = result["count"]
+    if command=="h4-week":
+        for method in RETRIEVAL_METHODS:
+            row = result.get("retrieval",{}).get("date_lookup_top1",{}).get(method,{})
+            for key in ("mean_recall","mrr"):
+                if number(row.get(key)):
+                    values[f"date_lookup.{method}.{key}"] = row[key]
     return values
 
 
@@ -310,7 +316,7 @@ class Tracking:
         config_hash = metadata.get("config_sha256")
         if isinstance(config_hash,str) and SHA.fullmatch(config_hash):
             self.client.log_param(run_id,"model_config_sha256",config_hash,synchronous=True)
-        versions = result.get("frameworks", {}) if command == "ai-eval" else {}
+        versions = result.get("frameworks", {}) if command in ("ai-eval","h4-week") else {}
         for name in ("ragas", "deepeval"):
             value = versions.get(name)
             if isinstance(value,str) and re.fullmatch(r"[0-9][A-Za-z0-9.+-]{0,59}",value):
@@ -331,6 +337,10 @@ class Tracking:
                 summary[key] = value
         if isinstance(config_hash,str) and SHA.fullmatch(config_hash):
             summary["model_config_sha256"] = config_hash
+        if command=="h4-week" and not failed:
+            self_summary = result.get("evaluation",{})
+            if self_summary.get("status")=="ai_evaluated":
+                summary["evaluation"] = evaluation_projection("ai-eval",self_summary)
         if command in ("ai-eval","retrieval-eval") and not failed:
             summary["evaluation"] = evaluation_projection(command,result)
             summary["frameworks"] = {**summary["frameworks"],**{k:v for k,v in versions.items()
@@ -343,7 +353,7 @@ class Tracking:
 
 def observed(root, command, params, operation, metadata=None, *, frameworks=None):
     """An optional, separate run around one operation. Never retry an operation."""
-    if command not in ("research","ai-eval","retrieval-eval"):
+    if command not in ("research","ai-eval","retrieval-eval","h4-week"):
         raise ValueError("Unsupported observed command")
     with redirect_stdout(sys.stderr):
         fw = frameworks or load_frameworks()
@@ -358,6 +368,7 @@ def observed(root, command, params, operation, metadata=None, *, frameworks=None
                 raise
     except Exception as error:
         raise ValueError(f"Observability preflight failed ({type(error).__name__}); no operation executed") from None
+    trace.run_id = run_id
     trace.on_progress = lambda payload,metrics: tracking.progress(run_id,command,params,payload,metrics)
     result, failed = {}, True
     try:

@@ -89,7 +89,7 @@ def trace_only_info(trace):
         name = span.get("name","")
         attrs = span.get("attributes") or {}
         status = span.get("status") or {}
-        if name in ("tradehlt.research","tradehlt.ai-eval","tradehlt.retrieval-eval"):
+        if name in ("tradehlt.research","tradehlt.ai-eval","tradehlt.retrieval-eval","tradehlt.h4-week"):
             info["command"] = name.split(".",1)[1]
             info["outcome"] = attrs.get("run.outcome")
             try:
@@ -113,6 +113,38 @@ def trace_only_info(trace):
     return info
 
 
+SNAPSHOT = "2f63d81e77b98466047aff36826ddacf"
+
+
+def weekly_file(root, run):
+    if run == SNAPSHOT:
+        return root/"userinvestigation/h4_week_20260727/report.json"
+    return folder(root)/"weekly"/run/"report.json"
+
+
+def weekly_summary(doc):
+    return {"command":"h4-week", "state":"finished", "outcome":"h4_described",
+            "params":{"orchestrator":doc.get("orchestrator"),
+                      "retrieval":doc["retrieval"]["backend"]["method"]},
+            "metrics":{}, "frameworks":doc.get("frameworks",{})}
+
+
+def weekly_record(root,run):
+    doc = safe_read(weekly_file(root,run),root)
+    if not doc or doc.get("status")!="h4_described":
+        return None
+    from .h4_week import load_week, measure, FINGERPRINT
+    try:
+        bars,raw = load_week(root)
+        if (doc["source_sha256_lf"]!=FINGERPRINT or doc["bars_sha256"]!=digest(raw)
+                or doc["bars"]!=bars or doc["measurement"]!=measure(bars)):
+            return None
+        weekly_summary(doc)
+    except (KeyError,ValueError,TypeError,OSError,RuntimeError):
+        return None
+    return doc
+
+
 def run_index(root):
     base = folder(root)
     locations = ("summaries","progress","traces")
@@ -133,9 +165,28 @@ def run_index(root):
                 candidates[p.stem] = max(candidates.get(p.stem,0),mtime)
             except OSError:
                 errors += 1
+    weekly = base/"weekly"
+    weeks = set()
+    if weekly.resolve()==weekly and weekly.is_dir():
+        weeks.update(p.name for p in weekly.iterdir() if RUN_ID.fullmatch(p.name) and not p.is_symlink())
+    weeks.add(SNAPSHOT)
+    for run in weeks:
+        path = weekly_file(root,run)
+        try:
+            if path.resolve()==path and path.is_file():
+                candidates.setdefault(run,path.stat().st_mtime if run!=SNAPSHOT else 0)
+        except (OSError,RuntimeError):
+            errors += 1
     rows = []
     for run,mtime in sorted(candidates.items(),key=lambda v:v[1],reverse=True)[:MAX_RUNS]:
         summary = safe_read(base/"summaries"/(run+".json"),root)
+        if not summary and run in weeks:
+            doc = weekly_record(root,run)
+            if doc:
+                summary = weekly_summary(doc)
+            elif run==SNAPSHOT or not (base/"traces"/(run+".json")).is_file():
+                errors += 1
+                continue
         progress = safe_read(base/"progress"/(run+".json"),root)
         trace = safe_read(base/"traces"/(run+".json"),root) if summary is None else None
         source = summary or (trace_only_info(trace) if trace else progress) or {}
@@ -150,7 +201,7 @@ def run_index(root):
                             if isinstance(s,dict) and s.get("name") in
                             ("tradehlt.research","tradehlt.ai-eval","tradehlt.retrieval-eval")),None)
         rows.append({"id":run,"state":state,"command":command,"outcome":source.get("outcome"),
-                     "updated":datetime.fromtimestamp(mtime,timezone.utc).isoformat(),
+                     "updated":datetime.fromtimestamp(mtime,timezone.utc).isoformat() if mtime else None,
                      "metrics":source.get("metrics",{}),"trace_id":source.get("trace_id") or (trace or {}).get("trace_id")})
     return {"demo":False,"frameworks":installed(),"runs":rows,"total":len(candidates),"errors":errors}
 
@@ -206,12 +257,18 @@ def run_detail(root, run):
     summary = safe_read(base/"summaries"/(run+".json"),root)
     progress = safe_read(base/"progress"/(run+".json"),root)
     trace = safe_read(base/"traces"/(run+".json"),root)
+    weekly = weekly_record(root,run)
+    if weekly and not summary:
+        summary = weekly_summary(weekly)
     if not any((summary,progress,trace)):
         return None
     info = summary or (trace_only_info(trace) if trace else progress) or {"state":"trace_only","metrics":{}}
     # Final SDK span record outranks an interrupted progress snapshot.
     display_trace = trace or (progress or {}).get("trace") or {}
-    return {"id":run,"summary":info,"trace":display_trace,
+    if weekly and weekly["evaluation"].get("status")=="ai_evaluated":
+        info["evaluation"] = evaluation_projection("ai-eval",weekly["evaluation"])
+        info["benchmark_sha256"] = weekly.get("benchmark_sha256")
+    return {"id":run,"summary":info,"trace":display_trace,"weekly":weekly,
             "research":linked_research(root,info.get("plan_sha256")) if summary else {"status":"not_linked"}}
 
 

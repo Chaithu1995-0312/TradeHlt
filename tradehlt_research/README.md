@@ -1,5 +1,56 @@
 # Local TradeHlt research loop
 
+### V10 — XAUUSD H4 recovery walkthrough
+
+Run `python -m tradehlt_research monitor` from this branch and open
+`http://127.0.0.1:8765`. Choose the saved H4 snapshot to inspect the candle
+chart, recovery events, retrieved days and lookup test. The snapshot can be viewed
+without running a model or editing production configuration.
+
+Run `python -m tradehlt_research h4-week` to reproduce the investigation.
+The source is the already-investigated 149-row resample in
+`userinvestigation/xauusd_h4_20260706_20260807.csv` at commit
+`a023268b5f1ef858ae7dca0948292ca8993b70e9`. The replay checks the source
+SHA-256 after normalizing CRLF to LF. It selects July 27–31, 2026 because
+the next week lacks Friday's 20:00 row. Times are preserved as recorded.
+The source supplies no verified time zone, bid/ask spread or execution costs.
+The replay is scoped to this file and does not open other data or a holdout.
+
+The descriptive question is how often a lower H4 close is followed by a higher
+one. At closes A, B, C, a drop requires B < A. A rebound requires C > B,
+and a full recovery requires C >= A. Exclude any drop with no following close.
+These observations may overlap. They cannot establish profitable entry timing.
+The committed `userinvestigation/h4_week_20260727/` example contains only
+the deterministic run. Its five date queries check whether the matching daily
+note ranks first. They do not measure general reasoning or price prediction.
+
+To exercise the optional integrations with the existing local completion server
+and a saved Sentence Transformers model, use the following in the checkout.
+
+```bash
+python -m pip install './tradehlt_research[semantic,orchestration,evaluation,observability,columnar]'
+python -m tradehlt_research h4-week --full-stack --embedding-model /path/to/local/embedding-model
+```
+
+The full route uses LangGraph to execute the same stages. Pydantic validates
+OHLCV and tool envelopes. PyArrow writes Parquet and DuckDB cross-checks every
+row. The loopback model uses the default context or `--context` to issue a
+search request and separately reflect on the measured counts. TF-IDF and
+Sentence Transformers with ChromaDB rank day notes using reciprocal rank fusion.
+Ragas checks coverage of the five expected weekdays. DeepEval checks exact tool
+arguments against a fixed lookup instruction and optionally judges faithfulness.
+This is a protocol check. Independent reference agreement stays unscored because
+there is no separate reference narrative. No LLM output changes a candle or count.
+OpenTelemetry, MLflow and the monitor share the run ID. Weekly reports live in
+`results/local_research_observability/weekly/<run-id>/`, separate from MLflow.
+
+The stages can also be requested individually with `--columnar`,
+`--orchestrator langgraph`, `--retrieval hybrid --embedding-model PATH`,
+`--local-llm`, `--ai-eval`, `--judge-local` and `--observe`.
+Model evaluation implies a local model, and local judging implies evaluation.
+Missing required packages or model connections stop the requested run.
+Unavailable judge scores remain unscored. No broker or alert adapter is called.
+
 This is an additive Python 3.10+ extension for TradeHlt, checked against selected
 files from semanticos_impl at 9b297c32bfc5b740a9e79cc77afee64c5db6c9f9.
 It uses Pydantic 2 and scikit-learn for strict model-output contracts and
