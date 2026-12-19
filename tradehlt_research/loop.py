@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .evidence import digest, measure, parse, read_sample
+from .contracts import Choice, validated
 
 CONTRACT = """Choose one numbered comparison. Predict whether the LEFT group's mean
 recorded pnl_rr_net (net R) is higher or lower than RIGHT. Choose for explanatory
@@ -39,9 +40,7 @@ def save_once(path, value):
 
 
 def choose(content, options):
-    plan = parse(content)
-    if not isinstance(plan, dict) or set(plan) != {"choice", "prediction", "reason", "confounder"}:
-        raise ValueError("Expected only choice, prediction, reason and confounder")
+    plan = validated(Choice, parse(content))
     number = plan["choice"]
     if type(number) is not int or not 1 <= number <= len(options):
         raise ValueError("Invalid comparison number")

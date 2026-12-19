@@ -1,7 +1,11 @@
-"""Bounded lexical retrieval from explicit local research memory snapshots."""
-from dataclasses import dataclass
+"""Scoped TF-IDF/cosine retrieval using the existing project's scikit-learn stack."""
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
+
+import sklearn
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 from .evidence import digest
 
@@ -9,12 +13,15 @@ WORDS = re.compile(r"[\w-]+")
 MAX_BYTES = 1_000_000
 MAX_FILES = 12
 MAX_EXCERPT = 1600
+MAX_CHUNKS = 20_000
 
 
 @dataclass(frozen=True)
 class Memory:
     entries: tuple
     sources: tuple
+    vectorizer: object = field(default=None, repr=False, compare=False)
+    index: object = field(default=None, repr=False, compare=False)
 
     @classmethod
     def load(cls, paths):
@@ -50,18 +57,33 @@ class Memory:
                                     "sha256": sha, "line": i, "character_offset": start,
                                     "heading": title, "excerpt": excerpt,
                                     "trust": "historical_note_unverified"})
-        return cls(tuple(records), tuple(sources))
+                    if len(records) > MAX_CHUNKS:
+                        raise ValueError("Too many memory chunks; use curated checkpoints")
+        # Fit only explicitly selected memory snapshots, never the repository
+        # corpus or a protected test window. Keep governed IDs such as AN-031
+        # intact and use standard TF-IDF rather than hand-written similarity.
+        vectorizer = TfidfVectorizer(token_pattern=r"(?u)\b[\w-]+\b",
+                                     ngram_range=(1, 2))
+        usable = any(re.search(r"(?u)\b[\w-]+\b", row["excerpt"]) for row in records)
+        index = vectorizer.fit_transform([row["excerpt"] for row in records]) if usable else None
+        return cls(tuple(records), tuple(sources), vectorizer, index)
+
+    @property
+    def backend(self):
+        return {"name":"sklearn_tfidf_cosine", "version":sklearn.__version__,
+                "ngram_range":[1,2], "scope":"explicit_memory_only"}
 
     def search(self, query, limit=3):
         if not isinstance(query, str) or not 1 <= len(query.strip()) <= 240:
             raise ValueError("Memory query must contain 1 to 240 characters")
         if type(limit) is not int or not 1 <= limit <= 5:
             raise ValueError("Memory limit must be 1 to 5")
-        words = set(WORDS.findall(query.lower()))
-        ranked = []
-        for item in self.entries:
-            hay = set(WORDS.findall((item["heading"] + " " + item["excerpt"]).lower()))
-            score = len(words & hay)
-            if score:
-                ranked.append((score, item))
-        return [x for _, x in sorted(ranked, key=lambda t: (-t[0], t[1]["id"]))[:limit]]
+        if self.index is None:
+            return []
+        vector = self.vectorizer.transform([query])
+        if vector.nnz == 0:
+            return []
+        scores = cosine_similarity(vector, self.index).ravel()
+        ranked = sorted((i for i, score in enumerate(scores) if score > 0),
+                        key=lambda i: (-scores[i], self.entries[i]["id"]))[:limit]
+        return [{**self.entries[i], "retrieval_score":float(scores[i])} for i in ranked]
