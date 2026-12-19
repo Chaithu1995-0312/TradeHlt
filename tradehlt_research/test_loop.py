@@ -132,6 +132,12 @@ class ResearchTests(unittest.TestCase):
                 local_completion({"server_url": url}, "", "", 1)
 
     def cli(self, *args):
+        if "--admission" not in args:
+            from .evidence import digest
+            receipt = self.root / "inspect-receipt.json"
+            receipt.write_text(json.dumps({"schema_version":1,"dataset_id":"fixture","role":"discovery",
+                 "sha256":digest(self.source.read_bytes()),"path":str(self.source),"reviewed_by":"fixture","review_note":"synthetic"}))
+            args = (*args,"--admission",str(receipt))
         output = io.StringIO()
         error = io.StringIO()
         with patch("sys.argv", ["agent", *args, "--repo", str(self.root), "--source", str(self.source)]):
@@ -170,7 +176,7 @@ class ResearchTests(unittest.TestCase):
                     from .evidence import digest
                     admission = self.root / "admission.json"
                     admission.write_text(json.dumps({"schema_version":1,"dataset_id":"fixture","role":"discovery",
-                        "sha256":digest(self.source.read_bytes()),"reviewed_by":"fixture","review_note":"synthetic"}))
+                        "sha256":digest(self.source.read_bytes()),"path":str(self.source),"reviewed_by":"fixture","review_note":"synthetic"}))
                     steps = self.cli("run", "--admission", str(admission), "--cycles", "3")
                 self.assertEqual([r["status"] for r in steps], ["measured", "measured", "exhausted"])
                 self.assertEqual(len(calls), 2)

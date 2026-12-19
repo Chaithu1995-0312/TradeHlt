@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from .loop import cycle, read_context
+from .loop import choose, cycle, read_context
 from .admission import receipt
 from .agent import research_cycle
 from .memory import Memory
@@ -39,8 +39,16 @@ def run(args):
     if args.command == "demo":
         return demo()
     root = args.repo.resolve()
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        raise ValueError("Invalid timeout")
+    if args.command == "model-check":
+        gate, version = configuration(root)
+        prompt = 'Synthetic fixture. Reply exactly {"choice":1,"prediction":"higher","reason":"fixture","confounder":"fixture"}'
+        response = local_completion(gate, "No market data. JSON only.", prompt, args.timeout)
+        choose(response, [["direction","LEFT","RIGHT"]])
+        return {"status":"configured_endpoint_responded",**version,"scope":"Synthetic protocol check only"}
     if args.source:
-        source = args.source.resolve()
+        source = args.source.absolute()
     else:
         reports = sorted((root / "results/research_execution").glob("*/report.json"))
         if len(reports) != 1:
@@ -66,16 +74,21 @@ def run(args):
 
     if args.cycles < 1:
         raise ValueError("--cycles must be positive")
-    admission = receipt(source, args.admission) if args.command in ("run", "research") else None
+    def recheck():
+        return receipt(source, args.admission, root)
+    admission = recheck()
+    out = out / "reviewed-v3" / admission["dataset_id"]
+    if out.is_symlink() or out.parent.is_symlink():
+        raise ValueError("Refusing symlinked reviewed history")
     memory = Memory.load(args.memory + ([args.notes] if args.notes else [])) if args.command == "research" else None
     output = []
     for _ in range(1 if args.command == "inspect" else args.cycles):
         if args.command == "research":
             result = research_cycle(source,out,context,propose,metadata,args.min_group,admission,
-                                    memory,args.focus,args.max_steps)
+                                    memory,args.focus,args.max_steps, recheck=recheck, features_path=args.features)
         else:
             result = cycle(source, out, context, propose, metadata, args.min_group,
-                           notes, args.focus, inspect=args.command == "inspect", admission=admission)
+                           notes, args.focus, inspect=args.command == "inspect", admission=admission, recheck=recheck)
         result["context_file"] = str(path) if not result.get("resumed") else "frozen plan (no new prompt)"
         output.append(result)
         if result.get("status") != "measured":
@@ -85,12 +98,13 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
     parser.add_argument("--notes", type=Path, help="Short prior findings or unresolved questions")
     parser.add_argument("--focus", default="", help="Research question")
+    parser.add_argument("--features", type=Path, help="Reviewed recorded feature manifest for dynamic experiments")
     parser.add_argument("--admission", type=Path, help="Operator-reviewed discovery receipt JSON")
     parser.add_argument("--memory", type=Path, action="append", default=[], help="Explicit local research note, repeatable")
     parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
