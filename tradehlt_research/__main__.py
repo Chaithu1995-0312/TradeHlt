@@ -35,7 +35,16 @@ def demo():
         return result
 
 
+def run_observed(args, operation, metadata=None):
+    if not args.observe:
+        return operation(None)
+    from .observability import observed
+    return observed(args.repo.resolve(), args.command, vars(args), operation, metadata)
+
+
 def run(args):
+    if args.observe and args.command not in ("research","ai-eval","retrieval-eval"):
+        raise ValueError("--observe applies only to research, ai-eval or retrieval-eval")
     if args.orchestrator!="python" and args.command!="research":
         raise ValueError("LangGraph orchestration applies only to the research command")
     if args.orchestrator=="langgraph":
@@ -63,7 +72,16 @@ def run(args):
             metadata = {**metadata, "temperature": 0.0, "provider": "local_llama_gate"}
             def completion(system, task):
                 return local_completion(gate, system, task, args.timeout)
-        return evaluate(read_bytes(args.benchmark), completion, metadata)
+        def evaluate_ai(observer):
+            judge = completion
+            if observer is not None and completion is not None:
+                def judge(system, task):
+                    return observer.call("llm.judge", completion, system, task)
+            raw = read_bytes(args.benchmark)
+            if observer is None:
+                return evaluate(raw, judge, metadata)
+            return observer.call("evaluation.ai", evaluate, raw, judge, metadata)
+        return run_observed(args,evaluate_ai,metadata)
     if args.command == "demo":
         return demo()
     if args.command in ("memory-search", "retrieval-eval"):
@@ -77,8 +95,15 @@ def run(args):
             if args.benchmark is None:
                 raise ValueError("Use --benchmark with a user-labeled retrieval benchmark")
             from .retrieval_eval import evaluate
-            with args.benchmark.open("rb") as stream:
-                return evaluate(memory,stream.read(1_000_001),args.top_k)
+            def evaluate_retrieval(observer):
+                with args.benchmark.open("rb") as stream:
+                    raw = stream.read(1_000_001)
+                if observer is None:
+                    return evaluate(memory,raw,args.top_k)
+                from .evidence import digest
+                result = observer.call("evaluation.retrieval",evaluate,memory,raw,args.top_k)
+                return {**result, "benchmark_sha256":digest(raw)}
+            return run_observed(args,evaluate_retrieval)
         finally:
             memory.close()
     root = args.repo.resolve()
@@ -130,15 +155,17 @@ def run(args):
         output = []
         for _ in range(1 if args.command == "inspect" else args.cycles):
             if args.command == "research":
-                result = research_cycle(source,out,context,propose,metadata,args.min_group,admission,
-                                        memory,args.focus,args.max_steps, recheck=recheck,
-                                        features_path=args.features,orchestrator=args.orchestrator)
+                def run_cycle(observer):
+                    return research_cycle(source,out,context,propose,metadata,args.min_group,admission,
+                                          memory,args.focus,args.max_steps, recheck=recheck,
+                                          features_path=args.features,orchestrator=args.orchestrator,observer=observer)
+                result = run_observed(args,run_cycle,metadata)
             else:
                 result = cycle(source, out, context, propose, metadata, args.min_group,
                                notes, args.focus, inspect=args.command == "inspect", admission=admission, recheck=recheck)
             result["context_file"] = str(path) if not result.get("resumed") else "frozen plan (no new prompt)"
             output.append(result)
-            if result.get("status") != "measured":
+            if result.get("status") != "measured" or result.get("observability",{}).get("status") == "unavailable":
                 break
         return output[0] if len(output) == 1 else output
     finally:
@@ -160,6 +187,7 @@ def main():
     parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON")
     parser.add_argument("--plan", type=Path, help="Recorded discovery plan for eval-export")
     parser.add_argument("--result", type=Path, help="Matching discovery result for eval-export")
+    parser.add_argument("--observe", action="store_true", help="Opt in to local OpenTelemetry and MLflow tracking")
     parser.add_argument("--judge-local", action="store_true", help="Opt in to local model judging for ai-eval")
     parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")
     parser.add_argument("--retrieval", choices=("tfidf","semantic","hybrid"), default="tfidf",

@@ -488,3 +488,59 @@ its own output; none of these scores guarantees truth, a causal effect, a tradin
 edge, or independent holdout validation. No research records are modified. Optional
 framework tests require their installed dependencies; the ordinary unit tests exercise
 the adapter contracts with fixtures rather than claiming real metric execution.
+
+### V8 — Opt-in local observability (OpenTelemetry + MLflow)
+
+Install the optional frameworks and add `--observe` to **research**, **ai-eval**
+or **retrieval-eval**. Use the existing reviewed discovery arguments for research:
+
+```bash
+python -m pip install './tradehlt_research[observability]'
+python -m tradehlt_research research --source path/to/discovery.csv \
+  --admission path/to/review.json --observe
+python -m tradehlt_research ai-eval --benchmark reviewed-benchmark.json --observe
+python -m tradehlt_research retrieval-eval --memory path/to/reviewed-notes.md \
+  --benchmark labeled-retrieval.json --observe
+```
+
+OpenTelemetry uses a private SDK tracer provider, a simple processor and an in-memory
+exporter. No global provider or remote OTLP collector is configured. Each observed
+research cycle produces one root span and child spans for the seven workflow stages;
+LLM proposal/reflection calls and memory searches have separate timed child spans.
+Both Python and LangGraph use the same stage wrappers. Evaluations trace evaluation
+execution and optional local-judge calls; memory-index construction and the individual
+retrieval benchmark rankings are not instrumented. Rejected tool turns and unavailable
+reflections are visible as handled failures; exception messages and stack traces are
+not exported. Elapsed time is observed, but token usage and model cost are not invented.
+
+MLflow records one run per observed cycle/evaluation. Allowlisted metadata includes
+configuration and benchmark/plan hashes when available, selected retrieval/orchestration
+options, durations, counts, error spans, and evaluated metric values/counts. Unscored
+metrics are omitted, not replaced with zero. The current invocation's model configuration
+hash is not necessarily the original frozen plan's model configuration on resume.
+Neither integration receives raw prompts, responses, memory excerpts, trades, P&L,
+rejected arguments or exception messages. No model artifacts or research records are
+uploaded or copied to MLflow.
+
+The repository's file-backed design is preserved: the optional MLflow store is a
+local filesystem store, explicitly selected via a file URI (no server or database).
+The modern MLflow file store is in maintenance mode, so the CLI sets
+`MLFLOW_ALLOW_FILE_STORE=true` along with telemetry opt-out flags before import.
+This is a deliberate compatibility choice rather than a production tracking backend.
+The root is fixed beneath the selected checkout:
+
+- `results/local_research_observability/mlruns/`: MLflow run/experiment records.
+- `results/local_research_observability/traces/<run-id>.json`: complete local SDK spans,
+  linked to the MLflow run by trace ID.
+- `results/local_research_observability/artifacts/`: reserved local MLflow artifact location;
+  the extension does not log artifacts.
+
+The CLI output reports the run ID, trace ID, trace path and counters. If tracking
+cannot start, no research/evaluation operation is invoked. If persistence fails after
+the operation, the result reports observability unavailable and stops further observed
+cycles; never retry a committed measurement automatically. A failed operation keeps
+its original error and an attempted failed-run record. Immutable plans and results
+remain the research authorities. This extension does not modify production settings,
+financial calculations, data admission, or scheduling. Use an egress-restricted
+runtime for additional assurance. Optional real-framework tests require installation;
+the default suite checks the adapter using explicitly labeled fixtures.
