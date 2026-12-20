@@ -1117,6 +1117,23 @@ Next Step: When new modules are added, update Section 3 cross-reference matrix
 ---
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-20T09:10Z
+Topic: Align ATR definitions — fix INOUTScanner._get_atr fallback
+Decision/Output: TradeHlt indicator definitions (feature_pipeline SMA-of-TR ATR,
+  Cutler RSI; RangeDetector.compute_atr) adopted as the shared standard; TradingEngine
+  now mirrors them with a parity test. The one TradeHlt ATR that disagreed was
+  src/inout/scanner.py `_get_atr` fallback: its first true range used the bar's own
+  high as the previous close, so a gap was never counted. It now takes the last
+  `period` true ranges of `history` with real previous closes (period+1 bars).
+  Tests: tests/inout/test_inout-1.py::test_fallback_atr_* (new; first fails on old code).
+  No config, schema, or CANONICAL_FEATURES change; no rehash.
+Open Questions: Not changed here, need a decision because they alter trained features:
+  (1) feature_pipeline swing_high/swing_low use a centred window (2-bar lookahead),
+  break_of_structure inherits it; (2) volatility_regime ranks ATR over the whole
+  dataset (lookahead); (3) feature_pipeline session split (<8/<16) differs from
+  crt_engine session_windows.
+Next Step: Decide on a separate lookahead-fix change with retrain + baseline_capture.
+  Pre-existing failure: tests/test_control_plane_doc_alignment.py::test_agents_path_alignment.
 Date: 2026-12-20T09:30Z
 Topic: Allow REST between TradeHlt and TradingEngine (docs only)
 Decision/Output: Owner decided TradingEngine stays a research front end feeding TradeHlt, and REST is not forbidden.

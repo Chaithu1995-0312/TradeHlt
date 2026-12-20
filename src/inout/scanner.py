@@ -414,22 +414,25 @@ class INOUTScanner:
     ) -> float:
         """
         Use pre-computed ATR from candle dict if present.
-        Otherwise compute simple average true range from history.
+        Otherwise compute the ATR of `history` (the bars before `candle`) with the
+        same definition as RangeDetector.compute_atr: simple mean of the last
+        `period` true ranges, each using its real previous close.
         """
         if "atr" in candle and candle["atr"] is not None:
             return float(candle["atr"])
 
-        # Fallback: simple average of (high - low) over last `period` candles
-        window = history[-period:] if len(history) >= period else history
-        if not window:
+        if not history:
             return float(candle.get("high", 0.0)) - float(candle.get("low", 0.0))
+        if len(history) == 1:
+            return float(history[0].get("high", 0.0)) - float(history[0].get("low", 0.0))
 
+        # One extra bar so every true range in the window has a previous close.
+        window = history[-(period + 1):]
         tr_values = []
-        for i, c in enumerate(window):
+        for prev, c in zip(window, window[1:]):
             h = float(c.get("high", 0.0))
             lo = float(c.get("low", 0.0))
-            prev_close = float(window[i - 1]["close"]) if i > 0 else h
-            tr = max(h - lo, abs(h - prev_close), abs(lo - prev_close))
-            tr_values.append(tr)
+            prev_close = float(prev["close"])
+            tr_values.append(max(h - lo, abs(h - prev_close), abs(lo - prev_close)))
 
-        return sum(tr_values) / len(tr_values) if tr_values else 0.0
+        return sum(tr_values) / len(tr_values)
