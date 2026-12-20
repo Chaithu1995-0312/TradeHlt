@@ -317,3 +317,14 @@ Belief Update / ROI / Goal: Goal: a CI gate that enforces something. Belief: mos
 Open Questions: 9 archive copies match no line-ending form of their recorded sha256_before (bytes changed at commit, likely mixed endings); owner choosing between a correction row type, leaving red, or restoring bytes from the Windows PC.
 Next Step: Owner decision on the 9 archive rows; then CI green on the PR.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-20T20:45:00+05:30
+Topic: Archive ledger `rehash` action for 9 unreproducible archive copies (owner chose option A)
+Decision/Output: src/governance/archive_manifest.py gains action `rehash`: an appended, reasoned row re-binds an archive copy to its committed bytes; the original row stays and its mismatch becomes a warning. A rehash row must name an earlier archive-copy row, carry sha256_before and a reason, and its own hash must verify; it cannot track a stray file. 9 rows appended across 7 MANIFEST.csv files; ARCHIVE_INDEX.md entry added. 4 new synthetic tests; tests/governance/test_archive_manifests.py 16 passed.
+Belief Update / ROI / Goal: none (governance mechanics; no finding or conclusion changed).
+Open Questions: none.
+Next Step: CI green on PR #5; owner review.
+---

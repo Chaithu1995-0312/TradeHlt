@@ -61,6 +61,42 @@ def test_tampered_archive_copy_is_a_violation(repo: Path) -> None:
     assert any("!= recorded sha256_before" in v for v in am.verify(repo).violations)
 
 
+def _rehash(repo: Path, sha: str, reason: str = "unreproducible recorded hash",
+            archive_path: str = "archive/b1_2026-09-14/scripts/x.py") -> None:
+    am.append_rows(repo / "archive" / "b1_2026-09-14" / "MANIFEST.csv", [{
+        "timestamp_utc": "2026-12-20T00:00:00Z", "action": "rehash", "original_path": "scripts/x.py",
+        "archive_path": archive_path, "sha256_before": sha, "reason": reason}])
+
+
+def test_rehash_rebinds_an_unreproducible_copy_and_keeps_the_old_row_as_a_warning(repo: Path) -> None:
+    (repo / "archive" / "b1_2026-09-14" / "scripts" / "x.py").write_bytes(b"committed\n")
+    _rehash(repo, _sha(b"committed\n"))
+    rep = am.verify(repo)
+    assert rep.ok, rep.violations
+    assert any("re-bound by a rehash row" in w for w in rep.warnings)
+
+
+def test_rehash_hash_must_still_verify(repo: Path) -> None:
+    (repo / "archive" / "b1_2026-09-14" / "scripts" / "x.py").write_bytes(b"committed\n")
+    _rehash(repo, _sha(b"something else\n"))
+    assert any("!= rehash sha256_before" in v for v in am.verify(repo).violations)
+
+
+def test_rehash_needs_a_reason_and_an_earlier_copy_row(repo: Path) -> None:
+    (repo / "archive" / "b1_2026-09-14" / "scripts" / "x.py").write_bytes(b"committed\n")
+    _rehash(repo, _sha(b"committed\n"), reason=" ")
+    assert any("needs sha256_before and a reason" in v for v in am.verify(repo).violations)
+
+
+def test_rehash_cannot_track_a_stray_archive_file(repo: Path) -> None:
+    stray = repo / "archive" / "b1_2026-09-14" / "stray.txt"
+    stray.write_bytes(b"x")
+    _rehash(repo, _sha(b"x"), archive_path="archive/b1_2026-09-14/stray.txt")
+    rep = am.verify(repo)
+    assert any("rehash names no earlier archive copy" in v for v in rep.violations)
+    assert any("untracked archive file" in v for v in rep.violations)
+
+
 def test_deleted_live_original_is_a_violation(repo: Path) -> None:
     (repo / "scripts" / "x.py").unlink()
     assert any("live original missing" in v for v in am.verify(repo).violations)

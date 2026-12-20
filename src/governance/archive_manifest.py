@@ -23,6 +23,9 @@ Violations (fail the floor):
     merely points at an archive path does not hash those bytes, so it does not track them;
   * a batch directory (one holding ``MANIFEST.csv``) that ``ARCHIVE_INDEX.md`` never names.
 
+A ``rehash`` row re-binds an archive copy whose recorded hash cannot be reproduced to its current
+bytes; the original mismatch is then a warning, and the rehash row's own hash must verify.
+
 Warnings (reported, never fail): the LATEST post-edit hash recorded for a live path no longer
 matches the live file. A later edit by another session does not falsify "this was the hash at
 time T", but it is an edit the ledger did not see, so it is surfaced.
@@ -84,17 +87,19 @@ MOVED_TO_ARCHIVE = "moved_to_archive"          # live path removed; bytes live i
 BACKFILL_ARCHIVE_COPY = "backfill_archive_copy"  # archived file found with no row; hashed later
 INVENTORY = "inventory"                        # pre-convention archive content
 CORRECTION = "correction"                      # annotates an earlier row; carries no file claim
+REHASH = "rehash"                              # re-binds an archive copy to its current bytes
 
 ACTIONS = frozenset({
     COPIED_BEFORE_EDIT, EDITED_IN_PLACE, SHIMMED, CREATED, MOVED_TO_ARCHIVE,
-    BACKFILL_ARCHIVE_COPY, INVENTORY, CORRECTION,
+    BACKFILL_ARCHIVE_COPY, INVENTORY, CORRECTION, REHASH,
 })
 #: actions whose row asserts "these archive bytes hash to sha256_before"
 ARCHIVE_COPY_ACTIONS = frozenset({
     COPIED_BEFORE_EDIT, SHIMMED, MOVED_TO_ARCHIVE, BACKFILL_ARCHIVE_COPY, INVENTORY,
 })
 #: actions after which the live original need NOT exist
-LIVE_OPTIONAL_ACTIONS = frozenset({MOVED_TO_ARCHIVE, BACKFILL_ARCHIVE_COPY, INVENTORY, CORRECTION})
+LIVE_OPTIONAL_ACTIONS = frozenset({MOVED_TO_ARCHIVE, BACKFILL_ARCHIVE_COPY, INVENTORY, CORRECTION,
+                                   REHASH})
 #: actions that record a post-edit live hash
 POST_EDIT_ACTIONS = frozenset({EDITED_IN_PLACE, SHIMMED})
 
@@ -242,6 +247,13 @@ def verify(root: Path = _ROOT) -> Report:
     # that hashes the same archive path — history is annotated, never rewritten.
     hashed = {r.archive_path for r in all_rows
               if r.archive_path and r.sha256_before and r.action in ARCHIVE_COPY_ACTIONS}
+    # REHASH (owner decision 2026-12-20): an archive copy whose recorded hash no checkout can
+    # reproduce (bytes changed when committed, e.g. mixed line endings normalised by git) is
+    # re-bound to its current bytes by an appended, reasoned row. The original row stays as
+    # history and is reported as a warning; the rehash row's own hash must still verify.
+    copy_rows = {r.archive_path for r in all_rows
+                 if r.archive_path and r.action in ARCHIVE_COPY_ACTIONS}
+    rehashed = {r.archive_path for r in all_rows if r.action == REHASH and r.archive_path}
     for r in all_rows:
         where = f"{r.manifest}:{r.line}"
         if r.action not in ACTIONS:
@@ -251,11 +263,27 @@ def verify(root: Path = _ROOT) -> Report:
             covered.add(r.archive_path)
         if r.action == CORRECTION:
             continue
+        if r.action == REHASH:
+            got = sha256_file(root / r.archive_path) if r.archive_path else None
+            if r.archive_path not in copy_rows:
+                rep.violations.append(f"{where}: rehash names no earlier archive copy: "
+                                      f"{r.archive_path or '<empty>'}")
+            elif not r.sha256_before or not r.reason.strip():
+                rep.violations.append(f"{where}: rehash row needs sha256_before and a reason")
+            elif got != r.sha256_before:
+                rep.violations.append(
+                    f"{where}: archive bytes {(got or 'missing')[:12]} != rehash sha256_before "
+                    f"{r.sha256_before[:12]} ({r.archive_path})")
+            continue
         if r.action in ARCHIVE_COPY_ACTIONS:
             a = root / r.archive_path if r.archive_path else None
             got = sha256_file(a) if a else None
             if got is None:
                 rep.violations.append(f"{where}: archive copy missing: {r.archive_path or '<empty>'}")
+            elif r.sha256_before and got != r.sha256_before and r.archive_path in rehashed:
+                rep.warnings.append(
+                    f"{where}: archive bytes {got[:12]} != recorded sha256_before "
+                    f"{r.sha256_before[:12]} ({r.archive_path}); re-bound by a rehash row")
             elif r.sha256_before and got != r.sha256_before:
                 rep.violations.append(
                     f"{where}: archive bytes {got[:12]} != recorded sha256_before "
