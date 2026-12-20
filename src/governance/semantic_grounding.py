@@ -35,7 +35,7 @@ import ast
 import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Optional
 
 from governance.framework_registry import valid_finding_ids
@@ -323,7 +323,9 @@ def _contained_repo_path(raw: str, root: Path = _ROOT) -> Optional[Path]:
     if not raw or "\x00" in raw:
         return None
     candidate = Path(str(raw).strip().replace("\\", "/"))
-    if candidate.is_absolute():
+    # PureWindowsPath catches drive/UNC anchors ("C:/...", "//host/share") that a PosixPath
+    # treats as relative, so the rule holds on every platform, not only on Windows.
+    if candidate.is_absolute() or PureWindowsPath(str(candidate)).anchor:
         return None
     try:
         resolved = (root / candidate).resolve()

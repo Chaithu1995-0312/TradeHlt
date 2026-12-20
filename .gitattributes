@@ -35,3 +35,99 @@ docs/analysis/htf-reachable-rr-2026-10-14.md text eol=lf
 docs/analysis/evidence/htf-reachable-rr-2026-10-14/* text eol=lf
 docs/analysis/htf-july22-july30-features.html text eol=lf
 docs/analysis/evidence/htf-feature-comparison-2026-10-14/* text eol=lf
+
+# Decision-chain producers whose file_sha256 pins (configs/formulas/market_ontology.yaml) were taken
+# from CRLF bytes on the owner's Windows checkout. Materialise CRLF on every platform so the pins
+# hold on Linux CI too; the stored blobs stay LF.
+src/config_layer/crt_engine_v2.py text eol=crlf
+src/config_layer/expansion_geometry.py text eol=crlf
+src/config_layer/reset_geometry.py text eol=crlf
+src/core/engine_runner.py text eol=crlf
+src/core/position_sizing.py text eol=crlf
+src/core/regime_governor.py text eol=crlf
+src/core/ultron_risk_gate.py text eol=crlf
+src/engines/candle_commitment.py text eol=crlf
+src/features/feature_pipeline.py text eol=crlf
+src/research/study/cost_rules.py text eol=crlf
+src/runtime/backtest_v2.py text eol=crlf
+
+# F-083 sealed measurement artifacts: configs/research/measurement_result_log.jsonl (append-only)
+# binds them by CRLF-byte SHA-256. Same treatment, so the sealed hashes verify on every checkout.
+configs/research/measurement_contracts/instances/MC-ASYM-XAUUSD-M15-V1.json text eol=crlf
+configs/research/measurement_contracts/instances/MC-MAGPRIOR-XAUUSD-M15-V1.json text eol=crlf
+configs/research/measurement_contracts/instances/MC-MRPRIOR-XAUUSD-M15-V1.json text eol=crlf
+configs/research/measurement_contracts/instances/MC-RNET-OVERLAY-XAUUSD-M15-V1.json text eol=crlf
+docs/research-readiness/asymmetry/mc_asym_xauusd_m15_v1/metrics.json text eol=crlf
+docs/research-readiness/asymmetry/mc_asym_xauusd_m15_v1/mt00.json text eol=crlf
+docs/research-readiness/asymmetry/mc_asym_xauusd_m15_v1/mt01.json text eol=crlf
+docs/research-readiness/asymmetry/mc_asym_xauusd_m15_v1/population_fingerprint.json text eol=crlf
+docs/research-readiness/asymmetry/mc_asym_xauusd_m15_v1/split_manifest.json text eol=crlf
+docs/research-readiness/context_attribution/mc_ctxattr_xauusd_m15_v1/metrics.json text eol=crlf
+docs/research-readiness/context_attribution/mc_ctxattr_xauusd_m15_v1/mt00.json text eol=crlf
+docs/research-readiness/context_attribution/mc_ctxattr_xauusd_m15_v1/mt01.json text eol=crlf
+docs/research-readiness/context_attribution/mc_ctxattr_xauusd_m15_v1/population_fingerprint.json text eol=crlf
+docs/research-readiness/context_attribution/mc_ctxattr_xauusd_m15_v1/split_manifest.json text eol=crlf
+docs/research-readiness/magnitude_prior/mc_magprior_xauusd_m15_v1/metrics.json text eol=crlf
+docs/research-readiness/magnitude_prior/mc_magprior_xauusd_m15_v1/mt00.json text eol=crlf
+docs/research-readiness/magnitude_prior/mc_magprior_xauusd_m15_v1/mt01.json text eol=crlf
+docs/research-readiness/magnitude_prior/mc_magprior_xauusd_m15_v1/population_fingerprint.json text eol=crlf
+docs/research-readiness/magnitude_prior/mc_magprior_xauusd_m15_v1/split_manifest.json text eol=crlf
+docs/research-readiness/mother_range_prior/mc_mrprior_xauusd_m15_v1/metrics.json text eol=crlf
+docs/research-readiness/mother_range_prior/mc_mrprior_xauusd_m15_v1/mt00.json text eol=crlf
+docs/research-readiness/mother_range_prior/mc_mrprior_xauusd_m15_v1/mt01.json text eol=crlf
+docs/research-readiness/mother_range_prior/mc_mrprior_xauusd_m15_v1/population_fingerprint.json text eol=crlf
+docs/research-readiness/mother_range_prior/mc_mrprior_xauusd_m15_v1/split_manifest.json text eol=crlf
+docs/research-readiness/rnet_overlay/mc_rnet_overlay_xauusd_m15_v1/metrics.json text eol=crlf
+docs/research-readiness/rnet_overlay/mc_rnet_overlay_xauusd_m15_v1/mt00.json text eol=crlf
+docs/research-readiness/rnet_overlay/mc_rnet_overlay_xauusd_m15_v1/mt01.json text eol=crlf
+docs/research-readiness/rnet_overlay/mc_rnet_overlay_xauusd_m15_v1/population_fingerprint.json text eol=crlf
+docs/research-readiness/rnet_overlay/mc_rnet_overlay_xauusd_m15_v1/split_manifest.json text eol=crlf
+
+# Archive ledger (archive/*/MANIFEST.csv) recorded these copies' sha256_before from CRLF bytes on the
+# owner's Windows checkout. CRLF on every platform keeps the recorded hashes verifiable.
+archive/architecture_ui_closure_2026-09-14/docs/implementation_plan/ui-design-plan-closure-runid-2026-09-14.md text eol=crlf
+archive/architecture_ui_closure_2026-09-14/docs/reference/architecture.md text eol=crlf
+archive/architecture_ui_closure_2026-09-14/ui_kits/control_plane/App.jsx text eol=crlf
+archive/architecture_ui_closure_2026-09-14/ui_kits/control_plane/InspectorPanel.jsx text eol=crlf
+archive/probes_extraction_all_states_economic_2026-09-14/scripts/analysis/sweep_structure_economic_probe.py text eol=crlf
+archive/probes_extraction_batch3_2026-09-14/scripts/analysis/p001_excursion_probe.py text eol=crlf
+archive/probes_extraction_batch3_2026-09-14/src/research/probes/__init__.py text eol=crlf
+archive/probes_extraction_clear18_2026-09-14/scripts/research/crt_state_window_trace.py text eol=crlf
+archive/probes_extraction_clear18_2026-09-14/src/research/probes/__init__.py text eol=crlf
+archive/probes_extraction_clear18_2026-09-14/src/research/probes/scriptmod.py text eol=crlf
+archive/probes_extraction_phase1_2026-09-14/_extract_dump/p001.txt text eol=crlf
+archive/probes_extraction_phase1_2026-09-14/_extract_dump/ph1.txt text eol=crlf
+archive/probes_extraction_phase1_2026-09-14/_extract_dump/sep.txt text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/scripts/analysis/build_decision_atlas.py text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/scripts/analysis/p001_excursion_probe.py text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/scripts/analysis/p001_excursion_probe.py.DAMAGED text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/scripts/analysis/phase1_resolver_replay_evidence.py text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/scripts/analysis/phase1_resolver_replay_sample_acquisition.py text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/scripts/analysis/phase1_shadow_create_economic_census.py text eol=crlf
+archive/probes_extraction_replay_excursion_2026-09-14/src/research/probes/__init__.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/crt_declare_all_knobs_parity.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/fm021_retest_depth_certification.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/hour_of_day_certification.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/reachability_validation_report.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/session_certification.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/trend_strength_certification.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/update_reachability_golden.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/volatility_regime_certification.py text eol=crlf
+archive/research_framework_phase0_repair_2026-09-14/scripts/analysis/zone_assignment_parity_probe.py text eol=crlf
+archive/research_framework_phase1a_provenance_2026-09-14/src/research/provenance.py text eol=crlf
+archive/research_framework_phase1c_provenance_2026-09-14/scripts/analysis/crt_xauusd_runtime_trace.py text eol=crlf
+archive/research_framework_phase1c_provenance_2026-09-14/scripts/analysis/phase1_resolver_replay_evidence.py text eol=crlf
+archive/research_framework_phase1c_provenance_2026-09-14/scripts/analysis/phase1_resolver_replay_sample_acquisition.py text eol=crlf
+archive/research_framework_phase1c_provenance_2026-09-14/scripts/analysis/phase1_shadow_memory_subsystem_probe.py text eol=crlf
+archive/research_framework_phase1c_provenance_2026-09-14/scripts/analysis/xauusd_excel_feature_state_trace.py text eol=crlf
+archive/research_framework_phase1d_provenance_2026-09-14/scripts/analysis/phase1_shadow_create_economic_census.py text eol=crlf
+archive/research_framework_phase1e_provenance_2026-09-14/scripts/analysis/phase1_run1_feature_truth.py text eol=crlf
+archive/research_framework_phase3a_mc_kit_2026-09-14/src/research/costs.py text eol=crlf
+archive/research_framework_phase3c_mc_kit_migrate_priors_2026-09-14/src/research/evidence/mother_range_prior.py text eol=crlf
+archive/retired_execution_state_equation_2026-11-11/execution_state_equation.py text eol=crlf
+archive/retired_walk_copies_2026-11-18/scripts/research/zone_x_o4_gap_study.py text eol=crlf
+archive/retired_walk_copies_2026-11-18/src/replay/timing_reconstructor.py text eol=crlf
+archive/scripts/run_hisotircal_data_EURCAD.py text eol=crlf
+archive/scripts/run_hisotircal_data_GBPUSD.py text eol=crlf
+archive/scripts/run_hisotircal_data_XAUUSD.py text eol=crlf
+archive/ui_legacy/dashboard_ARCHIVED_2026_05_02.py text eol=crlf

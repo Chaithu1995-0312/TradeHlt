@@ -278,3 +278,12 @@ Tracks migration batches that move/copy files into `archive/` instead of deletin
 - Purpose: One walk authority. Pre-edit copies of src/replay/timing_reconstructor.py, scripts/research/opportunity_scanner.py and scripts/research/zone_x_o4_gap_study.py, whose private bar loops now call research.measurement.forward_walk (walk_prices / level_touches). Full-corpus parity 0 differences.
 - Manifest: archive/retired_walk_copies_2026-11-18/MANIFEST.csv
 - Deletes: none (live files edited in place)
+
+## Rehash 2026-12-20 (no files moved)
+- Owner decision 2026-12-20. Nine archive copies had a recorded `sha256_before` that no checkout reproduces (LF, CRLF,
+  BOM and trailing-newline forms all tried; each file has a single commit), so their bytes most likely changed when
+  committed. Each got an appended `rehash` row binding it to the committed bytes; the original row stays and the
+  verifier reports it as a warning. Batches: architecture_ui_closure, probes_extraction_{all_states_economic, batch3,
+  phase1, replay_excursion, sample_acquisition}, retired_walk_copies.
+- 46 other copies hashed as CRLF on the Windows checkout are covered by `.gitattributes` (`text eol=crlf`), not rehashed.
+- Deletes: none
