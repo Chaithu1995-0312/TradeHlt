@@ -29,7 +29,7 @@ jobs:
       - name: Install
         # The project declares no base deps (only optional extras); install the runtime libs the
         # goldens/harness import so collection succeeds on CI.
-        run: pip install -e . && pip install pandas pyyaml numpy
+        run: pip install -e . && pip install pytest pandas pyyaml numpy
       - name: ERP test harness (path-scoped green subset)
         # -m "not slow" excludes the opt-in XAUUSD research smoke (forward_walk is O(bars)).
         run: >-

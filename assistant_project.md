@@ -602,3 +602,14 @@ Decision/Output: The three leaks reported by the cross-repo indicator review exi
 Open Questions: Whether models/baselines trained from `main`-era features are still in use anywhere; none retrained, no promotion.
 Next Step: Owner reviews the PR; decide whether `main` should take semanticos_impl's feature layer.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-20T15:10:00+05:30
+Topic: CI installs pytest for governance green-floor and ERP harness (owner-requested, separate from PR #2)
+Decision/Output: governance.yml now installs pytest pandas pyyaml numpy jsonschema; erp-test-harness.yml adds pytest. Local run on Python 3.10 with exactly those deps: harness subset 199 passed / 3 skipped; governance floor runs (previously never started) and reports 13 failed / 983 passed / 15 skipped. Failures are pre-existing, not caused by the workflow change: session log 47 entries > cap 30, decision_chain producer source drift (200 items), stale geometry census (F-148 live_scan.py), F-083 measurement-contract hash mismatches, corpus read lint, plus checkout-only gaps (gitignored models/ and data/mt5 artifacts, a Windows-path test on Linux).
+Belief Update / ROI / Goal: Goal: make CI enforce something. Belief: the E-001 green floor has never actually run in CI (pytest absent), so the "curated green" set has drifted red unobserved. Action: owner decides which reds to fix or move out of GREEN_FLOOR.
+Open Questions: Whether to rotate the session log and regenerate census/registry artifacts as separate changes.
+Next Step: Owner reviews PR; triage the 13 floor failures.
+---

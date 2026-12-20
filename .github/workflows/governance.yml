@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: "3.10"
       - name: Install
-        run: pip install -e .
+        # The script runs GREEN_FLOOR through `python -m pytest`; the project declares no
+        # test deps, so install the runner and the libs the floor imports explicitly.
+        run: pip install -e . && pip install pytest pandas pyyaml numpy jsonschema
       - name: Governance green floor (E-001)
         run: python scripts/maintenance/check_governance_invariants.py --all
