@@ -592,3 +592,13 @@ Belief Update / ROI / Goal: none (pure mechanics).
 Open Questions: Pre-existing failures remain: F-064 Certain evidence has no file path; archive MANIFEST sha256 mismatches (likely CRLF vs LF checkout); claude-operating-details.md links to missing docs/analysis/README.md; test_config_promotion_fixes ModuleNotFoundError config_layer in a Linux checkout (UNVERIFIED on owner's Windows venv).
 Next Step: Owner decides whether to address the pre-existing governance failures.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-20T14:45:00+05:30
+Topic: Lookahead check for swing/BOS, volatility_regime and session split (indicator-layer review follow-up)
+Decision/Output: The three leaks reported by the cross-repo indicator review exist on `main` (35-feature schema: centred swing window, full-frame ATR rank, `<8/<16` session partition) but are already closed on `semanticos_impl`: FC1-A publishes swings shifted by k (`swing_high_causal_confirmed`), FC1-D binds `volatility_regime` to the rolling-200 causal rank, and FM-052 v4.0 moved sessions to `session_windows_utc` via `session_classifier`, which keeps feature windows and CRT filter bands (00-03/07-10/13-16) separate by design. Measured on XAUUSD M15 week 2026-10-12 (460 bars): all 79 canonical features prefix-invariant on semanticos_impl; on main 6 of 35 change when future bars are appended (swing_low, sweep_detected, liquidity_sweep, lower_low, break_of_structure, higher_high). Added tests/test_feature_pipeline_prefix_invariance.py (whole-vector guard); mutation check: binding volatility_regime to the global rank fails it, binding swing_high to the centred pivot trips finalize.
+Open Questions: Whether models/baselines trained from `main`-era features are still in use anywhere; none retrained, no promotion.
+Next Step: Owner reviews the PR; decide whether `main` should take semanticos_impl's feature layer.
+---
