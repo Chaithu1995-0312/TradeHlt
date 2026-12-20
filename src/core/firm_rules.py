@@ -22,6 +22,12 @@ Admission gates built on them (C8d):
   C8d.2 admit only if equity - stop_budget >= initial - max_loss + max_loss_buffer
   C8d.3 no new trade once C0.1 holds          (trial episode only)
   C8d.4 no new trade after the period ends     (trial episode only)
+Trial policy (``TrialPolicy``, 2026-12-20 review FN-01/02/03/07): ``LEGACY_POLICY`` (the default) keeps
+every replay exactly as before, so registered findings reproduce. The ``firm_legal`` policy in the account
+record models what the firm allows a trader to do: lock a reached target with minimum-lot filler trades,
+trade smaller near the max-loss floor (STUCK below ``min_risk_usd``), sum the open loss of overlapping
+trades, and breach the daily limit only when it is exceeded (FundedNext: "must not exceed").
+
 C8d.1 applies to every admission on the account, in any run (``daily_gate``). C8d.2, C8d.3 and C8d.4
 describe one trial (equity counted from the trial's start, a 14-day episode), so they are used by the
 trial replay and by a live trial account (``admission``, ``trial_status``), never by a research run
@@ -52,6 +58,66 @@ REASON_OVERALL = "firm_max_loss_room"
 REASON_PASSED = "firm_target_reached"
 REASON_PERIOD = "firm_period_ended"
 REASON_NO_AUTOMATION = "firm_automated_orders_not_allowed"
+REASON_STUCK = "firm_max_loss_room_below_min_risk"
+
+TRIAL_POLICY_KEYS: tuple[str, ...] = (
+    "target_lock_fillers", "filler_pnl_usd", "size_down_near_floor", "min_risk_usd",
+    "sum_overlapping_open_loss", "daily_limit_strict",
+)
+
+
+@dataclass(frozen=True)
+class TrialPolicy:
+    """How a replay lets the trader act inside the firm's rules (review 2026-12-20, FN-01/02/03/07).
+
+      target_lock_fillers        once closed gain >= target with too few trading days, place one minimum-lot
+                                 trade (P/L ``filler_pnl_usd``) on each next open firm day instead of taking
+                                 more full-risk trades (FundedNext: a 0.01-lot trade counts as a trading day)
+      size_down_near_floor       risk = min(stop budget, daily room, max-loss room); below ``min_risk_usd`` the
+                                 trade is refused, and a trial with no open trade left ends STUCK
+      sum_overlapping_open_loss  a trade's open-loss check adds the worst open P/L of every trade open beside it
+                                 (conservative: the extremes may not coincide); admission counts their stops
+      daily_limit_strict         daily breach only when the day's loss EXCEEDS the limit (``<``, as C0.3 already is)
+    """
+    name: str
+    target_lock_fillers: bool
+    filler_pnl_usd: float
+    size_down_near_floor: bool
+    min_risk_usd: float
+    sum_overlapping_open_loss: bool
+    daily_limit_strict: bool
+
+    def __post_init__(self) -> None:
+        for k in ("target_lock_fillers", "size_down_near_floor", "sum_overlapping_open_loss", "daily_limit_strict"):
+            if not isinstance(getattr(self, k), bool):
+                raise ValueError(f"trial policy {self.name}: {k} must be true or false")
+        if not (math.isfinite(float(self.filler_pnl_usd)) and float(self.filler_pnl_usd) <= 0):
+            raise ValueError(f"trial policy {self.name}: filler_pnl_usd must be finite and <= 0")
+        if not (math.isfinite(float(self.min_risk_usd)) and float(self.min_risk_usd) >= 0):
+            raise ValueError(f"trial policy {self.name}: min_risk_usd must be >= 0")
+
+    @classmethod
+    def from_account_record(cls, record: Mapping, name: str, *, consumer: str) -> "TrialPolicy":
+        """The named policy of a research account record's ``trial_policies`` (strict: every key)."""
+        policies = record.get("trial_policies")
+        if not isinstance(policies, Mapping) or name not in policies:
+            raise ConfigKeyMissingError([f"trial_policies.{name}"], section="account record", consumer=consumer)
+        raw = policies[name]
+        missing = [k for k in TRIAL_POLICY_KEYS if k not in raw]
+        if missing:
+            raise ConfigKeyMissingError(missing, section=f"trial_policies.{name}", consumer=consumer)
+        unknown = sorted(k for k in raw if not str(k).startswith("_") and k not in TRIAL_POLICY_KEYS)
+        if unknown:
+            raise ValueError(f"trial_policies.{name}: unknown key(s) {unknown} ({consumer})")
+        return cls(name=str(name), target_lock_fillers=raw["target_lock_fillers"],
+                   filler_pnl_usd=float(raw["filler_pnl_usd"]), size_down_near_floor=raw["size_down_near_floor"],
+                   min_risk_usd=float(raw["min_risk_usd"]), sum_overlapping_open_loss=raw["sum_overlapping_open_loss"],
+                   daily_limit_strict=raw["daily_limit_strict"])
+
+
+# The behaviour every replay had before the 2026-12-20 review; the default, so registered findings reproduce.
+LEGACY_POLICY = TrialPolicy(name="legacy", target_lock_fillers=False, filler_pnl_usd=0.0, size_down_near_floor=False,
+                            min_risk_usd=0.0, sum_overlapping_open_loss=False, daily_limit_strict=False)
 
 
 @lru_cache(maxsize=1 << 18)
@@ -244,55 +310,132 @@ def _rows(trades: Iterable) -> list[tuple]:
 
 
 def _breach(firm: FirmRules, taken: list, closed_at: datetime, *, opened_at: Optional[datetime] = None,
-            worst_open_usd: Optional[float] = None) -> Optional[str]:
+            worst_open_usd: Optional[float] = None, policy: TrialPolicy = LEGACY_POLICY,
+            concurrent_worst_usd: float = 0.0) -> Optional[str]:
     """C0.2 / C0.3 for the last trade in ``taken`` (3-tuples, time-ordered).
 
     Open loss first: while the trade was open, equity was at worst (earlier closed P/L) + worst_open_usd.
     Its moment inside the trade is unknown (OHLC), so it is checked against the firm day it opened on AND
-    the day it closed on. Then the closed result, as before."""
-    if worst_open_usd is not None and worst_open_usd < 0:
+    the day it closed on. Then the closed result, as before.
+
+    With ``policy.sum_overlapping_open_loss`` the open-loss check counts only trades closed before this one
+    opened as realised, and adds ``concurrent_worst_usd`` (the worst open P/L of the trades open beside it)."""
+    daily_hit = ((lambda v: v < -firm.daily_loss_limit_usd) if policy.daily_limit_strict
+                 else (lambda v: v <= -firm.daily_loss_limit_usd))
+    if worst_open_usd is not None and (worst_open_usd < 0 or concurrent_worst_usd < 0):
         prior = taken[:-1]
+        if policy.sum_overlapping_open_loss and opened_at is not None:
+            prior = [t for t in prior if t[1] <= opened_at]
+        extreme = min(worst_open_usd, 0.0) + min(concurrent_worst_usd, 0.0)
         days = {firm.day(closed_at)} | ({firm.day(opened_at)} if opened_at is not None else set())
         for d in days:
-            if math.fsum(x for _, cc, x in prior if firm.day(cc) == d) + worst_open_usd <= -firm.daily_loss_limit_usd:
+            if daily_hit(math.fsum(x for _, cc, x in prior if firm.day(cc) == d) + extreme):
                 return "DAILY_BREACH"
-        if math.fsum(x for _, _, x in prior) + worst_open_usd < -firm.max_loss_usd:
+        if math.fsum(x for _, _, x in prior) + extreme < -firm.max_loss_usd:
             return "OVERALL_BREACH"
     day_net = math.fsum(x for _, cc, x in taken if firm.day(cc) == firm.day(closed_at))
-    if day_net <= -firm.daily_loss_limit_usd:
+    if daily_hit(day_net):
         return "DAILY_BREACH"
     if math.fsum(x for _, _, x in taken) < -firm.max_loss_usd:
         return "OVERALL_BREACH"
     return None
 
 
+def _fillers(firm: FirmRules, taken: list, after: datetime, pnl_usd: float) -> list:
+    """FN-01: one minimum-lot trade on each next open firm day until ``min_trading_days`` hold, starting
+    after ``after`` (the close that reached the target). Each opens one hour after the first moment of its
+    firm day that this 24-hour step finds, and closes one minute later. ASSUMED timing: the earliest day."""
+    from features.market_calendar import get_calendar
+    closed = set(getattr(get_calendar(firm.day_calendar).closures, "closed_weekdays", ()) or ())
+    days = {firm.day(o) for o, _, _ in taken}
+    out, t = [], after
+    while len(days) + len(out) < firm.min_trading_days:
+        t = t + timedelta(hours=24)
+        d = firm.day(t)
+        if d in days or d.weekday() in closed or any(firm.day(o) == d for o, _, _ in out):
+            continue
+        out.append((t, t + timedelta(minutes=1), float(pnl_usd)))
+    return out
+
+
+def _sized(firm: FirmRules, m: dict, *, own_daily_cap_usd: float, stop_budget_usd: float,
+           policy: TrialPolicy) -> Optional[float]:
+    """FN-02: the risk the trade may carry under ``policy.size_down_near_floor`` (None = refused): the
+    smaller of the stop budget, the room to the own daily cap and the room to the max-loss floor."""
+    daily_room = m["closed_today_usd"] + m["floating_usd"] + float(own_daily_cap_usd)
+    overall_room = m["equity_usd"] - m["max_loss_floor_usd"]
+    risk = min(float(stop_budget_usd), daily_room, overall_room)
+    return risk if risk >= float(policy.min_risk_usd) and risk > 0 else None
+
+
+def _admit(firm: FirmRules, o: datetime, taken: list, risks: list, *, own_daily_cap_usd: float,
+           stop_budget_usd: float, policy: TrialPolicy) -> tuple[Optional[str], float]:
+    """Admission of a candidate opening at ``o`` under ``policy``: (refusal reason or None, risk scale).
+    Overlap-aware policies count each still-open trade at its full stop as floating loss (its real floating
+    P/L at ``o`` is not in the ledger, and using its worst would read the future)."""
+    floating = 0.0
+    if policy.sum_overlapping_open_loss:
+        floating = -math.fsum(r for (oo, cc, _), r in zip(taken, risks) if oo <= o < cc)
+    reason, m = admission(firm, now=o, trades=taken, floating_usd=floating, stop_budget_usd=stop_budget_usd,
+                          own_daily_cap_usd=own_daily_cap_usd)
+    if reason is None:
+        return None, 1.0
+    if not policy.size_down_near_floor:
+        return reason, 0.0
+    risk = _sized(firm, m, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd, policy=policy)
+    if risk is None:
+        return (REASON_STUCK if reason == REASON_OVERALL else reason), 0.0
+    return None, risk / float(stop_budget_usd)
+
+
+def _concurrent_worst(taken: list, worsts: list, o: datetime, c: datetime) -> float:
+    """Sum of the worst open P/L of earlier taken trades whose open interval overlaps [o, c)."""
+    return math.fsum(w for (oo, cc, _), w in zip(taken[:-1], worsts[:-1]) if oo < c and cc > o)
+
+
 def _trial(firm: FirmRules, rows: list[tuple], *, own_daily_cap_usd: float,
-           stop_budget_usd: float) -> tuple[str, list]:
+           stop_budget_usd: float, policy: TrialPolicy = LEGACY_POLICY) -> tuple[str, list]:
     """One trial whose first trade is ``rows[0]`` (time-ordered closed trades): PASS / DAILY_BREACH /
-    OVERALL_BREACH / TIMEOUT and the trades it took. TIMEOUT also covers 'the data ended first'."""
+    OVERALL_BREACH / TIMEOUT (and STUCK under a size-down policy) and the trades it took. TIMEOUT also
+    covers 'the data ended first'. With ``LEGACY_POLICY`` the result is the pre-2026-12-20 replay."""
     if not rows:
         return "TIMEOUT", []
-    taken = []
+    taken, risks, worsts = [], [], []
     end = rows[0][0] + timedelta(days=firm.period_calendar_days)
     for o, c, p, w in rows:
         if o >= end:
             break
         if trial_status(firm, now=o, trades=taken) is not None:
             break
-        reason, _ = admission(firm, now=o, trades=taken, floating_usd=0.0, stop_budget_usd=stop_budget_usd,
-                              own_daily_cap_usd=own_daily_cap_usd)
+        reason, scale = _admit(firm, o, taken, risks, own_daily_cap_usd=own_daily_cap_usd,
+                               stop_budget_usd=stop_budget_usd, policy=policy)
         if reason is not None:
+            if reason == REASON_STUCK and not any(cc > o for _, cc, _ in taken):
+                return "STUCK", taken
             continue
+        p, w = p * scale, w * scale
         taken.append((o, c, p))
-        breach = _breach(firm, taken, c, opened_at=o, worst_open_usd=w)
+        risks.append(float(stop_budget_usd) * scale)
+        worsts.append(min(w, p))
+        concurrent = _concurrent_worst(taken, worsts, o, c) if policy.sum_overlapping_open_loss else 0.0
+        breach = _breach(firm, taken, c, opened_at=o, worst_open_usd=w, policy=policy,
+                         concurrent_worst_usd=concurrent)
         if breach is not None:
             return breach, taken
         if trial_status(firm, now=c, trades=taken) == REASON_PASSED:
             return "PASS", taken
+        if policy.target_lock_fillers:
+            gain = math.fsum(x for _, cc, x in taken if cc <= c)
+            if gain >= firm.profit_target_usd and not any(cc > c for _, cc, _ in taken):
+                fill = _fillers(firm, taken, c, policy.filler_pnl_usd)
+                taken.extend(fill)
+                if trial_status(firm, now=taken[-1][1], trades=taken) == REASON_PASSED:
+                    return "PASS", taken
     return "TIMEOUT", taken
 
 
-def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: float, stop_budget_usd: float) -> dict:
+def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: float, stop_budget_usd: float,
+                  policy: TrialPolicy = LEGACY_POLICY) -> dict:
     """C10.1: start one trial at each trade of a time-ordered closed-trade list and run it under the
     firm's rules plus the account's own admission (C8d.1/.2, C8d.3/.4). A trade's closed P/L counts on
     the day it closes; a trade that carries worst_open_usd (``_rows``) is also checked at that open-loss
@@ -308,23 +451,34 @@ def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: fl
     outcomes = []
     for i, (start, _, _, _) in enumerate(rows):
         end = start + timedelta(days=firm.period_calendar_days)
-        result, taken = _trial(firm, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
+        result, taken = _trial(firm, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd,
+                               policy=policy)
         outcomes.append({"start": start.isoformat(), "result": result, "trades": len(taken),
                          "trading_days": len({firm.day(o) for o, _, _ in taken}),
                          "net_usd": round(math.fsum(x for _, _, x in taken), 2), "full_period": end <= last_close})
     def tally(items):
         out = {"PASS": 0, "DAILY_BREACH": 0, "OVERALL_BREACH": 0, "TIMEOUT": 0}
+        if policy.size_down_near_floor:
+            out["STUCK"] = 0
         for o in items:
             out[o["result"]] += 1
         return out
     full = [o for o in outcomes if o["full_period"]]
     return {"starts": len(outcomes), "all": tally(outcomes), "full_period_starts": len(full),
-            "full_period": tally(full), "outcomes": outcomes}
+            "full_period": tally(full), "outcomes": outcomes, "policy": policy.name}
 
 
 PAYOUT_RULE_KEYS: tuple[str, ...] = (
     "first_reward_after_days", "then_every_days", "min_withdrawal_usd", "payout_fee_fraction",
 )
+PAYOUT_OPTIONS: tuple[str, ...] = ("21_days", "three_day", "on_demand")
+# Keys of one entry of ``phases.funded.payout_options`` (strict per option) and of the money view.
+PAYOUT_OPTION_KEYS: dict[str, tuple[str, ...]] = {
+    "21_days": ("reward_share_fraction", "first_reward_after_days", "then_every_days"),
+    "three_day": ("reward_share_fraction", "profitable_days_required", "profitable_day_min_fraction"),
+    "on_demand": ("reward_share_fraction", "min_growth_fraction", "best_day_max_fraction"),
+}
+MONEY_KEYS: tuple[str, ...] = ("challenge_fee_usd", "fee_refunded_with_first_reward")
 
 
 @dataclass(frozen=True)
@@ -349,8 +503,27 @@ class PayoutRules:
     then_every_days: int
     min_withdrawal_usd: float
     payout_fee_fraction: float
+    # FN-06 (review 2026-12-20). Defaults keep every existing PayoutRules unchanged.
+    option: str = "21_days"                           # 21_days | three_day | on_demand
+    min_growth_fraction: Optional[float] = None       # on_demand: profit >= this x initial balance
+    best_day_max_fraction: Optional[float] = None     # on_demand: best day < this x profit
+    profitable_days_required: Optional[int] = None    # three_day: this many days, each >= the next key
+    profitable_day_min_fraction: Optional[float] = None
+    challenge_fee_usd: Optional[float] = None         # money view; None = not declared, no money view
+    fee_refunded_with_first_reward: Optional[bool] = None
 
     def __post_init__(self) -> None:
+        if self.option not in PAYOUT_OPTIONS:
+            raise ValueError(f"payout rules: option must be one of {PAYOUT_OPTIONS}")
+        if self.option == "on_demand" and (self.min_growth_fraction is None or self.best_day_max_fraction is None):
+            raise ValueError("payout rules: on_demand needs min_growth_fraction and best_day_max_fraction")
+        if self.option == "three_day" and (self.profitable_days_required is None
+                                           or self.profitable_day_min_fraction is None):
+            raise ValueError("payout rules: three_day needs profitable_days_required and profitable_day_min_fraction")
+        if (self.challenge_fee_usd is None) != (self.fee_refunded_with_first_reward is None):
+            raise ValueError("payout rules: challenge_fee_usd and fee_refunded_with_first_reward go together")
+        if self.challenge_fee_usd is not None and not float(self.challenge_fee_usd) >= 0:
+            raise ValueError("payout rules: challenge_fee_usd must be >= 0")
         if not self.phase_targets_usd or len(self.phase_targets_usd) != len(self.phase_min_trading_days):
             raise ValueError("payout rules: one target and one minimum-day count per phase")
         if any(not (math.isfinite(float(t)) and float(t) > 0) for t in self.phase_targets_usd):
@@ -365,7 +538,11 @@ class PayoutRules:
             raise ValueError("payout rules: payout_fee_fraction must be in [0, 1)")
 
     @classmethod
-    def from_account_record(cls, record: Mapping, firm: FirmRules, *, consumer: str) -> "PayoutRules":
+    def from_account_record(cls, record: Mapping, firm: FirmRules, *, consumer: str,
+                            option: Optional[str] = None) -> "PayoutRules":
+        """The record's payout rules. ``option`` None = the record's assumed 21-day cycle from
+        ``phases.funded`` (as before); a name = that entry of ``phases.funded.payout_options`` (strict).
+        The money view (``phases.money``) is read when declared, strictly."""
         phases = record.get("phases")
         if not isinstance(phases, Mapping):
             raise ConfigKeyMissingError(["phases"], section="account record", consumer=consumer)
@@ -384,54 +561,119 @@ class PayoutRules:
             raise ValueError(f"payout rules need firm_rules.reward_share_fraction ({consumer})")
         if float(phases[names[0]]["profit_target_usd"]) != firm.profit_target_usd:
             raise ValueError(f"phases.{names[0]} target != firm_rules.profit_target_usd ({consumer})")
-        return cls(phase_targets_usd=tuple(float(phases[n]["profit_target_usd"]) for n in names),
-                   phase_min_trading_days=tuple(int(phases[n]["min_trading_days"]) for n in names),
-                   reward_share_fraction=float(firm.reward_share_fraction),
-                   first_reward_after_days=int(funded["first_reward_after_days"]),
-                   then_every_days=int(funded["then_every_days"]),
-                   min_withdrawal_usd=float(funded["min_withdrawal_usd"]),
-                   payout_fee_fraction=float(funded["payout_fee_fraction"]))
+        money = {}
+        if "money" in phases:
+            missing = [k for k in MONEY_KEYS if k not in phases["money"]]
+            if missing:
+                raise ConfigKeyMissingError(missing, section="phases.money", consumer=consumer)
+            money = {"challenge_fee_usd": float(phases["money"]["challenge_fee_usd"]),
+                     "fee_refunded_with_first_reward": bool(phases["money"]["fee_refunded_with_first_reward"])}
+        base = dict(phase_targets_usd=tuple(float(phases[n]["profit_target_usd"]) for n in names),
+                    phase_min_trading_days=tuple(int(phases[n]["min_trading_days"]) for n in names),
+                    reward_share_fraction=float(firm.reward_share_fraction),
+                    first_reward_after_days=int(funded["first_reward_after_days"]),
+                    then_every_days=int(funded["then_every_days"]),
+                    min_withdrawal_usd=float(funded["min_withdrawal_usd"]),
+                    payout_fee_fraction=float(funded["payout_fee_fraction"]), **money)
+        if option is None:
+            return cls(**base)
+        options = funded.get("payout_options")
+        if option not in PAYOUT_OPTIONS:
+            raise ValueError(f"payout option {option!r} is not one of {PAYOUT_OPTIONS} ({consumer})")
+        if not isinstance(options, Mapping) or option not in options:
+            raise ConfigKeyMissingError([f"payout_options.{option}"], section="phases.funded", consumer=consumer)
+        raw = options[option]
+        missing = [k for k in PAYOUT_OPTION_KEYS[option] if k not in raw]
+        if missing:
+            raise ConfigKeyMissingError(missing, section=f"phases.funded.payout_options.{option}", consumer=consumer)
+        base.update(option=option, reward_share_fraction=float(raw["reward_share_fraction"]))
+        if option == "21_days":
+            base.update(first_reward_after_days=int(raw["first_reward_after_days"]),
+                        then_every_days=int(raw["then_every_days"]))
+        elif option == "three_day":
+            base.update(profitable_days_required=int(raw["profitable_days_required"]),
+                        profitable_day_min_fraction=float(raw["profitable_day_min_fraction"]))
+        else:
+            base.update(min_growth_fraction=float(raw["min_growth_fraction"]),
+                        best_day_max_fraction=float(raw["best_day_max_fraction"]))
+        return cls(**base)
 
 
 def _funded(firm: FirmRules, pay: PayoutRules, rows: list[tuple], *, own_daily_cap_usd: float,
-            stop_budget_usd: float, data_end: datetime) -> dict:
-    """The funded stage from ``rows[0]`` on (C0.6). Settles every cycle end up to ``data_end``."""
+            stop_budget_usd: float, data_end: datetime, policy: TrialPolicy = LEGACY_POLICY) -> dict:
+    """The funded stage from ``rows[0]`` on (C0.6). 21_days: settles every cycle end up to ``data_end``.
+    on_demand / three_day (FN-06): checked at each trade close, paid as soon as the option's condition holds
+    (ASSUMED: the trader requests at the first eligible close; a three_day day counts at the close that
+    lifts it to the minimum, before the day has ended)."""
     payouts, taken, end_reason = [], [], "DATA_END"
+    risks, worsts = [], []
     if not rows:
         return {"payouts": [], "end": end_reason, "unsettled_profit_usd": 0.0, "trades": 0}
     first = rows[0][0]
     cycle_end = first + timedelta(days=pay.first_reward_after_days)
     n_trades = 0
+    initial = firm.initial_balance_usd
 
-    def settle(at: datetime) -> None:
-        nonlocal taken
-        closed = [t for t in taken if t[1] <= at]
-        profit = math.fsum(x for _, _, x in closed)
+    def pay_out(at: datetime, closed: list, profit: float) -> bool:
+        nonlocal taken, risks, worsts
         share = max(profit, 0.0) * pay.reward_share_fraction
         row = {"cycle_end": at.isoformat(), "profit_usd": round(profit, 2), "share_usd": round(share, 2)}
-        if share > 0 and share >= pay.min_withdrawal_usd:
+        paid = share > 0 and share >= pay.min_withdrawal_usd
+        if paid:
             fee = share * pay.payout_fee_fraction
             row.update(paid_usd=round(share - fee, 2), fee_usd=round(fee, 2), status="PAID")
-            taken = [t for t in taken if t[1] > at]          # profit withdrawn; open trades carry on
+            keep = [i for i, t in enumerate(taken) if t[1] > at]          # profit withdrawn; open trades carry on
+            taken, risks, worsts = [taken[i] for i in keep], [risks[i] for i in keep], [worsts[i] for i in keep]
         else:
             row.update(paid_usd=0.0, fee_usd=0.0, status="CARRIED" if share > 0 else "NO_PROFIT")
         payouts.append(row)
+        return paid
+
+    def settle(at: datetime) -> None:
+        closed = [t for t in taken if t[1] <= at]
+        pay_out(at, closed, math.fsum(x for _, _, x in closed))
+
+    def on_close(at: datetime) -> None:
+        closed = [t for t in taken if t[1] <= at]
+        profit = math.fsum(x for _, _, x in closed)
+        by_day: dict = {}
+        for _, cc, x in closed:
+            by_day[firm.day(cc)] = by_day.get(firm.day(cc), 0.0) + x
+        if pay.option == "on_demand":
+            ok = (profit >= float(pay.min_growth_fraction) * initial
+                  and max(by_day.values(), default=0.0) < float(pay.best_day_max_fraction) * profit)
+        else:
+            good = sum(1 for v in by_day.values() if v >= float(pay.profitable_day_min_fraction) * initial)
+            ok = profit > 0 and good >= int(pay.profitable_days_required)
+        if ok:
+            pay_out(at, closed, profit)
 
     for o, c, p, w in rows:
-        while cycle_end <= o:
-            settle(cycle_end)
-            cycle_end += timedelta(days=pay.then_every_days)
-        reason, _ = admission(firm, now=o, trades=taken, floating_usd=0.0, stop_budget_usd=stop_budget_usd,
-                              own_daily_cap_usd=own_daily_cap_usd)
+        if pay.option == "21_days":
+            while cycle_end <= o:
+                settle(cycle_end)
+                cycle_end += timedelta(days=pay.then_every_days)
+        reason, scale = _admit(firm, o, taken, risks, own_daily_cap_usd=own_daily_cap_usd,
+                               stop_budget_usd=stop_budget_usd, policy=policy)
         if reason is not None:
+            if reason == REASON_STUCK and not any(cc > o for _, cc, _ in taken):
+                end_reason = "STUCK"
+                break
             continue
+        p, w = p * scale, w * scale
         taken.append((o, c, p))
+        risks.append(float(stop_budget_usd) * scale)
+        worsts.append(min(w, p))
         n_trades += 1
-        breach = _breach(firm, taken, c, opened_at=o, worst_open_usd=w)
+        concurrent = _concurrent_worst(taken, worsts, o, c) if policy.sum_overlapping_open_loss else 0.0
+        breach = _breach(firm, taken, c, opened_at=o, worst_open_usd=w, policy=policy,
+                         concurrent_worst_usd=concurrent)
         if breach is not None:
             end_reason = breach
             break
-    if end_reason == "DATA_END":
+        if pay.option != "21_days":
+            on_close(c)
+    if end_reason == "DATA_END" and pay.option == "21_days":
         while cycle_end <= data_end:
             settle(cycle_end)
             cycle_end += timedelta(days=pay.then_every_days)
@@ -440,7 +682,7 @@ def _funded(firm: FirmRules, pay: PayoutRules, rows: list[tuple], *, own_daily_c
 
 
 def payout_path(firm: FirmRules, pay: PayoutRules, trades: list[tuple], *, own_daily_cap_usd: float,
-                stop_budget_usd: float, data_end) -> dict:
+                stop_budget_usd: float, data_end, policy: TrialPolicy = LEGACY_POLICY) -> dict:
     """C0.6 one account bought at the first trade of ``trades``: phase 1 -> phase 2 -> funded cycles.
     A phase starts at the first trade opened after the previous phase's passing trade closed. A breach
     or the end of the data ends the path; ``data_end`` is the last bar the run walked."""
@@ -450,7 +692,8 @@ def payout_path(firm: FirmRules, pay: PayoutRules, trades: list[tuple], *, own_d
     i = 0
     for k, (target, days) in enumerate(zip(pay.phase_targets_usd, pay.phase_min_trading_days), start=1):
         stage = replace(firm, profit_target_usd=float(target), min_trading_days=int(days))
-        result, taken = _trial(stage, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
+        result, taken = _trial(stage, rows[i:], own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd,
+                               policy=policy)
         out["phases"].append({"phase": k, "result": result, "trades": len(taken),
                               "passed_at": taken[-1][1].isoformat() if result == "PASS" else None})
         if result != "PASS":
@@ -461,13 +704,13 @@ def payout_path(firm: FirmRules, pay: PayoutRules, trades: list[tuple], *, own_d
     out["reached_funded"] = True
     funded_rows = rows[i:]
     out["funded"] = _funded(firm, pay, funded_rows, own_daily_cap_usd=own_daily_cap_usd,
-                            stop_budget_usd=stop_budget_usd, data_end=end)
+                            stop_budget_usd=stop_budget_usd, data_end=end, policy=policy)
     out["funded"]["start"] = funded_rows[0][0].isoformat() if funded_rows else None
     return out
 
 
 def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_daily_cap_usd: float,
-                stop_budget_usd: float, data_end) -> dict:
+                stop_budget_usd: float, data_end, policy: TrialPolicy = LEGACY_POLICY) -> dict:
     """C10.6 the payout goal of one trade list (owner 2026-11-24: "goal for max and min payout"; no
     trade-count gate). One path per firm day that has a trade, started at that day's first trade (one
     account bought that day). Measure-only, gates nothing.
@@ -480,6 +723,9 @@ def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_dail
       max_single_payout_usd  largest paid amount after fee, over all paths
       max_total_paid_usd     largest total paid by one path
       days_to_first_payout   from the path's start to its first PAID cycle (min over paths)
+      money (FN-06, only when the payout rules declare ``challenge_fee_usd``): each path is one purchase;
+        net_cash_usd = total paid - fee (+ fee back with the first paid reward when refunded);
+        expected_net_per_attempt_usd = its mean over paths; net_positive_path_share. Resets are not modelled.
     """
     rows = _rows(trades)
     starts, seen = [], set()
@@ -489,7 +735,7 @@ def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_dail
             seen.add(d)
             starts.append(idx)
     paths = [payout_path(firm, pay, rows[s:], own_daily_cap_usd=own_daily_cap_usd,
-                         stop_budget_usd=stop_budget_usd, data_end=data_end) for s in starts]
+                         stop_budget_usd=stop_budget_usd, data_end=data_end, policy=policy) for s in starts]
     paid = []
     for p in paths:
         cycles = [c for c in ((p["funded"] or {}).get("payouts") or []) if c["status"] == "PAID"]
@@ -502,8 +748,23 @@ def payout_goal(firm: FirmRules, pay: PayoutRules, trades: Iterable, *, own_dail
         ends = [ph["result"] for ph in p["phases"]] + ([p["funded"]["end"]] if p["funded"] else [])
         return any(e in ("DAILY_BREACH", "OVERALL_BREACH") for e in ends)
 
+    def _stuck(p) -> bool:
+        ends = [ph["result"] for ph in p["phases"]] + ([p["funded"]["end"]] if p["funded"] else [])
+        return "STUCK" in ends
+
+    money = {}
+    if pay.challenge_fee_usd is not None:
+        fee = float(pay.challenge_fee_usd)
+        net = [x["total_paid"] - fee + (fee if pay.fee_refunded_with_first_reward and x["n_paid"] else 0.0)
+               for x in paid]
+        money = {"challenge_fee_usd": fee, "fee_refunded_with_first_reward": pay.fee_refunded_with_first_reward,
+                 "expected_net_per_attempt_usd": round(math.fsum(net) / len(net), 2) if net else None,
+                 "net_positive_path_share": round(sum(1 for v in net if v > 0) / len(net), 4) if net else None}
     breach_paths = sum(1 for p in paths if _breached(p))
     return {
+        "payout_option": pay.option, "trial_policy": policy.name,
+        "stuck_paths": sum(1 for p in paths if _stuck(p)),
+        **money,
         "schema": "firm_payout_goal.v1",
         "trades": len(rows), "paths": len(paths),
         "phase_1_pass_paths": sum(1 for p in paths if p["phases"] and p["phases"][0]["result"] == "PASS"),

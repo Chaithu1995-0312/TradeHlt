@@ -1,0 +1,45 @@
+{
+  "change_id": "CH-firm-trial-policy-money-20261220",
+  "objective": "Owner-approved (2026-12-20, decision card 'Fixes plus money view') fixes from the account D code review: an opt-in firm_legal TrialPolicy for the firm-rule replay (FN-01 target lock with minimum-lot fillers, FN-02 size down near the max-loss floor with a STUCK end, FN-03 overlapping open loss summed, FN-07 daily limit breached only when exceeded) and the payout money view (FN-06 challenge fee and refund, on_demand and three_day payout options). The default policy is LEGACY_POLICY, so every existing caller and registered finding is unchanged.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/firm_rules.py",
+    "configs/research/accounts/account_d_stellar_2step_6k.json",
+    "tests/core/test_firm_trial_policy.py",
+    "docs/architecture/target_state_equation.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-firm-trial-policy-money-20261220.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "authorities_inspected": [
+    "src/core/firm_rules.py",
+    "src/research/study/stack_search.py",
+    "src/runtime/backtest_v2.py (goal_row / daily_gate callers)",
+    "docs/architecture/target_state_equation.md (C0.6, C8d.1-C8d.5)",
+    "docs/current-findings.md (account D failure breakdown 2026-11-28, ideas #199/#271)",
+    "docs/governance/change_contracts.json",
+    "configs/research/accounts/account_d_stellar_2step_6k.json"
+  ],
+  "classification_rationale": "Same class the earlier firm_rules changes used (20261114-firm-goal-row-day-gate). The new behaviour is reachable only through an explicit policy= / option= argument; no caller in src/ or scripts/ passes one, the live path calls none of these functions, and goal_row / daily_gate in backtest_v2 run unchanged. Parity proof for the default: the existing firm tests (tests/core/test_firm_rules.py, test_firm_payout_path.py, test_ledger_reward_split.py, stack_search/stack_staged tests) pass unchanged, and the new tests pin the legacy result beside each firm_legal one. No production config, ACTIVE_VERSION, formula registry or finding changes.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Filler cost (-$0.50 per 0.01-lot round trip) and min_risk_usd ($30) are ASSUMED values in the research record; they only affect the opt-in policy."
+    },
+    {
+      "blocking": false,
+      "reason": "When FundedNext pays on_demand and three_day requests is modelled as the first eligible close (ASSUMED); resets are not modelled."
+    },
+    {
+      "blocking": false,
+      "reason": "Which DST rule FundedNext's server clock follows (FN-08) is not resolved here; the firm day stays 17:00 New York."
+    }
+  ],
+  "rollback_boundary": "Revert firm_rules.py, the three record blocks (trial_policies, phases.money, phases.funded.payout_options), the new test file, the two equation rows (C0.7, C8d.6), this manifest and the session log entry. Nothing else depends on them."
+}

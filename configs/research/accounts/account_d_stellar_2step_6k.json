@@ -11,7 +11,25 @@
                "payout_option_assumed": "21_days", "first_reward_after_days": 21, "then_every_days": 14,
                "min_trading_days_21_day_option": 0,
                "min_withdrawal_usd": 20, "payout_fee_fraction": 0.035,
-               "_payout_source": "FundedNext help article 12673935 (read 2026-11-24, page dated 2026-10-12): a cycle below the minimum cannot be requested and carries to the next; crypto/card minimum $20 (owner pick 2026-11-24; RiseWorks $50, bank $1,000); processing fee 'up to 3.5%', taken here as 3.5% (worst case). Owner approved adding both keys here 2026-11-24 (design htf-stack-payout-strategy-search-design-2026-11-24.md decision 3); not in the active config."}
+               "payout_options": {
+                 "_comment": "FN-06 (review 2026-12-20). The option is fixed at checkout and cannot be switched (FundedNext blog 'Stellar 2-Step explained', 2026-10-15). 21_days repeats the keys above; three_day and on_demand settle at the first close that meets the condition (ASSUMED request timing). Read only when a caller names an option; the default path is still payout_option_assumed.",
+                 "21_days": {"reward_share_fraction": 0.80, "first_reward_after_days": 21, "then_every_days": 14},
+                 "three_day": {"reward_share_fraction": 0.60, "profitable_days_required": 3, "profitable_day_min_fraction": 0.01},
+                 "on_demand": {"reward_share_fraction": 0.90, "min_growth_fraction": 0.02, "best_day_max_fraction": 0.40}
+               },
+               "_payout_source": "FundedNext help article 12673935 (read 2026-11-24, page dated 2026-10-12): a cycle below the minimum cannot be requested and carries to the next; crypto/card minimum $20 (owner pick 2026-11-24; RiseWorks $50, bank $1,000); processing fee 'up to 3.5%', taken here as 3.5% (worst case). Owner approved adding both keys here 2026-11-24 (design htf-stack-payout-strategy-search-design-2026-11-24.md decision 3); not in the active config."},
+    "money": {
+      "_comment": "FN-06 (review 2026-12-20): FundedNext blog 'Stellar 2-Step explained' (2026-10-15): $6K challenge fee $59.99, reset $53.99 (resets not modelled), fee refunded with the first Performance Reward.",
+      "challenge_fee_usd": 59.99,
+      "fee_refunded_with_first_reward": true
+    }
+  },
+  "trial_policies": {
+    "_comment": "core.firm_rules.TrialPolicy (review 2026-12-20, FN-01/02/03/07). legacy = every replay before 2026-12-20 (the code default). firm_legal = what the firm allows: 0.01-lot day fillers after the target (a 0.01 lot counts as a trading day, FundedNext help 17255124); trade smaller near the $5,400 floor, refuse below $30 risk (min_risk_usd is the user's pick, ASSUMED); overlapping trades' open loss summed; daily limit breached only when exceeded. filler_pnl_usd -0.50 = an ASSUMED spread+commission cost of one 0.01-lot XAUUSD round trip.",
+    "legacy": {"target_lock_fillers": false, "filler_pnl_usd": 0.0, "size_down_near_floor": false, "min_risk_usd": 0.0,
+               "sum_overlapping_open_loss": false, "daily_limit_strict": false},
+    "firm_legal": {"target_lock_fillers": true, "filler_pnl_usd": -0.50, "size_down_near_floor": true, "min_risk_usd": 30.0,
+                   "sum_overlapping_open_loss": true, "daily_limit_strict": true}
   },
   "firm_rules": {
     "firm": "FundedNext",
