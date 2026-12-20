@@ -1115,3 +1115,15 @@ Open Questions: None.
 Next Step: When new modules are added, update Section 3 cross-reference matrix
   in lockstep — it is the single chokepoint where module paths appear.
 ---
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-20T09:30Z
+Topic: Allow REST between TradeHlt and TradingEngine (docs only)
+Decision/Output: Owner decided TradingEngine stays a research front end feeding TradeHlt, and REST is not forbidden.
+  - CLAUDE.md §3.3: "no REST API" -> REST not forbidden; TradeHlt exposes none of its own today and may call
+    external REST services (TradingEngine `POST /run`) using the llama_gate.py fail-open pattern.
+  - docs/CONVENTIONS.md §4: same clarification, pointing at §3.3 fail-open.
+  Zero changes to src/, configs/, tests/. No rehash, no promotion needed.
+Open Questions: Handoff record schema and staleness limit (TradingEngine H4 vs TradeHlt M15) not yet designed.
+Next Step: Design the TradingEngine -> TradeHlt research handoff contract.
+---
