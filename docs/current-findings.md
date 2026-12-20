@@ -381,7 +381,7 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 - Confidence: Likely
 - Validated: 2026-11-29
 - Revalidate-by: 2027-02-27
-- Evidence: `docs/analysis/live_leads_f148_20261129/` (README with sha256; `live_scan.py` + log, `leads_test.py` + log, `leads_audit.py` + log); pre-registration and results in `assistant_project.md` SESSION LOG 2026-11-29 ("PRE-REGISTRATION … validate the two live-scan leads", "RESULTS …", "Bug audit …")
+- Evidence: `docs/analysis/live_leads_f148_20261129/README.md` (README with sha256; `live_scan.py` + log, `leads_test.py` + log, `leads_audit.py` + log); pre-registration and results in `assistant_project.md` SESSION LOG 2026-11-29 ("PRE-REGISTRATION … validate the two live-scan leads", "RESULTS …", "Bug audit …")
 - Supersedes: —
 - Reversal: —
 - Owner: user

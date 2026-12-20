@@ -581,3 +581,14 @@ Belief Update / ROI / Goal: Technical readiness is now followed by explicit rese
 Open Questions: Canonical outcome reconstruction, matched B1 recosting and all frozen statistical/payout gates remain in progress. No automatic retry or post-outcome tuning. Parent lifecycle remains open.
 Next Step: Monitor this single attempt and publish its verified result or explicit guard failure, preserving all sealed packages.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-20T13:30:00+05:30
+Topic: Findings F-142..F-148 commit check; F-148 Evidence path and stale definition pages
+Decision/Output: F-142..F-148 and their evidence were already tracked at 9b297c32; tests/test_current_findings.py 11/11 pass. Owner-approved fixes: F-148 Evidence now cites `docs/analysis/live_leads_f148_20261129/README.md` (a file, not a directory) so test_epistemic_invariants [Likely] passes; rebuilt HtmlArtifacts/fm_id_values.html and fm_schema_names_aliases_formulas.html via build_definition_pages.py --write after the market_ontology.yaml change. No finding conclusion changed (DOC_DRIFT auto-fix).
+Belief Update / ROI / Goal: none (pure mechanics).
+Open Questions: Pre-existing failures remain: F-064 Certain evidence has no file path; archive MANIFEST sha256 mismatches (likely CRLF vs LF checkout); claude-operating-details.md links to missing docs/analysis/README.md; test_config_promotion_fixes ModuleNotFoundError config_layer in a Linux checkout (UNVERIFIED on owner's Windows venv).
+Next Step: Owner decides whether to address the pre-existing governance failures.
+---
