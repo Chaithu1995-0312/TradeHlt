@@ -1,0 +1,44 @@
+{
+  "change_id": "CH-external-research-shadow-20261220",
+  "objective": "Owner-requested (2026-12-20, 'shadow log only') offline join of TradingEngine research lines (xauusd_research_asof/v1) to TradeHlt decision rows (trades.csv / signal_audit.jsonl), written as research_shadow/v1 JSONL plus an exploratory summary. No trade decision, engine, fusion, planner, risk gate, feature, formula or production configuration changes.",
+  "change_classes": [
+    "TRACE_OBSERVATION_JOIN"
+  ],
+  "affected_files": [
+    "src/research/external_research_shadow.py",
+    "tests/test_external_research_shadow.py",
+    "docs/reference/schemas.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-external-research-shadow-20261220.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_crt_construction_trace.py",
+    "tests/test_crt_construction_trace_envelope.py",
+    "tests/test_resolver_metadata.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "authorities_inspected": [
+    "src/core/engine_runner.py",
+    "src/core/signal_audit.py",
+    "src/runtime/backtest_v2.py",
+    "docs/reference/schemas.md",
+    "configs/production/ACTIVE_VERSION",
+    "docs/governance/change_contracts.json"
+  ],
+  "classification_rationale": "Observation-only join over files that existing runs already write (TradeJournal trades.csv, SignalAuditRecorder signal_audit.jsonl). The new module is imported by nothing in src/ (test-enforced), adds no canonical quantity, no CANONICAL_FEATURES change and no config section; it cannot reach a decision. No change class names an offline research join exactly; TRACE_OBSERVATION_JOIN is the closest (observation-only, proof of non-participation) and RUNTIME_DECISION_PATH_CHANGE would be a false claim.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Whether trades.csv opened_at is the decision bar's open or close is not needed: the join uses as_of <= row timestamp, leak-free under either meaning (at most one M15 bar more conservative)."
+    },
+    {
+      "blocking": false,
+      "reason": "MT5 server offset can change with DST; the join takes the offset explicitly and must be given the same offset TradingEngine used for the import of the same export."
+    },
+    {
+      "blocking": false,
+      "reason": "LLM pre-training memory can leak future prices into backtest research; TradingEngine masks dates in backtest prompts, prices remain. Results before the model's training cutoff are suspect; no economic claim is made."
+    }
+  ],
+  "rollback_boundary": "Revert the new module, its test, the schemas.md section 9.23, this manifest and the session log entry; nothing else depends on them."
+}

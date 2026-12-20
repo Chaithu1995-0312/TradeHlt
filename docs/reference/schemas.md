@@ -1660,3 +1660,32 @@ measurement meaning or model compatibility. Current CRT setup handover schema is
 `1.1`: its sweep record includes the frozen founding reference and range size;
 old packets without those measurements require explicit historical handling.
 
+## 9.23 External research shadow join — `research_shadow/v1` (`CH-external-research-shadow-20261220`)
+
+Producer: `src/research/external_research_shadow.py` (`python -m research.external_research_shadow`).
+Authority: **none** — shadow observation only (owner decision 2026-12-20). No runtime, engine,
+fusion, planner or risk module imports it (`tests/test_external_research_shadow.py`).
+
+Input `xauusd_research_asof/v1` (written by the separate TradingEngine repo, `xauusd-pipeline sweep`):
+one line per bar close — `schema`, `symbol`, `timeframe`, `as_of` (bar close, UTC, tz-aware),
+`last_bar_open`, `mode`, `research_accepted`, `bias` (bullish/bearish/neutral), `risk`,
+`confidence` (0–1), `llm_provider`, `llm_model`, `llm_error_kind`, `dates_masked`, `run_id`,
+`generated_at`. Duplicate `as_of` or a foreign schema fails the load.
+
+Output, one line per decision row (`*_trades.csv` row or `signal_audit.jsonl` row):
+
+| Field | Meaning |
+|---|---|
+| `schema` | `research_shadow/v1` |
+| `row` | 0-based index in the decisions file |
+| `decision_time_utc` | row `opened_at` (else `timestamp`), server clock converted with `--server-utc-offset` |
+| `trade_id` / `bar_id` / `direction` / `decision` / `reason` / `pnl_rr_net` / `exit_reason` | copied when present |
+| `research_status` | `matched` · `none_before` · `stale` (older than `--max-age-minutes`) · `not_accepted` |
+| `research` | the attached line's `as_of`, `timeframe`, `bias`, `risk`, `confidence`, `research_accepted`, `llm_model`, `dates_masked`, `run_id`; `null` when none |
+| `research_age_minutes` | decision time minus `as_of` |
+| `agrees` | `true`/`false` when matched with a trade side and a bullish/bearish bias, else `null` |
+
+No-lookahead rule: the attached line is the latest with `as_of <= decision_time_utc`. Sidecar
+`<out>.summary.json` (`research_shadow/v1/summary`) counts statuses and gives `n`,
+`mean_pnl_rr_net`, `share_positive` per agreement bucket — exploratory, never a promotion input.
+
