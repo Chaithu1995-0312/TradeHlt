@@ -303,6 +303,26 @@ class TestINOUTScanner(unittest.TestCase):
         result = self.scanner.scan("BTCUSDT", "M1", candles)
         self.assertIsNone(result)
 
+    def test_fallback_atr_uses_real_previous_close(self):
+        # ATR of the bars before the current one: mean of the last 14 true ranges,
+        # each with its real previous close (same as RangeDetector.compute_atr).
+        history = [
+            {"open": 100.0 + i, "high": 101.0 + i, "low": 99.0 + i, "close": 100.0 + i, "volume": 1.0}
+            for i in range(20)
+        ]
+        # Whole bar gaps up: its own range is 2, but its true range vs the previous close is 10.
+        gap_close = history[-15]["close"]
+        history[-14].update(open=gap_close + 9.0, high=gap_close + 10.0, low=gap_close + 8.0, close=gap_close + 9.0)
+        current = {"open": 120.0, "high": 121.0, "low": 119.0, "close": 120.0, "volume": 1.0}
+        expected_trs = []
+        for prev, c in zip(history[-15:], history[-14:]):
+            expected_trs.append(max(c["high"] - c["low"], abs(c["high"] - prev["close"]), abs(c["low"] - prev["close"])))
+        self.assertAlmostEqual(self.scanner._get_atr(current, history), sum(expected_trs) / 14)
+        self.assertAlmostEqual(expected_trs[0], 10.0)
+
+    def test_fallback_atr_prefers_precomputed_value(self):
+        self.assertEqual(self.scanner._get_atr({"atr": 1.25}, []), 1.25)
+
     def test_cooldown_prevents_double_signal(self):
         cfg = _make_cfg({"scanner": {"cooldown_seconds": 999}})
         scanner = INOUTScanner(cfg)
