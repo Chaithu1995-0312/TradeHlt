@@ -328,3 +328,14 @@ Belief Update / ROI / Goal: none (governance mechanics; no finding or conclusion
 Open Questions: none.
 Next Step: CI green on PR #5; owner review.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T01:50:00+05:30
+Topic: TradingEngine research joined to TradeHlt decisions, shadow only (owner: "Shadow log only", 2026-12-20)
+Decision/Output: New src/research/external_research_shadow.py (python -m research.external_research_shadow): reads TradingEngine xauusd_research_asof/v1 lines and a trades.csv (via governance.identity_chain.read_trades_csv) or signal_audit.jsonl, attaches the latest research line with as_of <= row timestamp (server clock -> UTC via explicit --server-utc-offset), statuses matched/none_before/stale/not_accepted, agrees vs trade direction; writes research_shadow/v1 JSONL + exploratory summary. Imported by nothing in src/ (test-enforced). schemas.md 9.23 added. Impact manifest CH-external-research-shadow-20261220 (TRACE_OBSERVATION_JOIN, closest class; APPROVED). 15 new tests pass. Real-data check on XAUUSD week 2026-10-12 (H4 research from TradingEngine sweep, every M15 bar as a decision row): 448/460 matched, 12 none_before (first H4 not closed yet), 0 rows used research with as_of after the decision.
+Belief Update / ROI / Goal: Goal: learn whether external LLM research adds edge before it gets any authority. Belief: unchanged; no economic result yet (fake LLM, one week). Knowledge ROI: medium (measurement plumbing). Action: run a real Gemini sweep over a multi-week window on the owner PC, then join to a real backtest trades.csv.
+Open Questions: Pre-existing reds on this checkout, unchanged by this change: test_crt_construction_trace_envelope::test_resolver_envelope_populated_against_the_real_resolver and test_archive_manifests::test_repository_archive_ledger_is_clean. No completion manifest written while they are red.
+Next Step: Owner review of the PR; real sweep + join on the trading PC.
+---
