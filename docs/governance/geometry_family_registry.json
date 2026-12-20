@@ -180,6 +180,7 @@
     "GEO-D-edfd1258e4",
     "GEO-D-d53e285e15",
     "GEO-D-a67d5bf33b",
+    "GEO-D-6c4341672e",
     "GEO-D-cc3229f47c",
     "GEO-D-b7fbb240e4",
     "GEO-D-4b724676bb",
@@ -226,6 +227,7 @@
      "GEO-D-edfd1258e4",
      "GEO-D-d53e285e15",
      "GEO-D-a67d5bf33b",
+     "GEO-D-6c4341672e",
      "GEO-D-2d162a4e84",
      "GEO-D-3edfb9f453",
      "GEO-D-6aac4a0f53",
@@ -297,6 +299,59 @@
     ],
     "V-independent-audit-vector": [
      "GEO-D-23f98c873f"
+    ]
+   }
+  },
+  "FAM-06-RANGE-ATR-MULTIPLE": {
+   "family_id": "FAM-06-RANGE-ATR-MULTIPLE",
+   "member_site_ids": [
+    "GEO-D-d92043c3f8",
+    "GEO-D-0a116be920",
+    "GEO-D-28e1cb2108",
+    "GEO-D-6793062934",
+    "GEO-D-97e89bbef1",
+    "GEO-D-590e5b291e",
+    "GEO-D-abfed50f86",
+    "GEO-D-fcc928c8b1",
+    "GEO-D-1d9a18480a",
+    "GEO-D-4b56319dab",
+    "GEO-D-db0e1218ce",
+    "GEO-D-8353bf67fa",
+    "GEO-D-691937e332",
+    "GEO-D-8095336ee4"
+   ],
+   "variants": {
+    "V-research": [
+     "GEO-D-d92043c3f8",
+     "GEO-D-8353bf67fa"
+    ],
+    "V-script": [
+     "GEO-D-0a116be920",
+     "GEO-D-6793062934",
+     "GEO-D-97e89bbef1"
+    ],
+    "V-probe": [
+     "GEO-D-28e1cb2108"
+    ],
+    "V-research-range-over-price-ATR": [
+     "GEO-D-590e5b291e"
+    ],
+    "V-structural-alignment-20261102": [
+     "GEO-D-abfed50f86",
+     "GEO-D-fcc928c8b1",
+     "GEO-D-4b56319dab"
+    ],
+    "V-plain": [
+     "GEO-D-1d9a18480a"
+    ],
+    "V-registered-impl-FM028": [
+     "GEO-D-db0e1218ce"
+    ],
+    "V-audit-SMA-ATR": [
+     "GEO-D-691937e332"
+    ],
+    "V-audit-Wilder-ATR": [
+     "GEO-D-8095336ee4"
     ]
    }
   },
@@ -895,55 +950,6 @@
      "GEO-D-99042b9771",
      "GEO-D-49caa5a314",
      "GEO-D-0aa1f37648"
-    ]
-   }
-  },
-  "FAM-06-RANGE-ATR-MULTIPLE": {
-   "family_id": "FAM-06-RANGE-ATR-MULTIPLE",
-   "member_site_ids": [
-    "GEO-D-28e1cb2108",
-    "GEO-D-6793062934",
-    "GEO-D-97e89bbef1",
-    "GEO-D-590e5b291e",
-    "GEO-D-abfed50f86",
-    "GEO-D-fcc928c8b1",
-    "GEO-D-1d9a18480a",
-    "GEO-D-4b56319dab",
-    "GEO-D-db0e1218ce",
-    "GEO-D-8353bf67fa",
-    "GEO-D-691937e332",
-    "GEO-D-8095336ee4"
-   ],
-   "variants": {
-    "V-probe": [
-     "GEO-D-28e1cb2108"
-    ],
-    "V-script": [
-     "GEO-D-6793062934",
-     "GEO-D-97e89bbef1"
-    ],
-    "V-research-range-over-price-ATR": [
-     "GEO-D-590e5b291e"
-    ],
-    "V-structural-alignment-20261102": [
-     "GEO-D-abfed50f86",
-     "GEO-D-fcc928c8b1",
-     "GEO-D-4b56319dab"
-    ],
-    "V-plain": [
-     "GEO-D-1d9a18480a"
-    ],
-    "V-registered-impl-FM028": [
-     "GEO-D-db0e1218ce"
-    ],
-    "V-research": [
-     "GEO-D-8353bf67fa"
-    ],
-    "V-audit-SMA-ATR": [
-     "GEO-D-691937e332"
-    ],
-    "V-audit-Wilder-ATR": [
-     "GEO-D-8095336ee4"
     ]
    }
   },

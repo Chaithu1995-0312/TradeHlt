@@ -120,7 +120,7 @@ maturity) · `script_census.py` (SITS registration) · `config_reachability.py`.
 
 > **Front door:** [`README.md`](../../README.md) is the repo entry point — Quick Start + the full
 > 4-tier docs map + authoritative-source rules. Historical/point-in-time analyses live in
-> [`docs/analysis/`](../../docs/analysis/README.md) (not living docs). The table below is the
+> [`docs/analysis/`](../../docs/analysis/readme.md) (not living docs). The table below is the
 > task→doc lookup.
 
 | File                              | Covers                                                                               |

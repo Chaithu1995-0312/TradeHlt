@@ -585,6 +585,22 @@ def test_identity_r3_runtime_binding_config_version(models: dict) -> None:
     assert not problems, "\n".join(problems)
 
 
+def _local_model_store_present() -> bool:
+    """True when this checkout has the gitignored local model store (any ignored file in models/).
+
+    `/models/*` is gitignored (INV-051), so a fresh clone (CI) can never hold the trained
+    artifacts R4 checks. A machine that has ANY local model file still runs R4 in full, so a
+    deleted artifact there still fails.
+    """
+    out = subprocess.run(
+        ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "models"],
+        cwd=_REPO, capture_output=True, text=True, check=False,
+    ).stdout
+    return bool(out.strip())
+
+
+@pytest.mark.skipif(not _local_model_store_present(),
+                    reason="gitignored local model store absent (fresh clone / CI)")
 def test_identity_r4_artifact_when_uses_trained_checkpoint(models: dict) -> None:
     """R4: if uses_trained_checkpoint, selected registry model_file must exist on disk."""
     problems: list[str] = []

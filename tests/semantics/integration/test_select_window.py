@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from pathlib import Path
+
+import pytest
 
 from semantics.integration.select_window import EngineTrade, choose_window, satisfied, unavailable, write_slice
 
 T0 = datetime(2026, 1, 5, 0, 0)
+_CANONICAL = Path(__file__).resolve().parents[3] / "data" / "mt5" / "XAUUSD_M15.csv"
 
 
 def _ts(i):
@@ -55,6 +59,9 @@ def test_count_clock_grid_aligns_the_start_row():
     assert w.start_row % 16 == 0 and w.start_row <= 48 - 5
 
 
+# write_slice loads through corpus_store -> dataset_registry admission, which fails closed when a
+# bound dataset's gitignored artifact is missing. Same skip convention as tests/test_corpus_store.py.
+@pytest.mark.skipif(not _CANONICAL.is_file(), reason="canonical XAUUSD corpus not present")
 def test_a_slice_never_overwrites_a_different_cut(tmp_path):
     corpus = tmp_path / "XAUUSD_M15.csv"
     header = "timestamp,open,high,low,close,volume"

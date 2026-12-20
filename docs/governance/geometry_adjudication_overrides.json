@@ -10435,6 +10435,87 @@
         "gate5_followup": ""
       },
       "review_basis": "Reviewed 2026-11-29 (commit of archived proofs): census role derivation, read in source (docs/analysis/account_d_research_proofs_20261129/long_meaning.py:105); identity bound to the current census fingerprint."
+    },
+    "GEO-O-6c4341672e5c": {
+      "source_identity": {
+        "file": "docs/analysis/live_leads_f148_20261129/live_scan.py",
+        "enclosing_qualname": "<module>",
+        "target_symbol": "tr",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "b457ae7281fe"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-wilder",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "read-only F-148 live-lead evidence script (docs/analysis/live_leads_f148_20261129, 2026-11-29); fetches MT5 bars and prints tables, no repo writes; no runtime, engine or training caller",
+        "evidence": "Wilder true range = max(high-low, |high-prev close|, |low-prev close|) over D1 bars; computed but never read (atr14_prev is set to 1% of open instead)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-12-20: census role derivation, read in source (docs/analysis/live_leads_f148_20261129/live_scan.py:41); classification follows GEO-O-83bd6f4976f5 (same math); identity bound to the current census fingerprint."
+    },
+    "GEO-O-d92043c3f864": {
+      "source_identity": {
+        "file": "docs/analysis/live_leads_f148_20261129/live_scan.py",
+        "enclosing_qualname": "<module>",
+        "target_symbol": "range_atr",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "61341178b4d2"
+      },
+      "classification": {
+        "semantic_relation": "INDEPENDENT_UNGOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-06-RANGE-ATR-MULTIPLE",
+        "implementation_variant": "V-research",
+        "zero_range_policy": "guard",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "read-only F-148 live-lead evidence script (docs/analysis/live_leads_f148_20261129, 2026-11-29); fetches MT5 bars and prints tables, no repo writes; no runtime, engine or training caller",
+        "evidence": "D1 bar range (high-low) divided by atr14_prev, which the script sets to 1% of the day's open (not an ATR despite the name): range as a multiple of a price scale",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-12-20: census role derivation, read in source (docs/analysis/live_leads_f148_20261129/live_scan.py:46); classification follows GEO-O-8353bf67fab5 (same math); identity bound to the current census fingerprint."
+    },
+    "GEO-O-0a116be920f0": {
+      "source_identity": {
+        "file": "docs/analysis/live_leads_f148_20261129/live_scan.py",
+        "enclosing_qualname": "<module>",
+        "target_symbol": "close_loc",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "65b0810b6c27"
+      },
+      "classification": {
+        "semantic_relation": "INDEPENDENT_UNGOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-06-RANGE-ATR-MULTIPLE",
+        "implementation_variant": "V-script",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "read-only F-148 live-lead evidence script (docs/analysis/live_leads_f148_20261129, 2026-11-29); fetches MT5 bars and prints tables, no repo writes; no runtime, engine or training caller",
+        "evidence": "close location in the D1 bar range = (close-low)/(high-low); no zero-range guard (descriptive print only)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-12-20: census role derivation, read in source (docs/analysis/live_leads_f148_20261129/live_scan.py:48); classification follows GEO-O-6793062934e2 (same math); identity bound to the current census fingerprint."
     }
   }
 }
