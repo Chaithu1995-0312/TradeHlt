@@ -466,7 +466,16 @@ def payout_trades(seq: pd.DataFrame, stop_budget_usd: float) -> list:
 
 
 def one_at_a_time(entries: pd.DataFrame) -> pd.DataFrame:
-    """No new entry before the previous trade's exit."""
+    """No new entry before the previous trade's exit.
+
+    Rows are walked in entry-time order (stable sort, so already-sorted input and its ties keep
+    their order); an unsorted frame would otherwise drop earlier trades. A missing entry or exit
+    time raises instead of silently blocking every later trade.
+    """
+    missing = entries["entry_ts"].isna() | entries["exit_ts"].isna()
+    if missing.any():
+        raise ValueError(f"one_at_a_time: {int(missing.sum())} row(s) with a missing entry_ts/exit_ts")
+    entries = entries.sort_values("entry_ts", kind="stable").reset_index(drop=True)
     keep, free = [], None
     for i, (o, c) in enumerate(zip(entries["entry_ts"], entries["exit_ts"])):
         if free is None or o >= free:

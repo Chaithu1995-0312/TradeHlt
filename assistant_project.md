@@ -372,3 +372,14 @@ Belief Update / ROI / Goal: Goal: account D. Belief: CRT has no edge under any r
 Open Questions: Re-run with the cent comparison not yet done.
 Next Step: Push to PR #8; re-run the firm_legal rows.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T06:00Z
+Topic: Account D strategy review (second pass): lot-step floor fix and one_at_a_time ordering/refusal
+Decision/Output: TradingEngine review tool (branch claude/project-thread-0dzk5z, 800323d) run on the owner PC against TradeHlt 60818af8: Gemini answered Q6-Q8 (quota then exhausted), 9 findings verified at source. CONFIRMED DEFECT: floor_to_lot_step floored exact grid multiples one step low (0.29 -> 0.28; 125 of 1,000 sizes 0.01..10.00), so mt5_demo rejected valid volumes and UltronRiskGate trimmed hints; fixed by rounding the quotient to 9 decimals before the floor. one_at_a_time now stable-sorts by entry_ts and raises on missing times (current callers sort; pool has no missing exits, so recorded results are unchanged). Not defects: sizing ignores stop cost (callers add it), stack_pooled key mismatch, Candidate missing @dataclass. Probes (400 worlds, firm_legal): paid 18% at 0 edge, 38% at +0.10R, 58% at +0.20R (CRT -0.019R); weekend holds 24 trades avg -0.42R (look-ahead in the skip test); FundedNext 0.0016% commission shifts about 0.005R; best stop band +0.16R/167 trades is within multiple-testing noise. Owner approved both fixes (decision card 2026-12-21). Manifest CH-lot-step-and-one-at-a-time-20261221 (APPROVED).
+Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not explain CRT's missing edge; entry/stop/target logic (Q1-Q5) is not reviewed yet. Knowledge ROI: medium. Action: review Q1-Q5 after the Gemini quota resets.
+Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
+Next Step: Owner review of the PR; Gemini Q1-Q5 run.
+---
