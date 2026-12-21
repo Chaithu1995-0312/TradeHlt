@@ -51,7 +51,7 @@ This codebase has no ORM. "Models" are one of:
 
 ### 3.3 Adding a new "API endpoint"
 
-There is **no REST API**. The three surfaces that accept external input are:
+REST is **not forbidden**. TradeHlt exposes no REST API of its own today, and it may call external REST services such as TradingEngine's research API (`POST /run`); wrap such calls in the fail-open pattern from `llama_gate.py` (timeout, neutral fallback). The three surfaces that accept external input are:
 
 | Surface                    | How to add                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------- |

@@ -142,7 +142,7 @@ This preserves auditability and lets callers diff successive rejections.
 
 ## 4. "API Response" / Result Wrapper Format
 
-This codebase has **no REST API**. "Results" are Python dicts / dataclasses returned to callers, with a consistent shape:
+This codebase exposes no REST API of its own (REST is not forbidden; outbound calls to services such as TradingEngine use the fail-open pattern in §3.3). "Results" are Python dicts / dataclasses returned to callers, with a consistent shape:
 
 ### 4.1 Decision reports (`ValidationReport`, `GateResult`, engine output)
 
