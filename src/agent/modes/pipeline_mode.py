@@ -103,22 +103,30 @@ def _validator_validate(
         "checkpoint_path": {"type": "str", "required": False, "desc": "Tuner checkpoint JSON"},
         "version":         {"type": "str", "required": True,  "desc": "New version string, e.g. v2_eurusd_20260418"},
         "data_dir":        {"type": "str", "required": False, "desc": "CSV directory"},
+        "instruments":     {"type": "str", "required": True,
+                            "desc": "Comma-separated instruments to validate on, e.g. EURUSD,XAUUSD"},
     },
 )
 def _promotion_promote(
     checkpoint_path: str = "results/tuner/checkpoint_multi.json",
     version: str = "",
     data_dir: str = "data/",
+    instruments: str = "",
 ) -> dict:
     if not version:
         raise ValueError("version is required for promotion")
     try:
-        from governance.promotion_manager import PromotionManager
-        pm = PromotionManager()
-        result = pm.promote_from_tuner_checkpoint(
+        from governance.promotion_manager import PromotionManager, resolve_csv_paths
+        names = [i.strip() for i in str(instruments or "").split(",") if i.strip()]
+        if not names:
+            return {"status": "error", "error": "instruments is required: name every instrument to validate on"}
+        csv_paths, missing = resolve_csv_paths(Path(data_dir), names)
+        if missing:
+            return {"status": "error", "error": f"No CSV in {data_dir} for instrument(s) {missing}"}
+        result = PromotionManager.promote_from_tuner_checkpoint(
             checkpoint_path=checkpoint_path,
             version=version,
-            data_dir=data_dir,
+            csv_paths=csv_paths,
         )
         return result if isinstance(result, dict) else {"status": "ok", "version": version}
     except Exception as exc:

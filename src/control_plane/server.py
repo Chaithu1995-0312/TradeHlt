@@ -189,14 +189,7 @@ class ControlPlaneAPI:
         return {"commands": self.manager.dashboard_snapshot()}
 
     def files_payload(self, glob_pattern: str) -> dict[str, Any]:
-        if not glob_pattern:
-            return {"files": []}
-        matches = sorted(
-            p.relative_to(REPO_ROOT).as_posix()
-            for p in REPO_ROOT.glob(glob_pattern)
-            if p.is_file()
-        )
-        return {"files": matches}
+        return {"files": request_guard.glob_files(REPO_ROOT, glob_pattern)}
 
     def monitor_history_payload(self, command_id: str, limit: int = 50) -> dict[str, Any]:
         return {
@@ -831,7 +824,8 @@ class ControlPlaneAPI:
               (arg.min_val===null||arg.min_val===undefined)?null:arg.min_val,
               (arg.max_val===null||arg.max_val===undefined)?null:arg.max_val)){valid=false;}
         }
-        if(arg.required){
+        const sub=el("arg_subcommand");
+        if(arg.required&&!((arg.applies_to||[]).length&&sub&&!arg.applies_to.includes(sub.value))){
           const node=el("arg_"+arg.key);
           if(node&&node.type!=="checkbox"&&!node.value.trim()){
             const errNode=el("err_arg_"+arg.key);
@@ -1659,7 +1653,7 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
             return True
 
         def _send_json(self, code: int, payload: dict[str, Any]) -> None:
-            _req_logger.info("  RESP %d %s", int(code), json.dumps(payload)[:300])
+            _req_logger.info("  RESP %d %s", int(code), json.dumps(request_guard.redact(payload))[:300])
             body = _json_bytes(payload)
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")

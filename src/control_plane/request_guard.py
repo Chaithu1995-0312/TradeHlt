@@ -1,4 +1,4 @@
-"""Who may call the control plane, and which files /ui_kits/ may serve.
+"""Who may call the control plane, which files it may serve or list, and what its log may hold.
 
 The server has no authentication, so it relies on being reachable only from this machine.
 A browser on this machine can still be steered at it by any website, so every request must
@@ -61,3 +61,38 @@ def resolve_ui_file(repo_root: Path, url_path: str) -> Path | None:
     except (OSError, ValueError):
         return None
     return target if target.is_relative_to(base) else None
+
+
+def glob_files(repo_root: Path, pattern: str) -> list[str]:
+    """Repo-relative files matching ``pattern``; nothing outside ``repo_root`` is listed.
+
+    A pattern with a ``..`` segment, a drive or a leading slash is refused outright, and
+    each match is resolved so a symlink cannot point the listing elsewhere.
+    """
+    parts = pattern.replace("\\", "/").split("/")
+    if not pattern or pattern.startswith(("/", "\\")) or ":" in pattern or ".." in parts:
+        return []
+    root = repo_root.resolve()
+    matches: list[str] = []
+    for path in repo_root.glob(pattern):
+        try:
+            if path.is_file() and path.resolve().is_relative_to(root):
+                matches.append(path.relative_to(repo_root).as_posix())
+        except (OSError, ValueError):
+            continue
+    return sorted(matches)
+
+
+_SECRET_KEYS = frozenset({"token", "api_key", "password", "secret"})
+
+
+def redact(payload):
+    """Copy of a JSON payload with secret-named fields masked, for the request log."""
+    if isinstance(payload, dict):
+        return {
+            k: "<redacted>" if str(k).lower() in _SECRET_KEYS else redact(v)
+            for k, v in payload.items()
+        }
+    if isinstance(payload, list):
+        return [redact(v) for v in payload]
+    return payload

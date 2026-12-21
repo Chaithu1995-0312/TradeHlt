@@ -3,7 +3,6 @@ import pytest
 from _t037_support import sandbox
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-092", raises=AssertionError)
 def test_promote_rejects_missing_checkpoint(sandbox):
     from src.control_plane.registry import command_map, merge_command_args
     rejected = False

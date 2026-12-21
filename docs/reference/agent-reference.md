@@ -66,7 +66,7 @@ class ToolSpec:
 | ------------------------------------- | :---: | --------------------------------------------------------- | ----------------------------------------------------------- |
 | `tuner.run_multi`                     |  ✔︎   | `data_dir*`, `instruments`, `n_iter`                      | Multi-instrument parameter grid search                      |
 | `validator.validate`                  |       | `checkpoint_path`, `data_dir`, `config_id`                | Run `ConfigValidator.validate()` → `ValidationReport`       |
-| `promotion.promote_from_checkpoint`   |  ✔︎   | `checkpoint_path`, `version*`, `data_dir`                 | Validate + promote approved config                          |
+| `promotion.promote_from_checkpoint`   |  ✔︎   | `checkpoint_path`, `version*`, `data_dir`, `instruments*` | Validate + promote approved config                          |
 | `backtest.run_v2`                     |       | `config_path`, `data_dir`                                 | Run `BacktestRunner` on a production config                 |
 | `live_hook.dry_run`                   |       | `instrument*`, `bars_jsonl`, `tick_json`, `timeframe`     | Paper `HookedLiveEngine.process` (`hook_submit_orders=False`); refuses if feeder not ready |
 | `live_hook.enable`                    |  ✔︎   | `approval_code*`                                          | Enable live execution mode                                  |

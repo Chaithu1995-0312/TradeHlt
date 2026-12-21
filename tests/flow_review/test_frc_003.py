@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-003", raises=AssertionError)
 def test_instrument_cannot_escape_root(tmp_path):
     from src.control_plane.jobs import _extract_instrument
 

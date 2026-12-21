@@ -119,6 +119,9 @@ def bars(run_id: str, offset: int = 0, limit: int = 1000, root: Optional[Path] =
     m = _load_manifest(d)
     limit = max(1, min(int(limit), MAX_LIMIT))
     jsonl = d / m.get("jsonl", "")
+    # The manifest is a file on disk, not trusted input: its jsonl must stay in this run.
+    if jsonl.resolve().parent != d.resolve():
+        raise ValueError(f"run-trace manifest for {run_id!r} names a file outside the run")
     use_row = cursor == "row" or (
         cursor == "auto" and m.get("status") == "finished"
         and bool((m.get("parquet") or {}).get("verified"))

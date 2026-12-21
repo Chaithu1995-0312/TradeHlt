@@ -383,3 +383,14 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not 
 Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
 Next Step: Owner review of the PR; Gemini Q1-Q5 run.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T08:10Z
+Topic: Close remaining security and promotion findings from the 2026-11-30 src code review
+Decision/Output: Re-checked against fc569a05: CORS (#21), /ui_kits traversal (#22) and partial-instrument re-validation (#41) were already fixed (CH-20261130-*). Fixed now (CH-20261221-control-plane-security-promotion): /files glob refuses '..', drive and absolute patterns and symlinks out of the repo (request_guard.glob_files); token/api_key/password/secret fields redacted from requests.log; instrument labels reduced to [A-Z0-9_-] (FRC-003); monitor_history and run-trace manifests contained (FRC-169, FRC-157); promote_v2.py passes csv_paths, compares PROMOTED and exits 1 on failure, and promote_from_report refuses the multi-strategy marker instead of writing it over every CRT param (#39); dashboard Gaussian promote goes through GaussianModelRegistry.promote_gaussian so __active__[instrument] moves and the quality guards apply (#15); _promote_registry leaves _meta alone (FRC-119); promotion.manager command forwards --data-dir/--instruments to from-report and requires --checkpoint/--report per subcommand (FRC-089, FRC-092); agent promotion tool resolves csv_paths from a required instruments arg (FRC-044). Seven strict xfails removed.
+Belief Update / ROI / Goal: Goal: safe control plane and a working promotion path. Belief: the promotion path still fails closed on the stale promotion_base_version (by design, CH-20261130-promotion-stale-base). Knowledge ROI: low. Action: owner review.
+Open Questions: Should multi-strategy reports ever reach configs/production? Mutating routes still rely on Host/Origin checks, not a token.
+Next Step: Owner review of the PR into semanticos_impl.
+---

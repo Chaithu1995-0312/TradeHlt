@@ -94,16 +94,19 @@ def main() -> None:
     result = PromotionManager.promote_from_report(
         report_path=str(out),
         version=args.version,
+        csv_paths=CSV_PATHS,
         notes=f"Automated 10-strategy promotion — {ts}",
     )
     status = result.get("status", "unknown")
     print(f"\n  Promotion status: {status}")
-    if status == "promoted":
+    if status == "PROMOTED":
         print(f"  Registry entry:   {result.get('registry_path')}")
         print(f"  Config hash:      {result.get('config_hash', '')[:16]}...")
     else:
         print(f"  Reason: {result.get('reason', '')}")
     print(f"\n{'='*_W}\n")
+    if status != "PROMOTED":
+        sys.exit(1)
 
 
 if __name__ == "__main__":

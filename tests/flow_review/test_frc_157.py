@@ -4,7 +4,6 @@ import pytest
 from _t040_support import sandbox, write_jsonl
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-157", raises=AssertionError)
 def test_manifest_jsonl_cannot_escape_run(sandbox):
     from src.control_plane.run_trace_api import bars
     root = sandbox / "trace"
