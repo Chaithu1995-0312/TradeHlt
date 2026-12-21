@@ -4945,6 +4945,15 @@ class BacktestRunner:
                             "timeframe":                     self.cfg.timeframe,
                         }
                         _er_context.update(_strat_consensus_context)
+                        # The CRT setup's own sweep, for engine_runner.crt_sweep_evidence="crt_setup"
+                        # (read only in that mode; legacy configs ignore it).
+                        _setup_sweep = engine.state.sweep_event
+                        if _setup_sweep is not None and getattr(_setup_sweep, "candle", None) is not None:
+                            _er_context["crt_setup"] = {
+                                "sweep_detected": True,
+                                "double_sweep": bool(_setup_sweep.double_confirmed),
+                                "candles_since_sweep": max(0, int(candle.index) - int(_setup_sweep.candle.index)),
+                            }
                         if self._runtime_ctx is not None:
                             _er_context["belief_registry"] = self._runtime_ctx.belief_registry
                         _er_result = _engine_runner.run(

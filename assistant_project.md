@@ -394,3 +394,23 @@ Belief Update / ROI / Goal: Goal: safe control plane and a working promotion pat
 Open Questions: Should multi-strategy reports ever reach configs/production? Mutating routes still rely on Host/Origin checks, not a token.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T10:50Z
+Topic: Missed-trade fixes: fusion credits the confirmed CRT sweep; EXPANSION TTL so stuck setups stop blanking days (candidate config only)
+Decision/Output: Owner: "FIX THESE". engine_runner.crt_sweep_evidence (execution_bar legacy default | crt_setup), backtest_v2 passes context crt_setup (sweep_detected, double_sweep, candles_since_sweep from the CRT sweep event). New candidate config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12 = active + crt_sweep_evidence=crt_setup + EXPANSION TTL 495 bars/124 h -> 32 bars/8 h. ACTIVE_VERSION unchanged. Tests: tests/test_engine_runner_crt_sweep_evidence.py. Citation lines updated (entry-exit-map.md, scoring-engines.md). Manifest CH-crt-setup-sweep-and-expansion-ttl-20261221.
+Belief Update / ROI / Goal: Goal: account D. Belief: on a synthetic 4-week tape of 20 designed setups the candidate takes 5 trades vs 3, refuses 0 vs 3, and no day is blanked (4 expansions expire); account D phase 1 passes (was $4.49 short). On real XAUUSD 2026-10-30..11-20 it reaches 3 retests vs 0 but all are off-session, so 0 trades either way. More trades is not more edge. Knowledge ROI: medium. Action: measure the candidate on the 2-year corpus against the zero-edge twin before any promotion.
+Open Questions: Is 8 h the right TTL? Should live_engine_hook also pass crt_setup?
+Next Step: 2-year corpus run on the PC, old vs candidate vs zero-edge twin.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T16:00Z
+Topic: PR 10 candidate tested on the full XAUUSD M15 file; 8 h EXPANSION TTL dropped (owner decision)
+Decision/Output: Runs on XAUUSD M15 2023-05-01..2026-11-20 (84,390 bars), $90 risk, Account D replay (firm_legal, full-period starts) vs zero-edge twin. Active: 32 trades +0.083 R (3/24 vs twin 3/24). Fusion fix only: 40 trades +0.095 R (4/28 vs 4/28), all 32 active trades unchanged + 8 new (+1.14 R). Fusion + 8 h TTL: 39 trades -0.188 R (2/29 vs 4/29); TTL removed 13 late-retest trades worth +7.89 R. TTL + hours filter off: 83 trades -0.228 R (0/60 vs 19/60); Asia n11 -0.50 R, other hours n33 -0.19 R. Owner picked "Fusion fix only": candidate config now differs from active only by engine_runner.crt_sweep_evidence=crt_setup.
+Belief Update / ROI / Goal: Goal: account D. Belief: the fusion fix recovers setups without harming existing trades; the 8 h TTL destroys late winners; the London/NY filter is supported (weakly). No variant has an edge (t < 2, Account D = twin). Knowledge ROI: high (stopped a harmful change). Action: keep fusion fix as candidate; do not promote on this evidence.
+Open Questions: Is a longer TTL (24-48 h) neutral on real data while still clearing synthetic jams?
+Next Step: Owner review of PR 10.
+---

@@ -4,7 +4,7 @@
 > topic ([`crt-spine.md`](crt-spine.md)); fusion of all four is [`fusion-decision.md`](fusion-decision.md).
 > Read this for what each scorer contributes and how the runner enforces all four.
 >
-> Created: 2026-06-05 · Updated: 2026-09-29 · Status: living
+> Created: 2026-06-05 · Updated: 2026-12-21 · Status: living
 
 ## In plain language
 Every candle is scored by **four independent engines**, then fused. CRT reads market structure;
@@ -34,7 +34,7 @@ the runner rejects** rather than fusing a partial set.
 
 ## Entry points & validations
 - **Reached via:** `EngineRunner.run()` on the candle→order spine — invoked by `runtime.backtest_v2` (replay) and `runtime.live_engine_hook` (live). Not called directly.
-- **Validated by:** the four-engine completeness guard (`engine_runner.py:857 · missing_engines`); per-engine fail-fast (EmaMomentumKernel) / fail-open (ML Gaussian, feature-cluster gate) doctrine; signal-audit records every engine score.
+- **Validated by:** the four-engine completeness guard (`engine_runner.py:929 · missing_engines`); per-engine fail-fast (EmaMomentumKernel) / fail-open (ML Gaussian, feature-cluster gate) doctrine; signal-audit records every engine score.
 
 ## Tests
 - [`tests/engines/test_ema_momentum_kernel_slot.py`](../../tests/test_ema_momentum_kernel_slot.py) — heuristic↔ML selector, 38-dim schema contract, direction mirroring for shorts.
@@ -46,6 +46,7 @@ the runner rejects** rather than fusing a partial set.
 The scoring stage of the spine: `EngineRunner → FusionEngine → DecisionEngine → ExecutionPlannerV1_2 → UltronRiskGate` ([`signal-flow.md`](../architecture/signal-flow.md) Steps 3–4). These three engines + CRT are the inputs to fusion; the runner is the completeness authority.
 
 ## Discussion (filled in-session)
+- **2026-12-21 — CRT sweep evidence (opt-in):** the fusion `crt` engine scores sweep=0 unless the execution bar itself sweeps a swing level, so a setup the CRT state machine confirmed can still be refused at admission (synthetic plain-confirmation case: final 0.549). New optional `engine_runner.crt_sweep_evidence`: `execution_bar` (legacy, default when absent) or `crt_setup` (backtest passes the confirmed CRT sweep in context `crt_setup`; `crt_score_features` in `engine_runner.py`). Only the candidate config `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12` sets it. On XAUUSD M15 2023-05..2026-11 it keeps all 32 active-config trades and adds 8 (+1.14 R); 40 trades, mean +0.095 R, t 0.46, no better than the zero-edge twin. An 8 h EXPANSION TTL tried alongside was dropped (it removed 13 late-retest winners, +7.89 R). Active config unchanged. Manifest CH-crt-setup-sweep-and-expansion-ttl-20261221.
 - **Ambiguities:** 2026-09-29 — the fusion slot is fixed to `EmaMomentumKernel`. The NB classifier is `nb_outcome_classifier` and is not a fusion slot. Opposite error doctrines remain (kernel fail-fast, ML path fail-open).
 - **2026-06-05:** the two Gaussian implementations used to share one selector. That selector is gone.
 - **Risks:** 2026-06-05 — Zone-Gate `force_pass` mode logs the real decision but returns `passed=True`; ensure it's never on in production by accident.

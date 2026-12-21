@@ -1,0 +1,46 @@
+{
+  "change_id": "CH-crt-setup-sweep-and-expansion-ttl-20261221",
+  "objective": "Owner-approved (2026-12-21, 'The real risk is missed trades: fusion refusing good setups and stuck setups blanking days. FIX THESE') after the synthetic trade-acceptance study. (1) The fusion crt engine scored sweep=0 unless the execution bar itself swept a swing level, so a setup the CRT state machine had confirmed (sweep, displacement, expansion, retest) was refused at journal admission (final 0.549 < 0.55). New optional engine_runner.crt_sweep_evidence: execution_bar (legacy, default when absent) or crt_setup (backtest passes the confirmed CRT sweep in context crt_setup). (2) EXPANSION lived up to 495 bars / 124 h and is protected from H4 resets, so one setup that never retested blanked the next three sessions. The change ships only in a new candidate config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12 (crt_sweep_evidence=crt_setup). An EXPANSION TTL of 32 bars / 8 h for (2) was tried and dropped by the owner (decision card 2026-12-21): on XAUUSD M15 2023-05..2026-11 it removed 13 late-retest trades worth +7.89 R. ACTIVE_VERSION is unchanged.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/engine_runner.py",
+    "src/runtime/backtest_v2.py",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12.json",
+    "tests/test_engine_runner_crt_sweep_evidence.py",
+    "docs/architecture/entry-exit-map.md",
+    "docs/topics/scoring-engines.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-setup-sweep-and-expansion-ttl-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_config_reachability.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_active_models_registry.py"
+  ],
+  "authorities_inspected": [
+    "src/core/engine_runner.py (crt_compute call, require_all keys)",
+    "src/engines/crt_engine.py (compute: features-then-context lookup)",
+    "src/engines/scoring_engine.py (compute_scores sweep/time parts)",
+    "src/runtime/backtest_v2.py (EngineRunner gate context)",
+    "src/config_layer/crt_transition_ops.py (expansion_ttl_exceeded)",
+    "src/config_layer/crt_engine_v2.py (HTF reset exemption for EXPANSION/RETEST)"
+  ],
+  "classification_rationale": "Under the active config nothing changes: the key is absent (execution_bar); backtest_v2 only adds an unread context entry. Under the candidate config the fusion crt score rises by 0.35 x sweep score on bars after a confirmed CRT sweep. On XAUUSD M15 2023-05..2026-11 the candidate keeps all 32 active-config trades unchanged and adds 8 (+1.14 R). Live paths (live_engine_hook) pass no crt_setup and are labelled execution_bar_no_crt_setup under the candidate.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "No edge shown: 40 trades, mean +0.095 R, t 0.46; Account D replay passes 4/28 starts, the same as its zero-edge twin. Not evidence for promotion."
+    },
+    {
+      "blocking": false,
+      "reason": "Stuck EXPANSION states (TTL 495 bars, protected from H4 resets) still blank days; an 8 h TTL cost more than it saved. A longer TTL is untested."
+    }
+  ],
+  "rollback_boundary": "Delete the candidate config, revert the engine_runner crt_sweep_evidence block, the backtest_v2 crt_setup context entry, the new test, the citation/hash re-pins, the topic note, this manifest and the session log entry."
+}
