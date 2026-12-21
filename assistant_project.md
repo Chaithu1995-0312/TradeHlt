@@ -316,3 +316,12 @@ Belief Update / ROI / Goal: Goal: research LLM output that cannot run code or in
 Open Questions: Nothing calls extract_patterns/run_forward_test today; is this pipeline still wanted?
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T19:10Z
+Topic: Causal similar-past-setups gate for CRT candidates (research only, SCR-551)
+Decision/Output: Owner: "we need to use these frameworks to move towards goal" (account D needs about +0.19R/trade; candidate config makes about +0.095R over 40 trades and ties its zero-edge twin). CH-setup-similarity-gate-20261221: src/research/setup_similarity/gate.py scores each candidate trade by the distance-weighted mean pnl_rr_net of its k nearest past candidates (entry-feature vectors, direction-signed trend features, robust scaler frozen on the first labels); a label is visible only once closed_at < the candidate's opened_at; cold start = the engine's session filter. Modes replace_session_filter / veto_only. Backends numpy or ChromaDB (same neighbours, tested). evaluate.py: baseline run vs harvest run (session filter off) vs gate, Account D replay (firm_legal) + zero-edge twin + random same-size pick; optional MLflow copy. Config configs/research/setup_similarity.json (pre-registered k=10, threshold 0R; grid is exploratory). Tests: tests/research/test_setup_similarity.py (20).
+Belief Update / ROI / Goal: Goal: find any admission rule that lifts mean R toward +0.19R without lookahead. Belief: about 40-90 labelled candidates over 3.5 years is a small memory; expect "no detectable edge" unless the gate's admitted set beats random picks clearly. Knowledge ROI: medium. Action: run on the full XAUUSD file once it is available in the session.
+Open Questions: Full-file result pending (data lives on the owner's PC). The slot freed by a dropped candidate is not modelled.
+Next Step: Run baseline + harvest backtests on XAUUSD_M15 2023-05..2026-11, then the CLI; report vs twin and random.
+---

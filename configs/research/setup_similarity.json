@@ -1,0 +1,24 @@
+{
+  "_comment": "Research-only similar-setup gate (src/research/setup_similarity, SCR-551; owner thread 2026-12-21 'use these frameworks to move towards goal'). Each candidate CRT trade becomes a vector of the engine's own entry features; it is scored by the mean net R of its k nearest PAST candidates whose trades had already closed before this one opened. Not read by any production config, engine or gate: it is applied only by the research CLI, so nothing changes in the trading path. Values below are the pre-registered defaults chosen before the full-file measurement; the grid in 'exploratory_grid' is reported as exploratory (multiple testing), never as the result.",
+  "mode": "replace_session_filter",
+  "_mode_doc": "replace_session_filter: a scored candidate is admitted iff its neighbour score > admit_threshold_r, whatever its session; veto_only: a candidate must pass the fallback session filter AND the score. While the memory is cold (fewer than min_history labels or scaler not frozen) every mode falls back to the session filter.",
+  "k": 10,
+  "min_history": 20,
+  "scaler_fit_n": 20,
+  "_scaler_doc": "Robust scaler (median / IQR) fitted once on the first scaler_fit_n labels by close time, then frozen, so stored vectors never change and nothing after the freeze leaks into the scale.",
+  "admit_threshold_r": 0.0,
+  "distance_weighting": "inverse",
+  "backend": "auto",
+  "_backend_doc": "numpy | chroma | auto (chroma when importable). Both return the same neighbours; chroma stores the frozen-scaled vectors with closed_ts metadata and filters closed_ts < query time.",
+  "direction_signed_features": ["trend_bias", "ema_spread", "ma_slope_z", "momentum_score", "macd_hist_z", "rejection_intensity_signed"],
+  "features": [
+    "volume_ratio", "double_sweep", "ema_spread", "trend_bias", "ma_slope_z", "momentum_score",
+    "atr_relative", "volatility_ratio", "rsi_14", "macd_hist_z", "break_of_structure", "body_ratio",
+    "volatility_regime", "session", "hour_of_day", "disp_strength", "retest_depth", "candles_since_sweep",
+    "liquidity_proximity_score", "volume_spike", "change_of_character", "upper_wick_ratio",
+    "lower_wick_ratio", "compression_ratio", "rejection_intensity_signed", "engulfing_strength", "sideways"
+  ],
+  "random_baseline_draws": 2000,
+  "random_seed": 7,
+  "exploratory_grid": {"k": [5, 10, 20], "admit_threshold_r": [-0.25, 0.0, 0.25]}
+}
