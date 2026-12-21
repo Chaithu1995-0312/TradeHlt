@@ -350,3 +350,14 @@ Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D 
 Open Questions: Filler cost -$0.50 and min_risk $30 are ASSUMED. FN-04 (funded 40% news rule) and FN-05 (funded 3% open-risk cap) not built: need a high-impact calendar source. FN-08 server DST rule unverified. Pre-existing reds on this checkout, unchanged: tests/test_equation_citation_pins.py (context_attribution.py:476 pin), 18 errors in test_fusion_veto_lifecycle / test_backtest_admission_trace (data/mt5 window CSV missing in the cloud container). No completion manifest written while they are red. Task HTML artifact / atlas index entry not created in this change.
 Next Step: Owner review of the PR; then the firm_legal funnel re-run on the trading PC.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T04:45Z
+Topic: firm_legal funnel re-run result and loss-overshoot margin in firm_legal sizing
+Decision/Output: Funnel re-run on the owner PC (1,000 worlds, seed 7, ideas256_pool.parquet 2,916 rows, commit 386d7ca1, TradingEngine .venv 3.12.10): legacy CRT row reproduces the 2026-11-28 funnel (p1 0.455, funded 0.241, paid 0.127). CRT paid legacy 0.127 / firm_legal 0.143 / firm_legal+on_demand 0.104 vs zero-edge twin 0.139 / 0.154 / 0.119: no edge; the lift is the rules. CRT breaches 0.136 -> 0.264 under firm_legal (twin 0.136 -> 0.084). Owner 'add it': TrialPolicy.loss_overshoot_multiple (firm_legal 1.25, legacy 1.0); size-down policies size every trade to min(stop, daily room / k, floor room / k). Script docs/analysis/account_d_firm_legal_20261221/funnel_firm_legal.py added. Manifest CH-firm-trial-policy-margin-20261221. 75 firm/stack tests pass on 3.12.
+Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D and pay. Belief: CRT carries no edge on account D under either replay; net $ per account is positive even at zero edge because loss is capped at the fee, so it is not evidence. Knowledge ROI: high (closes the "replay was the problem" question). Action: re-run firm_legal rows with the margin; then look for edge, not rules.
+Open Questions: 1.25 ASSUMED until the pool's loss tail is measured. Training windows only, in-sample.
+Next Step: Owner review of the PR; re-run the funnel with the margin on the owner PC.
+---

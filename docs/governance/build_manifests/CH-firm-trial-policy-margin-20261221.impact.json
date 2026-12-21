@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-firm-trial-policy-margin-20261221",
+  "objective": "Owner-approved (2026-12-21, 'add it'): firm_legal sizing keeps a margin below the remaining room (loss_overshoot_multiple), after the firm_legal funnel re-run on 1,000 worlds showed CRT breaches doubling (0.136 -> 0.264) because size-down trades used the whole room and losses past the stop budget breached. Adds the funnel script that produced the re-run. LEGACY_POLICY unchanged.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/firm_rules.py",
+    "configs/research/accounts/account_d_stellar_2step_6k.json",
+    "tests/core/test_firm_trial_policy.py",
+    "docs/architecture/target_state_equation.md",
+    "docs/analysis/account_d_firm_legal_20261221/funnel_firm_legal.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-firm-trial-policy-margin-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "authorities_inspected": [
+    "src/core/firm_rules.py",
+    "docs/architecture/target_state_equation.md (C8d.6)",
+    "configs/research/accounts/account_d_stellar_2step_6k.json"
+  ],
+  "classification_rationale": "Same class as CH-firm-trial-policy-money-20261220. Only the opt-in firm_legal policy changes; legacy has size_down_near_floor false and loss_overshoot_multiple 1.0, and every existing caller uses LEGACY_POLICY.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "1.25 is ASSUMED; the pool's loss tail (loss as a multiple of the stop budget) is not measured yet."
+    }
+  ],
+  "rollback_boundary": "Revert the loss_overshoot_multiple field, _sized/_admit change, the two record keys, the tests, the C8d.6 (e) clause, the funnel script, this manifest and the session log entry."
+}

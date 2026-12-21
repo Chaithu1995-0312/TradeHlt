@@ -62,7 +62,7 @@ REASON_STUCK = "firm_max_loss_room_below_min_risk"
 
 TRIAL_POLICY_KEYS: tuple[str, ...] = (
     "target_lock_fillers", "filler_pnl_usd", "size_down_near_floor", "min_risk_usd",
-    "sum_overlapping_open_loss", "daily_limit_strict",
+    "sum_overlapping_open_loss", "daily_limit_strict", "loss_overshoot_multiple",
 )
 
 
@@ -78,6 +78,9 @@ class TrialPolicy:
       sum_overlapping_open_loss  a trade's open-loss check adds the worst open P/L of every trade open beside it
                                  (conservative: the extremes may not coincide); admission counts their stops
       daily_limit_strict         daily breach only when the day's loss EXCEEDS the limit (``<``, as C0.3 already is)
+      loss_overshoot_multiple    (size-down policies) a loss can exceed its stop budget (swap, gap, slippage): each
+                                 room is divided by this multiple before sizing, so a loss of up to multiple x risk
+                                 still fits. 1.0 = size to the full room (2026-12-21 re-run: breaches doubled)
     """
     name: str
     target_lock_fillers: bool
@@ -86,6 +89,7 @@ class TrialPolicy:
     min_risk_usd: float
     sum_overlapping_open_loss: bool
     daily_limit_strict: bool
+    loss_overshoot_multiple: float = 1.0
 
     def __post_init__(self) -> None:
         for k in ("target_lock_fillers", "size_down_near_floor", "sum_overlapping_open_loss", "daily_limit_strict"):
@@ -95,6 +99,8 @@ class TrialPolicy:
             raise ValueError(f"trial policy {self.name}: filler_pnl_usd must be finite and <= 0")
         if not (math.isfinite(float(self.min_risk_usd)) and float(self.min_risk_usd) >= 0):
             raise ValueError(f"trial policy {self.name}: min_risk_usd must be >= 0")
+        if not (math.isfinite(float(self.loss_overshoot_multiple)) and float(self.loss_overshoot_multiple) >= 1.0):
+            raise ValueError(f"trial policy {self.name}: loss_overshoot_multiple must be >= 1")
 
     @classmethod
     def from_account_record(cls, record: Mapping, name: str, *, consumer: str) -> "TrialPolicy":
@@ -112,7 +118,8 @@ class TrialPolicy:
         return cls(name=str(name), target_lock_fillers=raw["target_lock_fillers"],
                    filler_pnl_usd=float(raw["filler_pnl_usd"]), size_down_near_floor=raw["size_down_near_floor"],
                    min_risk_usd=float(raw["min_risk_usd"]), sum_overlapping_open_loss=raw["sum_overlapping_open_loss"],
-                   daily_limit_strict=raw["daily_limit_strict"])
+                   daily_limit_strict=raw["daily_limit_strict"],
+                   loss_overshoot_multiple=float(raw["loss_overshoot_multiple"]))
 
 
 # The behaviour every replay had before the 2026-12-20 review; the default, so registered findings reproduce.
@@ -361,10 +368,12 @@ def _fillers(firm: FirmRules, taken: list, after: datetime, pnl_usd: float) -> l
 def _sized(firm: FirmRules, m: dict, *, own_daily_cap_usd: float, stop_budget_usd: float,
            policy: TrialPolicy) -> Optional[float]:
     """FN-02: the risk the trade may carry under ``policy.size_down_near_floor`` (None = refused): the
-    smaller of the stop budget, the room to the own daily cap and the room to the max-loss floor."""
+    smaller of the stop budget, the room to the own daily cap and the room to the max-loss floor, each room
+    divided by ``policy.loss_overshoot_multiple`` (a loss may run past its stop budget)."""
+    k = float(policy.loss_overshoot_multiple)
     daily_room = m["closed_today_usd"] + m["floating_usd"] + float(own_daily_cap_usd)
     overall_room = m["equity_usd"] - m["max_loss_floor_usd"]
-    risk = min(float(stop_budget_usd), daily_room, overall_room)
+    risk = min(float(stop_budget_usd), daily_room / k, overall_room / k)
     return risk if risk >= float(policy.min_risk_usd) and risk > 0 else None
 
 
@@ -378,13 +387,15 @@ def _admit(firm: FirmRules, o: datetime, taken: list, risks: list, *, own_daily_
         floating = -math.fsum(r for (oo, cc, _), r in zip(taken, risks) if oo <= o < cc)
     reason, m = admission(firm, now=o, trades=taken, floating_usd=floating, stop_budget_usd=stop_budget_usd,
                           own_daily_cap_usd=own_daily_cap_usd)
-    if reason is None:
-        return None, 1.0
     if not policy.size_down_near_floor:
-        return reason, 0.0
+        return reason, (1.0 if reason is None else 0.0)
+    # Size-down policies size every trade (also ones the full-stop gates admit): with a loss_overshoot_multiple
+    # above 1 a full stop can fit the gates and still leave too little room for a loss past its budget.
     risk = _sized(firm, m, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd, policy=policy)
     if risk is None:
-        return (REASON_STUCK if reason == REASON_OVERALL else reason), 0.0
+        k = float(policy.loss_overshoot_multiple)
+        floor_short = (m["equity_usd"] - m["max_loss_floor_usd"]) / k < max(float(policy.min_risk_usd), 1e-9)
+        return (REASON_STUCK if floor_short else REASON_DAILY), 0.0
     return None, risk / float(stop_budget_usd)
 
 
