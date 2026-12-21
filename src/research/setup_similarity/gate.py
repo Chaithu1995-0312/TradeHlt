@@ -33,7 +33,6 @@ check that.
 """
 from __future__ import annotations
 
-import csv
 import json
 import logging
 import math
@@ -162,26 +161,27 @@ def load_candidates(trades_csv: Path | str, features: Sequence[str], *,
     if session_ok_ids is None and session_windows is None:
         raise ValueError("give session_ok_ids or session_windows for the fallback filter")
     out = []
-    with open(trades_csv, newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            missing = [f for f in features if f not in row]
-            if missing:
-                raise KeyError(f"{trades_csv}: feature columns missing: {missing}")
-            opened = _to_utc(row["opened_at"])
-            feats = {}
-            for f in features:
-                v = row[f]
-                feats[f] = float(v) if v not in ("", "nan", "NaN", "None") else float("nan")
-            ok = opened in session_ok_ids if session_ok_ids is not None else in_windows(opened, session_windows)
-            out.append(Candidate(
-                trade_id=row["trade_id"],
-                direction=1 if row["direction"].upper() == "LONG" else -1,
-                opened_at=opened,
-                closed_at=_to_utc(row["closed_at"]),
-                r=float(row["pnl_rr_net"]),
-                features=feats,
-                session_ok=bool(ok),
-            ))
+    # the repo's existing trades-file reader (a backtest output, not a candle corpus)
+    from governance.identity_chain import read_trades_csv
+    for row in read_trades_csv(trades_csv):
+        missing = [f for f in features if f not in row]
+        if missing:
+            raise KeyError(f"{trades_csv}: feature columns missing: {missing}")
+        opened = _to_utc(row["opened_at"])
+        feats = {}
+        for f in features:
+            v = row[f]
+            feats[f] = float(v) if v not in ("", "nan", "NaN", "None") else float("nan")
+        ok = opened in session_ok_ids if session_ok_ids is not None else in_windows(opened, session_windows)
+        out.append(Candidate(
+            trade_id=row["trade_id"],
+            direction=1 if row["direction"].upper() == "LONG" else -1,
+            opened_at=opened,
+            closed_at=_to_utc(row["closed_at"]),
+            r=float(row["pnl_rr_net"]),
+            features=feats,
+            session_ok=bool(ok),
+        ))
     out.sort(key=lambda c: (c.opened_at, c.trade_id))
     return out
 
