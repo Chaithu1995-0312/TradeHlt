@@ -3,6 +3,7 @@
 # Output is a callable PolicyEngine used by ForwardTester.
 #
 import logging
+from src.llm_research import safe_expr
 from src.llm_research.pattern_extractor import ExtractedPolicy
 from src.config_layer.strict_config import tunables as _tunables
 
@@ -23,11 +24,16 @@ class PolicyEngine:
         # decision: {"tier": "TIER_1|TIER_2|TIER_3", "action": "TRADE|BLOCK", "factor": float}
     """
 
-    def __init__(self, filters: list, boosters: list, tier_rules: dict, confidence_formula: str):
+    def __init__(self, filters: list, boosters: list, tier_rules: dict, confidence_formula: str,
+                 source: str = ""):
         self._filters = filters
         self._boosters = boosters
         self._tier_rules = tier_rules
         self._confidence_formula = confidence_formula
+        self._source = source   # read by forward_tester.run_forward_test (ForwardTestReport.policy_source)
+        # Parsed once; an expression outside safe_expr's grammar stays None and never matches.
+        self._formula_tree = (safe_expr.try_parse(confidence_formula, kind="formula")
+                              if confidence_formula else None)
 
     @classmethod
     def from_policy(cls, policy: ExtractedPolicy) -> "PolicyEngine":
@@ -36,6 +42,7 @@ class PolicyEngine:
             boosters=policy.boosters,
             tier_rules=policy.tier_rules,
             confidence_formula=policy.confidence_formula,
+            source=policy.source,
         )
 
     def evaluate(self, features: dict) -> dict:
@@ -88,13 +95,11 @@ class PolicyEngine:
         """Evaluate the LLM-provided confidence formula against features."""
         if not self._confidence_formula:
             return _LR["neutral_confidence"]
+        if self._formula_tree is None:
+            return _LR["neutral_confidence"]
         try:
-            # Simple safe eval: replace feature names with values
-            expr = self._confidence_formula
-            for k, v in features.items():
-                expr = expr.replace(k, str(float(v)))
-            return max(0.0, min(1.0, float(eval(expr))))  # noqa: S307 — sandboxed numeric formula
-        except Exception:
+            return max(0.0, min(1.0, float(safe_expr.evaluate(self._formula_tree, features))))
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, OverflowError):
             return _LR["neutral_confidence"]
 
     def _classify_tier(self, features: dict, confidence: float) -> str:
@@ -118,21 +123,17 @@ class PolicyEngine:
 
 def _eval_condition(condition: str, features: dict) -> bool:
     """
-    Safe evaluation of a simple feature condition string.
-    Supports: AND, OR, <, >, <=, >=, ==
-    Feature names are replaced with their float values.
-    Returns False on parse error (safe default).
+    Evaluate a simple feature condition string through safe_expr (never eval()).
+    Supports: comparisons (<, >, <=, >=, ==, !=) over feature names, numbers and + - * /,
+    joined by AND / OR. Returns False when the text is outside that grammar or a named
+    feature is missing / non-numeric in `features` (safe default).
     """
     if not condition or condition.lower() in ("everything else", ""):
         return False
+    tree = safe_expr.try_parse(condition, kind="condition")
+    if tree is None:
+        return False
     try:
-        expr = condition.replace(" AND ", " and ").replace(" OR ", " or ")
-        for k in sorted(features.keys(), key=len, reverse=True):
-            v = features.get(k, 0)
-            try:
-                expr = expr.replace(k, str(float(v)))
-            except (TypeError, ValueError):
-                pass
-        return bool(eval(expr))  # noqa: S307 — numeric condition only
-    except Exception:
+        return bool(safe_expr.evaluate(tree, features))
+    except (KeyError, TypeError, ValueError, ZeroDivisionError, OverflowError):
         return False
