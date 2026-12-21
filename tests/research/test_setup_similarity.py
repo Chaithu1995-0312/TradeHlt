@@ -198,3 +198,10 @@ def test_evaluate_end_to_end_with_account_replay():
         assert p["cold_decisions"] + p["scored_decisions"] == len(harvest)
         assert "account" in p and "account_twin" in p
     assert len(rep["exploratory_grid"]) == 4
+
+
+def test_chroma_backend_survives_many_gates_in_one_process():
+    pytest.importorskip("chromadb")
+    cands = [_cand(i, float(i % 7), float(i % 3), 1.0 if i % 2 else -1.0) for i in range(12)]
+    for _ in range(5):   # the evaluator builds one gate per variant; collection names must not collide
+        replay(cands, _cfg(backend="chroma"))

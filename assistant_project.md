@@ -325,3 +325,12 @@ Belief Update / ROI / Goal: Goal: find any admission rule that lifts mean R towa
 Open Questions: Full-file result pending (data lives on the owner's PC). The slot freed by a dropped candidate is not modelled.
 Next Step: Run baseline + harvest backtests on XAUUSD_M15 2023-05..2026-11, then the CLI; report vs twin and random.
 ---
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T21:05Z
+Topic: Full-file result of the similar-past-setups gate (SCR-551)
+Decision/Output: XAUUSD M15 2023-05..2026-11 (84,390 bars), candidate config v2_htfcrt_..._setupfix_2026_12. Baseline 40 trades +0.095R, Account D 4/28 = twin 4/28. Harvest (session filter fully off: CRT allowed_sessions + TrapValidator) 68 trades +0.039R, contains all 40 baseline trades. Pre-registered gate (k=10, admit >0R): replace mode 38 trades +0.044R, 2/23 vs twin 1/23, random p 0.51; veto mode 25 trades +0.036R, 0/20, random p 0.62. Grid of 18: best random p 0.23 (admits nearly all). Also fixed: Chroma collection names collided when several gates ran in one process (uuid now).
+Belief Update / ROI / Goal: Goal: lift per-trade R toward +0.19R for account D. Belief: a k-NN score over entry features of 20-60 past CRT candidates carries no detectable information; filtering this setup stream does not create edge. Knowledge ROI: medium (closes the "filter the existing setups" path cheaply). Action: stop tuning this gate; the binding constraint is setup quality/count upstream, not admission.
+Open Questions: Keep PR 14 as a reusable research tool or close it (owner's call).
+Next Step: Owner decision on PR 14; redirect effort to the CRT lifecycle gaps (session-reset of retests, sweep invalidation).
+---

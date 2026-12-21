@@ -36,6 +36,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, time, timezone
 from pathlib import Path
@@ -268,7 +269,8 @@ class SetupMemory:
             if self._collection is None:
                 import chromadb
                 client = chromadb.EphemeralClient()
-                name = f"setup_similarity_{id(self)}"
+                # EphemeralClient shares one in-process store, and id() values get reused: use a uuid
+                name = f"setup_similarity_{uuid.uuid4().hex}"
                 self._collection = client.create_collection(name=name, embedding_function=None,
                                                             metadata={"hnsw:space": "l2"})
             self._collection.add(
