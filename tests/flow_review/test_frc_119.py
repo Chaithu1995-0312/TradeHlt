@@ -4,7 +4,6 @@ import pytest
 from _t037_support import sandbox, dashboard
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-119", raises=AssertionError)
 def test_promote_preserves_registry_metadata(dashboard, sandbox):
     path = sandbox / "registry.json"
     metadata = {"format_version": 1}

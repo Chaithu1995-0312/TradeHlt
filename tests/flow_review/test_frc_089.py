@@ -3,7 +3,6 @@ import pytest
 from _t037_support import sandbox
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-089", raises=AssertionError)
 def test_from_report_forwards_required_data_dir(sandbox):
     from src.control_plane.registry import command_map, render_command
     argv = render_command(command_map()["promotion.manager"], {

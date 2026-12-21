@@ -3,7 +3,6 @@ import pytest
 from test_frc_032 import production_sandbox
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-044", raises=AssertionError)
 def test_promotion_handler_calls_supported_api(production_sandbox):
     from agent.modes.pipeline_mode import _promotion_promote
 

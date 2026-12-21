@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-20261221-control-plane-security-promotion",
+  "objective": "Close the remaining security and promotion findings from the 2026-11-30 src code review and the matching flow-review contracts: /files glob listing outside the repo, the operations token written to requests.log, free-text instrument labels and monitor-history selectors escaping logs/ and results/ (FRC-003, FRC-169), run-trace manifests reading outside their run (FRC-157); promote_v2.py crashing and the multi-strategy marker being promotable as params (review #39), dashboard Gaussian promote ignoring __active__ (review #15), _promote_registry flipping _meta (FRC-119), the promotion.manager command not forwarding --data-dir/--instruments to from-report or requiring --checkpoint/--report (FRC-089, FRC-092), and the agent promote tool calling a removed data_dir keyword (FRC-044).",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE", "RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": [
+    "src/control_plane/request_guard.py",
+    "src/control_plane/server.py",
+    "src/control_plane/jobs.py",
+    "src/control_plane/run_trace_api.py",
+    "src/control_plane/dashboard_api.py",
+    "src/control_plane/registry.py",
+    "src/governance/promotion_manager.py",
+    "src/agent/modes/pipeline_mode.py",
+    "scripts/governance/promote_v2.py",
+    "docs/reference/agent-reference.md",
+    "tests/control_plane/test_request_guard.py",
+    "tests/control_plane/test_dashboard_gaussian_promote.py",
+    "tests/governance/test_config_promotion_fixes.py",
+    "tests/flow_review/test_frc_003.py",
+    "tests/flow_review/test_frc_044.py",
+    "tests/flow_review/test_frc_089.py",
+    "tests/flow_review/test_frc_092.py",
+    "tests/flow_review/test_frc_119.py",
+    "tests/flow_review/test_frc_157.py",
+    "tests/flow_review/test_frc_169.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-20261221-control-plane-security-promotion.impact.json"
+  ],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py", "tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "unknowns": [
+    {"item": "Whether multi-strategy (MultiStrategyValidator) reports should ever reach configs/production", "blocking": false, "note": "promote_from_report now refuses the strategy_system marker instead of writing it over every CRT param; a real route needs an owner decision."},
+    {"item": "Mutating control-plane routes still have no per-request token", "blocking": false, "note": "Browser cross-site calls are refused by request_guard (Host + Origin); scripts on this machine remain trusted as before."}
+  ],
+  "rollback_boundary": "Each hunk is independent: request_guard.glob_files/redact and their server.py call sites; _extract_instrument sanitising and the monitor_history containment in jobs.py; the manifest containment in run_trace_api.bars; promote_model_payload and the _meta skip in dashboard_api.py; the promotion.manager ArgSpecs and the inline launcher's applies_to check; the strategy_system refusal in promotion_manager; the promote_v2 call; the pipeline_mode tool. Reverting a hunk restores the strict xfail of its FRC test.",
+  "pre_build_search": {
+    "authorities": ["docs/analysis/src_code_review_20261130/findings.json", "src/control_plane/request_guard.py", "src/control_plane/operations.py", "src/core/model_registry.py GaussianModelRegistry.promote_gaussian", "src/governance/multi_strategy_validator.py", "ui_kits/control_plane/LauncherPanel.jsx", "docs/governance/build_manifests/CH-20261130-*"],
+    "findings": "CORS (#21), /ui_kits traversal (#22) and partial-instrument re-validation (#41) were already fixed by CH-20261130-control-plane-access and CH-20261130-config-promotion-fixes; #40's merge base is fail-closed by CH-20261130-promotion-stale-base and left alone. GaussianModelRegistry.promote_gaussian already owns the per-instrument __active__ pointer, lock and quality guards, so the dashboard now calls it instead of copying it. MultiStrategyValidator reports carry params={'strategy_system': ...}; _execute_promotion would have written that dict as the whole production params. The React launcher already skips required args that do not apply to the selected subcommand; the inline launcher in server.py did not."
+  }
+}

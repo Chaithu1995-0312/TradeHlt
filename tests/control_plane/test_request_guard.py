@@ -111,3 +111,37 @@ def test_host_and_origin_rules():
     assert request_guard.refusal(None, None, 8787)
     assert request_guard.refusal("localhost:bad", None, 8787)
     assert request_guard.refusal("localhost:8787", "", 8787)
+
+
+@pytest.mark.parametrize("pattern", ["../*", "../**/*", "ui_kits/../../*", "..\\*", "/etc/*", "C:/*", ""])
+def test_file_listing_never_leaves_the_repo(tmp_path, pattern):
+    repo = tmp_path / "repo"
+    (repo / "data").mkdir(parents=True)
+    (repo / "data" / "a.csv").write_text("x", encoding="utf-8")
+    (tmp_path / "outside.csv").write_text("x", encoding="utf-8")
+    assert request_guard.glob_files(repo, pattern) == []
+
+
+def test_file_listing_skips_symlinks_out_of_the_repo(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "data").mkdir(parents=True)
+    (repo / "data" / "a.csv").write_text("x", encoding="utf-8")
+    (tmp_path / "secret.csv").write_text("x", encoding="utf-8")
+    try:
+        (repo / "data" / "link.csv").symlink_to(tmp_path / "secret.csv")
+    except OSError:
+        pytest.skip("symlinks not available")
+    assert request_guard.glob_files(repo, "data/*.csv") == ["data/a.csv"]
+
+
+def test_files_route_refuses_parent_patterns(port):
+    status, _, body = _call(port, "GET", "/files?glob=..%2F*")
+    assert status == 200 and json.loads(body) == {"files": []}
+
+
+def test_request_log_masks_secret_fields():
+    payload = {"ok": True, "token": "abc", "nested": [{"API_KEY": "k", "keep": 1}]}
+    assert request_guard.redact(payload) == {
+        "ok": True, "token": "<redacted>", "nested": [{"API_KEY": "<redacted>", "keep": 1}],
+    }
+    assert payload["token"] == "abc"

@@ -576,12 +576,13 @@ class TradingDashboardAPI:
 
     def promote_model_payload(self, version: str, force: bool = False) -> dict[str, Any]:
         """
-        Set `version` as active in gaussian_registry.json.
-        Atomic write: write to .tmp then os.replace().
+        Make `version` the active Gaussian model for its own instrument.
 
-        NOTE: No cross-process file lock is held here.  model_registry.py uses
-        its own _file_lock advisory lock.  Last-writer-wins via os.replace()
-        is sufficient for operator use from the dashboard.
+        Goes through core.model_registry.GaussianModelRegistry.promote_gaussian, which
+        holds the registry lock, moves only __active__[instrument] (the pointer the
+        runtime reads) and keeps the schema, absolute-floor and regression guards.
+        `force` re-promotes an already-active version and skips only the regression guard.
+        Lazy import: this module avoids src.* imports at load time.
         """
         try:
             reg = json.loads(GAUSSIAN_REGISTRY.read_text(encoding="utf-8"))
@@ -592,26 +593,24 @@ class TradingDashboardAPI:
         if version.startswith("_") or version not in reg or not isinstance(reg[version], dict):
             return {"ok": False, "reason": f"version '{version}' not found in registry", "active_version": None}
 
-        if not force and reg[version].get("active"):
-            return {"ok": False, "reason": f"version '{version}' is already active", "active_version": version}
+        instrument = reg[version].get("instrument")
+        if not instrument:
+            return {"ok": False, "reason": f"version '{version}' names no instrument; promote it from the CLI",
+                    "active_version": None}
+        active_map = reg.get("__active__") if isinstance(reg.get("__active__"), dict) else {}
+        if not force and active_map.get(instrument) == version:
+            return {"ok": False, "reason": f"version '{version}' is already active for {instrument}",
+                    "active_version": version}
 
         try:
-            # Deactivate all, activate target
-            for key, entry in reg.items():
-                if key.startswith("_") or not isinstance(entry, dict):
-                    continue
-                entry["active"] = False
-            reg[version]["active"] = True
+            from core.model_registry import GaussianModelRegistry
 
-            # Atomic write
-            tmp = GAUSSIAN_REGISTRY.with_suffix(".tmp")
-            tmp.write_text(json.dumps(reg, indent=2), encoding="utf-8")
-            os.replace(tmp, GAUSSIAN_REGISTRY)
-
-            return {"ok": True, "reason": f"promoted {version}", "active_version": version}
-
+            ok, reason = GaussianModelRegistry(GAUSSIAN_REGISTRY.parent).promote_gaussian(
+                version, instrument=instrument, force=force)
         except Exception as exc:
             return {"ok": False, "reason": str(exc), "active_version": None}
+        return {"ok": bool(ok), "reason": reason, "instrument": instrument,
+                "active_version": version if ok else active_map.get(instrument)}
 
     # ── Non-Gaussian model registry lists ─────────────────────────────────────
 
@@ -621,10 +620,10 @@ class TradingDashboardAPI:
             reg = json.loads(reg_path.read_text(encoding="utf-8"))
         except Exception as exc:
             return {"ok": False, "reason": f"cannot read {label} registry: {exc}"}
-        if version not in reg or not isinstance(reg[version], dict):
+        if version.startswith("_") or version not in reg or not isinstance(reg[version], dict):
             return {"ok": False, "reason": f"{label} version '{version}' not found"}
         for k, e in reg.items():
-            if isinstance(e, dict):
+            if isinstance(e, dict) and not k.startswith("_"):  # "_meta" etc. are not versions
                 e["active"] = False
         reg[version]["active"] = True
         tmp = reg_path.with_suffix(".tmp")

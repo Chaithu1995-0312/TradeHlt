@@ -155,6 +155,13 @@ class PromotionManager:
                 "Report has no 'params' key — cannot re-validate. "
                 "Promote from tuner checkpoint instead."
             )
+        # MultiStrategyValidator reports carry a marker, not CRT params. ConfigValidator cannot
+        # re-validate them, and promoting the marker would replace every production param.
+        if "strategy_system" in params:
+            return PromotionManager._fail(
+                f"Report params are the multi-strategy marker {params!r}, not a CRT config. "
+                "There is no promotion route for multi-strategy reports yet."
+            )
         # Re-validation must cover every instrument the report was approved on.
         tested = {str(i).upper() for i in report.get("instruments_tested") or []}
         if not tested:

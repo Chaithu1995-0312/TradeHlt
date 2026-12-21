@@ -6,6 +6,7 @@ import dataclasses
 import glob
 import json
 import os
+import re
 import subprocess
 import threading
 import uuid
@@ -32,7 +33,20 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+_UNSAFE_LABEL_CHARS = re.compile(r"[^A-Z0-9_-]")
+
+
 def _extract_instrument(args: dict[str, Any], command_id: str = "") -> str:
+    """Directory label for a run: ``_instrument_label`` reduced to one safe path segment.
+
+    Only ``A-Z``, ``0-9``, ``_`` and ``-`` survive, so a free-text value such as
+    ``../../x`` cannot place logs or state files outside ``logs/`` and ``results/``.
+    """
+    label = _UNSAFE_LABEL_CHARS.sub("_", _instrument_label(args, command_id)).strip("_")
+    return label or "GENERAL"
+
+
+def _instrument_label(args: dict[str, Any], command_id: str = "") -> str:
     """
     Derive instrument/coin label from run args for directory naming.
 
@@ -44,7 +58,7 @@ def _extract_instrument(args: dict[str, Any], command_id: str = "") -> str:
       5. command_id category prefix             — "training.discover_zones" → "TRAINING"
       6. Fallback                               → "GENERAL"
 
-    Returns an UPPERCASE string safe for use as a directory name.
+    Returns an UPPERCASE string; ``_extract_instrument`` makes it path-safe.
     """
     # 1. Explicit instrument arg
     inst = str(args.get("instrument") or "").strip().upper()
@@ -494,7 +508,8 @@ class JobManager:
     def monitor_history(self, command_id: str, limit: int = 50) -> list[dict[str, Any]]:
         """Return the last *limit* history entries for a command from its JSONL file."""
         path = self._history_dir / f"{command_id}.jsonl"
-        if not path.exists():
+        # command_id arrives from the URL; a "../x" selector must not read another file.
+        if path.resolve().parent != self._history_dir.resolve() or not path.exists():
             return []
         lines = path.read_text(encoding="utf-8").splitlines()
         out: list[dict[str, Any]] = []

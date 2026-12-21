@@ -173,3 +173,52 @@ def test_stale_base_stops_before_validation_runs(promotion, tmp_path, entry):
     assert result["status"] == "FAILED"
     assert "promotion_base_version" in result["reason"]
     assert calls == {"validated": [], "promoted": []}
+
+
+def test_multi_strategy_marker_is_never_promoted(promotion, tmp_path):
+    _, calls = promotion
+    report = tmp_path / "multi.json"
+    report.write_text(json.dumps({
+        "decision": "APPROVE", "params": {"strategy_system": "10-strategy-v2"},
+        "instruments_tested": ["EURUSD"],
+    }), encoding="utf-8")
+    result = pm.PromotionManager.promote_from_report(str(report), "v_test", {"EURUSD": "a.csv"})
+    assert result["status"] == "FAILED" and "multi-strategy" in result["reason"]
+    assert calls == {"validated": [], "promoted": []}
+
+
+def _load_promote_v2(monkeypatch, tmp_path, promote_result):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "promote_v2_under_test", _ROOT / "scripts" / "governance" / "promote_v2.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "_ROOT", tmp_path)
+
+    class _Validator:
+        def validate(self, csv_paths, config_id):
+            return {"decision": "APPROVE", "params": {"strategy_system": "x"}, "metrics": {}}
+
+    monkeypatch.setattr(module.MultiStrategyValidator, "from_prod_config", classmethod(lambda cls: _Validator()))
+    seen = {}
+
+    def promote(**kwargs):
+        seen.update(kwargs)
+        return promote_result
+
+    monkeypatch.setattr(module.PromotionManager, "promote_from_report", staticmethod(promote))
+    monkeypatch.setattr(sys, "argv", ["promote_v2.py", "--version", "v_test"])
+    return module, seen
+
+
+@pytest.mark.parametrize("result,code", [({"status": "PROMOTED"}, None), ({"status": "FAILED", "reason": "r"}, 1)])
+def test_promote_v2_passes_csv_paths_and_reports_failure(monkeypatch, tmp_path, result, code):
+    module, seen = _load_promote_v2(monkeypatch, tmp_path, result)
+    if code is None:
+        module.main()
+    else:
+        with pytest.raises(SystemExit) as exit_info:
+            module.main()
+        assert exit_info.value.code == code
+    assert seen["csv_paths"] == module.CSV_PATHS and seen["version"] == "v_test"
