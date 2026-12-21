@@ -740,7 +740,6 @@ class TelemetryCollector:
                 else "RESET_RETRACE"   if "retrace" in reason.lower()
                 else "RESET_EXTENSION" if "extension" in reason.lower()
                 else "EXPANSION_TTL_EXPIRED" if "expansion_ttl" in reason   # FR-024
-                else "SWEEP_CLOSED_THROUGH" if "Sweep closed through" in reason   # 2026-12-21
                 else "SWEEP_EXPIRED"   if "expired" in reason.lower() or "Sweep expired" in reason
                 else "SOFT_CONF_TIMEOUT" if ("confirmation" in reason.lower()
                                               or "timeout" in reason.lower())

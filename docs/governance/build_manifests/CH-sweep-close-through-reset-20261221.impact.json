@@ -47,5 +47,5 @@
       "reason": "decision_chain_registry tests have 7 failures and the validator 121 errors before this change; the set is identical after it."
     }
   ],
-  "rollback_boundary": "Revert the rule, handler, op, schema entries, BacktestConfig field, CRTBarDriver line, engine attribute and death code, the test, the rule-count edit, the hash re-pins, the citation line, the topic section, this manifest and the session log entry."
+  "rollback_boundary": "Revert the rule, handler, op, schema entries, BacktestConfig field, CRTBarDriver line, engine attribute, the terminal reason map entry, the test, the rule-count edit, the hash re-pins, the citation line, the topic section, this manifest and the session log entry."
 }
