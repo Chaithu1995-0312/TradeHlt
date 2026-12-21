@@ -1,0 +1,46 @@
+{
+  "change_id": "CH-llm-research-checked-output-20261221",
+  "objective": "Owner-requested (2026-12-21, project thread 'continue' after the framework mapping; item 1 = checked structured LLM output + recheck, offline research only). In the offline llm_research pipeline: (1) PolicyEngine no longer eval()s LLM-written condition / confidence-formula strings; new src/llm_research/safe_expr.py parses a fixed grammar (comparisons joined by AND/OR, arithmetic over feature names and numbers) and refuses everything else; (2) pattern_extractor validates the reply as one policy object (exact keys, action enums, booster factor in (1, factor_cap], weights in [0,1] on known features, every condition/formula in the grammar and naming real CSV columns), collects every error, never truncates; (3) one retry that sends the errors back; empty reply is not retried; (4) verify_policy rechecks each filter/booster on the trades: filters must match trades that win less often than average, boosters more often; contradicted or unmatched items are removed and listed in the new ExtractedPolicy.verification; (5) fixes src_code_review_20261130 #52 (every parsed LLM policy hit a TypeError on the missing trade_count_analyzed and was replaced by the fallback) and #51 (run_forward_test crashed on PolicyEngine._source).",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/llm_research/safe_expr.py",
+    "src/llm_research/pattern_extractor.py",
+    "src/llm_research/policy_builder.py",
+    "tests/llm_research/test_policy_checks.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-llm-research-checked-output-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "authorities_inspected": [
+    "src/llm_research/pattern_extractor.py (extract_patterns, _llm_extract, _parse_policy, _summarize_trades win rule)",
+    "src/llm_research/policy_builder.py (PolicyEngine, _eval_condition)",
+    "src/llm_research/forward_tester.py run_forward_test (reads policy._source)",
+    "src/config_layer/llm_inference_client.py llm_chat (returns '' on all-backend failure)",
+    "src/config_layer/llm_scorer.py and src/engines/llm_engine.py (live per-bar LLM score; deliberately NOT changed)",
+    "docs/analysis/src_code_review_20261130/README.md #51, #52"
+  ],
+  "classification_rationale": "Offline research only: nothing in src/ outside src/llm_research imports pattern_extractor or policy_builder (grep 2026-12-21), and no engine, fusion, planner, risk gate, production config or promotion path changes. llm_scorer.py is shared with the live per-bar llm_engine and is left untouched. No new tunables: the reused factor_cap already lives in llm_research_params; MAX_FILTERS/MAX_BOOSTERS were already literals and MAX_ATTEMPTS is structural. RESEARCH_EXECUTION_CHANGE is the closest class (research tooling); its required checks are run and acknowledged even though they cover a different research surface.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Dormant pipeline: no CLI, control-plane command or agent tool calls extract_patterns or run_forward_test today, and it has not been run against a live LLM here (no inference server or Groq key in the cloud). Tests use a fake llm_chat."
+    },
+    {
+      "blocking": false,
+      "reason": "verify_policy is an in-sample consistency check on the same trades the LLM summarised; it is not evidence of an edge. The forward test stays the out-of-sample judge."
+    },
+    {
+      "blocking": false,
+      "reason": "Not changed: src/expansion/llm_pattern_extractor.py (already bounds params/steps against PARAM_BOUNDS, lenient JSON) and llm_scorer's regex score parse (shared with the live path)."
+    }
+  ],
+  "rollback_boundary": "Revert pattern_extractor.py and policy_builder.py, delete safe_expr.py, the test file, this manifest and the session log entry. policy.json files frozen with a verification field still load after rollback only if the field is removed (ExtractedPolicy(**data))."
+}

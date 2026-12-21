@@ -306,3 +306,13 @@ Belief Update / ROI / Goal: Keep label cohorts separate from physical close deci
 Open Questions: Separate D6 authority and a V3-compliant economic driver remain required. No actual return/PnL values exported; stage3 NOT STARTED. Prior seals and measured source unchanged.
 Next Step: Review sealed V3 metadata/binding package before any authorized economic run; do not score with stale V2 label-clock inputs.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T18:05Z
+Topic: Checked LLM output for the offline llm_research pipeline (no eval, strict policy schema, one retry, recheck on trades)
+Decision/Output: Owner said "continue" after the framework mapping (item 1). CH-llm-research-checked-output-20261221: new src/llm_research/safe_expr.py (comparisons joined by AND/OR, arithmetic over feature names; everything else refused) replaces eval() of LLM text in PolicyEngine; _parse_policy validates the whole object (keys, enums, factor in (1, factor_cap], weights, every condition naming a real CSV column), reports all errors, never truncates; _llm_extract retries once with the errors; verify_policy removes filters/boosters the trades contradict or never match and records the numbers in ExtractedPolicy.verification. Fixes review #52 (every LLM policy fell to the fallback on a TypeError) and #51 (forward test crashed on policy._source). llm_scorer (shared with the live llm_engine) untouched. Tests: tests/llm_research/test_policy_checks.py (23).
+Belief Update / ROI / Goal: Goal: research LLM output that cannot run code or invent features. Belief: the LLM path had never produced a used policy (#52), so no past forward-test result reflects an LLM policy. Knowledge ROI: medium (two latent defects found). Action: wire a CLI only if the owner wants to run this pipeline.
+Open Questions: Nothing calls extract_patterns/run_forward_test today; is this pipeline still wanted?
+Next Step: Owner review of the PR into semanticos_impl.
+---
