@@ -109,7 +109,7 @@ def test_fn02_legacy_refuses_near_the_floor_firm_legal_sizes_down():
     assert legacy == REASON_OVERALL
     reason, scale = _admit(firm, day(n + 1), taken, [STOP] * len(taken), own_daily_cap_usd=CAP,
                            stop_budget_usd=STOP, policy=_firm_legal())
-    assert reason is None and scale == pytest.approx(70.0 / 90.0)
+    assert reason is None and scale == pytest.approx(70.0 / 1.25 / 90.0)      # room / loss_overshoot_multiple
 
 
 def test_fn02_below_min_risk_the_trial_ends_stuck():
@@ -117,8 +117,8 @@ def test_fn02_below_min_risk_the_trial_ends_stuck():
     losers = [(day(i), day(i, 10), -90.0) for i in range(9)]                    # full stops, one a day
     out = replay_trials(firm, losers, own_daily_cap_usd=CAP, stop_budget_usd=STOP, policy=_firm_legal())
     first = out["outcomes"][0]
-    assert first["result"] == "STUCK"                                           # 6 x $90, then $60, then no room
-    assert first["trades"] == 7 and first["net_usd"] == pytest.approx(-600.0)
+    assert first["result"] == "STUCK"                                           # 6 x $90, $60/1.25 = $48, then $12 room
+    assert first["trades"] == 7 and first["net_usd"] == pytest.approx(-588.0)
     assert out["all"]["STUCK"] >= 1
     taken, n = _down(580.0)                                                     # $20 of room < $30
     after = [(day(n + 1), day(n + 1, 10), 90.0)]
@@ -135,7 +135,7 @@ def test_fn02_sized_trade_pnl_is_scaled():
     win = [(day(n + 1), day(n + 1, 10), 180.0)]                                 # a 2R win at full size
     from core.firm_rules import _trial
     _, got = _trial(firm, _rows(taken + win), own_daily_cap_usd=CAP, stop_budget_usd=STOP, policy=_firm_legal())
-    assert got[-1][2] == pytest.approx(180.0 * 70.0 / 90.0)
+    assert got[-1][2] == pytest.approx(180.0 * 70.0 / 1.25 / 90.0)
 
 
 # ── FN-03 overlapping open loss ───────────────────────────────────────────────────────────────
@@ -156,7 +156,7 @@ def test_fn03_admission_counts_open_trades_stops():
     open_ = [(day(0, 8), day(0, 20), 0.0), (day(0, 9), day(0, 20), 0.0)]       # two $90 stops still open
     reason, scale = _admit(firm, day(0, 10), open_, [STOP, STOP], own_daily_cap_usd=CAP, stop_budget_usd=STOP,
                            policy=_firm_legal())
-    assert reason is None and scale == pytest.approx(1.0)                       # -180 - 90 = -270: at the cap
+    assert reason is None and scale == pytest.approx(90.0 / 1.25 / 90.0)        # $90 of day room left / 1.25
     three = open_ + [(day(0, 9, 30), day(0, 20), 0.0)]
     reason, _ = _admit(firm, day(0, 10), three, [STOP] * 3, own_daily_cap_usd=CAP, stop_budget_usd=STOP,
                        policy=_firm_legal())
@@ -254,3 +254,41 @@ def test_fn06_without_a_declared_fee_there_is_no_money_view():
     goal = payout_goal(firm, pay, [(day(0), day(0, 10), -90.0)], own_daily_cap_usd=CAP, stop_budget_usd=STOP,
                        data_end=day(2))
     assert "expected_net_per_attempt_usd" not in goal
+
+
+# ── loss overshoot margin (2026-12-21) ────────────────────────────────────────────────────────
+
+def test_margin_keeps_a_loss_past_its_budget_inside_the_floor():
+    """Near the floor a 1.25R loss (swap / gap) breached when the trade used the whole room; with the margin
+    it lands on the floor at worst."""
+    firm = _firm()
+    taken, n = _down(510.0)                                                     # $90 of room: legacy admits a full stop
+    overshoot = [(day(n + 1), day(n + 1, 10), -90.0 * 1.25)]                    # a 1.25R loss at full size
+    full = TrialPolicy(**{**_firm_legal().__dict__, "loss_overshoot_multiple": 1.0})
+    assert replay_trials(firm, taken + overshoot, own_daily_cap_usd=CAP, stop_budget_usd=STOP,
+                         policy=full)["outcomes"][0]["result"] == "OVERALL_BREACH"
+    out = replay_trials(firm, taken + overshoot, own_daily_cap_usd=CAP, stop_budget_usd=STOP, policy=_firm_legal())
+    assert out["outcomes"][0]["result"] != "OVERALL_BREACH"
+    assert out["outcomes"][0]["net_usd"] == pytest.approx(-600.0)               # 90/1.25 = $72 risk, lost 1.25x
+
+
+def test_margin_leaves_full_size_trades_alone_far_from_the_limits():
+    firm = _firm()
+    reason, scale = _admit(firm, day(0), [], [], own_daily_cap_usd=CAP, stop_budget_usd=STOP, policy=_firm_legal())
+    assert reason is None and scale == 1.0
+
+
+def test_loss_overshoot_multiple_below_one_is_rejected():
+    with pytest.raises(ValueError):
+        TrialPolicy(**{**_firm_legal().__dict__, "loss_overshoot_multiple": 0.9})
+
+
+def test_landing_exactly_on_the_floor_through_float_error_is_not_a_breach():
+    """2026-12-21 re-run: sized trades stopped out at exactly the remaining room summed to -600.0000000001."""
+    firm = _firm()
+    taken = [(day(i), day(i, 10), -x) for i, x in enumerate([90.0] * 6 + [59.9, 0.1 + 1e-10])]
+    assert sum(p for _, _, p in taken) < -600.0                                   # float sum is past the floor
+    assert _breach(firm, taken, taken[-1][1]) == "OVERALL_BREACH"                  # legacy: exact comparison
+    assert _breach(firm, taken, taken[-1][1], policy=_firm_legal()) is None        # firm_legal: in cents
+    over = taken[:-1] + [(day(7), day(7, 10), -0.11)]
+    assert _breach(firm, over, over[-1][1], policy=_firm_legal()) == "OVERALL_BREACH"

@@ -25,11 +25,11 @@
     }
   },
   "trial_policies": {
-    "_comment": "core.firm_rules.TrialPolicy (review 2026-12-20, FN-01/02/03/07). legacy = every replay before 2026-12-20 (the code default). firm_legal = what the firm allows: 0.01-lot day fillers after the target (a 0.01 lot counts as a trading day, FundedNext help 17255124); trade smaller near the $5,400 floor, refuse below $30 risk (min_risk_usd is the user's pick, ASSUMED); overlapping trades' open loss summed; daily limit breached only when exceeded. filler_pnl_usd -0.50 = an ASSUMED spread+commission cost of one 0.01-lot XAUUSD round trip.",
+    "_comment": "core.firm_rules.TrialPolicy (review 2026-12-20, FN-01/02/03/07). legacy = every replay before 2026-12-20 (the code default). firm_legal = what the firm allows: 0.01-lot day fillers after the target (a 0.01 lot counts as a trading day, FundedNext help 17255124); trade smaller near the $5,400 floor, refuse below $30 risk (min_risk_usd is the user's pick, ASSUMED); overlapping trades' open loss summed; daily limit breached only when exceeded. filler_pnl_usd -0.50 = an ASSUMED spread+commission cost of one 0.01-lot XAUUSD round trip. loss_overshoot_multiple 1.25 (owner 2026-12-21 'add it', after the firm_legal funnel re-run doubled CRT breaches by sizing to the full room): rooms are divided by 1.25 so a loss up to 1.25x its budget still fits; 1.25 is ASSUMED until the pool's loss tail is measured.",
     "legacy": {"target_lock_fillers": false, "filler_pnl_usd": 0.0, "size_down_near_floor": false, "min_risk_usd": 0.0,
-               "sum_overlapping_open_loss": false, "daily_limit_strict": false},
+               "sum_overlapping_open_loss": false, "daily_limit_strict": false, "loss_overshoot_multiple": 1.0},
     "firm_legal": {"target_lock_fillers": true, "filler_pnl_usd": -0.50, "size_down_near_floor": true, "min_risk_usd": 30.0,
-                   "sum_overlapping_open_loss": true, "daily_limit_strict": true}
+                   "sum_overlapping_open_loss": true, "daily_limit_strict": true, "loss_overshoot_multiple": 1.25}
   },
   "firm_rules": {
     "firm": "FundedNext",

@@ -1,0 +1,35 @@
+{
+  "change_id": "CH-lot-step-and-one-at-a-time-20261221",
+  "objective": "Owner-approved (2026-12-21, decision card 'Fix both, then run Q1-Q5') after the account D strategy review (TradingEngine tools/review/account_d_strategy_review.py, Gemini Q6/Q7, findings verified against source). (1) floor_to_lot_step floored exact grid multiples one step low through float division (0.29/0.01 = 28.999999999999996 -> 0.28; 125 of the 1,000 sizes 0.01..10.00), so mt5_demo rejected valid volumes and UltronRiskGate trimmed size hints. The quotient is now rounded to 9 decimals before the floor and the result to 10 decimals; the floor policy (never round up) is unchanged. (2) research one_at_a_time walked rows in given order and a missing exit time silently blocked every later trade; it now stable-sorts by entry_ts and raises on missing entry/exit times.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/position_sizing.py",
+    "src/research/study/stack_search.py",
+    "tests/core/test_position_sizing.py",
+    "tests/research/test_stack_search.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-lot-step-and-one-at-a-time-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "authorities_inspected": [
+    "src/core/position_sizing.py (floor_to_lot_step, size_trade_lots)",
+    "src/core/ultron_risk_gate.py:556 (size hint floor)",
+    "src/research/mt5_demo.py:283 (broker lot-step check)",
+    "src/strategies/base_strategy.py (legacy path already uses a 1e-9 epsilon guard)",
+    "src/research/study/stack_search.py (one_at_a_time and its callers)"
+  ],
+  "classification_rationale": "floor_to_lot_step is on the sizing path of UltronRiskGate, size_trade_lots and the MT5 demo check, so lot sizes on exact grid values change (up by one step to the intended value, never above the budget). one_at_a_time is research-only; sorted callers with complete exit times get identical results.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Recorded backtests sized through size_trade_lots may differ by one lot step on exact-multiple sizes; not re-run."
+    }
+  ],
+  "rollback_boundary": "Revert the floor_to_lot_step body, the one_at_a_time sort/refusal, the four new tests, this manifest and the session log entry."
+}

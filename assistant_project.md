@@ -350,3 +350,36 @@ Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D 
 Open Questions: Filler cost -$0.50 and min_risk $30 are ASSUMED. FN-04 (funded 40% news rule) and FN-05 (funded 3% open-risk cap) not built: need a high-impact calendar source. FN-08 server DST rule unverified. Pre-existing reds on this checkout, unchanged: tests/test_equation_citation_pins.py (context_attribution.py:476 pin), 18 errors in test_fusion_veto_lifecycle / test_backtest_admission_trace (data/mt5 window CSV missing in the cloud container). No completion manifest written while they are red. Task HTML artifact / atlas index entry not created in this change.
 Next Step: Owner review of the PR; then the firm_legal funnel re-run on the trading PC.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T04:45Z
+Topic: firm_legal funnel re-run result and loss-overshoot margin in firm_legal sizing
+Decision/Output: Funnel re-run on the owner PC (1,000 worlds, seed 7, ideas256_pool.parquet 2,916 rows, commit 386d7ca1, TradingEngine .venv 3.12.10): legacy CRT row reproduces the 2026-11-28 funnel (p1 0.455, funded 0.241, paid 0.127). CRT paid legacy 0.127 / firm_legal 0.143 / firm_legal+on_demand 0.104 vs zero-edge twin 0.139 / 0.154 / 0.119: no edge; the lift is the rules. CRT breaches 0.136 -> 0.264 under firm_legal (twin 0.136 -> 0.084). Owner 'add it': TrialPolicy.loss_overshoot_multiple (firm_legal 1.25, legacy 1.0); size-down policies size every trade to min(stop, daily room / k, floor room / k). Script docs/analysis/account_d_firm_legal_20261221/funnel_firm_legal.py added. Manifest CH-firm-trial-policy-margin-20261221. 75 firm/stack tests pass on 3.12.
+Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D and pay. Belief: CRT carries no edge on account D under either replay; net $ per account is positive even at zero edge because loss is capped at the fee, so it is not evidence. Knowledge ROI: high (closes the "replay was the problem" question). Action: re-run firm_legal rows with the margin; then look for edge, not rules.
+Open Questions: 1.25 ASSUMED until the pool's loss tail is measured. Training windows only, in-sample.
+Next Step: Owner review of the PR; re-run the funnel with the margin on the owner PC.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T05:05Z
+Topic: CORRECTION - firm_legal breach doubling was float error; limits now compared in cents
+Decision/Output: Margin re-run (1,000 worlds, commit bec635ff): CRT firm_legal breach 0.264 -> 0.062, stuck 0.718 -> 0.919, paid 0.143 unchanged vs twin 0.161. Diagnosis on 400 worlds with no margin: 64 of 69 overall breaches over by < $0.000001; margin 1.000001 leaves 5. So the cause was a sized stop landing exactly on the floor, not loss overshoot. firm_legal (daily_limit_strict) now compares both limits in whole cents. Loss tail: CRT 530 losers, 4 > 1.0x budget, 1 > 1.25x (max 3.95x, Fri-Sun hold); RANDOM 698 losers, 3 > 1.25x (max 4.85x). Largest losses are weekend holds. Equation row C8d.6 corrected at source.
+Belief Update / ROI / Goal: Goal: account D. Belief: CRT has no edge under any replay (paid below its zero-edge twin by 1-2 points); the replay is no longer the bottleneck. Knowledge ROI: medium. Action: stop tuning firm rules; next lead is the weekend-hold tail (exit or skip before the weekend), as a tail trim, not an edge.
+Open Questions: Re-run with the cent comparison not yet done.
+Next Step: Push to PR #8; re-run the firm_legal rows.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T06:00Z
+Topic: Account D strategy review (second pass): lot-step floor fix and one_at_a_time ordering/refusal
+Decision/Output: TradingEngine review tool (branch claude/project-thread-0dzk5z, 800323d) run on the owner PC against TradeHlt 60818af8: Gemini answered Q6-Q8 (quota then exhausted), 9 findings verified at source. CONFIRMED DEFECT: floor_to_lot_step floored exact grid multiples one step low (0.29 -> 0.28; 125 of 1,000 sizes 0.01..10.00), so mt5_demo rejected valid volumes and UltronRiskGate trimmed hints; fixed by rounding the quotient to 9 decimals before the floor. one_at_a_time now stable-sorts by entry_ts and raises on missing times (current callers sort; pool has no missing exits, so recorded results are unchanged). Not defects: sizing ignores stop cost (callers add it), stack_pooled key mismatch, Candidate missing @dataclass. Probes (400 worlds, firm_legal): paid 18% at 0 edge, 38% at +0.10R, 58% at +0.20R (CRT -0.019R); weekend holds 24 trades avg -0.42R (look-ahead in the skip test); FundedNext 0.0016% commission shifts about 0.005R; best stop band +0.16R/167 trades is within multiple-testing noise. Owner approved both fixes (decision card 2026-12-21). Manifest CH-lot-step-and-one-at-a-time-20261221 (APPROVED).
+Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not explain CRT's missing edge; entry/stop/target logic (Q1-Q5) is not reviewed yet. Knowledge ROI: medium. Action: review Q1-Q5 after the Gemini quota resets.
+Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
+Next Step: Owner review of the PR; Gemini Q1-Q5 run.
+---

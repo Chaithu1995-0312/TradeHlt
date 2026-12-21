@@ -39,6 +39,15 @@ def test_floor_to_lot_step_truncates_never_rounds():
     """0.0299 at a 0.01 step floors to 0.02, never rounds to 0.03."""
     assert floor_to_lot_step(0.0299, 0.01) == pytest.approx(0.02)
 
+def test_floor_to_lot_step_keeps_every_exact_step():
+    # Float division put 68 grid values between 0.01 and 10.00 one step low (0.29 -> 0.28).
+    for k in range(1, 1001):
+        assert floor_to_lot_step(k / 100, 0.01) == round(k / 100, 2), k
+
+def test_floor_to_lot_step_never_rounds_up_off_grid():
+    for k in range(1, 1001):
+        assert floor_to_lot_step(k / 100 - 1e-6, 0.01) == round((k - 1) / 100, 2), k
+
 def test_floor_to_lot_step_below_one_step():
     assert floor_to_lot_step(0.005, 0.01) == pytest.approx(0.0)
 

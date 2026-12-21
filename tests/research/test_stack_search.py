@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from core.firm_rules import FirmRules, PayoutRules
 from research.evidence.context_attribution import benjamini_hochberg, benjamini_hochberg_array
@@ -117,3 +118,17 @@ class TestStackSearch:
                           "exit_ts": [t0 + timedelta(hours=2), t0 + timedelta(hours=4), t0 + timedelta(hours=5)],
                           "y_net": [1.0, 2.0, 3.0]})
         assert ss.one_at_a_time(e)["y_net"].tolist() == [1.0, 3.0]
+
+    def test_one_at_a_time_sorts_by_entry(self):
+        t0 = datetime(2025, 1, 6)
+        e = pd.DataFrame({"entry_ts": [t0 + timedelta(hours=3), t0, t0 + timedelta(hours=1)],
+                          "exit_ts": [t0 + timedelta(hours=5), t0 + timedelta(hours=2), t0 + timedelta(hours=4)],
+                          "y_net": [3.0, 1.0, 2.0]})
+        assert ss.one_at_a_time(e)["y_net"].tolist() == [1.0, 3.0]
+
+    def test_one_at_a_time_refuses_missing_exit(self):
+        t0 = datetime(2025, 1, 6)
+        e = pd.DataFrame({"entry_ts": [t0, t0 + timedelta(hours=1)],
+                          "exit_ts": [pd.NaT, t0 + timedelta(hours=2)], "y_net": [1.0, 2.0]})
+        with pytest.raises(ValueError, match="missing"):
+            ss.one_at_a_time(e)

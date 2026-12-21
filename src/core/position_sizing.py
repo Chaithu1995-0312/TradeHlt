@@ -97,8 +97,14 @@ def floor_to_lot_step(lots: float, lot_step: float) -> float:
     The broker's volume grid is a floor, never a round: 0.0299 lots at a 0.01 step is
     0.02 lots, NOT 0.03. ``math.floor`` (not ``round``) is load-bearing — ``round``
     would round half-away-from-zero and could risk MORE than the budget.
+
+    ``lots / lot_step`` is rounded to 9 decimals before the floor: exact multiples such
+    as 0.29 / 0.01 evaluate to 28.999999999999996 and would otherwise lose a whole step
+    (0.29 -> 0.28). The result is rounded to 10 decimals so it compares equal to the
+    broker's grid value. A 1e-9-step tolerance cannot raise risk by a meaningful amount.
     """
-    return math.floor(lots / lot_step) * lot_step
+    steps = math.floor(round(lots / lot_step, 9))
+    return round(steps * lot_step, 10)
 
 
 def size_trade_lots(

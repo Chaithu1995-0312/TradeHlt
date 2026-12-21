@@ -19089,9 +19089,9 @@ decision_chain_formulas:
       qualname: size_trade_lots
       output: return[0]
       reference: src/core/position_sizing.py::size_trade_lots
-      citation: src/core/position_sizing.py:104
+      citation: src/core/position_sizing.py:110
       ast_sha256: 9851008bdb13cab07dbbcfae98476d643a7a4565930d54889ec199cbb372f464
-      file_sha256: 8c6a08868fc9384ad33eaa6aae63ae3b6a8945ec978c25176b58e6515b3c2141
+      file_sha256: a7f2dbe009e035909c1556a900b3cf6343c5b97d5d002b04d69ff9df70d9f6d3
       source_inputs:
       - risk_capital_inr
       - usd_inr_rate
@@ -19214,9 +19214,9 @@ decision_chain_formulas:
       qualname: usd_quote_pnl_inr
       output: return
       reference: src/core/position_sizing.py::usd_quote_pnl_inr
-      citation: src/core/position_sizing.py:222
+      citation: src/core/position_sizing.py:228
       ast_sha256: a8bf8a81b939daea39e3dc9a974fa6fcb1d5b6172b038357dc6cff28000d2e93
-      file_sha256: 8c6a08868fc9384ad33eaa6aae63ae3b6a8945ec978c25176b58e6515b3c2141
+      file_sha256: a7f2dbe009e035909c1556a900b3cf6343c5b97d5d002b04d69ff9df70d9f6d3
       source_inputs:
       - price_move_usd_per_unit
       - contract_size
@@ -30230,7 +30230,7 @@ decision_chain_inventory:
       qualname: size_trade_lots
       output: return[0]
       reference: src/core/position_sizing.py::size_trade_lots
-      citation: src/core/position_sizing.py:104
+      citation: src/core/position_sizing.py:110
       ast_sha256: 9851008bdb13cab07dbbcfae98476d643a7a4565930d54889ec199cbb372f464
       file_sha256: 53d6b49a3804f03c1b74d93b2172455cec065ad1d7b52c0a859ed67669c74306
       source_inputs:
@@ -30346,7 +30346,7 @@ decision_chain_source_surface:
   src/config_layer/retest_geometry.py: 6d11b0f15ec61755acf40b22a429329a1845fc2b9866ac0c5b027f3c1587fa03
   src/config_layer/expansion_geometry.py: 571ae09c3fa0be5bcd3f09d7113857979c224d4857f587b252d63a7f13a66452
   src/config_layer/reset_geometry.py: 6fc0d5161104a80c22038810133e0616539fbad86f6afbc0df4f00fb02d114cb
-  src/core/position_sizing.py: a6fd2d8c2a3bef48cf95c723cda254db19a3b6555c358d91eb61f16dee647604
+  src/core/position_sizing.py: 37c13af779fd67809cb905cdbecce18e36bb161b19630b192a31cff67cd83996
   src/core/ultron_risk_gate.py: 47c9e86df411f24bcf85ee1ed6de4bc2524c75d32ebf960d0c6502b9d92a1ff3
   src/core/gate_intelligence.py: 95017dae47b502d83482016542fe3d7469beb6e9e7e4403769d0ce824434fcad
   src/config_layer/execution_planner.py: 1e840c83c3d5ceaf33a5aed23957210679e985942c3ec368ee29782aa874da00
