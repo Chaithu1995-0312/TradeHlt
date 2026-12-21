@@ -62,10 +62,12 @@ def test_unknown_mode_fails_at_construction():
                       "cognitive_layer": {}, "crt_sweep_evidence": "bogus"})
 
 
-def test_setupfix_candidate_config_declares_both_changes_and_active_is_untouched():
+def test_setupfix_candidate_config_changes_only_sweep_evidence_and_active_is_untouched():
     cand = json.loads((ROOT / "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12.json")
                       .read_text(encoding="utf-8"))
     assert cand["engine_runner"]["crt_sweep_evidence"] == CRT_SWEEP_EVIDENCE_CRT_SETUP
-    assert (cand["crt_engine"]["max_expansion_age_candles"], cand["crt_engine"]["max_expansion_age_hours"]) == (32, 8)
+    base = json.loads((ROOT / "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json")
+                      .read_text(encoding="utf-8"))
+    assert cand["crt_engine"] == base["crt_engine"]          # expiry change dropped: crt_engine identical
     active = (ROOT / "configs/production/ACTIVE_VERSION").read_text(encoding="utf-8").strip()
     assert active != cand["version"]
