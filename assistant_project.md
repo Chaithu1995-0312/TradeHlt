@@ -339,3 +339,14 @@ Belief Update / ROI / Goal: Goal: learn whether external LLM research adds edge 
 Open Questions: Pre-existing reds on this checkout, unchanged by this change: test_crt_construction_trace_envelope::test_resolver_envelope_populated_against_the_real_resolver and test_archive_manifests::test_repository_archive_ledger_is_clean. No completion manifest written while they are red.
 Next Step: Owner review of the PR; real sweep + join on the trading PC.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-20T22:10Z
+Topic: Account D firm-rule replay fixes (opt-in firm_legal TrialPolicy) and payout money view, from the FundedNext Stellar 2-Step code review
+Decision/Output: Owner picked "Fixes plus money view" (2026-12-20). core.firm_rules: TrialPolicy + LEGACY_POLICY (default, every existing caller unchanged); firm_legal policy in configs/research/accounts/account_d_stellar_2step_6k.json trial_policies: FN-01 target lock with 0.01-lot fillers on the next open firm days, FN-02 size down to min($90, daily room, floor room) and STUCK below $30, FN-03 overlapping trades' open loss summed and their stops counted at admission, FN-07 daily breach only when the loss exceeds $300. FN-06: PayoutRules.option (21_days / three_day / on_demand, phases.funded.payout_options) and the money view in payout_goal (phases.money: $59.99 fee, refunded with the first reward; expected_net_per_attempt_usd). Equation rows C0.7 and C8d.6 added. Impact manifest CH-firm-trial-policy-money-20261220 (RUNTIME_DECISION_PATH_CHANGE, as 20261114-firm-goal-row-day-gate; APPROVED). 21 new tests; 72 firm/stack tests pass on Python 3.12. Rules snapshot and review report: project files fundednext_review/ (FundedNext help 17255124 page dated 2026-10-02, blog 2026-10-15).
+Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D and pay. Belief: the legacy replay understated pass rates (it gave back early passes and froze accounts near the floor, the funnel's main "stuck" failure), but this changes the yardstick, not the edge (CRT net about -0.019R vs about +0.19R needed). Knowledge ROI: medium. Action: re-run the account D funnel under firm_legal with each candidate AND its zero-edge twin; compare only within the same policy.
+Open Questions: Filler cost -$0.50 and min_risk $30 are ASSUMED. FN-04 (funded 40% news rule) and FN-05 (funded 3% open-risk cap) not built: need a high-impact calendar source. FN-08 server DST rule unverified. Pre-existing reds on this checkout, unchanged: tests/test_equation_citation_pins.py (context_attribution.py:476 pin), 18 errors in test_fusion_veto_lifecycle / test_backtest_admission_trace (data/mt5 window CSV missing in the cloud container). No completion manifest written while they are red. Task HTML artifact / atlas index entry not created in this change.
+Next Step: Owner review of the PR; then the firm_legal funnel re-run on the trading PC.
+---
