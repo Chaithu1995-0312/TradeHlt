@@ -361,3 +361,14 @@ Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D 
 Open Questions: 1.25 ASSUMED until the pool's loss tail is measured. Training windows only, in-sample.
 Next Step: Owner review of the PR; re-run the funnel with the margin on the owner PC.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T05:05Z
+Topic: CORRECTION - firm_legal breach doubling was float error; limits now compared in cents
+Decision/Output: Margin re-run (1,000 worlds, commit bec635ff): CRT firm_legal breach 0.264 -> 0.062, stuck 0.718 -> 0.919, paid 0.143 unchanged vs twin 0.161. Diagnosis on 400 worlds with no margin: 64 of 69 overall breaches over by < $0.000001; margin 1.000001 leaves 5. So the cause was a sized stop landing exactly on the floor, not loss overshoot. firm_legal (daily_limit_strict) now compares both limits in whole cents. Loss tail: CRT 530 losers, 4 > 1.0x budget, 1 > 1.25x (max 3.95x, Fri-Sun hold); RANDOM 698 losers, 3 > 1.25x (max 4.85x). Largest losses are weekend holds. Equation row C8d.6 corrected at source.
+Belief Update / ROI / Goal: Goal: account D. Belief: CRT has no edge under any replay (paid below its zero-edge twin by 1-2 points); the replay is no longer the bottleneck. Knowledge ROI: medium. Action: stop tuning firm rules; next lead is the weekend-hold tail (exit or skip before the weekend), as a tail trim, not an edge.
+Open Questions: Re-run with the cent comparison not yet done.
+Next Step: Push to PR #8; re-run the firm_legal rows.
+---

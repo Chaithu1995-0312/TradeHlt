@@ -1,6 +1,6 @@
 {
   "change_id": "CH-firm-trial-policy-margin-20261221",
-  "objective": "Owner-approved (2026-12-21, 'add it'): firm_legal sizing keeps a margin below the remaining room (loss_overshoot_multiple), after the firm_legal funnel re-run on 1,000 worlds showed CRT breaches doubling (0.136 -> 0.264) because size-down trades used the whole room and losses past the stop budget breached. Adds the funnel script that produced the re-run. LEGACY_POLICY unchanged.",
+  "objective": "Owner-approved (2026-12-21, 'add it'): firm_legal sizing keeps a margin below the remaining room (loss_overshoot_multiple), after the firm_legal funnel re-run on 1,000 worlds showed CRT breaches doubling (0.136 -> 0.264) because size-down trades used the whole room and losses past the stop budget breached. Adds the funnel script that produced the re-run. LEGACY_POLICY unchanged. CORRECTED same day after the margin re-run: the breach doubling was mostly float error (sized stops landing exactly on the floor summed to just past it), so firm_legal now compares both limits in whole cents; the margin stays as protection against losses past the stop (4 of 530 CRT losers exceed 1.0x, 1 exceeds 1.25x).",
   "change_classes": [
     "RUNTIME_DECISION_PATH_CHANGE"
   ],

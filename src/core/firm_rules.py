@@ -77,7 +77,8 @@ class TrialPolicy:
                                  trade is refused, and a trial with no open trade left ends STUCK
       sum_overlapping_open_loss  a trade's open-loss check adds the worst open P/L of every trade open beside it
                                  (conservative: the extremes may not coincide); admission counts their stops
-      daily_limit_strict         daily breach only when the day's loss EXCEEDS the limit (``<``, as C0.3 already is)
+      daily_limit_strict         daily breach only when the day's loss EXCEEDS the limit (``<``, as C0.3 already is);
+                                 both limits compared in whole cents, so landing exactly on a limit is never a breach
       loss_overshoot_multiple    (size-down policies) a loss can exceed its stop budget (swap, gap, slippage): each
                                  room is divided by this multiple before sizing, so a loss of up to multiple x risk
                                  still fits. 1.0 = size to the full room (2026-12-21 re-run: breaches doubled)
@@ -326,8 +327,13 @@ def _breach(firm: FirmRules, taken: list, closed_at: datetime, *, opened_at: Opt
     the day it closed on. Then the closed result, as before.
 
     With ``policy.sum_overlapping_open_loss`` the open-loss check counts only trades closed before this one
-    opened as realised, and adds ``concurrent_worst_usd`` (the worst open P/L of the trades open beside it)."""
-    daily_hit = ((lambda v: v < -firm.daily_loss_limit_usd) if policy.daily_limit_strict
+    opened as realised, and adds ``concurrent_worst_usd`` (the worst open P/L of the trades open beside it).
+
+    With ``policy.daily_limit_strict`` both limits are compared in whole cents (account money is in cents):
+    a size-down trade stopped out exactly at the limit lands ON it, and float error of ~1e-12 would otherwise
+    call that a breach (2026-12-21 re-run: 64 of 69 overall breaches were over by < $0.000001)."""
+    cents = (lambda v: round(v, 2)) if policy.daily_limit_strict else (lambda v: v)
+    daily_hit = ((lambda v: cents(v) < -firm.daily_loss_limit_usd) if policy.daily_limit_strict
                  else (lambda v: v <= -firm.daily_loss_limit_usd))
     if worst_open_usd is not None and (worst_open_usd < 0 or concurrent_worst_usd < 0):
         prior = taken[:-1]
@@ -338,12 +344,12 @@ def _breach(firm: FirmRules, taken: list, closed_at: datetime, *, opened_at: Opt
         for d in days:
             if daily_hit(math.fsum(x for _, cc, x in prior if firm.day(cc) == d) + extreme):
                 return "DAILY_BREACH"
-        if math.fsum(x for _, _, x in prior) + extreme < -firm.max_loss_usd:
+        if cents(math.fsum(x for _, _, x in prior) + extreme) < -firm.max_loss_usd:
             return "OVERALL_BREACH"
     day_net = math.fsum(x for _, cc, x in taken if firm.day(cc) == firm.day(closed_at))
     if daily_hit(day_net):
         return "DAILY_BREACH"
-    if math.fsum(x for _, _, x in taken) < -firm.max_loss_usd:
+    if cents(math.fsum(x for _, _, x in taken)) < -firm.max_loss_usd:
         return "OVERALL_BREACH"
     return None
 

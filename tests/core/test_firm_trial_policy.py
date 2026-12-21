@@ -281,3 +281,14 @@ def test_margin_leaves_full_size_trades_alone_far_from_the_limits():
 def test_loss_overshoot_multiple_below_one_is_rejected():
     with pytest.raises(ValueError):
         TrialPolicy(**{**_firm_legal().__dict__, "loss_overshoot_multiple": 0.9})
+
+
+def test_landing_exactly_on_the_floor_through_float_error_is_not_a_breach():
+    """2026-12-21 re-run: sized trades stopped out at exactly the remaining room summed to -600.0000000001."""
+    firm = _firm()
+    taken = [(day(i), day(i, 10), -x) for i, x in enumerate([90.0] * 6 + [59.9, 0.1 + 1e-10])]
+    assert sum(p for _, _, p in taken) < -600.0                                   # float sum is past the floor
+    assert _breach(firm, taken, taken[-1][1]) == "OVERALL_BREACH"                  # legacy: exact comparison
+    assert _breach(firm, taken, taken[-1][1], policy=_firm_legal()) is None        # firm_legal: in cents
+    over = taken[:-1] + [(day(7), day(7, 10), -0.11)]
+    assert _breach(firm, over, over[-1][1], policy=_firm_legal()) == "OVERALL_BREACH"
