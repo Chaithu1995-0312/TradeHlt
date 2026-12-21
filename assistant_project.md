@@ -394,3 +394,13 @@ Belief Update / ROI / Goal: Goal: safe control plane and a working promotion pat
 Open Questions: Should multi-strategy reports ever reach configs/production? Mutating routes still rely on Host/Origin checks, not a token.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T10:50Z
+Topic: Missed-trade fixes: fusion credits the confirmed CRT sweep; EXPANSION TTL so stuck setups stop blanking days (candidate config only)
+Decision/Output: Owner: "FIX THESE". engine_runner.crt_sweep_evidence (execution_bar legacy default | crt_setup), backtest_v2 passes context crt_setup (sweep_detected, double_sweep, candles_since_sweep from the CRT sweep event). New candidate config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12 = active + crt_sweep_evidence=crt_setup + EXPANSION TTL 495 bars/124 h -> 32 bars/8 h. ACTIVE_VERSION unchanged. Tests: tests/test_engine_runner_crt_sweep_evidence.py. Citation lines updated (entry-exit-map.md, scoring-engines.md). Manifest CH-crt-setup-sweep-and-expansion-ttl-20261221.
+Belief Update / ROI / Goal: Goal: account D. Belief: on a synthetic 4-week tape of 20 designed setups the candidate takes 5 trades vs 3, refuses 0 vs 3, and no day is blanked (4 expansions expire); account D phase 1 passes (was $4.49 short). On real XAUUSD 2026-10-30..11-20 it reaches 3 retests vs 0 but all are off-session, so 0 trades either way. More trades is not more edge. Knowledge ROI: medium. Action: measure the candidate on the 2-year corpus against the zero-edge twin before any promotion.
+Open Questions: Is 8 h the right TTL? Should live_engine_hook also pass crt_setup?
+Next Step: 2-year corpus run on the PC, old vs candidate vs zero-edge twin.
+---

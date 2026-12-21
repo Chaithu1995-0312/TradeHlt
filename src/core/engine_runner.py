@@ -124,6 +124,29 @@ ENGINE_RUNNER_DEFAULTS: dict = {
 }
 
 
+#: engine_runner.crt_sweep_evidence values (see EngineRunner.__init__).
+CRT_SWEEP_EVIDENCE_EXECUTION_BAR = "execution_bar"
+CRT_SWEEP_EVIDENCE_CRT_SETUP = "crt_setup"
+CRT_SWEEP_EVIDENCE_MODES = frozenset({CRT_SWEEP_EVIDENCE_EXECUTION_BAR, CRT_SWEEP_EVIDENCE_CRT_SETUP})
+
+
+def crt_score_features(features: dict, context: Optional[dict], mode: str) -> tuple[dict, str]:
+    """Features for the fusion "crt" engine and the sweep source used.
+
+    Under ``crt_setup`` the confirmed CRT sweep in ``context["crt_setup"]`` replaces the execution
+    bar's sweep_detected / double_sweep / candles_since_sweep; every other feature is unchanged."""
+    if mode != CRT_SWEEP_EVIDENCE_CRT_SETUP:
+        return features, CRT_SWEEP_EVIDENCE_EXECUTION_BAR
+    setup = (context or {}).get("crt_setup")
+    if not isinstance(setup, dict) or not setup.get("sweep_detected"):
+        return features, "execution_bar_no_crt_setup"
+    out = dict(features)
+    out["sweep_detected"] = 1
+    out["double_sweep"] = 1 if setup.get("double_sweep") else 0
+    out["candles_since_sweep"] = int(setup["candles_since_sweep"])
+    return out, CRT_SWEEP_EVIDENCE_CRT_SETUP
+
+
 #: Every ``engine_runner`` config key EngineRunner itself reads (EPIC-84 STORY-84.2). Checked
 #: once, all together, at construction by ``require_all`` — one error lists every absent key.
 #: (Engine-owned keys such as min_atr / allowed_sessions are validated by their engines.)
@@ -376,6 +399,9 @@ def _regime_vote_record(gate_result: dict, selected: dict, thesis_direction: int
 
 
 class EngineRunner:
+    # Legacy sweep evidence for instances built without __init__ (test doubles); __init__ sets it
+    # from engine_runner.crt_sweep_evidence.
+    _crt_sweep_evidence = CRT_SWEEP_EVIDENCE_EXECUTION_BAR
 
     def __init__(self, config: dict):
         if not isinstance(config, dict):
@@ -384,6 +410,21 @@ class EngineRunner:
         require_all(config, _ENGINE_RUNNER_REQUIRED_KEYS,
                     section_name="engine_runner", consumer="EngineRunner")
         self.config = config
+        # Where the fusion "crt" engine takes its sweep evidence from (opt-in, 2026-12-21):
+        #   "execution_bar" (legacy): the execution bar's own feature-level sweep columns, so a
+        #     setup the CRT state machine already confirmed scores sweep=0 unless the entry bar
+        #     itself sweeps a swing level.
+        #   "crt_setup": the confirmed CRT sweep the caller passes in context["crt_setup"]
+        #     (sweep_detected / double_sweep / candles_since_sweep). Missing context falls back to
+        #     the execution bar and is labelled on the result, never silently.
+        # Optional key with a Python-level legacy default, the same pattern as the K23
+        # backtest.htf_reset_exempt_* keys; configs that omit it keep today's behaviour.
+        self._crt_sweep_evidence = str(config.get("crt_sweep_evidence", CRT_SWEEP_EVIDENCE_EXECUTION_BAR))
+        if self._crt_sweep_evidence not in CRT_SWEEP_EVIDENCE_MODES:
+            raise ValueError(
+                f"engine_runner.crt_sweep_evidence={self._crt_sweep_evidence!r} not in "
+                f"{sorted(CRT_SWEEP_EVIDENCE_MODES)}"
+            )
 
         self.adapter = TrapValidatorEngine(config)
         # Fusion slot is EmaMomentumKernel. The NB classifier is nb_outcome_classifier,
@@ -756,10 +797,12 @@ class EngineRunner:
         }
         # [IC-007 / PLAN-002] inject the HOW-owned engines-path weights (previously context={}
         # meant the CODE default tuple in engines.crt_engine always won — the dual-path gap).
+        _crt_features, _crt_sweep_source = crt_score_features(input_data, context, self._crt_sweep_evidence)
         crt_result = crt_compute(
-            trade_id="Test:", features=input_data,
+            trade_id="Test:", features=_crt_features,
             context={"score_component_weights": self._score_component_weights},
         )
+        crt_result["sweep_source"] = _crt_sweep_source
         # Extract CRT-determined direction so the gaussian engine can apply
         # feature mirroring for short trades (MLGaussianEngine / direction-aware path).
         # input_data["direction"] is an int (1=LONG, -1=SHORT) set by backtest_v2.py
