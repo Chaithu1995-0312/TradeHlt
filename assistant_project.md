@@ -414,3 +414,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the fusion fix recovers set
 Open Questions: Is a longer TTL (24-48 h) neutral on real data while still clearing synthetic jams?
 Next Step: Owner review of PR 10.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T17:30Z
+Topic: corpus_store Parquet cache integrity (fixes ported back from the TradingEngine CandleStore review)
+Decision/Output: Owner picked "the candle storage fixes". CH-corpus-store-cache-integrity-20261221: manifest 3.0 pins the Parquet payload (cache.size always, cache.sha256 under strict) so a replaced/truncated Parquet is STALE; Parquet + manifest written via temp file + os.replace (manifest last = commit point); timestamp column is timestamp[us, tz=UTC] on disk, still served as naive UTC Candle stamps; tz-aware read bounds converted to UTC; read() docstring now states the end-inclusive window the code and tests already used (DOC_DRIFT). AdmittedCorpus/load() untouched. Tests: tests/data_ingestion/test_corpus_store_cache_integrity.py (9, synthetic corpus, no real data needed).
+Belief Update / ROI / Goal: Goal: trustworthy candle reads for research windows. Belief: the cache could serve a Parquet file it never vouched for; now it cannot. Knowledge ROI: low (mechanics). Action: rebuild existing caches once (ensure_fresh does it).
+Open Questions: Spread is still dropped and reads load the whole table; neither was asked for.
+Next Step: Owner review; on the PC run tests/test_corpus_store.py against the real corpus.
+---

@@ -48,6 +48,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -74,7 +75,11 @@ except Exception as _exc:  # noqa: BLE001 - absence is a supported state, not an
 
 # 2.0 (CH-corpus-clock-contract-v1): cached timestamps are canonical UTC (1.0 caches held the
 # SOURCE clock) - a 1.0 manifest is STALE by version, never served.
-MANIFEST_VERSION = "2.0"
+# 3.0 (CH-corpus-store-cache-integrity-20261221): the Parquet column is tz-aware UTC on disk
+# (2.0 wrote naive stamps that only the manifest called UTC) and the manifest pins the Parquet
+# payload itself (`cache.size` / `cache.sha256`), not only the source CSV. A 2.0 cache is
+# STALE by version and is rebuilt, never served.
+MANIFEST_VERSION = "3.0"
 _HASH_CHUNK = 4 << 20
 
 # Freshness states — same vocabulary as utils.parquet_store, applied to this store's own
@@ -163,6 +168,43 @@ def _fingerprint(path: Path, *, with_hash: bool) -> dict:
     return fp
 
 
+def _cache_mismatch(manifest: dict, ppath: Path, *, strict: bool) -> Optional[str]:
+    """Why the Parquet payload on disk is not the one the manifest pinned, or None.
+
+    The source fingerprint alone proves the CSV is unchanged; it says nothing about the
+    Parquet bytes, which a crash mid-build, a copy from another machine or a hand edit can
+    replace. Size is always checked (cheap); sha256 under `strict`, as for the source."""
+    pinned = manifest.get("cache") or {}
+    size = ppath.stat().st_size
+    if pinned.get("size") != size:
+        return f"Parquet size {size} != pinned {pinned.get('size')!r}"
+    if strict:
+        digest = _sha256_file(ppath)
+        if pinned.get("sha256") != digest:
+            return f"Parquet sha256 {digest} != pinned {pinned.get('sha256')!r}"
+    return None
+
+
+def _atomic_write_bytes(path: Path, write) -> None:
+    """Write via a sibling temp file + os.replace, so a reader never sees a half-written
+    file and a crash leaves the previous file (or none) in place. `write(tmp_path)` fills it."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        write(tmp)
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def _naive_utc(ts: Optional[datetime]) -> Optional[datetime]:
+    """Window bounds compare against the cache's UTC stamps, which `read()` hands out naive
+    (the `Candle` contract). An aware bound is converted to UTC first, never just stripped."""
+    if ts is None or ts.tzinfo is None:
+        return ts
+    return ts.astimezone(timezone.utc).replace(tzinfo=None)
+
+
 def status(instrument: str, timeframe: str = "M15", *, csv_path: Optional[str] = None,
            strict: bool = False) -> str:
     """FRESH / STALE / ABSENT / UNAVAILABLE, without building or reading anything."""
@@ -183,6 +225,8 @@ def status(instrument: str, timeframe: str = "M15", *, csv_path: Optional[str] =
     if recorded.get("size") != current["size"] or recorded.get("mtime_ns") != current["mtime_ns"]:
         return STALE
     if strict and recorded.get("sha256") != current.get("sha256"):
+        return STALE
+    if _cache_mismatch(manifest, ppath, strict=strict) is not None:
         return STALE
     return FRESH
 
@@ -233,9 +277,15 @@ def build(
         rows["timestamp"] = [t.to_pydatetime() for t in
                              _to_utc(_pd.Series(_pd.to_datetime(rows["timestamp"])), _resolved.clock)]
 
+    # The stamps are canonical UTC wall times (naive); the column type says so on disk, so a
+    # reader outside this module (DuckDB, pandas) cannot take them for local or broker time.
+    rows["timestamp"] = [
+        t if t.tzinfo is None else t.astimezone(timezone.utc).replace(tzinfo=None)
+        for t in rows["timestamp"]
+    ]
     table = pa.table({
         "symbol": pa.array(rows["symbol"], type=pa.string()),
-        "timestamp": pa.array(rows["timestamp"], type=pa.timestamp("us")),
+        "timestamp": pa.array(rows["timestamp"], type=pa.timestamp("us", tz="UTC")),
         "open": pa.array(rows["open"], type=pa.float64()),
         "high": pa.array(rows["high"], type=pa.float64()),
         "low": pa.array(rows["low"], type=pa.float64()),
@@ -245,7 +295,10 @@ def build(
 
     ppath, mpath = _parquet_path(admitted), _manifest_path(admitted)
     ppath.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(table, ppath)
+    # Parquet first, manifest last: the manifest is the commit point. A crash after the Parquet
+    # replace leaves the old manifest, whose `cache` pin no longer matches -> STALE, never served.
+    _atomic_write_bytes(ppath, lambda tmp: pq.write_table(table, tmp))
+    cache_fp = _fingerprint(ppath, with_hash=True)
 
     # `_fingerprint(..., with_hash=True)` computes the freshness-check sha256 with THIS
     # module's own `_sha256_file` (bare hex digest). `admission.file_hash` is a SEPARATE
@@ -266,6 +319,12 @@ def build(
             "path": str(admitted),
             **source_fp,  # size, mtime_ns, sha256 (bare hex) — the freshness-check triple
         },
+        "cache": {
+            "path": str(ppath),
+            "size": cache_fp["size"],
+            "sha256": cache_fp["sha256"],  # the Parquet payload this manifest vouches for
+            "timestamp_type": "timestamp[us, tz=UTC]",
+        },
         "admission_file_hash": admission.file_hash,  # provenance only, DIFFERENT format
         "dataset_id": admission.dataset_id,
         "bound": admission.bound,
@@ -274,7 +333,8 @@ def build(
         "admission_decision": admission.decision,
         "built_at": datetime.now(timezone.utc).isoformat(),
     }
-    mpath.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+    payload = json.dumps(manifest, indent=2, sort_keys=True)
+    _atomic_write_bytes(mpath, lambda tmp: tmp.write_text(payload, encoding="utf-8"))
 
     log.info(
         "[corpus_store] built %s (%d rows) from %s -> %s",
@@ -335,7 +395,11 @@ def read(
     never silently rebuilds and never silently serves data that no longer matches the
     admitted CSV's fingerprint. Caller decides when to call `build()` again.
 
-    `warmup_bars`/`tail_bars` extend the returned slice OUTWARD from [start, end) so a
+    The window is CLOSED on both ends: a bar stamped exactly `end` is in the window
+    (`start <= ts <= end`). Bounds may be naive (read as UTC) or tz-aware (converted to UTC);
+    returned `Candle.timestamp` values are naive canonical UTC.
+
+    `warmup_bars`/`tail_bars` extend the returned slice OUTWARD from [start, end] so a
     consumer that needs history before the window (e.g. a rolling detect window) or future
     bars after it (e.g. a forward-walk) doesn't get a value silently truncated or empty right
     at the boundary. Lead-in/tail candles are included in `candles` but flagged `False` in
@@ -363,7 +427,8 @@ def read(
     if manifest.get("manifest_version") != MANIFEST_VERSION:
         raise CorpusStoreError(
             f"corpus cache {ppath} has manifest_version {manifest.get('manifest_version')!r} != "
-            f"{MANIFEST_VERSION!r}: it holds SOURCE-clock timestamps; rebuild it with build().")
+            f"{MANIFEST_VERSION!r} (1.0 held SOURCE-clock stamps, 2.0 naive stamps and no "
+            "Parquet pin); rebuild it with build().")
     recorded = manifest.get("source", {})
     current = _fingerprint(csv, with_hash=strict)
     if recorded.get("size") != current["size"] or recorded.get("mtime_ns") != current["mtime_ns"]:
@@ -377,9 +442,18 @@ def read(
             f"(recorded {recorded.get('sha256')!r} != current {current.get('sha256')!r}) — "
             "run corpus_store.build() again before reading"
         )
+    cache_problem = _cache_mismatch(manifest, ppath, strict=strict)
+    if cache_problem is not None:
+        raise CorpusStoreError(
+            f"STALE: {ppath} is not the Parquet payload its manifest pinned ({cache_problem}) — "
+            "run corpus_store.build() again before reading"
+        )
 
+    start, end = _naive_utc(start), _naive_utc(end)
     table = pq.read_table(ppath)
-    ts_col = table.column("timestamp").to_pylist()
+    # tz-aware UTC on disk; handed out naive UTC (the Candle contract every consumer compares on)
+    ts_col = [t.astimezone(timezone.utc).replace(tzinfo=None) if t.tzinfo is not None else t
+              for t in table.column("timestamp").to_pylist()]
     o_col = table.column("open").to_pylist()
     h_col = table.column("high").to_pylist()
     l_col = table.column("low").to_pylist()
