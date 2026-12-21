@@ -424,3 +424,13 @@ Belief Update / ROI / Goal: Goal: trustworthy candle reads for research windows.
 Open Questions: Spread is still dropped and reads load the whole table; neither was asked for.
 Next Step: Owner review; on the PC run tests/test_corpus_store.py against the real corpus.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T17:45Z
+Topic: Optional MLflow copy of auto-tuner checkpoints so tuning runs can be compared
+Decision/Output: Owner picked "MLflow for parameter searches ... an optional copy". CH-tuner-mlflow-mirror-20261221: src/utils/mlflow_mirror.py reads a checkpoint JSON (TunerResult list, multi or single shape) and writes parent run (keyed by checkpoint sha256; best params/score, trial_score curve) + one child per trial (params, score, flattened numeric metrics, per-instrument score/metrics; -999 trials FAILED without score). Same bytes twice = no-op; grown checkpoint = new parent; crash-left partial parent replaced. CLI scripts/training/mlflow_mirror_tuner.py (SCR-550), extra tradelatest[mlflow], default store sqlite results/mlflow/mlflow.db. Tests: tests/test_mlflow_mirror.py (8).
+Belief Update / ROI / Goal: Goal: compare tuning sessions side by side. Belief: checkpoint JSON is the right source (live_log has no session id). The MLflow store is a disposable projection like parquet_store, so the no-database rule holds. Knowledge ROI: low (tooling). Action: mirror the PC's existing results/tuner checkpoints.
+Open Questions: Should the tuners call the mirror automatically at each checkpoint (opt-in flag)?
+Next Step: Owner runs the CLI on a real checkpoint and opens mlflow ui.
+---
