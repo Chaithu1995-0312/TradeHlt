@@ -46,7 +46,7 @@ Decide where a new file goes by asking "what is it?" then matching against this 
 | Live execution (state machine, executor)        | `src/inout/`                             | Strictly live-mode; no backtest logic                         |
 | Execution harness (replay, baseline, backtest)  | `src/runtime/`                           | Drives engines over data; no decision logic of its own        |
 | Agent / NL-driven automation                    | `src/agent/`                             | Tools go in `tool_registry.py`; plans in `PLAN_REGISTRY`      |
-| HTTP server / command registry / UI             | `src/control_plane/`                     | Stdlib only — no FastAPI / Flask                              |
+| HTTP server / command registry / UI             | `src/control_plane/`                     | FastAPI + uvicorn front (`asgi_app.py`, optional extra) over the one `create_handler` route table; stdlib fallback; no Flask (owner decision 2026-12-21) |
 | CLI entry point (runnable script)               | `scripts/<category>/`                    | Import `src.*` packages — never define production logic here  |
 | MT5 post-trade analytics module                 | `mt5_analytics/<subpackage>/`            | Separate top-level READ-ONLY subsystem beside `src/` (like `multi_llm/`, `flow_context/`); imports `src.*`; reconstruction kernel + schemas frozen |
 | Execution utility that PLACES orders            | `manual_tools/`                          | Deliberately OUTSIDE `mt5_analytics/` (read-only) AND `tests/` (observe-only): *tests observe, generators act*. Demo-only, hard-gated (e.g. `trade_generator.py`) |
@@ -269,7 +269,7 @@ Every JSONL log line is a complete, self-contained JSON object with at minimum `
 
 ### 4.3 Control-plane HTTP responses
 
-`src/control_plane/server.py` returns JSON via stdlib `http.server`:
+`src/control_plane/server.py` (`create_handler`) returns JSON; FastAPI (`asgi_app.py`) replays each request into that handler, so both servers answer alike:
 
 ```python
 # response shape:
