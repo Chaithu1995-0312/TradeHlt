@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-tuner-mlflow-mirror-20261221",
+  "objective": "Owner-requested (2026-12-21, project thread: 'MLflow for parameter searches, so tuning runs can be compared. It would be an optional copy, because TradeHlt's own rules ban databases.'). New src/utils/mlflow_mirror.py reads an auto-tuner checkpoint JSON (list of TunerResult.to_dict records from scripts/training/auto_tuner*.py) and writes a derived copy into an MLflow store: one parent run per checkpoint (keyed by its sha256; best params/score, trial-score curve) and one child run per trial (params, score, flattened numeric metrics, per-instrument score/metrics; -999 trials are FAILED children with no score). Thin CLI scripts/training/mlflow_mirror_tuner.py (SCR-550). Optional extra tradelatest[mlflow]. Default store sqlite results/mlflow/mlflow.db (gitignored) or $MLFLOW_TRACKING_URI.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/utils/mlflow_mirror.py",
+    "scripts/training/mlflow_mirror_tuner.py",
+    "tests/test_mlflow_mirror.py",
+    "pyproject.toml",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-tuner-mlflow-mirror-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md §1 / §4 (file-backed, no mutable database or ORM)",
+    "src/utils/parquet_store.py (derived, regenerable projection over a file of record)",
+    "scripts/training/auto_tuner_multi.py TunerResult.to_dict / ResultStore.save (checkpoint shape)",
+    "scripts/training/auto_tuner.py TunerResult.to_dict (single-instrument checkpoint shape)",
+    "src/governance/promotion_manager.py (promotion reads the checkpoint, never MLflow)"
+  ],
+  "classification_rationale": "Read-only over existing checkpoint files; no tuner, engine, config, promotion or decision-path code changes. The MLflow SQLite store is a disposable projection (delete and re-mirror at any time), not a system of record, so the no-database rule's intent (no mutable store that any decision or promotion depends on) holds. mlflow is imported lazily and is optional; absent, the mirror returns UNAVAILABLE and the CLI exits 2.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "The tuners do not mirror automatically; the owner runs the CLI after (or during) a session. live_log*.jsonl is not mirrored because it has no session id to group trials by."
+    },
+    {
+      "blocking": false,
+      "reason": "Not tried on a real checkpoint: results/tuner/ exists only on the owner's PC. Tests use synthetic checkpoints in both TunerResult shapes (multi with instrument_results, single without)."
+    }
+  ],
+  "rollback_boundary": "Delete src/utils/mlflow_mirror.py, the CLI, the test, the SCR-550 stub line and its script-matrix row, the pyproject extra, this manifest and the session log entry. Delete results/mlflow/ on any machine that ran it; nothing else reads it."
+}

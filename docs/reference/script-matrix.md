@@ -12,7 +12,7 @@ python scripts/analysis/generate_script_matrix.py
 Authority: **inventory only** (no promote power). Thin-wrapper purity is **not**
 CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` only.
 
-**Records:** 549
+**Records:** 550
 
 | ID | Category | Lifecycle | Impl status | Path | Purpose |
 |---|---|---|---|---|---|
@@ -565,6 +565,7 @@ CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` onl
 | `SCR-547` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/buy_the_dip_probe.py` | BTD-20261129 one-shot probe: first dip of the day inside a D1/W1 uptrend vs t... |
 | `SCR-548` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/day_open_trend_probe.py` | DOT-20261129 one-shot probe: long at the day open in a D1 uptrend with a D1-s... |
 | `SCR-549` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/timing_flow_entry_probe.py` | TFE-20261129 one-shot probe: gold daily-timing-flow entries vs the every-bar ... |
+| `SCR-550` | TRAINING | ACTIVE | EXTRACTED_TO_SRC | `scripts/training/mlflow_mirror_tuner.py` | Mirror auto-tuner checkpoints into MLflow so tuning runs can be compared |
 
 ---
 

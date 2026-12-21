@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-corpus-store-cache-integrity-20261221",
+  "objective": "Owner-requested (2026-12-21, project thread: 'The candle storage fixes, which TradeHlt's Parquet code still needs'). Harden the corpus_store Parquet READ-CACHE (build/status/read only; the AdmittedCorpus SSOT `load()` is untouched): (1) the manifest pins the Parquet payload itself (cache.size always, cache.sha256 under strict) so a replaced, truncated or hand-edited Parquet file is STALE, never served; (2) Parquet and manifest are written via temp file + os.replace, manifest last as the commit point; (3) the timestamp column is timestamp[us, tz=UTC] on disk (2.0 wrote naive stamps only the manifest called UTC), still served as naive canonical UTC Candle stamps; tz-aware read bounds are converted to UTC; (4) DOC_DRIFT: read() docstring said [start, end) but code and tests are end-inclusive; docstring now states the closed window. MANIFEST_VERSION 2.0 -> 3.0 so every existing cache is rebuilt, never served.",
+  "change_classes": [
+    "CORPUS_AUTHORITY_CHANGE"
+  ],
+  "affected_files": [
+    "src/data_ingestion/corpus_store.py",
+    "tests/data_ingestion/test_corpus_store_cache_integrity.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-corpus-store-cache-integrity-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_dataset_registry.py",
+    "tests/test_corpus_authority_decisions.py",
+    "tests/test_xauusd_phase1_frozen_candidate.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "authorities_inspected": [
+    "docs/governance/CORPUS_AUTHORITY.md (cache whose hash is checked against a rebuild)",
+    "src/data_ingestion/corpus_store.py (status/build/ensure_fresh/read)",
+    "src/research/runner.py _load_candles (the only corpus_store.read caller; passes naive window bounds)",
+    "tests/test_corpus_store.py (end-inclusive window floors)",
+    "scripts/analysis/corpus_read_lint.py (no new direct corpus read)"
+  ],
+  "classification_rationale": "No admission, dataset identity, registry or clock rule changes: admit_corpus still runs first and the CSV stays the sole identity anchor. Served candles are unchanged (same naive UTC stamps, same end-inclusive window). The only behaviour change for callers: a cache built before this change (manifest 2.0) reads as STALE and must be rebuilt once with build()/ensure_fresh().",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "tests/test_corpus_store.py and the CORPUS_AUTHORITY_CHANGE required checks need the canonical XAUUSD corpus (data/mt5/XAUUSD_M15.csv), which exists only on the owner's PC; in the cloud they skip or fail identically before and after this change (37 pre-existing failures in the scoped set, no new ones)."
+    },
+    {
+      "blocking": false,
+      "reason": "Not addressed: spread is still dropped (the six-column OHLCV contract has no spread field) and read() still loads the whole table rather than pushing the window down (warmup is counted in bars, so a timestamp filter alone cannot serve it)."
+    }
+  ],
+  "rollback_boundary": "Revert corpus_store.py, delete the new test file, this manifest and the session log entry. Caches built at 3.0 then read as STALE under 2.0 and are rebuilt."
+}
