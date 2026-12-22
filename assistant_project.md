@@ -316,3 +316,13 @@ Belief Update / ROI / Goal: Goal: research LLM output that cannot run code or in
 Open Questions: Nothing calls extract_patterns/run_forward_test today; is this pipeline still wanted?
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T05:30Z
+Topic: Human review step for tradehlt_research hypotheses (hold-out check, admit/reject log) and optional Ollama backend
+Decision/Output: Owner chose to extend the existing tradehlt_research package (feature/local-research-agent, rebased onto semanticos_impl) instead of the pasted "connected design" layout, with the defaults stated in the project thread. CH local-research-hypothesis-review: tradehlt_research/review.py adds holdout-check (operator receipt with role holdout, no shared trade IDs, frozen comparison re-measured, label-shuffled zero-edge p-value; settings in review_policy.json), review (admit only after a passed hold-out check; one decision per plan) and review-log (append-only hash-chained results/local_research/hypothesis_admissions.jsonl). model.py adds a loopback Ollama /api/chat backend using llama_gate sampling; BitNet stays default. Ragas/DeepEval remain report-only; the monitor stays read-only. Tests: tradehlt_research/test_review.py (10); package suite 104 pass, 6 skipped (ragas, deepeval, sentence-transformers absent).
+Belief Update / ROI / Goal: Goal: research ideas reach a person with evidence that they repeat out of sample. Belief: with about 32 engine trades in 3.5 years most hypotheses will fail the hold-out check; that is the intended outcome. Knowledge ROI: medium. Action: run the agent on account_backtest discovery reports and hold out 2025-07..2026-11.
+Open Questions: Which hold-out file the owner will approve; whether admitted hypotheses should feed the pre-registration list automatically.
+Next Step: Owner review of the PR into semanticos_impl.
+---

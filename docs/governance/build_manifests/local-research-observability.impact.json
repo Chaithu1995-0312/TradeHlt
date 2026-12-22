@@ -1,0 +1,26 @@
+{
+  "change_id": "local-research-observability",
+  "objective": "Add optional local OpenTelemetry spans and file-backed MLflow tracking of agent behavior and evaluation metrics.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/agent.py",
+    "tradehlt_research/observability.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/test_observability.py",
+    "docs/governance/build_manifests/local-research-observability.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the optional observability adapter and leave all immutable plans/results/trace records intact.",
+  "base": "6212d62add5505f7552e33fa8574c7acf80f07ab",
+  "basis": "Observe existing control flow and evaluation metrics only; no financial math, market features, production configuration, protected dataset access, mutable database or scheduling change."
+}

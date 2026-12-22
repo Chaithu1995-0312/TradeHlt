@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TradeHlt · Research Monitor</title>
+  <link rel="stylesheet" href="/monitor.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">T<span>H</span></div><div><strong>TradeHlt</strong><small>Research monitor</small></div></div>
+    <nav aria-label="Monitor views">
+      <button class="nav active" data-tab="overview"><span>▥</span> Overview</button>
+      <button class="nav" data-tab="trace"><span>≋</span> Execution trace</button>
+      <button class="nav" data-tab="responses"><span>⌘</span> Framework responses</button>
+      <button class="nav" data-tab="evaluation"><span>◎</span> Evaluation</button>
+      <button class="nav" data-tab="frameworks"><span>◈</span> Framework inventory</button>
+    </nav>
+    <div class="sidebar-foot"><div class="local-dot"></div><div><strong>Local workspace</strong><small>Read-only · no cloud upload</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div><p class="eyebrow">AI RESEARCH / OBSERVABILITY</p><h1 id="pageTitle">Overview</h1></div>
+      <div class="toolbar"><span id="refreshState" class="muted" role="status">Connecting…</span><button id="refresh" class="plain">↻ Refresh</button></div>
+    </header>
+    <div id="demoBanner" class="notice" hidden><strong>Demo preview</strong> — all run data below is synthetic. No frameworks were executed to produce these example scores.</div>
+    <div id="errorBanner" class="notice danger" role="alert" hidden></div>
+    <div class="content">
+      <section class="runbar"><div><label for="run">Selected run</label><select id="run" aria-label="Selected run"><option>No observed runs</option></select></div><div id="runStatus" class="run-state"></div><div class="autorefresh"><label><input type="checkbox" id="auto" checked> Auto-refresh</label><small>Every 3 seconds</small></div></section>
+      <div id="view" aria-live="polite"></div>
+    </div>
+    <footer>Discovery only. Monitoring and evaluation do not establish a trading edge.</footer>
+  </main>
+</div>
+<script src="/monitor.js" defer></script>
+</body>
+</html>

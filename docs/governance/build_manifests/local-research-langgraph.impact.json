@@ -1,0 +1,24 @@
+{
+  "change_id": "local-research-langgraph",
+  "objective": "Offer optional LangGraph StateGraph orchestration for the local discovery agent while sharing the exact existing validated tools, immutable plans, deterministic measurements and file-based recovery.",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/agent.py",
+    "tradehlt_research/orchestration.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/test_orchestration.py",
+    "docs/governance/build_manifests/local-research-langgraph.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the isolated orchestration extension; keep all frozen plans, results and reviewed input files.",
+  "base": "13fa1d7d5df0d0c82bdfe2ab556e98bae3ae3ba1",
+  "basis": "Only organize existing research control flow into stages. No change to market features, financial calculations, protected-data access or production configurations."
+}

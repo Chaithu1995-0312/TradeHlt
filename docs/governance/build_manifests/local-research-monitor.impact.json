@@ -1,0 +1,30 @@
+{
+  "change_id": "local-research-monitor",
+  "objective": "Provide a read-only loopback UI for local discovery agent traces, recorded tool/model responses, evaluations and framework dependency visibility.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/observability.py",
+    "tradehlt_research/monitor_data.py",
+    "tradehlt_research/monitor.py",
+    "tradehlt_research/monitor.html",
+    "tradehlt_research/monitor.css",
+    "tradehlt_research/monitor.js",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/test_monitor.py",
+    "docs/governance/build_manifests/local-research-monitor.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert isolated local monitor and derived progress projection; retain frozen plans, results, MLflow run files and traces.",
+  "base": "1c5646d3550fdfc23cc7da0e540f4f633636e09f",
+  "basis": "Read-only monitor of reviewed local records and derived non-financial observability metadata. No financial calculation, production configuration, scheduler, external API, or protected-data access change."
+}
