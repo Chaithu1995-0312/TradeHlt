@@ -164,6 +164,10 @@ _ALLOWED_OUTSIDE = {
         "SHA/rows-pinned, reviewed-clock-gated pool load through the one converter",
     "src/research/number_validation/experiment.py":
         "split boundaries declared in source clock, converted with the pool's reviewed clock",
+    "src/inout/live_rail/mt5_candle_port.py":
+        "live MT5 candles (not a corpus) normalized through the CONFIGURED clock, server name checked first",
+    "src/inout/live_rail/ohlcv_replay_port.py":
+        "paper-rail replay: require_reviewed_clock checks record + SHA, then the one converter",
 }
 
 

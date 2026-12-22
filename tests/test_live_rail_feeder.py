@@ -1,6 +1,7 @@
 """PR-4b: LiveRailFeeder warmup + 48-dim keys + no zero-fill."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -159,3 +160,41 @@ def test_symbol_mismatch_on_push() -> None:
     )
     with pytest.raises(ValueError, match="symbol"):
         feeder.push(other)
+
+
+def _trade_data_after_warmup(bars) -> dict:
+    feeder = LiveRailFeeder(symbol="XAUUSD", timeframe="M15")
+    for bar in bars:
+        feeder.push(bar)
+    return feeder.as_trade_data(bars[-1], _PORTFOLIO)
+
+
+def _bars(venue: VenueName, n_ticks: int = 0) -> list[ClosedBar]:
+    return [replace(_bar(i), venue=venue, n_ticks=n_ticks)
+            for i in range(required_warmup_rows() + 1)]
+
+
+def _planner_result(trade_data: dict) -> dict:
+    """The live planner's verdict on real feeder output, context merged as the hook does."""
+    from features.strategy_context import STRATEGY_CONTEXT_KEY
+    from tests.test_execution_planner import _context, _engine, _planner
+
+    features = {**trade_data, **trade_data[STRATEGY_CONTEXT_KEY]["values"]}
+    return _planner(allow_unknown_intent=True).plan(_engine(), features, _context("XAUUSD"))
+
+
+def test_native_mt5_candles_pass_the_planner_volume_check() -> None:
+    result = _planner_result(_trade_data_after_warmup(_bars(VenueName.MT5_CANDLES)))
+    assert "measured-volume baseline" not in str(result)
+
+
+@pytest.mark.parametrize("bars", [
+    pytest.param(_bars(VenueName.TICKDB), id="tickdb"),
+    pytest.param(_bars(VenueName.BINANCE), id="binance"),
+    pytest.param(_bars(VenueName.LONGPORT), id="longport"),
+    pytest.param(_bars(VenueName.MT5_CANDLES, n_ticks=5), id="summed-from-ticks"),
+    pytest.param([_bar(0), *_bars(VenueName.MT5_CANDLES)[1:]], id="one-foreign-bar"),
+])
+def test_other_volume_stays_refused_by_the_planner(bars) -> None:
+    result = _planner_result(_trade_data_after_warmup(bars))
+    assert "measured-volume baseline" in str(result)
