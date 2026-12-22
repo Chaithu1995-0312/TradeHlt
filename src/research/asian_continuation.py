@@ -188,7 +188,7 @@ class AsianContinuation:
                           nights, gross / p.risk, (gross - cost + swap * nights) / p.risk)
 
 
-def compare(strategy: AsianContinuation, reference: Path) -> list:
+def compare(strategy: AsianContinuation, root: Path) -> list:
     """Differences from the frozen reference trades (empty = same). Prices to the cent, R to 3 decimals.
 
     The reference closed its last trade at the final price of the file. A paper run leaves that trade
@@ -196,10 +196,12 @@ def compare(strategy: AsianContinuation, reference: Path) -> list:
     """
     stamp = "%Y-%m-%d %H:%M"
     side = {"long": "BUY", "short": "SELL"}
-    with open(reference, newline="", encoding="utf-8") as fh:
-        want = [((r["signal_candle_utc"], r["side"]),
-                 (float(r["entry"]), float(r["stop"]), float(r["target"])),
-                 (r["exit_candle_utc"], float(r["R_after_costs"]))) for r in csv.DictReader(fh)]
+    # Recorded trades, not candles: candles only enter through CandleLoader in main().
+    rows = csv.DictReader((Path(root) / "docs/research/asian-continuation-xauusd-v1/reference_trades.csv")
+                          .read_text(encoding="utf-8").splitlines())
+    want = [((r["signal_candle_utc"], r["side"]),
+             (float(r["entry"]), float(r["stop"]), float(r["target"])),
+             (r["exit_candle_utc"], float(r["R_after_costs"]))) for r in rows]
     got = [((t.signal_at.strftime(stamp), side[t.direction]), (t.entry, t.stop, t.target),
             (t.exit_at.strftime(stamp), t.net_r)) for t in strategy.trades]
     p = strategy.position
@@ -233,7 +235,7 @@ def main(argv: Optional[list] = None) -> int:
     loader = CandleLoader(str(args.corpus), "XAUUSD")
     for candle in loader.stream():
         strategy.on_candle(candle)
-    differences = compare(strategy, root / PACKAGE / "reference_trades.csv")
+    differences = compare(strategy, root)
     n = len(strategy.trades)
     summary = {"strategy_id": STRATEGY_ID, "status": "PAPER_ONLY_NOT_PROVEN", "corpus": loader.filepath,
                "corpus_sha256": _sha256(Path(loader.filepath)), "trades": n,

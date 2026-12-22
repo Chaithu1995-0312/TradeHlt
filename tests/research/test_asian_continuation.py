@@ -224,7 +224,8 @@ def test_changed_rule_files_are_refused(tmp_path):
 
 def test_compare_reports_a_changed_trade(tmp_path):
     s, _ = run(walk())
-    ref = tmp_path / "ref.csv"
+    ref = tmp_path / ac.PACKAGE / "reference_trades.csv"
+    ref.parent.mkdir(parents=True)
     rows = [[t.signal_at.strftime("%Y-%m-%d %H:%M"), "BUY" if t.direction == "long" else "SELL", t.entry, t.stop,
              t.target, t.exit_at.strftime("%Y-%m-%d %H:%M"), t.net_r] for t in s.trades]
     s.position = None
@@ -234,7 +235,7 @@ def test_compare_reports_a_changed_trade(tmp_path):
             csv.writer(fh).writerows([["signal_candle_utc", "side", "entry", "stop", "target",
                                        "exit_candle_utc", "R_after_costs"], *rows])
     write()
-    assert ac.compare(s, ref) == []
+    assert ac.compare(s, tmp_path) == []
     rows[0][6] += 0.01
     write()
-    assert len(ac.compare(s, ref)) == 1
+    assert len(ac.compare(s, tmp_path)) == 1
