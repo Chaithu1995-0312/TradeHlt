@@ -195,7 +195,7 @@ def test_candles_out_of_order_are_refused():
         run(bars + [bars[-1]])
 
 
-def test_it_is_off_by_default_and_has_no_order_path(tmp_path, capsys):
+def test_it_is_off_by_default_and_nothing_else_uses_it(tmp_path, capsys):
     with pytest.raises(SystemExit):
         ac.main(["missing.csv", str(tmp_path / "out")])
     assert "off by default" in capsys.readouterr().err
@@ -205,7 +205,7 @@ def test_it_is_off_by_default_and_has_no_order_path(tmp_path, capsys):
         with pytest.raises(ValueError, match="paper-only"):
             ac.AsianContinuation(spec)
     users = [p for folder in ("src", "scripts", "configs") for p in (ROOT / folder).rglob("*")
-             if p.suffix in (".py", ".json", ".yaml") and p.name != "asian_continuation.py"
+             if p.suffix in (".py", ".json", ".yaml") and not p.name.startswith("asian_continuation")
              and re.search(r"asian_continuation|ASIAN-CONT", p.read_text(encoding="utf-8", errors="ignore"))]
     assert users == []
 

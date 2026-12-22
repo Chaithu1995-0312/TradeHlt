@@ -102,6 +102,13 @@ class MT5CandlePort:
         if self._terminal is not None:
             self._terminal.shutdown()
 
+    def quote(self) -> Optional[tuple[float, float]]:
+        """The terminal's current (bid, ask), read only. None when it has no usable quote."""
+        info = self._terminal.symbol_info(self._mt5_cfg.broker_symbol) if self._terminal else None
+        if info is None or not 0 < info.bid <= info.ask:
+            return None
+        return float(info.bid), float(info.ask)
+
     async def bars(self) -> AsyncIterator[ClosedBar]:
         last_epoch: Optional[int] = None
         index = attempt = 0
