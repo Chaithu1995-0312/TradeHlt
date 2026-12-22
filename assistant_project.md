@@ -352,3 +352,12 @@ Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for A
 Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
 Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22
+Topic: Account D baseline of the unchanged engine
+Decision/Output: semanticos_impl d8d0a9ef, active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11, XAUUSD M15 2023-05-01..2026-11-20: 32 trades, +0.083R net each (95% -0.35..+0.53), +2.67R; same 32 trades as the 2026-12-21 run. Phase 1 replay 3/24 = zero-edge twin 3/24. No code or config changed. Files: project folder account_d_baseline_2026-12-22/.
+Open Questions: close or keep PR 14; what to change first against this baseline
+Next Step: judge each later change with score_baseline.py against trades_baseline.csv
+---
