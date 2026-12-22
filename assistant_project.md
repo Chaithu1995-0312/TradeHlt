@@ -355,10 +355,40 @@ Next Step: Owner review of the PR; first forward update when data after 2026-11-
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-22T09:10Z
+Topic: Live feeder marks native MT5 candle volume as MT5 tick count, so the live planner can score it
+Decision/Output: LiveRailFeeder now sets volume_basis=MT5_BAR_TICK_COUNT and source_binding_verified on its frame only when every bar in the window has venue MT5_CANDLES and was not summed from ticks (n_ticks == 0). Before this nothing in src/ set those attributes, so GateIntelligence answered INCOMPLETE_INPUT to every live plan. TickDB, Binance, LongPort, tick-summed and mixed windows stay refused. GateIntelligence and FeaturePipeline are unchanged. Tests: tests/test_live_rail_feeder.py (6 new, feeder output through ExecutionPlannerV1_2).
+Belief Update / ROI / Goal: Goal: account D needs a live path that can place a trade. Belief: the planner refused 32/32 baseline trades on this check alone or with an unsupported intent; with the check satisfied it approves 4/32, so the backtest does not describe what the live planner would trade. No effect today: MT5_CANDLES still builds no port (F-099 update 2026-10-04). Knowledge ROI: medium. Action: decide on an MT5 candle source before relying on the live planner.
+Open Questions: Who builds the MT5 candle source for the live rail; should the backtest apply the live planner's score?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T11:05Z
+Topic: Live MT5 candle feed for the paper runner (read-only) and the broker-time fix in its replay
+Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_rail/mt5_candle_port.py): closed M15 candles polled from a running terminal through ReadOnlyTerminal, which keeps only seven read/connect calls (no order_send). Server clock converted once through the configured clock; refuses another broker server, future candles, missing candles and repeated read failures. LiveRailOrchestrator.run_candles tags each audit record phase=history|live and refuses to start with an uninitialised or tripped kill switch. CLI: run_live_rail.py --paper --arm mt5 with configs/experimental/spec/live_rail_mt5_paper_run.json. Replay arms (bars/ticks) now convert the corpus through its reviewed clock record instead of labeling broker time UTC. Tests: tests/test_live_rail_mt5_candles.py (17).
+Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
+Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-22T17:10Z
 Topic: Asian-hours continuation rule for gold added as a paper-only strategy, off by default
 Decision/Output: CH-asian-continuation-paper-20261222. src/research/asian_continuation.py streams M15 candles and applies the frozen 30-minute rule in docs/research/asian-continuation-xauusd-v1/ (hash-pinned spec, 293 reference trades). Reuses RangeDetector.compute_atr, ParentCandleBuilder D1, walk_prices, ComponentCostModel and rollover_weekdays. XAUUSD M15 2023-05-01..2026-11-20 (84,390 candles): 292 closed trades and 1 open at the end of the file, 0 differences from the study. No config, live rail or control-plane change; ACTIVE_VERSION unchanged. Tests: tests/research/test_asian_continuation.py (15). Status page: HtmlArtifacts/asian_continuation_paper_20261222.html.
 Belief Update / ROI / Goal: Goal: account D. Belief: +0.263 R after costs (t 3.18) is the best of 3,854 rules tried on this same file, luck p 0.66, so it is a lead and not an edge. Knowledge ROI: medium. Action: keep the rule frozen; only candles it was not found on can test it.
 Open Questions: Does the owner want it on a live paper feed (needs the MT5 paper feed of PR 18)?
 Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T17:50Z
+Topic: Live-candle paper run for the Asian-hours continuation rule (MT5 feed, 45 USD risk, off by default)
+Decision/Output: CH-asian-continuation-live-paper-20261222, on top of the merged MT5 candle feed (#18). src/research/asian_continuation_paper.py reads MT5CandlePort bars, applies the frozen rule and appends OPEN/CLOSE events to <out>/events.jsonl plus summary.json. Only entries recorded within 60 s of the signal candle's close count as forward. Restarting with the same --out rebuilds an open trade from 2,000 candles of history and writes nothing twice. MT5CandlePort.quote() (read-only symbol_info) records the broker's real bid and ask at each live entry and exit. No order manager, executor or kill-switch dependency; ACTIVE_VERSION unchanged. Replay of 16,000 real gold candles through a stand-in terminal: 65 of 65 reference trades from 2026-03-20, 4 of them too wide to size at 45 USD. Tests: tests/research/test_asian_continuation_paper.py (6).
+Belief Update / ROI / Goal: Goal: account D. Belief: realistic fills keep +0.239 R of +0.263 R, but the search that found the rule made +0.002 R in a walk-forward, so only new candles can settle it. Knowledge ROI: high, slow (about 7 trades a month). Action: run it forward unchanged.
+Open Questions: Not yet run on a real MT5 terminal; ICMarkets demo prices are not FundedNext prices.
+Next Step: Owner reviews the PR and starts the run on the trading PC.
 ---

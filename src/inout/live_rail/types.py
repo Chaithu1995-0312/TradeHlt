@@ -101,6 +101,17 @@ class ClosedBar:
 
 
 @runtime_checkable
+class CandlePort(Protocol):
+    """Source of already-closed bars. Fed to the consumer without BarBuilder."""
+
+    name: VenueName
+
+    async def start(self) -> None: ...
+    async def stop(self) -> None: ...
+    def bars(self) -> AsyncIterator[ClosedBar]: ...
+
+
+@runtime_checkable
 class MarketDataPort(Protocol):
     """Venue-pluggable tick source. Adapters fail-closed on clock/schema."""
 

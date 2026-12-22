@@ -14,10 +14,10 @@ This is NOT a venue. It reads a historical OHLCV corpus off disk: zero network,
 zero broker, zero money. Nothing here decides anything - it only supplies bars
 that the existing spine already knows how to consume.
 
-Clock: the corpus is broker-local labeled (F-066 / F-080 - XAUUSD opens 01:00
-broker). Timestamps are made timezone-aware at +00:00 and labeled
-``ClockBasis.BROKER_LOCAL``, matching the existing tick-fixture convention. They
-are NOT converted to true UTC; doing so would silently re-bucket M15.
+Clock: MT5 corpora are stamped on the broker's server clock (F-066 / F-080), and the
+strategy reads UTC. Each corpus is converted once, through its reviewed clock record
+(``require_reviewed_clock``), exactly as the backtest loader does, and labeled
+``ClockBasis.UTC_CORRECTED``. A corpus without a record is refused.
 """
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Sequence
 
 from config_layer.crt_engine_v2 import Candle
+from data_ingestion.clock_contract import ClockDef, to_utc_scalar
+from data_ingestion.ohlcv_schema import require_reviewed_clock
 from inout.live_rail.config import LiveRailConfig
 from inout.live_rail.types import ClockBasis, ClosedBar, NormalizedTick, VenueName
 from utils.logging_config import get_flow_logger
@@ -40,17 +42,13 @@ _REQUIRED_COLUMNS = ("timestamp", "open", "high", "low", "close", "volume")
 _SYNTHETIC_HALF_SPREAD = 0.05
 
 
-def _parse_ts(raw: str) -> datetime:
-    ts = datetime.fromisoformat(raw.strip())
-    if ts.tzinfo is None:
-        # Label only. The corpus is broker-local; attaching +00:00 makes the value
-        # tz-aware for NormalizedTick without claiming it is true UTC.
-        ts = ts.replace(tzinfo=timezone.utc)
-    return ts
+def _parse_ts(raw: str, clock: ClockDef) -> datetime:
+    """Source-clock cell -> aware UTC. An already-aware cell raises (no second conversion)."""
+    return to_utc_scalar(datetime.fromisoformat(raw.strip()), clock).replace(tzinfo=timezone.utc)
 
 
 def read_corpus_rows(path: Path, limit: int | None = None) -> list[dict[str, Any]]:
-    """Read a 6-column OHLCV CSV. Strict header, strict chronology, no gap filling."""
+    """Read a 6-column OHLCV CSV as UTC rows. Strict header, strict chronology, no gap filling."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"replay corpus not found: {path}")
@@ -66,9 +64,10 @@ def read_corpus_rows(path: Path, limit: int | None = None) -> list[dict[str, Any
                 f"replay corpus {path} missing required columns: {missing} "
                 f"(header={reader.fieldnames})"
             )
+        clock = require_reviewed_clock(path).clock
         prev: datetime | None = None
         for line_no, raw in enumerate(reader, start=2):
-            ts = _parse_ts(str(raw["timestamp"]))
+            ts = _parse_ts(str(raw["timestamp"]), clock)
             if prev is not None and ts <= prev:
                 raise ValueError(
                     f"replay corpus {path} line {line_no}: non-monotonic timestamp "
@@ -114,7 +113,7 @@ def load_corpus_bars(
             candle=candle,
             extras={},
             symbol=cfg.symbol,
-            clock_basis=cfg.clock_basis,
+            clock_basis=ClockBasis.UTC_CORRECTED,
             venue=cfg.data_venue,
             n_ticks=0,          # injected, not aggregated - do not claim tick support
             period_start=start,
@@ -198,7 +197,7 @@ class OhlcvTickReplayPort:
             )
         logger.info(
             "LIVE_RAIL: replay corpus %s rows=%d symbol=%s basis=%s",
-            self._corpus, len(self._rows), self._cfg.symbol, self._cfg.clock_basis.value,
+            self._corpus, len(self._rows), self._cfg.symbol, ClockBasis.UTC_CORRECTED.value,
         )
         self._running = True
 
@@ -213,7 +212,7 @@ class OhlcvTickReplayPort:
             for tick in bar_to_ticks(
                 row,
                 symbol=self._cfg.symbol,
-                clock_basis=self._cfg.clock_basis,
+                clock_basis=ClockBasis.UTC_CORRECTED,
                 venue=self._cfg.data_venue,
                 seq_start=seq,
             ):
