@@ -352,3 +352,13 @@ Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for A
 Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
 Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T09:10Z
+Topic: Live feeder marks native MT5 candle volume as MT5 tick count, so the live planner can score it
+Decision/Output: LiveRailFeeder now sets volume_basis=MT5_BAR_TICK_COUNT and source_binding_verified on its frame only when every bar in the window has venue MT5_CANDLES and was not summed from ticks (n_ticks == 0). Before this nothing in src/ set those attributes, so GateIntelligence answered INCOMPLETE_INPUT to every live plan. TickDB, Binance, LongPort, tick-summed and mixed windows stay refused. GateIntelligence and FeaturePipeline are unchanged. Tests: tests/test_live_rail_feeder.py (6 new, feeder output through ExecutionPlannerV1_2).
+Belief Update / ROI / Goal: Goal: account D needs a live path that can place a trade. Belief: the planner refused 32/32 baseline trades on this check alone or with an unsupported intent; with the check satisfied it approves 4/32, so the backtest does not describe what the live planner would trade. No effect today: MT5_CANDLES still builds no port (F-099 update 2026-10-04). Knowledge ROI: medium. Action: decide on an MT5 candle source before relying on the live planner.
+Open Questions: Who builds the MT5 candle source for the live rail; should the backtest apply the live planner's score?
+Next Step: Owner review of the PR into semanticos_impl.
+---

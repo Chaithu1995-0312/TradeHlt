@@ -14,7 +14,7 @@ from features.feature_schema import CANONICAL_FEATURES
 from features.strategy_context import (
     STRATEGY_CONTEXT_KEY, build_context, context_arrays, context_for_row,
 )
-from inout.live_rail.types import ClosedBar
+from inout.live_rail.types import ClosedBar, DataVenue
 from utils.logging_config import get_flow_logger
 
 logger = get_flow_logger("LIVE_RAIL")
@@ -221,6 +221,8 @@ class LiveRailFeeder:
         # 2026-10-21: FeaturePipeline no longer falls back to UTC days on an untagged frame;
         # tag it with the rail's symbol so the instrument's market calendar is used.
         frame.attrs["instrument"] = self._symbol
+        if self._volume_is_mt5_tick_count():
+            frame.attrs.update(volume_basis="MT5_BAR_TICK_COUNT", source_binding_verified=True)
         pipeline = FeaturePipeline(frame, timeframe=self._timeframe)
         enriched, _vectors = pipeline.run()
         if len(enriched) == 0:
@@ -261,6 +263,15 @@ class LiveRailFeeder:
                 and candle.timestamp.strftime("%Y-%m-%d %H:%M:%S") not in self._strategy_frame[1]):
             raise RuntimeError("canonical live feature row is unavailable for this closed candle")
         install_feature_frame(runner, candle, self._strategy_frame)
+
+    def _volume_is_mt5_tick_count(self) -> bool:
+        """True only when every bar in the window is a native MT5 candle.
+
+        Candle volume there is MqlRates.tick_volume (FM-089), the basis `volume_ratio_valid`
+        requires. Other venues, and bars BarBuilder summed from ticks (n_ticks > 0), stay
+        unverified, so the planner keeps refusing them. One foreign bar taints the window.
+        """
+        return all(b.venue is DataVenue.MT5_CANDLES and b.n_ticks == 0 for b in self._bars)
 
     def _bars_to_frame(self) -> pd.DataFrame:
         rows = []
