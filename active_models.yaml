@@ -350,7 +350,7 @@ crt:
 
       expired:
         method: ttl_guard
-        file_line: src/config_layer/crt_constructor.py:486 · expansion_ttl_exceeded   # EXPANSION→EXPIRED TTL branch (CRTConstructor.step, called from process_candle)
+        file_line: src/config_layer/crt_constructor.py:531 · expansion_ttl_exceeded   # EXPANSION→EXPIRED TTL branch (CRTConstructor.step, called from process_candle)
         logic: "age_candles > max_expansion_age_candles OR age_hours > max_expansion_age_hours"
         ohlcv_inputs: []                                    # time-based, not price-based
         config_keys: [max_expansion_age_candles, max_expansion_age_hours]

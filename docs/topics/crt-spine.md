@@ -4,7 +4,7 @@
 > approved (or rejected) order. Read this for the grounded picture without loading the whole
 > decision path.
 >
-> Created: 2026-06-01 · Updated: 2026-11-26 · Status: living
+> Created: 2026-06-01 · Updated: 2026-12-21 · Status: living
 > _Updated 2026-06-01: linked the 3 verified downstream spine topic docs._
 > _Updated 2026-06-05: repaired drifted citations (VALID_TRANSITIONS :1021→:1074, enforced :1046→:1099) to the dual `path:line · Symbol` form per §6.3._
 > _Updated 2026-08-04: soft-confirmation double-EMA-update probe + shadow-TTL off-by-one fix (F-067/F-068 — see Discussion)._
@@ -164,3 +164,8 @@ Schema 3 requires an explicit comparison choice when loaded from configuration: 
 ## One retest depth band (2026-11-26)
 - `config_layer.retest_geometry.retest_depth_band` is now the only place the swept-edge retest depth, its static / ATR / adaptive ceiling and its minimum depth are written. `evaluate_retest_geometry` (the RETEST transition), `UltronRiskEngine.score_retest` and the distance term of `UltronRiskEngine.compute_soft_confirmation` call it; the last two used to each hold their own copy. Behaviour unchanged: same expressions on the same inputs (500,000 random cases, 0 mismatches; XAUUSD M15 2026-02-20..05-21 backtest events, telemetry and trades equal apart from run ids). CH-crt-shared-geometry-step1-20261126.
 - Not changed: the discount/premium midpoint stays `(h_ref + l_ref) / 2`. The range object is mutable and tests move `h_ref` after building it, so its stored `equilibrium` can go stale; reading it broke 46 tests. Session windows keep two boundaries (filter `start <= t <= end`, time score `start <= t < end`); merging them changes 1-minute bars at :59.
+
+## Sweep closed through ends the setup — optional (2026-12-21)
+- **Switch:** `backtest.sweep_close_through_reset` (optional; absent = false = every existing version unchanged). When true, a SWEEP whose bar closes beyond the swept wick (SHORT close > sweep price, LONG close < sweep price) resets to RANGE (`CR-SWEEP-CLOSE-THROUGH`, handler `sweep_close_through`, op `op.sweep.closed_through`). Terminal reason code `SWEEP_CLOSE_THROUGH` (DECISION / FILTERED) in `terminal_reason_map.yaml`. The resolver path (decider `resolver`) is not changed.
+- **Why:** on XAUUSD M15 2023-05..2026-11, 568 of 1,065 sweeps closed through their wick and stayed alive until a displacement or the 40-bar age limit.
+- **Measured (active config + switch, XAUUSD M15 2023-05-01..2026-11-20, observation harness):** 32 -> 30 trades, total +2.67R -> +5.31R. Development 2023-05..2025-06: 21 trades -0.34R -> 20 trades +0.01R. Hold-out 2025-07..2026-11: 11 trades +0.89R -> 10 trades +0.51R. 22 of 32 trades are replaced (path dependence). Account D firm_legal replay 7/23 starts pass vs zero-edge twin 1/23 (active 3/24 vs 3/24). Fails the pre-set hold-out bar (worse than active, under 30 trades): stays off. With the extension reset also applied after an H4 flip: 35 trades +2.95R, hold-out +0.17R.

@@ -735,6 +735,23 @@ construction_policy:
       transitions: [[RANGE]]
       description: A sweep older than max_sweep_age_candles (strict >) ends the setup.
 
+    - id: CR-SWEEP-CLOSE-THROUGH
+      kind: termination
+      owner: constructor
+      handler: sweep_close_through
+      from_state: SWEEP
+      priority: 30
+      consumes_candle: true
+      ops: [op.sweep.closed_through]
+      required_inputs: [candle.ohlc, setup.sweep_event, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: reset
+      transitions: [[RANGE]]
+      description: >
+        backtest.sweep_close_through_reset (optional, off when absent; 2026-12-21): a close beyond
+        the swept wick extreme (SHORT close > sweep price, LONG close < sweep price) ends the setup.
+
     # ── DISPLACEMENT ──────────────────────────────────────────────────────
     - id: CR-DISPLACEMENT-EXPANSION
       kind: founding

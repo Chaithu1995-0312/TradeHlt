@@ -425,6 +425,9 @@ class BacktestConfig:
     timeframe: str
     crt_transition_timing: Optional[CRTTransitionTiming] = None
     entry_origin_margin_min: Optional[float] = None   # S-2; None = off (see ExecutionEngine)
+    # Optional backtest.sweep_close_through_reset (2026-12-21): end a SWEEP whose bar closes beyond
+    # the swept wick (CR-SWEEP-CLOSE-THROUGH). Absent = False = every existing version unchanged.
+    sweep_close_through_reset: bool = False
 
     @classmethod
     def from_prod_config(
@@ -606,6 +609,9 @@ class BacktestConfig:
                     or not math.isfinite(entry_origin_margin_min)):
                 raise ValueError("backtest.entry_origin_margin_min must be a finite number or absent")
             entry_origin_margin_min = float(entry_origin_margin_min)
+        sweep_close_through_reset = cfg.get("sweep_close_through_reset", False)
+        if not isinstance(sweep_close_through_reset, bool):
+            raise ValueError("backtest.sweep_close_through_reset must be a JSON boolean or absent")
 
         crt_transition_timing = CRTTransitionTiming.from_config(cfg.get("crt_transition_timing"))
         if crt_transition_timing is not None and (
@@ -651,6 +657,7 @@ class BacktestConfig:
             timeframe = str(_bt("timeframe")),
             crt_transition_timing = crt_transition_timing,
             entry_origin_margin_min = entry_origin_margin_min,
+            sweep_close_through_reset = sweep_close_through_reset,
             scorer_mode = scorer_mode,
             allow_router_crt_config = bool(allow_router_crt_config),
             strategy_id = strategy_id,

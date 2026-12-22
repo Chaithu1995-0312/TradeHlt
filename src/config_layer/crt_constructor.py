@@ -21,7 +21,8 @@ Within-candle order (unchanged from the engine; see each branch):
   RANGE: shadow TTL tick -> sweep detection -> shadow resume (SHADOW_PENDING) or SWEEP
   SHADOW_PENDING: integrity check -> SHADOW_PENDING -> SWEEP -> EXPANSION in one candle
       (two transitions; the displayed state is EXPANSION, the intermediate hop is recorded)
-  SWEEP: SWEEP -> DISPLACEMENT, else sweep-age expiry -> RANGE
+  SWEEP: SWEEP -> DISPLACEMENT, else sweep-age expiry -> RANGE, else (backtest.sweep_close_through_reset)
+      a close beyond the swept wick -> RANGE
   DISPLACEMENT: DISPLACEMENT -> EXPANSION
   EXPANSION: retest_stop_guard breach -> RANGE, else RETEST (priority 4), else TTL -> EXPIRED
       (priority 3; engine boundary age > limit)
@@ -29,7 +30,7 @@ Within-candle order (unchanged from the engine; see each branch):
 
 ``host`` is the engine (duck-typed: ``state``, ``sm``, ``detector``, ``telemetry``, ``ev_log``,
 ``config``, ``decider``, ``_sweep_tracer``, ``_retest_stop_guard``, ``_expansion_stop_breach``,
-``log``). Attributes are read on every call, so a test that swaps one on the engine still drives
+``_sweep_close_through_reset``, ``log``). Attributes are read on every call, so a test that swaps one on the engine still drives
 this path.
 
 ``strict_founding_v1`` is an opt-in constructor experiment for the engine decider.
@@ -451,6 +452,25 @@ class CRTConstructor:
 
         return RuleResult()
 
+    def _sweep_close_through(self, candle: Any, action: dict, rule: dict) -> RuleResult:
+        # backtest.sweep_close_through_reset (optional, off when absent; 2026-12-21): a close
+        # beyond the swept wick extreme means the sweep became a breakout, so the setup ends
+        # instead of waiting up to max_sweep_age_candles for a displacement. Off = today.
+        h = self._host
+        sweep = h.state.sweep_event
+        if not h._sweep_close_through_reset or sweep is None:
+            return RuleResult()
+        if not _OPS.sweep_closed_through(_dir_int(sweep.direction), candle.close, sweep.price):
+            return RuleResult()
+        h.sm.reset_to_range(
+            h.state,
+            f"Sweep closed through (close={candle.close:.5f} sweep={sweep.price:.5f})",
+            candle, h.ev_log,
+        )
+        action["action"] = "SWEEP_CLOSED_THROUGH"
+        action["reason"] = "sweep_closed_through"
+        return RuleResult(fired=True)
+
     def _displacement_to_expansion(self, candle: Any, action: dict, rule: dict) -> RuleResult:
         h = self._host
         if h.sm.try_displacement_to_expansion(h.state, candle, h.ev_log):
@@ -601,6 +621,7 @@ HANDLERS = MappingProxyType({
     "shadow_resume": CRTConstructor._shadow_resume,
     "sweep_to_displacement": CRTConstructor._sweep_to_displacement,
     "sweep_age_expiry": CRTConstructor._sweep_age_expiry,
+    "sweep_close_through": CRTConstructor._sweep_close_through,
     "displacement_to_expansion": CRTConstructor._displacement_to_expansion,
     "expansion_stop_guard": CRTConstructor._expansion_stop_guard,
     "expansion_to_retest": CRTConstructor._expansion_to_retest,
