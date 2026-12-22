@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "holdout_permutations": 2000,
+  "holdout_seed": 20261222,
+  "holdout_max_p_value": 0.05,
+  "decision_log": "results/local_research/hypothesis_admissions.jsonl",
+  "next_gate": "Admission records a reviewed research candidate only. It changes no configuration and grants no trading authority; any engine or config change still needs ConfigValidator.validate() and PromotionManager."
+}
