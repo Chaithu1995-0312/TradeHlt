@@ -1,0 +1,43 @@
+{
+ "data": {
+  "file": "XAUUSD_M15.csv 2023-05-01 01:00 .. 2026-11-20 23:45 server time, 84,390 bars",
+  "sha256": "af115c901c8cb22ba987cedf0956a2ad7e09f87c61c7e289004ccb45182b684e"
+ },
+ "engine_run": {
+  "trades": 32,
+  "total_r_net": 2.6689,
+  "note": "matches the 2026-12-21 active-config run"
+ },
+ "rule_all_setups_no_filter": {
+  "trades": 284,
+  "mean_net_r": -0.031,
+  "t": -0.29
+ },
+ "rule_with_sweep_filter": {
+  "trades": 97,
+  "mean_gross_r": 0.422,
+  "mean_net_r": 0.41,
+  "t_net": 1.89,
+  "wins": 34,
+  "losses": 63
+ },
+ "post_hoc_split_as_found": {
+  "trades": 93,
+  "mean_r": 0.447,
+  "t": 2.0,
+  "2023-05..2025-06": {
+   "n": 56,
+   "mean_r": 0.429
+  },
+  "2025-07..2026-11": {
+   "n": 37,
+   "mean_r": 0.474
+  }
+ },
+ "account_d_firm_legal": {
+  "rule_pass": "60/66 starts",
+  "zero_edge_twin_pass": "42/66 starts",
+  "note": "in-sample"
+ },
+ "caveat": "Found by looking at this same history. In-sample numbers are expected to shrink forward."
+}

@@ -1,0 +1,11 @@
+{
+ "freeze_id": "FREEZE-CRT-SWEEP-XAUUSD-V1",
+ "frozen_utc": "2026-12-22",
+ "frozen_files": {
+  "docs/research/crt-sweep-xauusd-v1/README.md": "0a732f7837ee7f2627f8dbfd29a17b050c7fb6efb89f8c548ab3f354ca3f4d10",
+  "docs/research/crt-sweep-xauusd-v1/crt_sweep_rule.py": "11d5191406e72b9daae70dec3feb81cd445eef86e2f731afac0e94dd1e9ddf4a",
+  "docs/research/crt-sweep-xauusd-v1/development_result.json": "224b12622fdb1a1f436c44a9bc8be1924351b16e8a2528648bd34bc99ad5d392",
+  "docs/research/crt-sweep-xauusd-v1/engine_trace.py": "51b9cbf7e12035522e40166e2c2b7e54dc0b020dbf36781a6e54eed27673b253",
+  "docs/research/crt-sweep-xauusd-v1/specification.json": "622228dec04eaa51e3770985760398f312630667ee4ee32717f53713bb438373"
+ }
+}
