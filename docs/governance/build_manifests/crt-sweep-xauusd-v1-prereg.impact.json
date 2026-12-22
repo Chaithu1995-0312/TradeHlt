@@ -1,0 +1,28 @@
+{
+  "change_id": "crt-sweep-xauusd-v1-prereg",
+  "objective": "Preregister E-CRT-SWEEP-XAUUSD-V1: textbook H4 CRT setups on XAUUSD taken only while the pinned CRT engine is in SWEEP, with a fixed forward test from 2026-11-21, frozen rule and trace scripts, and the development result they came from.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "preregistered_experiments.md",
+    "docs/research/crt-sweep-xauusd-v1/README.md",
+    "docs/research/crt-sweep-xauusd-v1/specification.json",
+    "docs/research/crt-sweep-xauusd-v1/development_result.json",
+    "docs/research/crt-sweep-xauusd-v1/crt_sweep_rule.py",
+    "docs/research/crt-sweep-xauusd-v1/engine_trace.py",
+    "docs/research/crt-sweep-xauusd-v1/freeze.json",
+    ".gitattributes",
+    "docs/governance/build_manifests/crt-sweep-xauusd-v1-prereg.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the prereg package and its preregistered_experiments.md entry; no runtime, config or src change to undo.",
+  "base": "faec9cfb7c4d3e288cc29c0854b95700e5e7f144",
+  "basis": "Research declaration only. The two .py files are standalone research tools stored with the frozen package (observation hooks and a setup scan); nothing in src/ or configs/ imports or changes. No finding is registered or downgraded."
+}

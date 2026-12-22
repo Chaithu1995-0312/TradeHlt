@@ -1,0 +1,51 @@
+{
+ "experiment_id": "E-CRT-SWEEP-XAUUSD-V1",
+ "status": "PREREGISTERED_FORWARD_UNRUN",
+ "registered_utc": "2026-12-22",
+ "requested_by": "repository owner (project thread, 2026-12-22)",
+ "hypothesis": "Textbook H4 CRT setups on XAUUSD taken only while TradeHlt's CRT engine is in SWEEP have positive mean net R.",
+ "origin": "Post-hoc split of the 2026-12-21 missed-trades study (full file 2023-05-01..2026-11-20). Development evidence only; it cannot confirm itself.",
+ "instrument": "XAUUSD",
+ "timeframe": "M15",
+ "clock": "MT5 server (UTC+3 during US DST, else UTC+2), converted to UTC for sessions",
+ "engine_pin": {
+  "repo": "TradeHlt",
+  "commit": "faec9cfb7c4d3e288cc29c0854b95700e5e7f144",
+  "active_version": "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11",
+  "zone_model": "models/zone_registry_v4_2026_07.json rebuilt by scripts/governance/remap_zone_registry_v4.py (stale schema check downgraded to a warning)",
+  "zone_model_sha256": "e7757347add318fce53d8ae04791d55c819ef0aa4d4487587cc14507f332edd1",
+  "trace": "engine_trace.py (observation hooks only); state = 'before' on the entry bar"
+ },
+ "setup_rules": {
+  "C1": "any H4 candle on server-clock 4h buckets",
+  "C2": "next H4 wicks beyond exactly one side of C1 and closes back inside C1",
+  "C3": "next H4; no gap above 8h between C1, C2, C3",
+  "entry": "open of first M15 bar of C3 whose UTC open is in London 07:00-09:59 or NY 13:00-15:59; price still between SL and TP",
+  "stop_loss": "C2 extreme +/- 0.50 USD",
+  "take_profit": "C1 opposite extreme",
+  "min_rr_at_entry": 1.5
+ },
+ "filter": "engine state before the entry bar == SWEEP",
+ "trade_management": {
+  "one_open_trade": true,
+  "max_trades_per_utc_day": 2,
+  "daily_stop_net_r": -2,
+  "flat_utc": "Friday 20:00",
+  "same_bar_sl_tp": "SL first"
+ },
+ "metric": {
+  "primary": "mean net R per trade, net R = gross R - entry-bar spread (points x 0.01 USD) / stop distance",
+  "secondary": "Account D firm_legal replay (core.firm_rules.replay_trials, 90 USD risk, every trade as a start) vs zero-edge twin (same trades, mean subtracted)"
+ },
+ "forward_window": {
+  "start_utc": "2026-11-21",
+  "end": "the 40th qualifying trade, or 2027-12-31 if fewer"
+ },
+ "decision_rule": {
+  "look_1": "at 20 forward trades: futility only. Stop as FAILED if mean net R <= -0.20.",
+  "look_2": "at 40 forward trades (or 2027-12-31): SUPPORTED if one-sided t-test of mean net R > 0 has p <= 0.05 AND the Account D replay pays more starts than its zero-edge twin; INSUFFICIENT if fewer than 30 trades by 2027-12-31; otherwise NOT_SUPPORTED.",
+  "no_changes": "No change to setup rules, filter, engine pin or metric after registration. Any change is a new experiment id."
+ },
+ "authority": "Research only. SUPPORTED grants no trading or production authority; any engine change still goes through ConfigValidator.validate() and PromotionManager.",
+ "development_result": "development_result.json"
+}
