@@ -342,4 +342,19 @@ Decision/Output: XAUUSD M15 2023-05..2026-11 (84,390 bars), candidate config v2_
 Belief Update / ROI / Goal: Goal: lift per-trade R toward +0.19R for account D. Belief: a k-NN score over entry features of 20-60 past CRT candidates carries no detectable information; filtering this setup stream does not create edge. Knowledge ROI: medium (closes the "filter the existing setups" path cheaply). Action: stop tuning this gate; the binding constraint is setup quality/count upstream, not admission.
 Open Questions: Keep PR 14 as a reusable research tool or close it (owner's call).
 Next Step: Owner decision on PR 14; redirect effort to the CRT lifecycle gaps (session-reset of retests, sweep invalidation).
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T18:40Z
+Topic: Control plane switched to FastAPI + uvicorn (route logic unchanged, stdlib fallback)
+Decision/Output: Owner: "Switching the control panel to FastAPI". CH-control-plane-fastapi-20261221: src/control_plane/asgi_app.py replays each request into server.create_handler over an in-memory connection (one route table, identical answers); ROUTES declares every handler route as a FastAPI path operation (/docs, /openapi.json; drift test); request_guard runs as middleware so /docs is guarded too. ControlPlaneServer(backend=fastapi|stdlib), default fastapi when installed; loopback-only host check fixes FRC-190 (strict xfail removed). Extra tradelatest[control_plane]. Docs updated (architecture.md, conventions.md, architecture-memory.md, topics/context-report.md). Tests: tests/control_plane/test_asgi_app.py (26: parity stdlib vs fastapi, drift, guard, loopback).
+Belief Update / ROI / Goal: Goal: a standard server with docs and middleware, without changing what any route does. Belief: TradeHlt's request_guard already gave the Host/Origin protection FastAPI was expected to add; the gain is uvicorn, /docs, middleware, and a safe path to native routes. Knowledge ROI: low (infrastructure). Action: port routes natively only area by area, guarded by the parity tests.
+Open Questions: Port routes to native FastAPI handlers? Token for mutating routes?
+Next Step: Owner runs scripts/control_plane/run_server.py on the PC after pip install tradelatest[control_plane] and checks /docs.
+Date: 2026-12-22T07:30Z
+Topic: Preregistered E-CRT-SWEEP-XAUUSD-V1 (textbook H4 CRT setups taken only while the engine is in SWEEP)
+Decision/Output: Owner asked to pursue Account D and approved the forward test of the strongest lead. Re-ran the engine trace on the full XAUUSD M15 file (84,390 bars, faec9cfb, active v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11; 32 trades +2.67 R, matches 2026-12-21). Reproduced the post-hoc split (93 trades +0.45 R, t 2.00; halves +0.43 / +0.47). Rule with the filter applied before trade management: 97 trades +0.41 R net (t 1.89); unfiltered 284 setups -0.03 R. Account D firm_legal in-sample 60/66 starts vs twin 42/66. Frozen package docs/research/crt-sweep-xauusd-v1/ (spec, rule + trace scripts, development result, freeze hashes, LF in .gitattributes) and preregistered_experiments.md entry. Forward from 2026-11-21; futility at 20 trades; decision at 40 trades or 2027-12-31.
+Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for Account D. Belief: the SWEEP split is the only lead with t near 2 and consistent across halves, but it was found on this history. Knowledge ROI: high if forward data confirms; about 27 trades a year means a slow answer. Action: log forward trades each month from the PC export; no tuning.
+Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
+Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
 ---

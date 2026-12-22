@@ -4,7 +4,7 @@
 > covers, how it's reached, what tests it, what's still open — without loading the rest of the
 > codebase.
 >
-> Created: 2026-06-01 · Updated: 2026-06-01 · Status: living
+> Created: 2026-06-01 · Updated: 2026-12-21 · Status: living
 
 ## In plain language
 Context Report is the 🧠 button next to a finished run in the control-plane UI. Click it and the
@@ -32,7 +32,7 @@ out. The LLM here is advisory — it reads the run, it does not change anything.
 - None yet — no `tests/test_context_report*.py` exists. **Gap** (see Discussion → Need more info).
 
 ## Fits in architecture
-Sits in the **control plane** (the stdlib HTTP surface, `CLAUDE.md §3.3`), downstream of any run
+Sits in the **control plane** (the HTTP surface, `CLAUDE.md §3.3`; FastAPI front since 2026-12-21), downstream of any run
 the launcher executes. It is an instance of the **LLM-is-advisory** principle
 ([`docs/architecture/llm-governance-layer.md`](../architecture/llm-governance-layer.md)): the
 model reads execution context and advises; it never re-enters the decision spine. This topic is
@@ -42,6 +42,7 @@ the **model/precedent** for the planned Topic Report (see Discussion → Enhance
 - **Risks:** `2026-06-01` LLM advisory output could be mistaken for ground truth by an operator; it's haiku at temp 0.1 over truncated logs (3000/1500 chars) — root-cause can miss earlier failures scrolled out of the tail.
 - **Challenges:** `2026-06-01` AST extractor only sees the *main script* top-level symbols + traceback-hit functions; deeply nested helper calls with no traceback are invisible to the report.
 - **Blockers:** `2026-06-01` none.
+- **Change:** `2026-12-21` the control plane now runs on FastAPI + uvicorn (`src/control_plane/asgi_app.py`); the Context Report route logic is unchanged and answers identically on both backends (CH-control-plane-fastapi-20261221).
 - **Ambiguities:** `2026-06-01` an earlier mental model called this "AST dependency check + reuse + confidence score" — that does **not** exist in the code; the real feature is run-context analysis with no confidence score. Recorded so the misconception isn't reintroduced.
 - **Enhancements:** `2026-06-01` generalize `extract_code_context()` from run→**topic** to power a "Topic Report" button (the planned next phase) that writes `docs/topics/<topic>.md` directly.
 - **Need more info:** `2026-06-01` should this feature have test coverage? No test asserts the prompt shape or the JSON-fallback path today.

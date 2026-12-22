@@ -131,3 +131,6 @@ archive/scripts/run_hisotircal_data_EURCAD.py text eol=crlf
 archive/scripts/run_hisotircal_data_GBPUSD.py text eol=crlf
 archive/scripts/run_hisotircal_data_XAUUSD.py text eol=crlf
 archive/ui_legacy/dashboard_ARCHIVED_2026_05_02.py text eol=crlf
+
+# CRT-in-SWEEP forward prereg byte hashes.
+docs/research/crt-sweep-xauusd-v1/* text eol=lf

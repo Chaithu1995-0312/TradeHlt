@@ -20,6 +20,9 @@ parquet = ["pyarrow", "duckdb"]
 # Optional MLflow copy of auto-tuner checkpoints (src/utils/mlflow_mirror.py) so tuning runs can be
 # compared in the MLflow UI. The checkpoint JSON stays the record; the MLflow store is disposable.
 mlflow = ["mlflow>=3.5,<4"]
+# FastAPI + uvicorn front for the control plane (src/control_plane/asgi_app.py, owner decision
+# 2026-12-21). Absent, ControlPlaneServer falls back to the stdlib ThreadingHTTPServer.
+control_plane = ["fastapi>=0.115", "uvicorn>=0.30"]
 # Own-corpus OHLC chart rendering (src/charts/, INFRA-CPC-V1 Workstream A0). Optional:
 # render.py imports mplfinance behind a guard and degrades to a stdlib inline-SVG
 # backend when it is absent, so an absent plotting stack changes the output FORMAT
