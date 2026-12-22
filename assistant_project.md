@@ -372,3 +372,13 @@ Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: 
 Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T18:30Z
+Topic: Backtest honesty gate: typed backtest inputs, a walk-forward harness and one admission check
+Decision/Output: Owner asked for the BacktestInput/CostModel/PositionSizing Pydantic modules and a harness joining TimeSeriesSplit, scipy.stats.bootstrap, MLflow and OpenTelemetry. CH-honesty-gate-20261222: src/research/honesty_gate/ (contracts, engine, significance, walk_forward, gate, telemetry, CLI), configs/research/honesty_gate_policy.json, docs/research/honesty-gate/README.md, extra tradelatest[honesty_gate], test added to the ERP CI job, M30 added to research.resample. Reuses walk_prices, ComponentCostModel, rollover_weekdays and CandleLoader. The frozen 30-minute rule, its paper runner and its forward test are untouched. Tests: tests/research/test_honesty_gate.py (46). Status page: HtmlArtifacts/honesty_gate_20261222.html.
+Belief Update / ROI / Goal: Goal: account D. Belief: on XAUUSD M30 the fixed rule's folds give +0.328 R with an interval above 0, yet repeating the 3,857-rule search inside each training window gives +0.024 R (interval -0.115 to +0.160). A positive interval on folds of an already chosen rule is therefore not evidence, and the gate labels it IN_SAMPLE. Knowledge ROI: high. Action: send new ideas through the gate as families; judge the frozen rule only by its forward test.
+Open Questions: Should short_break_retest and other existing studies be re-run through the gate?
+Next Step: Owner review of the PR into semanticos_impl.
+---

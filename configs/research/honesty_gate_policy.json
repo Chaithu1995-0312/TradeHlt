@@ -1,0 +1,10 @@
+{
+  "confidence_level": 0.95,
+  "max_ttest_p": 0.05,
+  "min_deflated_sharpe": 0.95,
+  "min_trades": 30,
+  "bootstrap_resamples": 10000,
+  "seed": 20261222,
+  "lookahead_checks": 20,
+  "tie_gap_warning_r": 0.05
+}

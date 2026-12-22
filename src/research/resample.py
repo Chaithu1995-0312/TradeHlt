@@ -73,7 +73,7 @@ _RULE_HOURS = {"H1": 1, "H4": 4, "D1": 24}
 # a subset of H1 boundaries, which are a subset of H4 boundaries — associativity holds
 # across the whole ladder (M5->M15->H1 == M5->H1, etc.). `_RULE_HOURS` stays untouched
 # on purpose: the H1/H4 code path (incl. `mtf_conjunction`'s import) is byte-identical.
-_RULE_MINUTES = {"M5": 5, "M15": 15}
+_RULE_MINUTES = {"M5": 5, "M15": 15, "M30": 30}
 
 CSV_HEADER = "timestamp,open,high,low,close,volume"
 _TS_FORMAT = "%Y-%m-%d %H:%M:%S"   # canonical OHLCV format (ohlcv_schema.OHLCV_DATE_FORMATS[0])
