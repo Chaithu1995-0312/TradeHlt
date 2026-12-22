@@ -13,7 +13,9 @@ from .loop import choose, cycle, read_context
 from .admission import receipt
 from .agent import research_cycle
 from .memory import Memory
-from .model import configuration, local_completion
+from .model import complete, configuration, described, ollama_spec
+
+OLLAMA_URL = "http://127.0.0.1:11434"
 
 
 def demo():
@@ -43,6 +45,17 @@ def run_observed(args, operation, metadata=None):
 
 
 def run(args):
+    if args.llm == "ollama":
+        if args.ollama_model is None:
+            raise ValueError("--llm ollama needs --ollama-model, e.g. qwen2.5:7b-instruct")
+        llm = ollama_spec(args.ollama_url, args.ollama_model)
+    elif args.ollama_model is not None or args.ollama_url != OLLAMA_URL:
+        raise ValueError("--ollama-model and --ollama-url need --llm ollama")
+    else:
+        llm = None
+    args.llm_spec = llm
+    if args.command in ("holdout-check", "review", "review-log"):
+        return run_review(args)
     if args.command == "h4-week":
         from .h4_week import run_week
         return run_week(args)
@@ -82,9 +95,9 @@ def run(args):
                 raise ValueError("Invalid timeout")
             gate, metadata = configuration(args.repo.resolve())
             gate = {**gate, "chat_temperature": 0.0}
-            metadata = {**metadata, "temperature": 0.0, "provider": "local_llama_gate"}
+            metadata = {**metadata, "temperature": 0.0, **described(llm)}
             def completion(system, task):
-                return local_completion(gate, system, task, args.timeout)
+                return complete(gate, system, task, args.timeout, llm)
         def evaluate_ai(observer):
             judge = completion
             if observer is not None and completion is not None:
@@ -125,9 +138,9 @@ def run(args):
     if args.command == "model-check":
         gate, version = configuration(root)
         prompt = 'Synthetic fixture. Reply exactly {"choice":1,"prediction":"higher","reason":"fixture","confounder":"fixture"}'
-        response = local_completion(gate, "No market data. JSON only.", prompt, args.timeout)
+        response = complete(gate, "No market data. JSON only.", prompt, args.timeout, llm)
         choose(response, [["direction","LEFT","RIGHT"]])
-        return {"status":"configured_endpoint_responded",**version,"scope":"Synthetic protocol check only"}
+        return {"status":"configured_endpoint_responded",**version,**described(llm),"scope":"Synthetic protocol check only"}
     if args.source:
         source = args.source.absolute()
     else:
@@ -146,12 +159,12 @@ def run(args):
         raise ValueError("Use a research note under 6001 characters")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         raise ValueError("Invalid timeout")
-    metadata = {"provider": "local_llama_gate", "context_file": path.name}
+    metadata = {**described(llm), "context_file": path.name}
 
     def propose(system, task):
         gate, version = configuration(root)
         metadata.update(version)
-        return local_completion(gate, system, task, args.timeout)
+        return complete(gate, system, task, args.timeout, llm)
 
     if args.cycles < 1:
         raise ValueError("--cycles must be positive")
@@ -186,9 +199,25 @@ def run(args):
             memory.close()
 
 
+def run_review(args):
+    from .review import decide, holdout_check, log
+    root = args.repo.resolve()
+    if args.command == "review-log":
+        return log(root)
+    if args.plan is None:
+        raise ValueError(f"Use --plan with {args.command}")
+    if args.command == "holdout-check":
+        if args.holdout_source is None or args.holdout_admission is None:
+            raise ValueError("Use --holdout-source and --holdout-admission with holdout-check")
+        return holdout_check(root, args.plan, args.holdout_source.absolute(), args.holdout_admission)
+    if args.decision is None or args.reason is None or args.reviewer is None:
+        raise ValueError("Use --decision, --reason and --reviewer with review")
+    return decide(root, args.plan, args.decision, args.reason, args.reviewer)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week", "holdout-check", "review", "review-log"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -218,6 +247,15 @@ def main():
     parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
     parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
     parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")
+    parser.add_argument("--llm", choices=("bitnet", "ollama"), default="bitnet",
+                        help="Local model backend: BitNet via llama_gate (default) or a loopback Ollama server")
+    parser.add_argument("--ollama-model", help="Ollama model tag, required with --llm ollama")
+    parser.add_argument("--ollama-url", default=OLLAMA_URL, help="Loopback Ollama URL")
+    parser.add_argument("--holdout-source", type=Path, help="Hold-out trades CSV or report for holdout-check")
+    parser.add_argument("--holdout-admission", type=Path, help="Operator-reviewed hold-out receipt JSON")
+    parser.add_argument("--decision", choices=("admit", "reject"), help="Human review decision for review")
+    parser.add_argument("--reason", help="Reviewer's reason for the decision")
+    parser.add_argument("--reviewer", help="Name of the person deciding")
     parser.add_argument("--timeout", type=float, default=120, help="Model HTTP socket timeout in seconds")
     args = parser.parse_args()
     try:

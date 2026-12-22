@@ -15,7 +15,7 @@ from . import contracts, retrieval_eval
 from .evidence import digest, parse
 from .loop import read_context, save_once
 from .memory import Memory
-from .model import configuration, local_completion
+from .model import configuration, described, local_completion, ollama_completion
 
 SOURCE = "userinvestigation/xauusd_h4_20260706_20260807.csv"
 FINGERPRINT = "601b85da176314f58315664d14aae384507eeb761e4a5434241ea8fede6cdcd6"
@@ -172,11 +172,12 @@ def pipeline(args, root, output, metadata, observer):
     if args.local_llm:
         gate, version = configuration(root)
         metadata.update(version)
+        metadata.update(described(getattr(args,"llm_spec",None)))
         context = read_context(root,args.context)[1]
         metadata["context_sha256"] = digest(context.encode())
 
     def complete(system,task):
-        return local_completion(gate,system,task,args.timeout)
+        return model_complete(gate,system,task,args.timeout,getattr(args,"llm_spec",None))
 
     def retrieve(state):
         tool = EXPECTED
@@ -231,7 +232,7 @@ def pipeline(args, root, output, metadata, observer):
                 "reference_contexts":[]}
         # No independent reference narrative is available to judge agreement.
         def judge(system,task):
-            return call("llm.judge",local_completion,{**gate,"chat_temperature":0.0},system,task,args.timeout)
+            return call("llm.judge",model_complete,{**gate,"chat_temperature":0.0},system,task,args.timeout,getattr(args,"llm_spec",None))
         raw = json.dumps({"version":1,"cases":[case]}).encode()
         return {"evaluation":call("evaluation.ai",evaluate,raw,judge if args.judge_local else None,
                                   {**metadata,"temperature":0.0} if args.judge_local else None)}
@@ -251,6 +252,13 @@ def pipeline(args, root, output, metadata, observer):
             "orchestrator":args.orchestrator,"pydantic":contracts.version(),"model":dict(metadata),
             **state,"aggregate":evaluation.get("aggregate",{}),"frameworks":evaluation.get("frameworks",{}),
             "benchmark_sha256":evaluation.get("benchmark_sha256")}
+
+
+def model_complete(gate, system, task, timeout, spec):
+    """BitNet via llama_gate unless the operator chose --llm ollama."""
+    if spec is None:
+        return local_completion(gate, system, task, timeout)
+    return ollama_completion(spec, gate, system, task, timeout)
 
 
 def run_week(args):

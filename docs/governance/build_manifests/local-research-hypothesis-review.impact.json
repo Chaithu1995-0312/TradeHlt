@@ -1,0 +1,30 @@
+{
+  "change_id": "local-research-hypothesis-review",
+  "objective": "Add the human admission step for local research hypotheses: an operator-run hold-out check against a label-shuffled zero-edge baseline, an admit/reject decision recorded in an append-only hash-chained JSONL log, and an optional loopback Ollama backend beside the BitNet llama_gate default.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/admission.py",
+    "tradehlt_research/h4_week.py",
+    "tradehlt_research/model.py",
+    "tradehlt_research/review.py",
+    "tradehlt_research/review_policy.json",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/test_review.py",
+    "docs/governance/build_manifests/local-research-hypothesis-review.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the isolated review commands, policy file and Ollama adapter; retain frozen plans, results, hold-out checks and the decision log as records.",
+  "base": "efa88668f47e5e06cd6c009bbd7b404704d4cf0e",
+  "basis": "Isolated tradehlt_research package only. Admission records a reviewed research candidate and grants no trading authority; no production configuration, engine, gate, promotion path or src/ module changes. The model never runs hold-out checks or decisions."
+}

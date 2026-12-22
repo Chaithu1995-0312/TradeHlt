@@ -64,7 +64,12 @@ def approved_source(root, source):
     return approvals[resolved]
 
 
-def receipt(source, manifest, root=None):
+def receipt(source, manifest, root=None, role="discovery"):
+    """Resolve an operator receipt. Hold-out data (role="holdout") needs an explicit manifest."""
+    if role not in ("discovery", "holdout"):
+        raise ValueError("Unknown data role")
+    if manifest is None and role != "discovery":
+        raise ValueError("Hold-out data needs an explicit operator-reviewed receipt")
     if manifest is None:
         approval = approved_source(root or Path.cwd(), source)
         if digest(approval.path.read_bytes()) != approval.sha256:
@@ -79,8 +84,8 @@ def receipt(source, manifest, root=None):
     expected = {"schema_version", "dataset_id", "role", "sha256", "reviewed_by", "review_note", "path"}
     if not isinstance(entry, dict) or set(entry) != expected or type(entry["schema_version"]) is not int or entry["schema_version"] != 1:
         raise ValueError("Invalid discovery admission schema")
-    if entry["role"] != "discovery":
-        raise ValueError("Only explicitly reviewed discovery data may be measured")
+    if entry["role"] != role:
+        raise ValueError(f"Only explicitly reviewed {role} data may be measured here")
     if not isinstance(entry["dataset_id"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", entry["dataset_id"]):
         raise ValueError("Invalid dataset ID")
     for field in ("reviewed_by", "review_note"):
@@ -95,7 +100,7 @@ def receipt(source, manifest, root=None):
     if approved != approved.resolve() or approved != requested:
         raise ValueError("Source path is not approved; no source data read")
     if digest(requested.read_bytes()) != entry["sha256"]:
-        raise ValueError("Discovery admission fingerprint mismatch")
+        raise ValueError(f"{role.capitalize()} admission fingerprint mismatch")
     return {"dataset_id": entry["dataset_id"], "sha256": entry["sha256"],
             "role": entry["role"], "path": str(requested), "reviewed_by": entry["reviewed_by"],
             "review_note": entry["review_note"], "receipt_sha256": digest(raw),

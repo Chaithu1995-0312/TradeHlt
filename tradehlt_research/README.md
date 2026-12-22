@@ -1,5 +1,39 @@
 # Local TradeHlt research loop
 
+### V11 — Human review of measured hypotheses
+
+A measured hypothesis can be admitted only by a person, and only after it
+repeats on separate hold-out trades. The model never runs these commands.
+
+    python -m tradehlt_research holdout-check --plan PATH/000001.plan.json --holdout-source PATH/holdout_trades.csv --holdout-admission holdout-review.json
+    python -m tradehlt_research review --plan PATH/000001.plan.json --decision admit --reason "Repeated on hold-out" --reviewer NAME
+    python -m tradehlt_research review-log
+
+`holdout-check` needs a receipt like the discovery one but with
+`"role": "holdout"`. It refuses the discovery file itself, any shared
+trade ID, another instrument and feature experiments (group comparisons
+only). It measures the frozen comparison on the hold-out trades and compares
+it with a zero-edge baseline: net R is shuffled between the two groups (within
+each stratum) and the p-value is the share of shuffles that support the
+prediction at least as strongly. Permutations, seed and the p-value limit are
+in `review_policy.json`. The result is written once to `NNNNNN.holdout.json`
+next to the plan.
+
+`review --decision admit` requires a passed hold-out check for the same plan
+and result. `reject` is always allowed. Each decision is one line in
+`results/local_research/hypothesis_admissions.jsonl`; every line carries its
+own SHA-256 and the previous line's, so `review-log` detects any edit. A plan
+gets one decision. Admission records a reviewed research candidate only: it
+changes no configuration and grants no trading authority. Any engine or
+config change still goes through `ConfigValidator.validate()` and
+`PromotionManager`. The monitor stays read-only.
+
+`--llm ollama --ollama-model TAG` (optionally `--ollama-url`, loopback only)
+replaces BitNet for `research`, `model-check`, `ai-eval --judge-local` and
+`h4-week --local-llm`. It uses the active config's `llama_gate` temperature,
+token limit and stop sequences. BitNet via `llama_gate` stays the default.
+
+
 ### V10 — XAUUSD H4 recovery walkthrough
 
 Run `python -m tradehlt_research monitor` from this branch and open
