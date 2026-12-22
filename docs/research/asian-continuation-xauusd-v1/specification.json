@@ -1,0 +1,46 @@
+{
+ "strategy_id": "ASIAN-CONT-XAUUSD-M30-V1",
+ "status": "PAPER_ONLY_NOT_PROVEN",
+ "registered_utc": "2026-12-22",
+ "instrument": "XAUUSD",
+ "base_timeframe_minutes": 15,
+ "signal_timeframe_minutes": 30,
+ "calendar": "fx_metals",
+ "entry": {
+  "utc_open_hour_from": 0,
+  "utc_open_hour_before": 7,
+  "same_direction_candles": 3,
+  "unchanged_close_counts_as": "up",
+  "level": "previous market day's high (all up, buy) or low (all down, sell); the signal close must be strictly beyond it",
+  "price": "close of the signal candle",
+  "warmup_candles": 101
+ },
+ "exit": {
+  "atr_period": 14,
+  "stop_atr": 2.0,
+  "target_atr": 4.0,
+  "max_candles": 48,
+  "same_candle_stop_and_target": "stop first",
+  "stop_gapped_through": "filled at the candle open"
+ },
+ "one_open_trade": true,
+ "round_trip_cost": {
+  "half_spread": 0.045,
+  "commission": 0.04,
+  "entry_slippage": 0.09,
+  "stop_slippage": 0.09,
+  "entry_slippage_basis": "PROXY_FROM_STOP",
+  "status": "MEASURED",
+  "swap_long_per_night": -1.07151,
+  "swap_short_per_night": -0.46917,
+  "swap_triple_weekday": 2,
+  "swap_triple_multiplier": 3.0,
+  "source": "Copied 2026-12-22 from instrument_specs.XAUUSD.round_trip_cost of v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 (F-082 / SEM-015 calibration; swap as read 2026-11-06). USD per oz per leg."
+ },
+ "authority": {
+  "mode": "PAPER_ONLY",
+  "enabled_by_default": false,
+  "order_placement_allowed": false,
+  "economic_claims_allowed": false
+ }
+}

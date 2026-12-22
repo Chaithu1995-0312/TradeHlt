@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asian-hours continuation: paper strategy</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Asian-hours continuation: paper strategy</h1>
+<p>Task CH-asian-continuation-paper-20261222. Status: IMPLEMENTED, owner review pending. Last updated 2026-12-22 22:40 IST.</p>
+<h2>Goal and scope</h2><p>Put the frozen 30-minute gold rule into TradeHlt on paper only, off by default, and show that it gives the same trades as the standalone study. Parent goal: pass account D; that goal stays open. Not in scope: orders, the active config, the live rail.</p>
+<h2>Acceptance criteria</h2><p>Zero differences from the 293 reference trades; no lookahead; buys and sells mirror each other; no path to an order.</p>
+<h2>Design decisions</h2><p>One streaming class, so a replay and a live feed would run the same code. It uses the existing ATR, daily candle, exit walk, cost and swap code. Settings are hash-pinned. The replay command refuses to run without <code>--paper</code>.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence or dependency</th></tr><tr><td>Rule, settings and freeze hashes</td><td>VERIFIED</td><td>docs/research/asian-continuation-xauusd-v1/</td></tr><tr><td>Streaming paper strategy</td><td>VERIFIED</td><td>src/research/asian_continuation.py</td></tr><tr><td>Same trades as the study</td><td>VERIFIED</td><td>XAUUSD M15 2023-05-01 to 2026-11-20, 84,390 candles: 292 closed trades and 1 open trade, 0 differences</td></tr><tr><td>Tests</td><td>VERIFIED</td><td>tests/research/test_asian_continuation.py, 15 tests</td></tr><tr><td>Live paper feed for gold</td><td>PLANNED</td><td>Depends on the MT5 paper feed (PR 18) and the owner's decision</td></tr><tr><td>Proof of an edge</td><td>BLOCKED</td><td>Needs candles the rule was not found on</td></tr></table>
+<h2>Limits</h2><p>Best of 3,854 rules tried on the same file. Luck alone gives a best rule this good about two times in three (p 0.66). +0.263 R after costs is a result on the data it was found on, not evidence of an edge.</p>
+<h2>Next step</h2><p>Owner reviews the pull request into semanticos_impl.</p>
+<h2>History</h2><p>2026-12-22 22:40 IST: created.</p>
+</body></html>

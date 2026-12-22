@@ -352,3 +352,13 @@ Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for A
 Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
 Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T17:10Z
+Topic: Asian-hours continuation rule for gold added as a paper-only strategy, off by default
+Decision/Output: CH-asian-continuation-paper-20261222. src/research/asian_continuation.py streams M15 candles and applies the frozen 30-minute rule in docs/research/asian-continuation-xauusd-v1/ (hash-pinned spec, 293 reference trades). Reuses RangeDetector.compute_atr, ParentCandleBuilder D1, walk_prices, ComponentCostModel and rollover_weekdays. XAUUSD M15 2023-05-01..2026-11-20 (84,390 candles): 292 closed trades and 1 open at the end of the file, 0 differences from the study. No config, live rail or control-plane change; ACTIVE_VERSION unchanged. Tests: tests/research/test_asian_continuation.py (15). Status page: HtmlArtifacts/asian_continuation_paper_20261222.html.
+Belief Update / ROI / Goal: Goal: account D. Belief: +0.263 R after costs (t 3.18) is the best of 3,854 rules tried on this same file, luck p 0.66, so it is a lead and not an edge. Knowledge ROI: medium. Action: keep the rule frozen; only candles it was not found on can test it.
+Open Questions: Does the owner want it on a live paper feed (needs the MT5 paper feed of PR 18)?
+Next Step: Owner review of the PR into semanticos_impl.
+---
