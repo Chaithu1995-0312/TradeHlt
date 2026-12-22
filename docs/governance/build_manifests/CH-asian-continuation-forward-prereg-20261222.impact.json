@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-asian-continuation-forward-prereg-20261222",
+  "objective": "Preregister the forward paper test of ASIAN-CONT-XAUUSD-M30-V1 before its first live trade: one metric (lower confidence bound of mean judged R above 0), fixed looks, futility stops, maximum sample, and a hash lock the runner enforces.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "docs/research/asian-continuation-xauusd-v1-forward/PREREGISTRATION.md",
+    "docs/research/asian-continuation-xauusd-v1-forward/test.json",
+    "docs/research/asian-continuation-xauusd-v1-forward/freeze.json",
+    "src/research/asian_continuation_forward_test.py",
+    "src/research/asian_continuation_paper.py",
+    "tests/research/test_asian_continuation_forward_test.py",
+    "tests/research/test_asian_continuation_paper.py",
+    "preregistered_experiments.md",
+    ".gitattributes",
+    "HtmlArtifacts/asian_continuation_paper_20261222.html",
+    "docs/governance/build_manifests/CH-asian-continuation-forward-prereg-20261222.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the forward package, its judge module and the runner's calls to it; no runtime or config surface is involved.",
+  "base": "77dbad9777977f3d76a51ced18fd5d118355194e",
+  "basis": "Research declaration plus a report that reads only the paper run's own events. No order path, production config, formula or ACTIVE_VERSION change."
+}

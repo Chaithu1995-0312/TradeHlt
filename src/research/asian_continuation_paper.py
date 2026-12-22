@@ -6,7 +6,11 @@ builds an order manager or an executor, so nothing can reach a broker.
 
 A trade is forward evidence only when its entry was recorded live, within
 ``max_entry_lag_seconds`` of the signal candle closing. Entries found in the start-up history are
-recorded as ``history`` and left out of the summary.
+recorded as ``history`` and are not counted.
+
+``summary.json`` is judged only by the preregistered test (``research.asian_continuation_forward_test``):
+it gives counts between looks, and a mean and lower bound only at a look. The run refuses to start if
+the locked rule, code, costs or test terms changed.
 
 Restarting with the same output directory continues the same record: the strategy is rebuilt from the
 candle history, so a trade opened before the restart is still closed, and nothing is written twice.
@@ -29,6 +33,7 @@ from execution.primitives.costs import EXIT_ORDER_STOP, ComponentCostModel
 from inout.live_rail.config import LiveRailConfig
 from inout.live_rail.mt5_candle_port import MT5CandlePort
 from inout.live_rail.resilience import CircuitBreaker, ReconnectPolicy
+from research import asian_continuation_forward_test as forward_test
 from research.asian_continuation import STRATEGY_ID, AsianContinuation, PaperPosition, load_frozen_spec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,7 +63,8 @@ class PaperRun:
     def __init__(self, cfg: dict, out: Path, *, quote: Callable[[], Optional[tuple]],
                  now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
         self._cfg, self._quote, self._now = cfg, quote, now
-        spec = load_frozen_spec(ROOT)
+        spec = self._spec = load_frozen_spec(ROOT)
+        self._terms, self._test = forward_test.load_registration(ROOT, spec)
         self._strategy = AsianContinuation(spec)
         self._candle = timedelta(minutes=spec["signal_timeframe_minutes"])
         cost = ComponentCostModel.from_spec_block(spec["round_trip_cost"], instrument=spec["instrument"])
@@ -75,7 +81,7 @@ class PaperRun:
                 elif row["kind"] in ("CLOSE", "UNRESOLVED"):
                     self._closed[row["signal_at"]] = row
         self._live = False
-        self._write("STARTED", risk_usd=cfg["risk_usd"], max_entry_lag_seconds=cfg["max_entry_lag_seconds"])
+        self._write("STARTED", **self._test, risk_usd=cfg["risk_usd"], max_entry_lag_seconds=cfg["max_entry_lag_seconds"])
 
     def on_bar(self, bar) -> None:
         candle = replace(bar.candle, timestamp=bar.period_start.replace(tzinfo=None))   # canonical UTC
@@ -105,8 +111,7 @@ class PaperRun:
             "OPEN", signal_at=key, phase="live" if live else "history", lag_seconds=round(lag, 1),
             side="BUY" if p.direction == "long" else "SELL", entry=p.entry, stop=p.stop, target=p.target,
             lots=lots, no_size_reason=reason, **self._bid_ask(live))
-        if live:
-            self._save_summary()
+        self._save_summary()
 
     def _close(self, t, key: str) -> None:
         opened = self._opened[key]
@@ -116,8 +121,7 @@ class PaperRun:
             "CLOSE", signal_at=key, phase=opened["phase"], exit_at=t.exit_at.isoformat(), exit_by=t.exit_kind,
             exit_price=t.exit_price, gross_r=round(t.gross_r, 4), net_r=round(t.net_r, 4), nights=t.nights,
             net_usd=round(t.net_r * abs(t.entry - t.stop) * ounces, 2), **self._bid_ask(live))
-        if opened["phase"] == "live":
-            self._save_summary()
+        self._save_summary()
 
     def _flag_unresolved(self) -> None:
         """A recorded trade the candle history cannot finish is reported, never guessed."""
@@ -142,17 +146,10 @@ class PaperRun:
         return row
 
     def _save_summary(self) -> None:
-        live = {k: r for k, r in self._opened.items() if r["phase"] == "live"}
-        done = [self._closed[k] for k in live if self._closed.get(k, {}).get("kind") == "CLOSE"]
-        spreads = [r["ask"] - r["bid"] for r in live.values() if r["bid"] is not None]
-        self._summary.write_text(json.dumps({
-            "strategy_id": STRATEGY_ID, "status": "PAPER_ONLY_NOT_PROVEN", "risk_usd": self._cfg["risk_usd"],
-            "forward_entries": len(live), "forward_closed": len(done),
-            "forward_unresolved": sum(self._closed.get(k, {}).get("kind") == "UNRESOLVED" for k in live),
-            "mean_net_r": round(sum(r["net_r"] for r in done) / len(done), 4) if done else None,
-            "net_usd": round(sum(r["net_usd"] for r in done), 2),
-            "mean_entry_spread_usd": round(sum(spreads) / len(spreads), 3) if spreads else None,
-        }, indent=2) + "\n", encoding="utf-8")
+        result = forward_test.verdict(self._opened, self._closed, self._spec, self._terms,
+                                      self._now().replace(tzinfo=None))
+        self._summary.write_text(json.dumps({**self._test, "strategy_id": STRATEGY_ID, "mode": "PAPER_ONLY",
+                                             **result}, indent=2) + "\n", encoding="utf-8")
 
 
 async def run(port: MT5CandlePort, paper: PaperRun) -> None:
@@ -177,7 +174,7 @@ def main(argv: Optional[list] = None) -> int:
         asyncio.run(run(port, PaperRun(cfg, args.out, quote=port.quote)))
     except KeyboardInterrupt:
         return 0
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError) as exc:
         print(f"stopped: {exc}", file=sys.stderr)
         return 2
     return 0

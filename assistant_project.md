@@ -392,3 +392,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief: realistic fills keep +0.239
 Open Questions: Not yet run on a real MT5 terminal; ICMarkets demo prices are not FundedNext prices.
 Next Step: Owner reviews the PR and starts the run on the trading PC.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T18:08Z
+Topic: Preregistered forward test of ASIAN-CONT-XAUUSD-M30-V1, judged only by the lower confidence bound of mean R
+Decision/Output: Owner's five points (freeze, forward sample, multiple testing, sequential looks, lower bound of mean R above 0). CH-asian-continuation-forward-prereg-20261222: docs/research/asian-continuation-xauusd-v1-forward/ (PREREGISTRATION.md, test.json, freeze.json) and src/research/asian_continuation_forward_test.py. The paper runner refuses to start if the rule, code, costs, config or terms changed, or if shared code changes the rule's trades on a fixed made-up series. summary.json shows counts between looks and a mean only at a look. Tests: tests/research/test_asian_continuation_forward_test.py (11).
+Belief Update / ROI / Goal: Goal: account D. Belief: backtest profit and pass chance are not evidence for a rule picked from 3,854; one frozen rule on new trades is one test with a four-look correction. Simulated false pass 4.3%, power 81% at +0.239 R, 35% at half. Knowledge ROI: high, slow (about 38 months to the last look). Action: no tuning and no early verdict.
+Open Questions: Two forward tests at 5% each (with E-CRT-SWEEP-XAUUSD-V1) give about 10% chance of at least one false pass.
+Next Step: Owner reviews the PR and starts the run on the trading PC.
+---

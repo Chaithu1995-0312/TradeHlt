@@ -80,7 +80,8 @@ def test_live_run_takes_the_same_trades_as_the_replay(tmp_path):
     live = [o for o in rows(events, "OPEN") if o["phase"] == "live"]
     assert live and all(o["lag_seconds"] == 2 and o["ask"] - o["bid"] == pytest.approx(0.2) for o in live)
     summary = json.loads((tmp_path / "summary.json").read_text())
-    assert summary["forward_entries"] == len(live) and summary["mean_entry_spread_usd"] == 0.2
+    assert summary["counted_trades"] == 0 and summary["status"] == "RUNNING"      # before the registered start
+    assert len(summary["registration_sha256"]) == 64
 
 
 def test_restart_continues_the_record_and_writes_nothing_twice(tmp_path):
@@ -103,7 +104,7 @@ def test_history_entries_are_not_forward_evidence(tmp_path):
     bars = _after(bars, at, *[(101.5, 101.6, 101.4, 101.5)] * 12)
     events = play(bars, tmp_path, cfg={**CFG, "history_bars": len(bars) - 1})
     assert [o["phase"] for o in rows(events, "OPEN")] == ["history"]
-    assert json.loads((tmp_path / "summary.json").read_text())["forward_entries"] == 0
+    assert json.loads((tmp_path / "summary.json").read_text())["counted_trades"] == 0
 
 
 def test_45_dollars_is_never_exceeded_and_too_wide_a_stop_gets_no_size(tmp_path):
@@ -118,10 +119,10 @@ def test_45_dollars_is_never_exceeded_and_too_wide_a_stop_gets_no_size(tmp_path)
 
 def test_a_trade_the_history_cannot_finish_is_reported_unknown(tmp_path):
     (tmp_path / "events.jsonl").write_text(json.dumps(
-        {"kind": "OPEN", "signal_at": "2023-06-01T02:00:00", "phase": "live", "lots": 0.01, "bid": None, "ask": None}) + "\n")
+        {"kind": "OPEN", "signal_at": "2023-06-01T02:00:00", "phase": "live", "lots": 0.01, "side": "BUY",
+         "entry": 100.0, "stop": 98.0, "bid": None, "ask": None}) + "\n")
     events = play(BARS[:330], tmp_path)
     assert [e["signal_at"] for e in rows(events, "UNRESOLVED")] == ["2023-06-01T02:00:00"]
-    assert json.loads((tmp_path / "summary.json").read_text())["forward_unresolved"] == 1
 
 
 def test_off_by_default_and_no_order_code(tmp_path, capsys):
