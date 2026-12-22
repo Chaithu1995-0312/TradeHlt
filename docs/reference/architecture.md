@@ -19,7 +19,7 @@
 | Local LLM          | llama-cpp-python (GGUF)            | Consumed via `src/config_layer/llm_inference_client.py` → local HTTP server |
 | BitNet inference   | `src/bitnet/bitnet_inference.py`   | GGUF model at `models/bitnet_b1_58_70b.gguf`                          |
 | Fallback LLM       | Groq API                           | Key in `.env` → `GROQ_API_KEY`                                        |
-| HTTP control plane | `http.server.ThreadingHTTPServer`  | `src/control_plane/server.py` (stdlib only — no FastAPI)              |
+| HTTP control plane | FastAPI + uvicorn (`tradelatest[control_plane]`); stdlib `ThreadingHTTPServer` fallback | `src/control_plane/asgi_app.py` front, route logic in `src/control_plane/server.py` `create_handler` (owner decision 2026-12-21) |
 | Tests              | pytest                             | `pyproject.toml` → `testpaths = ["tests"]`, `pythonpath = ["src","scripts"]` |
 | Persistence        | JSON files + JSONL append-only logs | `configs/production/*.json`, `configs/promotion_log.jsonl`, `logs/*.jsonl` |
 | Cache / Queue      | None                               | In-memory only (`core/feature_store.py`)                              |
@@ -225,7 +225,7 @@ Tool dispatch (17 tools in tool_registry) → audit.jsonl + intent_log.jsonl
 | **Groq API**                 | Fallback LLM when local unavailable | `.env` → `GROQ_API_KEY`                           | Soft-fail via same circuit breaker                       |
 | **BitNet GGUF (local file)** | Zone scoring + agent reasoning    | `src/bitnet/bitnet_inference.py` → `models/bitnet_b1_58_70b.gguf` | Optional import guard → `_MONITOR_AVAILABLE = False`     |
 | **CSV market data**          | Historical replay                 | `data/*_M15.csv`                                    | Hard fail in `BacktestRunner` if missing                 |
-| **Control plane HTTP UI**    | Manual command execution          | `http://localhost:8787` (stdlib `ThreadingHTTPServer`) | Localhost only — no external exposure                    |
+| **Control plane HTTP UI**    | Manual command execution          | `http://localhost:8787` (FastAPI + uvicorn, `/docs` lists routes; stdlib fallback) | Localhost only — no external exposure                    |
 
 No queues, no message brokers, no cloud storage, no external databases.
 

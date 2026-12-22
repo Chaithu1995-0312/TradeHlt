@@ -335,6 +335,9 @@ Decision/Output: Owner asked to pursue Account D and approved the forward test o
 Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for Account D. Belief: the SWEEP split is the only lead with t near 2 and consistent across halves, but it was found on this history. Knowledge ROI: high if forward data confirms; about 27 trades a year means a slow answer. Action: log forward trades each month from the PC export; no tuning.
 Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
 Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
+---
+
+---
 📝 SESSION LOG ENTRY
 Date: 2026-12-21T19:10Z
 Topic: Causal similar-past-setups gate for CRT candidates (research only, SCR-551)

@@ -1,0 +1,57 @@
+{
+  "change_id": "CH-control-plane-fastapi-20261221",
+  "objective": "Owner decision (2026-12-21, project thread: 'Switching the control panel to FastAPI'). New src/control_plane/asgi_app.py serves the control plane with FastAPI + uvicorn. Route logic stays in ONE place (server.create_handler): each request is replayed into that handler over an in-memory connection, so both servers answer alike and every existing handler test still covers the code FastAPI runs. All handler routes are declared as FastAPI path operations (/docs, /openapi.json list them; a test fails on drift). request_guard Host/Origin refusal also runs as FastAPI middleware so it covers /docs and /openapi.json. ControlPlaneServer gains backend='fastapi'|'stdlib' (default fastapi when installed, else stdlib) and refuses non-loopback hosts (fixes FRC-190, CLAUDE.md §4). run_server/--backend CLI flag. Optional extra tradelatest[control_plane]. Docs that said 'stdlib only, no FastAPI' updated.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "src/control_plane/asgi_app.py",
+    "src/control_plane/server.py",
+    "scripts/control_plane/run_server.py",
+    "tests/control_plane/test_asgi_app.py",
+    "tests/control_plane/test_request_guard.py",
+    "tests/flow_review/test_frc_190.py",
+    "pyproject.toml",
+    "docs/reference/architecture.md",
+    "docs/reference/conventions.md",
+    "docs/architecture/architecture-memory.md",
+    "docs/topics/context-report.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-control-plane-fastapi-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md §4 (control plane localhost-only, no auth/TLS)",
+    "docs/reference/conventions.md (control plane placement; was 'stdlib only — no FastAPI / Flask')",
+    "src/control_plane/server.py create_handler / ControlPlaneServer / run_server",
+    "src/control_plane/request_guard.py (Host + Origin refusal)",
+    "src/control_plane/operations.py handle (authorize + /api/operations/*)",
+    "tests/flow_review/_t040_support.py get_request (in-memory handler seam reused here)",
+    "tests/flow_review/test_frc_190.py (strict xfail: non-loopback bind)"
+  ],
+  "classification_rationale": "Transport change only: no trading decision, production config, model promotion or formula changes, and no route's logic changes. Parity tests compare status and body byte-for-byte between backends; the existing control-plane, dashboard-observability and flow_review suites give the same pass/fail set on both backends as on the base. FRC-190 is fixed by refusing non-loopback hosts in ControlPlaneServer (CLAUDE.md §4 already states localhost-only); its strict xfail XPASSed and the marker is removed, per the tests/flow_review contract. test_request_guard reads response headers case-insensitively because uvicorn sends header names lower-case (HTTP header names are case-insensitive).",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Routes are still dispatched by the handler's if-chain behind FastAPI; moving individual routes to native FastAPI handlers (typed query params, response models) is a later, route-by-route step with these parity tests as the guard."
+    },
+    {
+      "blocking": false,
+      "reason": "Mutating routes still have no token (open owner question from CH-20261221-control-plane-security-promotion); unchanged here."
+    },
+    {
+      "blocking": false,
+      "reason": "Not run on the owner's Windows PC yet; on a machine without fastapi/uvicorn the server falls back to stdlib and says so."
+    }
+  ],
+  "rollback_boundary": "Delete asgi_app.py and test_asgi_app.py; revert ControlPlaneServer/run_server in server.py, the pyproject extra, the doc lines, the test_request_guard header read, and restore the FRC-190 strict xfail marker (the loopback check goes with the revert). Remove this manifest and the session log entry."
+}
