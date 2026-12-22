@@ -1,10 +1,11 @@
 """Thin CLI: paper live-rail drain. Logic lives in src/runtime/live_rail_orchestrator.py.
 
-Three arms, all file-backed. Zero network, zero broker, zero money.
+Three file-backed arms and one live-candle arm. No orders reach a broker, zero money.
 
     --arm tickdb   configured TickDB JSONL fixture (original PR-4c behaviour)
     --arm bars     historical OHLCV corpus injected as ClosedBar (BarBuilder bypassed)
     --arm ticks    historical OHLCV corpus expanded to ticks (BarBuilder exercised)
+    --arm mt5      closed candles read from a running MT5 terminal, until Ctrl+C
 
 ``--report-dir`` gives the run its own directory instead of appending to the shared
 logs/live_rail.jsonl, so two runs can be diffed for determinism.
@@ -22,6 +23,7 @@ import json
 import logging
 import os
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -47,9 +49,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--arm",
-        choices=("tickdb", "bars", "ticks"),
+        choices=("tickdb", "bars", "ticks", "mt5"),
         default="tickdb",
-        help="tickdb: configured fixture. bars/ticks: historical corpus replay.",
+        help="tickdb: configured fixture. bars/ticks: historical corpus replay. mt5: live candles, read-only.",
     )
     ap.add_argument("--corpus", default=None, help="OHLCV CSV for --arm bars|ticks")
     ap.add_argument("--limit", type=int, default=None, help="Cap corpus rows")
@@ -87,6 +89,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.arm in ("bars", "ticks") and not args.corpus:
         print(f"refuse: --arm {args.arm} requires --corpus", file=sys.stderr)
         return 2
+    if args.arm == "mt5" and not args.report_dir:
+        print("refuse: --arm mt5 requires --report-dir (one directory per run)", file=sys.stderr)
+        return 2
     if args.crt_occupancy_sidecar and not args.report_dir:
         print(
             "refuse: --crt-occupancy-sidecar requires --report-dir "
@@ -118,9 +123,13 @@ def main(argv: list[str] | None = None) -> int:
         report_path = Path(args.report)
 
     from inout.live_rail.config import LiveRailConfig
+    from inout.live_rail.types import ClockBasis
     from runtime.live_rail_orchestrator import LiveRailOrchestrator, summarize_audit
 
     cfg = LiveRailConfig.from_prod_config(section)
+    if args.arm in ("bars", "ticks"):
+        # The replay port converts the corpus to UTC; BarBuilder labels bars from cfg.
+        cfg = replace(cfg, clock_basis=ClockBasis.UTC_CORRECTED)
 
     if args.arm == "bars":
         from inout.live_rail.ohlcv_replay_port import load_corpus_bars
@@ -134,6 +143,15 @@ def main(argv: list[str] | None = None) -> int:
         replay = OhlcvTickReplayPort(cfg, Path(args.corpus), limit=args.limit)
         orch = LiveRailOrchestrator.from_config(cfg, report_path=report_path, port=replay)
         rc = asyncio.run(orch.run_until_exhausted())
+    elif args.arm == "mt5":
+        orch = LiveRailOrchestrator.from_config(cfg, report_path=report_path)
+        try:
+            rc = asyncio.run(orch.run_candles())
+        except KeyboardInterrupt:
+            rc = 0
+        except RuntimeError as exc:
+            print(f"stopped: {exc}", file=sys.stderr)
+            rc = 2
     else:
         orch = LiveRailOrchestrator.from_config(cfg, report_path=report_path)
         rc = asyncio.run(orch.run_until_exhausted())

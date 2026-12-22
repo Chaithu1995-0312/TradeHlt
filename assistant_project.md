@@ -355,6 +355,26 @@ Next Step: Owner review of the PR; first forward update when data after 2026-11-
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-22T09:10Z
+Topic: Live feeder marks native MT5 candle volume as MT5 tick count, so the live planner can score it
+Decision/Output: LiveRailFeeder now sets volume_basis=MT5_BAR_TICK_COUNT and source_binding_verified on its frame only when every bar in the window has venue MT5_CANDLES and was not summed from ticks (n_ticks == 0). Before this nothing in src/ set those attributes, so GateIntelligence answered INCOMPLETE_INPUT to every live plan. TickDB, Binance, LongPort, tick-summed and mixed windows stay refused. GateIntelligence and FeaturePipeline are unchanged. Tests: tests/test_live_rail_feeder.py (6 new, feeder output through ExecutionPlannerV1_2).
+Belief Update / ROI / Goal: Goal: account D needs a live path that can place a trade. Belief: the planner refused 32/32 baseline trades on this check alone or with an unsupported intent; with the check satisfied it approves 4/32, so the backtest does not describe what the live planner would trade. No effect today: MT5_CANDLES still builds no port (F-099 update 2026-10-04). Knowledge ROI: medium. Action: decide on an MT5 candle source before relying on the live planner.
+Open Questions: Who builds the MT5 candle source for the live rail; should the backtest apply the live planner's score?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T11:05Z
+Topic: Live MT5 candle feed for the paper runner (read-only) and the broker-time fix in its replay
+Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_rail/mt5_candle_port.py): closed M15 candles polled from a running terminal through ReadOnlyTerminal, which keeps only seven read/connect calls (no order_send). Server clock converted once through the configured clock; refuses another broker server, future candles, missing candles and repeated read failures. LiveRailOrchestrator.run_candles tags each audit record phase=history|live and refuses to start with an uninitialised or tripped kill switch. CLI: run_live_rail.py --paper --arm mt5 with configs/experimental/spec/live_rail_mt5_paper_run.json. Replay arms (bars/ticks) now convert the corpus through its reviewed clock record instead of labeling broker time UTC. Tests: tests/test_live_rail_mt5_candles.py (17).
+Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
+Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-21T19:10Z
 Topic: Causal similar-past-setups gate for CRT candidates (research only, SCR-551)
 Decision/Output: Owner: "we need to use these frameworks to move towards goal" (account D needs about +0.19R/trade; candidate config makes about +0.095R over 40 trades and ties its zero-edge twin). CH-setup-similarity-gate-20261221: src/research/setup_similarity/gate.py scores each candidate trade by the distance-weighted mean pnl_rr_net of its k nearest past candidates (entry-feature vectors, direction-signed trend features, robust scaler frozen on the first labels); a label is visible only once closed_at < the candidate's opened_at; cold start = the engine's session filter. Modes replace_session_filter / veto_only. Backends numpy or ChromaDB (same neighbours, tested). evaluate.py: baseline run vs harvest run (session filter off) vs gate, Account D replay (firm_legal) + zero-edge twin + random same-size pick; optional MLflow copy. Config configs/research/setup_similarity.json (pre-registered k=10, threshold 0R; grid is exploratory). Tests: tests/research/test_setup_similarity.py (20).
