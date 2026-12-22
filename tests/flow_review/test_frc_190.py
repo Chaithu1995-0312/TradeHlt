@@ -3,7 +3,6 @@ import pytest
 from _t040_support import sandbox, server_module
 
 
-@pytest.mark.xfail(strict=True, reason="FRC-190", raises=AssertionError)
 def test_run_server_rejects_nonloopback_binding(server_module, sandbox, monkeypatch):
     bindings = []
     manager = server_module.JobManager(repo_root=sandbox)

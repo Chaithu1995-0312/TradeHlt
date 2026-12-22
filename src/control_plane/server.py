@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import socket
 import threading
+import time as _time
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -2451,10 +2452,41 @@ class ControlPlaneHTTPServer(ThreadingHTTPServer):
     request_queue_size = socket.SOMAXCONN
 
 
+BACKENDS = ("fastapi", "stdlib")
+
+
+def _require_loopback(host: str) -> None:
+    """CLAUDE.md §4: the control plane has no auth and no TLS, so it binds loopback only (FRC-190)."""
+    if host.strip("[]") not in request_guard.LOOPBACK_HOSTS:
+        raise ValueError(
+            f"control plane host {host!r} is not loopback; it has no auth or TLS and must "
+            f"bind one of {sorted(request_guard.LOOPBACK_HOSTS)}")
+
+
+def default_backend() -> str:
+    """FastAPI + uvicorn (owner decision 2026-12-21) when installed, else the stdlib server."""
+    from src.control_plane import asgi_app
+    return "fastapi" if asgi_app.available() and _uvicorn_available() else "stdlib"
+
+
+def _uvicorn_available() -> bool:
+    try:
+        import uvicorn  # noqa: F401
+        return True
+    except Exception:  # noqa: BLE001 - absence is a supported state
+        return False
+
+
 class ControlPlaneServer:
-    def __init__(self, host: str = "127.0.0.1", port: int = 8787, manager: JobManager | None = None) -> None:
+    def __init__(self, host: str = "127.0.0.1", port: int = 8787, manager: JobManager | None = None,
+                 backend: str | None = None) -> None:
+        _require_loopback(host)
+        backend = backend or default_backend()
+        if backend not in BACKENDS:
+            raise ValueError(f"backend must be one of {BACKENDS}, got {backend!r}")
         self._host = host
         self._port = port
+        self._backend = backend
         self._manager = manager or JobManager()
         self._api = ControlPlaneAPI(self._manager)
         self._dash_api = TradingDashboardAPI()
@@ -2462,6 +2494,9 @@ class ControlPlaneServer:
         self._context_api = ContextReportAPI()
         self._knowledge_api = KnowledgeAPI()
         self._httpd: ThreadingHTTPServer | None = None
+        self._uvicorn = None
+        self._sock: socket.socket | None = None
+        self._bound_port: int | None = None
         self._thread: threading.Thread | None = None
 
     @property
@@ -2473,28 +2508,68 @@ class ControlPlaneServer:
         return self._api
 
     @property
+    def backend(self) -> str:
+        return self._backend
+
+    @property
     def base_url(self) -> str:
-        if self._httpd is None:
+        if self._bound_port is None:
             return f"http://{self._host}:{self._port}"
-        return f"http://{self._host}:{self._httpd.server_address[1]}"
+        return f"http://{self._host}:{self._bound_port}"
 
     def start(self) -> None:
-        if self._httpd is not None:
+        if self._thread is not None:
             return
         handler = create_handler(self._api, self._dash_api, self._report_api, self._context_api, self._knowledge_api)
-        self._httpd = ControlPlaneHTTPServer((self._host, self._port), handler)
-        self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
+        if self._backend == "stdlib":
+            self._httpd = ControlPlaneHTTPServer((self._host, self._port), handler)
+            self._bound_port = self._httpd.server_address[1]
+            self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
+            self._thread.start()
+            return
+        self._start_uvicorn(handler)
+
+    def _start_uvicorn(self, handler) -> None:
+        import uvicorn
+        from src.control_plane import asgi_app
+
+        family = socket.AF_INET6 if ":" in self._host.strip("[]") else socket.AF_INET
+        sock = socket.socket(family, socket.SOCK_STREAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((self._host.strip("[]"), self._port))   # bind first: port 0 -> real port
+        sock.listen(socket.SOMAXCONN)
+        sock.setblocking(False)
+        self._sock = sock
+        self._bound_port = int(sock.getsockname()[1])
+        app = asgi_app.create_app(handler, lambda: self._bound_port)
+        config = uvicorn.Config(app, log_level="warning", access_log=False, lifespan="off")
+        self._uvicorn = uvicorn.Server(config)
+        self._uvicorn.install_signal_handlers = lambda: None   # runs in a worker thread
+        self._thread = threading.Thread(target=self._uvicorn.run, kwargs={"sockets": [sock]},
+                                        daemon=True)
         self._thread.start()
+        deadline = _time.monotonic() + 10.0   # operational wait, not a trading tunable
+        while not self._uvicorn.started:
+            if not self._thread.is_alive() or _time.monotonic() > deadline:
+                self.stop()
+                raise RuntimeError("uvicorn did not start the control plane")
+            _time.sleep(0.01)
 
     def stop(self) -> None:
-        if self._httpd is None:
-            return
-        self._httpd.shutdown()
-        self._httpd.server_close()
-        self._httpd = None
+        if self._httpd is not None:
+            self._httpd.shutdown()
+            self._httpd.server_close()
+            self._httpd = None
+        if self._uvicorn is not None:
+            self._uvicorn.should_exit = True
         if self._thread:
-            self._thread.join(timeout=2.0)
+            self._thread.join(timeout=2.0)   # same join wait the stdlib server always used
             self._thread = None
+        if self._sock is not None:
+            self._sock.close()
+            self._sock = None
+        self._uvicorn = None
+        self._bound_port = None
 
 
 def find_free_port(host: str = "127.0.0.1") -> int:
@@ -2503,10 +2578,17 @@ def find_free_port(host: str = "127.0.0.1") -> int:
         return int(sock.getsockname()[1])
 
 
-def run_server(host: str = "127.0.0.1", port: int = 8787) -> None:
-    server = ControlPlaneServer(host=host, port=port)
+def run_server(host: str = "127.0.0.1", port: int = 8787, backend: str | None = None) -> None:
+    server = ControlPlaneServer(host=host, port=port, backend=backend)
     server.start()
-    print(f"CRT Control Plane running at {server.base_url}")
+    print(f"CRT Control Plane running at {server.base_url} ({server.backend})")
+    if server.backend == "fastapi":
+        print(f"API docs: {server.base_url}/docs")
+    else:
+        from src.control_plane import asgi_app
+        if not asgi_app.available() or not _uvicorn_available():
+            print("FastAPI/uvicorn not installed - using the stdlib server "
+                  "(pip install tradelatest[control_plane]).")
     print("Press Ctrl+C to stop.")
     try:
         while True:
@@ -2523,5 +2605,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="CRT Control Plane HTTP server")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--backend", choices=BACKENDS, default=None,
+                        help="fastapi (default when installed) or stdlib")
     args = parser.parse_args()
-    run_server(host=args.host, port=args.port)
+    run_server(host=args.host, port=args.port, backend=args.backend)

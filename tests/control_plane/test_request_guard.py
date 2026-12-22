@@ -29,7 +29,8 @@ def _call(port, method, path, headers=None, body=None):
     try:
         connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()
-        return response.status, dict(response.getheaders()), response.read()
+        # HTTPMessage: header names are case-insensitive (uvicorn sends them lower-case).
+        return response.status, response.headers, response.read()
     finally:
         connection.close()
 

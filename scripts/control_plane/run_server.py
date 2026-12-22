@@ -16,8 +16,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run CRT Web Control Plane.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--backend", choices=("fastapi", "stdlib"), default=None,
+                        help="fastapi (default when installed: pip install tradelatest[control_plane]) or stdlib")
     args = parser.parse_args()
-    run_server(host=args.host, port=args.port)
+    run_server(host=args.host, port=args.port, backend=args.backend)
 
 
 if __name__ == "__main__":

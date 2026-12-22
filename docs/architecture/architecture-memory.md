@@ -403,7 +403,7 @@ Imports all mode modules to register tools into `REGISTRY`.
 | File | Business capability |
 |---|---|
 | `registry.py` | `CommandSpec` catalog (~45 commands) + workflow stages + quickstart notes — authority for CLI matrix. |
-| `server.py` | ThreadingHTTPServer localhost:8787 — commands, runs, dashboard, reports, agent audit APIs. |
+| `server.py` | Route logic (`create_handler`) + `ControlPlaneServer` on localhost:8787 — commands, runs, dashboard, reports, agent audit APIs. Backend FastAPI + uvicorn (`asgi_app.py`) when installed, else ThreadingHTTPServer; loopback binds only. |
 | `jobs.py` | JobManager process execution for command runs. |
 | `dashboard_api.py` / `report_api.py` / `context_report.py` | HTTP API surfaces. |
 | `code_context_extractor.py` / `dot_graph_context.py` | Code/graph context for UI. |
