@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Optional
 
 from config_layer.production_config import get_prod_section
 from inout.live_rail.types import ClockBasis, DataVenue, OrderVenue
@@ -72,6 +72,29 @@ class BinanceCfg:
             max_quote_age_ms=int(_require(d, "max_quote_age_ms", where=w)),
             heartbeat_s=float(_require(d, "heartbeat_s", where=w)),
         )
+
+
+@dataclass(frozen=True)
+class MT5CandlesCfg:
+    broker_symbol: str
+    clock_id: str
+    history_bars: int
+    poll_seconds: float
+    max_live_lag_seconds: float
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "MT5CandlesCfg":
+        w = "live_rail.mt5_candles"
+        cfg = cls(
+            broker_symbol=str(_require(d, "broker_symbol", where=w)),
+            clock_id=str(_require(d, "clock_id", where=w)),
+            history_bars=int(_require(d, "history_bars", where=w)),
+            poll_seconds=float(_require(d, "poll_seconds", where=w)),
+            max_live_lag_seconds=float(_require(d, "max_live_lag_seconds", where=w)),
+        )
+        if cfg.history_bars <= 0 or cfg.poll_seconds <= 0 or cfg.max_live_lag_seconds <= 0:
+            raise ValueError(f"{w}: history_bars, poll_seconds and max_live_lag_seconds must be positive")
+        return cfg
 
 
 @dataclass(frozen=True)
@@ -180,6 +203,7 @@ class LiveRailConfig:
     portfolio: PortfolioCfg
     queues: QueuesCfg
     longport_enabled: bool
+    mt5_candles: Optional[MT5CandlesCfg]  # required for data_venue=mt5_candles, else None
 
     @classmethod
     def from_prod_config(cls, prod_cfg: dict | None = None) -> "LiveRailConfig":
@@ -187,11 +211,12 @@ class LiveRailConfig:
         if not isinstance(section, dict) or not section:
             raise RuntimeError("live_rail section missing — refuse to start (fail-fast).")
         tf = str(_require(section, "timeframe"))
+        venue = DataVenue(str(_require(section, "data_venue")))
         return cls(
             enabled=bool(_require(section, "enabled")),
             dry_run=bool(_require(section, "dry_run")),
             auto_execute=bool(_require(section, "auto_execute")),
-            data_venue=DataVenue(str(_require(section, "data_venue"))),
+            data_venue=venue,
             order_venue=OrderVenue(str(_require(section, "order_venue"))),
             symbol=str(_require(section, "symbol")),
             timeframe=tf,
@@ -213,6 +238,8 @@ class LiveRailConfig:
                     where="live_rail.longport",
                 )
             ),
+            mt5_candles=(MT5CandlesCfg.from_dict(dict(_require(section, "mt5_candles")))
+                         if venue is DataVenue.MT5_CANDLES else None),
         )
 
     def assert_safe_to_start(self) -> None:

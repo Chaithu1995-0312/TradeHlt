@@ -19,7 +19,7 @@ from inout.live_rail.bar_builder import BarBuilder
 from inout.live_rail.config import LiveRailConfig
 from inout.live_rail.factory import build_port
 from inout.live_rail.resilience import CircuitBreaker, ReconnectPolicy
-from inout.live_rail.types import ClosedBar, DataVenue, MarketDataPort, OrderVenue
+from inout.live_rail.types import CandlePort, ClosedBar, DataVenue, MarketDataPort, OrderVenue
 from live.order_manager import OrderManager, PaperVenueExecutor
 from runtime.live_engine_hook import HookedLiveEngine
 from runtime.live_rail_feeder import LiveRailFeeder
@@ -72,7 +72,7 @@ class LiveRailContext:
     """DI for the orchestrator. Not the documented-but-absent LiveEngineContext."""
 
     cfg: LiveRailConfig
-    port: Optional[MarketDataPort]
+    port: Optional[MarketDataPort | CandlePort]
     bars: BarBuilder
     risk: UltronLiveAdapter
     orders: OrderManager
@@ -120,6 +120,7 @@ class LiveRailOrchestrator:
         self._strategy_open: dict[str, Any] = {}
         self._strategy_balance = (None if ctx.strategy is None else ctx.strategy.runner.cfg.initial_capital)
         self._strategy_halted = False
+        self._phase: Optional[str] = None  # candle ports only: "history" | "live"
 
     @classmethod
     def from_config(
@@ -219,6 +220,8 @@ class LiveRailOrchestrator:
     async def run_until_exhausted(self) -> int:
         if self._ctx.port is None:
             raise RuntimeError("run_until_exhausted requires a tick port")
+        if isinstance(self._ctx.port, CandlePort):
+            raise RuntimeError("run_until_exhausted requires a tick port; use run_candles for closed candles")
         await self._ctx.port.start()
         try:
             t_pump = asyncio.create_task(self._pump_ticks())
@@ -240,6 +243,48 @@ class LiveRailOrchestrator:
             return 0
         finally:
             await self._ctx.port.stop()
+
+    async def run_candles(self) -> int:
+        """Forward paper run from a closed-candle port. Runs until stopped, 1 = halted.
+
+        Every audit record carries ``phase``: "live" when the bar was handled within
+        ``max_live_lag_seconds`` of its close, else "history" (warmup and late catch-up).
+        Only "live" records are forward evidence.
+        """
+        port = self._ctx.port
+        if not isinstance(port, CandlePort):
+            raise RuntimeError("run_candles requires a closed-candle port (data_venue=mt5_candles)")
+        self._require_entries_enabled()
+        max_lag = self._ctx.cfg.mt5_candles.max_live_lag_seconds
+        await port.start()
+        try:
+            async for bar in port.bars():
+                lag = (datetime.now(timezone.utc) - bar.period_end).total_seconds()
+                phase = "live" if lag <= max_lag else "history"
+                if phase == "live" and self._phase != "live":
+                    self._phase = phase
+                    self._audit({"kind": "LIVE_CANDLES", "bar_timestamp": bar.period_start,
+                                 "bars_before": self.closed_bars_seen})
+                self._phase = phase
+                await self._on_closed_bar(bar)
+                if self._strategy_halted:
+                    return 1
+                if phase == "live":
+                    logger.info("LIVE_RAIL: candle %s close=%.5f open_trades=%d",
+                                bar.period_start, bar.candle.close, len(self._strategy_open))
+            return 0
+        finally:
+            await port.stop()
+
+    @staticmethod
+    def _require_entries_enabled() -> None:
+        """Refuse up front: an uninitialised or tripped switch halts the run at its first fill."""
+        from uat.safety_state import status
+        state = status()
+        if not state["ok"] or not state["initialized"] or state["tripped"]:
+            raise RuntimeError(
+                "kill switch is not initialised, or is tripped — set it in the control panel first"
+            )
 
     async def run_bars(self, bars) -> int:
         """Arm A: inject already-closed bars. No tick port, no BarBuilder.
@@ -519,6 +564,8 @@ class LiveRailOrchestrator:
 
     def _audit(self, rec: dict[str, Any]) -> None:
         rec.setdefault("ts", datetime.now(timezone.utc).isoformat())
+        if self._phase is not None:
+            rec.setdefault("phase", self._phase)
         self._report_path.parent.mkdir(parents=True, exist_ok=True)
         with self._report_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, default=str) + "\n")
