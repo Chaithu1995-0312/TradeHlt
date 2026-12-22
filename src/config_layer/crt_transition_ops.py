@@ -52,6 +52,20 @@ def sweep_age_exceeded(current_index: int, sweep_index: int, max_sweep_age_candl
     return (current_index - sweep_index) > max_sweep_age_candles
 
 
+def sweep_closed_through(direction: int, close: float, sweep_price: Optional[float]) -> bool:
+    """Optional sweep invalidation (backtest.sweep_close_through_reset, 2026-12-21): a bar that
+    CLOSES beyond the swept wick extreme turned the sweep into a breakout. SHORT (high swept,
+    ``direction`` -1): ``close > sweep_price``; LONG (low swept, +1): ``close < sweep_price``. Strict,
+    so a close exactly at the wick keeps the sweep. Direction NONE or no sweep price -> False."""
+    if sweep_price is None:
+        return False
+    if direction > 0:
+        return close < sweep_price
+    if direction < 0:
+        return close > sweep_price
+    return False
+
+
 def evaluate_sweep_to_displacement(
     *,
     direction: int,
@@ -203,6 +217,7 @@ def expansion_ttl_exceeded(
 # ── Closed registry ─────────────────────────────────────────────────────────────────────────
 OPS: Mapping[str, Callable[..., object]] = MappingProxyType({
     "op.sweep.age_exceeded": sweep_age_exceeded,
+    "op.sweep.closed_through": sweep_closed_through,
     "op.displacement.from_sweep": evaluate_sweep_to_displacement,
     "op.expansion.from_displacement": evaluate_displacement_to_expansion,
     "op.retest.from_expansion": evaluate_retest_geometry,

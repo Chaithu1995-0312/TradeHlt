@@ -48,6 +48,7 @@ entries:
   - {match: prefix, reason: "Soft confirmation not met within",    authority: DECISION, class: FILTERED, code: SOFT_CONFIRMATION_TIMEOUT, source: "crt_engine_v2.py soft confirmation event"}
   - {match: exact,  reason: "position_already_live",               authority: DECISION, class: FILTERED, code: POSITION_ALREADY_LIVE,     source: "crt_engine_v2.py _begin_confirmation", note: "one position at a time; the earlier trade or its TP1 runner is still OPEN/TP1"}
   - {match: prefix, reason: "stop_breached",                       authority: DECISION, class: FILTERED, code: RETEST_STOP_GUARD,         source: "crt_engine_v2.py setup.retest_stop_guard (F-110)", note: "policy guard acting on a market fact; the market fact itself is a GP-02 on the planned stop level"}
+  - {match: prefix, reason: "Sweep closed through",                authority: DECISION, class: FILTERED, code: SWEEP_CLOSE_THROUGH,       source: "crt_constructor.py backtest.sweep_close_through_reset (CR-SWEEP-CLOSE-THROUGH)", note: "optional policy guard acting on a market fact (a close beyond the swept wick); no market event is registered for it"}
 
   # ── EXECUTION: the position or its construction ended the episode ────────────
   - {match: exact,  reason: "Post-resolution reset",  authority: EXECUTION, class: POSITION_CLOSED, code: POST_RESOLUTION,      source: "crt_engine_v2.py after RESOLUTION"}

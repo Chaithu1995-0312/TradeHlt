@@ -340,6 +340,7 @@ class CRTBarDriver:
         )
         engine.configure_construction_route(bt_cfg.construction_route)
         engine.executor.entry_origin_margin_min = bt_cfg.entry_origin_margin_min   # S-2, optional
+        engine._sweep_close_through_reset = bt_cfg.sweep_close_through_reset   # optional, 2026-12-21
         return engine
 
     def advance(self, candle: Candle) -> str:

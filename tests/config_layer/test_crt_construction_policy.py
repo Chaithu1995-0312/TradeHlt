@@ -29,7 +29,7 @@ def test_default_policy_is_valid_and_handlers_are_exactly_closed():
     assert validate_construction_policy(policy) == []
     assert set(HANDLERS) == CONSTRUCTOR_HANDLER_IDS
     assert all(callable(h) for h in HANDLERS.values())
-    assert len(policy["rules"]) == 14
+    assert len(policy["rules"]) == 15
     with pytest.raises(TypeError):
         HANDLERS["unregistered"] = lambda *args: RuleResult()
 

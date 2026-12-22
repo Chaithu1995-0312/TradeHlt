@@ -3467,6 +3467,9 @@ class CRTEngine:
         elif reviewed_execution is not None:
             raise ValueError('reviewed_execution only belongs to reviewed_next_quote')
         self._retest_stop_guard = retest_stop_guard
+        # backtest.sweep_close_through_reset (optional; 2026-12-21): end a SWEEP whose bar closes
+        # beyond the swept wick (CR-SWEEP-CLOSE-THROUGH). False = today; set by CRTBarDriver.
+        self._sweep_close_through_reset: bool = False
         # Mode C only: {bar timestamp (isoformat) -> founding row}. None until set_founding_map.
         self._founding_map: Optional[dict] = None
         self._last_typed_replay_index: Optional[int] = None  # consumed bar; survives setup reset

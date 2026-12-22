@@ -1,0 +1,51 @@
+{
+  "change_id": "CH-sweep-close-through-reset-20261221",
+  "objective": "Owner said 'continue' (2026-12-21) to fix 1 of the missed-trades fixes plan (https://claude.ai/artifact/EXUEeBQezsuoNFMnLsS8rx). A SWEEP whose bar closes beyond the swept wick extreme became a breakout, but today it stays alive until a displacement or the 40-bar age limit (568 of 1,065 sweeps on XAUUSD M15 2023-05..2026-11). New optional backtest.sweep_close_through_reset ends such a setup (SWEEP -> RANGE). Absent = false = every existing version unchanged.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/crt_transition_ops.py",
+    "src/config_layer/crt_construction_schema.py",
+    "src/config_layer/crt_constructor.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_bar_driver.py",
+    "configs/formulas/market_crt_states.yaml",
+    "configs/formulas/market_ontology.yaml",
+    "active_models.yaml",
+    "tests/config_layer/test_sweep_close_through.py",
+    "tests/config_layer/test_crt_construction_policy.py",
+    "docs/topics/crt-spine.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-sweep-close-through-reset-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/config_layer/test_sweep_close_through.py",
+    "tests/config_layer/test_crt_construction_policy.py",
+    "tests/config_layer/test_crt_transition_ops.py",
+    "tests/test_crt_constructor.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/features/test_decision_chain_registry.py"
+  ],
+  "authorities_inspected": [
+    "configs/formulas/market_crt_states.yaml (construction_policy rules)",
+    "src/config_layer/crt_construction_schema.py (closed handler/op sets)",
+    "src/config_layer/crt_constructor.py (_sweep_age_expiry, _expansion_stop_guard pattern)",
+    "src/runtime/backtest_v2.py (entry_origin_margin_min optional-key pattern)",
+    "src/features/semantic_equivalence.py (decision-chain producer pins)"
+  ],
+  "classification_rationale": "No config declares the key, so the active and every stored version behave as before; the new rule returns 'not fired' when the switch is off. Live paths (live_engine_hook) never set it. With the switch on (observation run, active config, XAUUSD M15 2023-05-01..2026-11-20): 30 trades +5.31R vs 32 trades +2.67R; hold-out 2025-07..2026-11 10 trades +0.51R vs 11 trades +0.89R.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "No edge shown: fails the pre-set hold-out bar (worse than active, fewer than 30 trades). Not evidence for a candidate config."
+    },
+    {
+      "blocking": false,
+      "reason": "decision_chain_registry tests have 7 failures and the validator 121 errors before this change; the set is identical after it."
+    }
+  ],
+  "rollback_boundary": "Revert the rule, handler, op, schema entries, BacktestConfig field, CRTBarDriver line, engine attribute, the terminal reason map entry, the test, the rule-count edit, the hash re-pins, the citation line, the topic section, this manifest and the session log entry."
+}

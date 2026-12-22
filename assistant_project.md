@@ -319,6 +319,16 @@ Next Step: Owner review of the PR into semanticos_impl.
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-21T19:40Z
+Topic: Fix 1 of the missed-trades plan: optional reset when price closes through the sweep wick (off by default)
+Decision/Output: Owner said "continue" to building fix 1. CH-sweep-close-through-reset-20261221: backtest.sweep_close_through_reset (optional bool, absent = false). New constructor rule CR-SWEEP-CLOSE-THROUGH (priority 30, after sweep-age expiry), handler sweep_close_through, op op.sweep.closed_through (strict: SHORT close > sweep price, LONG close < sweep price), terminal reason SWEEP_CLOSE_THROUGH (terminal_reason_map.yaml). CRTBarDriver sets engine._sweep_close_through_reset. Resolver path untouched. No config declares the key; ACTIVE_VERSION unchanged. Tests: tests/config_layer/test_sweep_close_through.py (11); policy rule count 14 -> 15. Re-pinned decision-chain file hashes and source-surface AST hashes for touched files (validator clean on Python 3.12). active_models.yaml citation 486 -> 531.
+Belief Update / ROI / Goal: Goal: account D / find missed trades. Belief: on XAUUSD M15 2023-05..2026-11 the switch replaces 22 of 32 trades; 30 trades +5.31R vs +2.67R; development 2023-05..2025-06 -0.34R -> +0.01R (n 21 -> 20); hold-out 2025-07..2026-11 +0.89R -> +0.51R (n 11 -> 10). Fails the pre-set hold-out bar (worse than active, n < 30). Account D 7/23 vs twin 1/23 (active 3/24 vs 3/24). Adding the extension reset after an H4 flip (fix 2) is worse: 35 trades +2.95R, hold-out +0.17R. Knowledge ROI: medium. Action: keep the switch off; the engine trades ~9 times a year, so no single fix can be judged on 17 months of one instrument.
+Open Questions: Can a fix be judged at all with ~10 hold-out trades? More instruments, or forward data after 2026-11-20?
+Next Step: Owner review of the PR; fix 3 (session check before the setup is spent) next per the plan.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-22T05:30Z
 Topic: Human review step for tradehlt_research hypotheses (hold-out check, admit/reject log) and optional Ollama backend
 Decision/Output: Owner chose to extend the existing tradehlt_research package (feature/local-research-agent, rebased onto semanticos_impl) instead of the pasted "connected design" layout, with the defaults stated in the project thread. CH local-research-hypothesis-review: tradehlt_research/review.py adds holdout-check (operator receipt with role holdout, no shared trade IDs, frozen comparison re-measured, label-shuffled zero-edge p-value; settings in review_policy.json), review (admit only after a passed hold-out check; one decision per plan) and review-log (append-only hash-chained results/local_research/hypothesis_admissions.jsonl). model.py adds a loopback Ollama /api/chat backend using llama_gate sampling; BitNet stays default. Ragas/DeepEval remain report-only; the monitor stays read-only. Tests: tradehlt_research/test_review.py (10); package suite 104 pass, 6 skipped (ragas, deepeval, sentence-transformers absent).
