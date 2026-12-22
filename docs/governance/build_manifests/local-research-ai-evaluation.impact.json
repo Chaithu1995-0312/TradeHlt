@@ -1,0 +1,25 @@
+{
+  "change_id": "local-research-ai-evaluation",
+  "objective": "Provide explicit offline labeled agent-behavior evaluation with Ragas and DeepEval and opt-in local judge metrics.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/ai_evaluation.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/test_ai_evaluation.py",
+    "docs/governance/build_manifests/local-research-ai-evaluation.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the isolated evaluation commands; keep all frozen plans, results and reviewed input files.",
+  "base": "0d8fc382f91f9c01e46c6b541085638e8674f962",
+  "basis": "Read-only evaluation of recorded discovery agent behavior. No changes to research execution, financial calculations, protected-data access, scheduler or production configurations."
+}

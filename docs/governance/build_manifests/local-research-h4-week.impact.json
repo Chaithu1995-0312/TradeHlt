@@ -1,0 +1,35 @@
+{
+  "change_id": "local-research-h4-week",
+  "objective": "Replay one pinned week of discovery OHLCV, count close sequences and link local agent and monitor stages.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "docs/governance/build_manifests/local-research-h4-week.impact.json",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/h4_week.py",
+    "tradehlt_research/test_h4_week.py",
+    "tradehlt_research/monitor_data.py",
+    "tradehlt_research/monitor.js",
+    "tradehlt_research/observability.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/README.md",
+    "userinvestigation/h4_week_20260727/bars.csv",
+    "userinvestigation/h4_week_20260727/report.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this isolated extension and derived investigation snapshot. Keep the original H4 file and all production and frozen research records unchanged.",
+  "base": "a023268b5f1ef858ae7dca0948292ca8993b70e9",
+  "basis": "Historical description only. No feature or formula registered for trading, economic outcome, holdout access, UTC claim or order execution."
+}
