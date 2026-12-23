@@ -13,7 +13,7 @@ import inspect
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping, Optional, Sequence
+from typing import Callable, Mapping, Optional, Sequence
 
 import numpy as np
 from sklearn.model_selection import TimeSeriesSplit
@@ -85,9 +85,24 @@ def _code_sha256(family: Family) -> str:
     return digest.hexdigest()
 
 
+def rule_fingerprint(s: Signals, inp: BacktestInput) -> str:
+    """What the rule trades, whatever it is called: its signals, stops and target, timeframe and session limits."""
+    side = np.asarray(s.side)
+    stops = np.where(side != 0, np.asarray(s.stop_distance, float), 0.0)
+    digest = hashlib.sha256(json.dumps([inp.timeframe, inp.session.fingerprint, float(s.target_r)]).encode())
+    digest.update(side.astype(np.int8).tobytes())
+    digest.update(np.round(stops, 9).tobytes())
+    return digest.hexdigest()[:16]
+
+
 def run(candles: Sequence, family: Family, inp: BacktestInput, *, corpus_sha256: str, out_dir: Path,
-        policy: Optional[GatePolicy] = None, tracking_uri: Optional[str] = None, use_mlflow: bool = True) -> Result:
-    """Runs one hypothesis (one rule or a family of rules) and writes `evidence.json` into a new `out_dir`."""
+        policy: Optional[GatePolicy] = None, tracking_uri: Optional[str] = None, use_mlflow: bool = True,
+        before_scoring: Optional[Callable[[list[str], str], None]] = None) -> Result:
+    """Runs one hypothesis (one rule or a family of rules) and writes `evidence.json` into a new `out_dir`.
+
+    `before_scoring` gets the rules' fingerprints and the code hash before any profit is computed, and may
+    refuse the run. The command line uses it to count the rules.
+    """
     policy = policy or GatePolicy.load()
     out_dir = Path(out_dir)
     if out_dir.exists() and any(out_dir.iterdir()):
@@ -103,6 +118,9 @@ def run(candles: Sequence, family: Family, inp: BacktestInput, *, corpus_sha256:
             raise ValueError("the family returned no rules")
         if inp.search.rules_tried_total < len(rules):
             raise ValueError(f"rules_tried_total is {inp.search.rules_tried_total} but the family has {len(rules)} rules")
+        code_sha256 = _code_sha256(family)
+        if before_scoring is not None:
+            before_scoring([rule_fingerprint(s, inp) for s in rules.values()], code_sha256)
 
         plan, hold = inp.walk_forward, inp.session.max_hold_candles
         with tracer.span("train.book"):
@@ -137,7 +155,7 @@ def run(candles: Sequence, family: Family, inp: BacktestInput, *, corpus_sha256:
         with tracer.span("significance"):
             kind = evidence_kind(inp, len(rules), folds[0].test_from)
             output = summarise(trades, inp, rules=rules_counted(inp, len(rules), kind), policy=policy)
-            evidence = Evidence(input=inp, corpus_sha256=corpus_sha256, code_sha256=_code_sha256(family),
+            evidence = Evidence(input=inp, corpus_sha256=corpus_sha256, code_sha256=code_sha256,
                                 candidate_rules=len(rules), lookahead_checks=checks, unfinished_trades=unfinished,
                                 folds=tuple(folds), trades=tuple(trades), output=output)
             verdict = judge(evidence, policy)

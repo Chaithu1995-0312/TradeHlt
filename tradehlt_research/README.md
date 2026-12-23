@@ -5,6 +5,10 @@
     python -m tradehlt_research gate-record --evidence PATH/evidence.json
     python -m tradehlt_research review --plan PATH/000001.plan.json --decision admit --reason "..." --reviewer NAME --evidence PATH/evidence.json
 
+The same log counts every rule tried on a set of candles, starting from
+`configs/research/rules_tried.json`; a run whose declared total is too low is
+recorded as `FAIL`.
+
 `gate-record` judges a backtest's evidence again with `src/research/honesty_gate`
 and adds the verdict to the decision log, once per file and policy. `review
 --evidence` does the same and refuses to admit unless the verdict is `PASS`. The

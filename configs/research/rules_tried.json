@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "note": "Rules tried on each set of candles before the honesty gate counted them itself. Later tries are RULES_TRIED lines in the review log. A new export of the same market goes into the entry it overlaps, never into a new one.",
+ "data_sets": [
+  {
+   "name": "XAUUSD M15, 2023 to 2026",
+   "instrument": "XAUUSD",
+   "files": [
+    {
+     "sha256": "af115c901c8cb22ba987cedf0956a2ad7e09f87c61c7e289004ccb45182b684e",
+     "what": "data/mt5/XAUUSD_M15_spread_20261126/XAUUSD_M15.csv, May 2023 to November 2026; the count was made on this file"
+    },
+    {
+     "sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+     "what": "data/mt5/XAUUSD_M15.csv, the older two-year export the loader sends XAUUSD M15 requests to; it covers part of the same period"
+    }
+   ],
+   "rules_tried_before_counting": 3895,
+   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules run on 2026-12-23.",
+   "not_included": "the CRT studies and the other gold tests in docs/current-findings.md, so the real number is higher.",
+   "runs_included": [
+    "a26abfaa76725276efe2ebd0a6945544cf011d5da8767e5d6787344928965beb",
+    "a4b2bfe651ca6bcbf6155d0de2bd38c9ec353e0a520340937528125b47b429fa",
+    "ea6d8e55dea29334aecc48d3731a356ec0c9c1d6cc797b3860e09cf4ca601089",
+    "265aaae90a1b314ed23937d25b285989e14aa1d1f4361292be56bd878218ba60",
+    "24ef32d7ffb3d3761ffcc6c8f5bc8da575f19b65c9ddfc2968e4210e6138ebd1",
+    "cee9c7d967992873af52606dba10885e632f9f5946966f7531ebb2573c5674b7",
+    "6265476a6ae2f5d53320089bff443e0137015a74e6cf0c300466a1b79a4a6734",
+    "d1b8eb6c7de75de1a4b8fe0a19a054902e221fa77b3c899637352ad22d169532",
+    "b01c4d99885af947c92251eafc3ddf09fe750f7371fd73d8626fc70f8b495623"
+   ]
+  }
+ ]
+}
