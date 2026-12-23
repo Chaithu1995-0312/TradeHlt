@@ -2,9 +2,11 @@
 
     PYTHONPATH=src python -m research.honesty_gate run INPUT.json module:function CORPUS_M15.csv OUT_DIR
     PYTHONPATH=src python -m research.honesty_gate check OUT_DIR/evidence.json
+    PYTHONPATH=src python -m research.honesty_gate count
 
 `check` exits 1 unless the evidence passes. `run` exits 0 whenever the run itself worked: a rule that
-fails is a result.
+fails is a result. It exits 2, before scoring anything, when rules_tried_total does not match the count.
+`count` prints how many rules were tried on each set of candles.
 """
 from __future__ import annotations
 
@@ -70,13 +72,23 @@ def main(argv=None) -> int:
     p.add_argument("family", help="module:function returning the rules' signals")
     p.add_argument("corpus", type=Path)
     p.add_argument("out", type=Path, help="new or empty directory")
-    p.add_argument("--no-mlflow", action="store_true")
+    p.add_argument("--extra-tries", metavar="WHAT", help="rules tried outside the gate that rules_tried_total includes")
+    sub.add_parser("count")
     sub.add_parser("check").add_argument("evidence", type=Path)
     args = parser.parse_args(argv)
 
+    # The rule count is not optional: without the review step's package nothing runs.
+    from tradehlt_research import rule_count
+
+    if args.command == "count":
+        for t in rule_count.totals(ROOT):
+            print(f"{t['data_set']}: {t['rules_tried_total']} rules tried, {t['before_counting']} of them before counting "
+                  f"began. Not included: {t['not_included']}")
+        return 0
     if args.command == "check":
-        ev = Evidence.model_validate_json(args.evidence.read_text(encoding="utf-8"))
-        verdict = judge(ev)
+        raw = args.evidence.read_bytes()
+        ev = Evidence.model_validate_json(raw)
+        verdict = rule_count.checked(ROOT, judge(ev), ev, raw)
         print(describe(ev, verdict))
         return 0 if verdict.status == "PASS" else 1
 
@@ -86,8 +98,16 @@ def main(argv=None) -> int:
     module, _, name = args.family.partition(":")
     candles, used, sha = load_candles(args.corpus, inp)
     print(f"{used}: {len(candles)} {inp.timeframe} candles, sha256 {sha[:12]}")
-    result = run(candles, getattr(importlib.import_module(module), name), inp, corpus_sha256=sha, out_dir=args.out,
-                 use_mlflow=not args.no_mlflow)
+    def count(rules: list[str], code_sha256: str) -> None:
+        rule_count.claim(ROOT, corpus_sha256=sha, input_id=inp.fingerprint, code_sha256=code_sha256,
+                         declared=inp.search.rules_tried_total, rules=rules, extra_tries=args.extra_tries)
+
+    try:
+        result = run(candles, getattr(importlib.import_module(module), name), inp, corpus_sha256=sha, out_dir=args.out,
+                     before_scoring=count)
+    except rule_count.RuleCountError as exc:
+        print(f"NOT RUN: {exc}", file=sys.stderr)
+        return 2
     print(describe(result.evidence, result.verdict))
     print(f"  evidence: {result.path}   MLflow: {result.mlflow.status} {result.mlflow.reason}")
     print(f"  {record(result.path)}")

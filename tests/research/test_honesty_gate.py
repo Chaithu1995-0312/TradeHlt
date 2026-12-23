@@ -97,6 +97,24 @@ def go(tmp_path, candles, family, name="run", **changes):
                use_mlflow=False)
 
 
+@pytest.fixture(autouse=True)
+def counted_candles(tmp_path, monkeypatch):
+    """The made-up candles of these tests start at 0 rules tried, and no test touches the real log."""
+    from research.honesty_gate import __main__ as cli, gate
+    from tradehlt_research import rule_count
+
+    doc = json.loads(rule_count.STARTING_COUNTS.read_text(encoding="utf-8"))
+    doc["data_sets"].append({"name": "synthetic", "instrument": "XAUUSD", "files": [{"sha256": "0" * 64}],
+                             "rules_tried_before_counting": 0, "source": "test", "not_included": "nothing",
+                             "runs_included": [], "separate_because": "made-up candles"})
+    path = tmp_path / "counts" / "rules_tried.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps(doc))
+    monkeypatch.setattr(rule_count, "STARTING_COUNTS", path)
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+
+
 # ── inputs ───────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("offset", [0, 2, -1])

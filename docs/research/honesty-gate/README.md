@@ -7,6 +7,7 @@ pip install -e .[honesty_gate]
 set PYTHONPATH=src
 python -m research.honesty_gate run INPUT.json module:function CORPUS_M15.csv OUT_DIR
 python -m research.honesty_gate check OUT_DIR/evidence.json      (exit code 1 unless it passes)
+python -m research.honesty_gate count                            (rules tried so far on each set of candles)
 mlflow ui --backend-store-uri sqlite:///results/mlflow/mlflow.db
 ```
 
@@ -34,7 +35,7 @@ def my_rules(candles, names=None):           # names: only these rules are neede
 | Stop and target in one candle | Both outcomes are recorded; the stop-first one is judged |
 | Uneven risk | `PositionSizing` refuses a trade more than 1% off target risk |
 | Session and rollover | `SessionFilter` is required; swap nights follow the market calendar; results are split by hour |
-| Luck | Two-sided 95% backtest interval (weeks resampled), t-test and Deflated Sharpe, with the number of rules tried as a required input |
+| Luck | Two-sided 95% backtest interval (weeks resampled), t-test and Deflated Sharpe, with the number of rules tried as a required input that is checked against the count |
 
 ## Three kinds of evidence
 
@@ -47,6 +48,19 @@ def my_rules(candles, names=None):           # names: only these rules are neede
 `check` recomputes every number from the recorded trades, so an edited summary fails. The limits are in `configs/research/honesty_gate_policy.json` and can only be made stricter.
 
 A rule that fails is a research result, not a broken build. CI tests the gate itself. Use `gate.assert_admissible(path)` where a rule asks for admission.
+
+## How the number of rules tried is counted
+
+`rules_tried_total` is still typed in the input, but `run` checks it before any profit is computed. It must equal the rules already on record for these candles plus the new ones in this run. If it does not, the run stops (exit code 2), says the right number and counts nothing.
+
+- **The record is the review log** described below. A run adds a `RULES_TRIED` line before scoring, so a run that crashes still counts. MLflow shows the number as a metric; it is a copy that nothing reads back, so deleting it changes nothing.
+- **The starting number is in git:** `configs/research/rules_tried.json`. Gold starts at 3,895 = 3,857 candle patterns + 10 filters + 28 movement-size rules. The CRT studies and the other gold tests in `docs/current-findings.md` are not in it, so the real number is higher. The nine gate runs it covers are listed by hash and do not count again.
+- **A count belongs to a set of candles,** listed by file hash. An unlisted file is refused. Add a new export to the entry whose period it overlaps and its count continues. A second entry for the same instrument must say why its candles are different.
+- **The same rule is not counted twice.** A rule is recognised by its signals, stops, target, timeframe and session limits, not by its name. Changing only costs is not a new rule. Rules inside the starting number have no fingerprint, so running one of those again counts as new.
+- **Tries made elsewhere:** type the higher total and name them with `--extra-tries "..."`. The log cannot be edited, so a total that is too high stays.
+- **A run made elsewhere** (`gate-record`) counts all its rules as new. If its total was too low it is recorded as `FAIL`, whatever its score. `check` and `gate.assert_admissible` apply the same test.
+
+The log is in `results/`, which is not in git. A second checkout, or a deleted log, starts again from the number in `rules_tried.json`; raise that number when a count must be shared.
 
 ## Where verdicts are recorded
 
@@ -88,7 +102,7 @@ An interval above 0 is not enough: `ci_low > 0` alone would have wrongly passed 
 
 ## Limits
 
-- `rules_tried_total` and `rule_frozen_at` are the researcher's word. The gate only refuses a count below the rules it was given.
+- `rule_frozen_at` is the researcher's word, and so are tries made outside the gate: it can only count what it runs.
 - The look-ahead check samples 20 candles. It can miss a leak that changes very few signals.
 - Models that must be fitted are not supported: rules are computed once over all candles and only the pick is repeated.
 - Spread is one flat number, not the spread of each candle. There is no tick data to settle ties.

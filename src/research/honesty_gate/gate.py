@@ -20,7 +20,8 @@ from .contracts import BacktestInput, BacktestOutput, Bucket, Contract, Evidence
 from .engine import net_r
 from .significance import assess, breakeven_slippage_bps
 
-POLICY_PATH = Path(__file__).resolve().parents[3] / "configs" / "research" / "honesty_gate_policy.json"
+ROOT = Path(__file__).resolve().parents[3]
+POLICY_PATH = ROOT / "configs" / "research" / "honesty_gate_policy.json"
 
 
 class GatePolicy(Contract):
@@ -148,7 +149,11 @@ def judge(ev: Evidence, policy: Optional[GatePolicy] = None) -> Verdict:
 
 
 def assert_admissible(path: Path, policy: Optional[GatePolicy] = None) -> Verdict:
-    """For a pytest or a review script: raises AssertionError unless the evidence passes."""
-    verdict = judge(Evidence.model_validate_json(Path(path).read_text(encoding="utf-8")), policy)
+    """For a pytest or a review script: raises AssertionError unless the evidence passes, rule count included."""
+    from tradehlt_research.rule_count import checked
+
+    raw = Path(path).read_bytes()
+    evidence = Evidence.model_validate_json(raw)
+    verdict = checked(ROOT, judge(evidence, policy), evidence, raw)
     assert verdict.status == "PASS", json.dumps(verdict.model_dump(), indent=1)
     return verdict

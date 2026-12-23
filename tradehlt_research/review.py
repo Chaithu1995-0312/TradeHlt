@@ -23,6 +23,7 @@ from .tools import evaluate, short_text
 
 POLICY = Path(__file__).with_name("review_policy.json")
 GATE_RUN = "HONESTY_GATE_RUN"
+RULES_TRIED = "RULES_TRIED"           # written by rule_count before a gate run scores anything
 KINDS = {"admit": "HYPOTHESIS_ADMITTED", "reject": "HYPOTHESIS_REJECTED"}
 
 
@@ -208,7 +209,8 @@ def log(root):
     return {"status": "chain_intact", "decisions": len(records),
             "admitted": sum(r["kind"] == KINDS["admit"] for r in records),
             "rejected": sum(r["kind"] == KINDS["reject"] for r in records),
-            "gate_runs": sum(r["kind"] == GATE_RUN for r in records), "records": records}
+            "gate_runs": sum(r["kind"] == GATE_RUN for r in records),
+            "rule_counts": sum(r["kind"] == RULES_TRIED for r in records), "records": records}
 
 
 def append(path, records, record):
@@ -236,11 +238,13 @@ def log_path(root):
 def gate_run(root, evidence_path):
     """Judge an honesty-gate evidence file again and record the verdict, once per file and policy.
 
-    The verdict is recomputed from the recorded trades; the stored verdict.json is not read.
+    The verdict is recomputed from the recorded trades; the stored verdict.json is not read. A run whose
+    declared number of rules tried is lower than the log says cannot pass (rule_count).
     """
     try:
         from research.honesty_gate.contracts import Evidence
         from research.honesty_gate.gate import POLICY_PATH, judge
+        from .rule_count import check, corrected
     except ImportError as error:
         raise ValueError(f"The honesty gate is not installed ({error}); "
                          "run pip install -e .[honesty_gate] in the TradeHlt checkout") from None
@@ -255,18 +259,21 @@ def gate_run(root, evidence_path):
     records = read_log(path)
     for old in records:
         if old["kind"] == GATE_RUN and (old["evidence_sha256"], old["policy_sha256"]) == (digest(raw), policy_sha):
-            if old["status"] != verdict.status:
-                raise ValueError(f"The gate now says {verdict.status} but {old['status']} is on record; "
+            before = old.get("judged_status", old["status"])
+            if before != verdict.status:
+                raise ValueError(f"The gate now says {verdict.status} but {before} is on record; "
                                  "the gate's code changed, so run the backtest again")
             return old
     score = None if out is None else out.significance
+    judged, count = verdict.status, check(records, evidence, digest(raw))
+    verdict = corrected(verdict, count)
     return append(path, records, {
         "kind": GATE_RUN, "schema_version": 1, "timestamp": now(),
         "evidence_file": relative(Path(root).resolve(), evidence_path), "evidence_sha256": digest(raw),
         "policy_sha256": policy_sha, "input_id": given.fingerprint, "corpus_sha256": evidence.corpus_sha256,
         "code_sha256": evidence.code_sha256, "strategy_id": given.strategy_id, "instrument": given.instrument,
-        "timeframe": given.timeframe, "status": verdict.status, "evidence_kind": verdict.evidence_kind,
-        "reasons": list(verdict.reasons), "candidate_rules": evidence.candidate_rules,
+        "timeframe": given.timeframe, "status": verdict.status, "judged_status": judged,
+        "evidence_kind": verdict.evidence_kind, **count, "reasons": list(verdict.reasons), "candidate_rules": evidence.candidate_rules,
         "rules_tried_total": given.search.rules_tried_total,
         "trades": 0 if out is None else out.n_trades, "mean_r": None if out is None else out.mean_r,
         "ci_low": score and score.ci_low, "ci_high": score and score.ci_high,
@@ -298,7 +305,7 @@ def decide(root, plan_path, decision, reason, reviewer, evidence_path=None):
     if decision == "admit" and (holdout is None or holdout.get("passed") is not True):
         raise ValueError("Admit needs a passed hold-out check for this plan; run holdout-check first")
     path = log_path(root)
-    if any(r["kind"] != GATE_RUN and r["plan_sha256"] == plan_sha for r in read_log(path)):
+    if any(r["kind"] in KINDS.values() and r["plan_sha256"] == plan_sha for r in read_log(path)):
         raise ValueError("This plan already has a decision; decisions are not overwritten")
     gate = None if evidence_path is None else gate_run(root, evidence_path)
     if gate is not None and gate["instrument"] != plan["source"]["instrument"]:

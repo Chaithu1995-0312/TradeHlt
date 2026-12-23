@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-rule-count-20261223",
+  "objective": "Owner-requested: check the honesty gate's typed number of rules tried against a count, so a rule cannot pass because of a miscount. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CI_COVERAGE_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/honesty_gate/__main__.py",
+    "src/research/honesty_gate/gate.py",
+    "src/research/honesty_gate/telemetry.py",
+    "src/research/honesty_gate/walk_forward.py",
+    "tradehlt_research/review.py",
+    "tradehlt_research/rule_count.py",
+    "tradehlt_research/README.md",
+    "configs/research/rules_tried.json",
+    "tests/research/test_rule_count.py",
+    "tests/research/test_honesty_gate.py",
+    "tests/research/test_gate_review_link.py",
+    "docs/research/honesty-gate/README.md",
+    ".github/workflows/erp-test-harness.yml",
+    "HtmlArtifacts/rule_count_20261223.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-rule-count-20261223.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove rule_count.py, rules_tried.json, before_scoring and the count fields; RULES_TRIED lines in an existing log stay readable by review-log only, so the reader must keep skipping them.",
+  "base": "9617cf2d",
+  "basis": "Reuses the hash-chained log of tradehlt_research.review as the record and the gate's MLflow copy as the view. No control-plane, production config, formula, promotion or forward-test change."
+}
