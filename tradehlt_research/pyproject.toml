@@ -4,18 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tradehlt-research"
-version = "0.10.0"
+version = "0.11.0"
 description = "Offline discovery research extension for TradeHlt"
 requires-python = ">=3.10"
 readme = "README.md"
-dependencies = ["pydantic>=2.7,<3", "scikit-learn>=1.4,<2"]
+dependencies = [
+    "pydantic>=2.7,<3", "scikit-learn>=1.4,<2",
+    # Every research run uses these; none is optional (owner decision 2026-12-23).
+    "sentence-transformers>=3.3,<6", "chromadb>=1,<2", "langgraph>=1,<2",
+    "opentelemetry-sdk>=1.35,<2", "mlflow>=3.6,<4",
+    # The evaluation runs Ragas and DeepEval side by side, so it needs both.
+    "ragas==0.4.4", "deepeval==4.2.4",
+]
 
 [project.optional-dependencies]
 columnar = ["pyarrow", "duckdb"]
-semantic = ["sentence-transformers>=3.3,<6", "chromadb>=1,<2"]
-orchestration = ["langgraph>=1,<2"]
-evaluation = ["ragas==0.4.4", "deepeval==4.2.4"]
-observability = ["opentelemetry-sdk>=1.35,<2", "mlflow>=3.6,<4"]
 
 [tool.setuptools]
 packages = ["tradehlt_research"]

@@ -27,6 +27,7 @@ jobs:
       - name: Install
         # The script runs GREEN_FLOOR through `python -m pytest`; the project declares no
         # test deps, so install the runner and the libs the floor imports explicitly.
-        run: pip install -e . && pip install pytest pandas pyyaml numpy jsonschema
+        # CPU torch first: the default Linux wheel brings gigabytes of CUDA.
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -e . && pip install pytest pandas pyyaml numpy jsonschema
       - name: Governance green floor (E-001)
         run: python scripts/maintenance/check_governance_invariants.py --all

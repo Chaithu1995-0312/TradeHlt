@@ -11,6 +11,7 @@ import subprocess
 
 from . import h4_week as h, monitor_data, observability
 from .test_observability import fixture_frameworks
+from .test_semantic import save_bow_model
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,8 +24,8 @@ class WeekTests(TestCase):
         (self.root/h.SOURCE).parent.mkdir()
         shutil.copyfile(ROOT/h.SOURCE,self.root/h.SOURCE)
         self.args=Namespace(repo=self.root,full_stack=False,local_llm=False,judge_local=False,
-            ai_eval=False,columnar=False,observe=False,orchestrator="python",embedding_model=None,
-            retrieval="tfidf",context=None,timeout=2)
+            columnar=False,embedding_model=save_bow_model(self.root/"bow",["XAUUSD","H4","lower",*(f"2026-07-{d}" for d in range(27,32))]),
+            retrieval="hybrid",context=None,timeout=2)
 
     def test_week_replay_and_monitor(self):
         with patch.object(h,"local_completion") as model:
@@ -37,6 +38,14 @@ class WeekTests(TestCase):
         self.assertEqual([m[k] for k in ("eligible_drops","rebounds","full","no_rebound")],[16,7,0,9])
         self.assertEqual(result["retrieval"]["date_lookup_top1"]["tfidf"]["mean_recall"],1)
         self.assertEqual(result["lookup"]["actor"],"fixed_query")
+        self.assertIn("semantic",result["retrieval"]["date_lookup_top1"])
+        # Ragas and DeepEval score the lookup without a model; only judging needs one.
+        self.assertEqual(result["evaluation"]["status"],"ai_evaluated")
+        self.assertEqual(set(result["frameworks"]),{"ragas","deepeval"})
+        self.assertEqual(result["aggregate"]["id_context_recall"],{"mean":1.0,"scored":1,"total":1})
+        self.assertEqual(result["aggregate"]["tool_exact_match"]["mean"],1.0)
+        self.assertEqual(result["evaluation"]["cases"][0]["reflection_faithfulness"]["status"],"not_requested")
+        self.assertEqual(result["observability"]["status"],"recorded")
         rid=result["run_id"]
         self.assertEqual(monitor_data.run_index(self.root)["runs"][0]["id"],rid)
         self.assertEqual(monitor_data.run_detail(self.root,rid)["weekly"]["measurement"],m)
@@ -46,7 +55,7 @@ class WeekTests(TestCase):
         doc=json.loads((folder/"report.json").read_bytes())
         doc["measurement"]["full"]=99
         (folder/"report.json").write_text(json.dumps(doc))
-        self.assertIsNone(monitor_data.run_detail(self.root,rid))
+        self.assertIsNone(monitor_data.run_detail(self.root,rid)["weekly"])
 
     def test_invalid_records(self):
         path=self.root/h.SOURCE
@@ -69,7 +78,7 @@ class WeekTests(TestCase):
         self.assertTrue(m["unresolved_final_drop"])
 
     def test_observed_model_and_eval_adapter_contract(self):
-        self.args.ai_eval=self.args.observe=True
+        self.args.local_llm=True
         fw,client,_=fixture_frameworks()
         proposal=json.dumps({"tool":"search_research","args":{"query":"XAUUSD","limit":2}})
         reflection=json.dumps({"interpretation":"Fixture","limitation":"One week","next_question":"More data?"})
@@ -91,20 +100,15 @@ class WeekTests(TestCase):
         self.assertEqual(detail["summary"]["evaluation"]["aggregate"]["tool_exact_match.mean"],0)
         self.assertEqual(detail["weekly"]["reflection"]["interpretation"],"Fixture")
 
-    def test_full_requires_local_model(self):
-        self.args.full_stack=True
-        with self.assertRaisesRegex(ValueError,"embedding-model"):
+    def test_missing_saved_model_says_how_to_save_one(self):
+        self.args.embedding_model=self.root/"absent"
+        with self.assertRaisesRegex(ValueError,"No embedding model saved at .*all-MiniLM-L6-v2"):
             h.run_week(self.args)
 
     @skipUnless(find_spec("pyarrow") and find_spec("duckdb"),"optional columnar libraries")
     def test_real_columnar(self):
         self.args.columnar=True
         self.assertEqual(h.run_week(self.args)["columnar"]["rows_verified"],30)
-
-    @skipUnless(find_spec("langgraph"),"optional LangGraph")
-    def test_real_graph(self):
-        self.args.orchestrator="langgraph"
-        self.assertEqual(h.run_week(self.args)["measurement"]["rebounds"],7)
 
     @skipUnless(shutil.which("node"),"requires Node")
     def test_dashboard_week(self):

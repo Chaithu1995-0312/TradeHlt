@@ -268,21 +268,18 @@ class ResearchStages:
 
 
 def research_cycle(source,out,context,propose,metadata,minimum,admission,memory=None,
-                   focus="",max_steps=7,*,recheck=None,features_path=None,orchestrator="python",observer=None,
+                   focus="",max_steps=7,*,recheck=None,features_path=None,observer=None,
                    gate_verdicts=()):
     if type(minimum) is not int or minimum<1 or type(max_steps) is not int or not 1<=max_steps<=12:
         raise ValueError("Invalid research limits")
     if not isinstance(focus,str) or len(focus)>500:
         raise ValueError("Focus is limited to 500 characters")
-    if orchestrator not in ("python","langgraph"):
-        raise ValueError("Unknown research orchestrator")
-    components = orchestration.load_langgraph() if orchestrator=="langgraph" else None
-    backend = ({"name":"langgraph","version":components[5],"checkpointer":"in_memory",
-                "durable_recovery":"immutable_plan_ledger"} if components else
-               {"name":"python","durable_recovery":"immutable_plan_ledger"})
+    components = orchestration.load_langgraph()
+    backend = {"name":"langgraph","version":components[5],"checkpointer":"in_memory",
+               "durable_recovery":"immutable_plan_ledger"}
     stages = ResearchStages(source,out,context,propose,metadata,minimum,admission,memory,
                             focus,max_steps,recheck,features_path,backend,observer,gate_verdicts)
     if observer is not None:
         from .observability import ObservedStages
         stages = ObservedStages(stages,observer)
-    return orchestration.run_langgraph(stages,components) if components else orchestration.run_python(stages)
+    return orchestration.run_langgraph(stages,components)

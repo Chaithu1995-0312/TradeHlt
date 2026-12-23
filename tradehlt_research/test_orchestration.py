@@ -1,8 +1,7 @@
-"""Shared-stage regression tests and opt-in real LangGraph integration tests."""
+"""Research stages run by the real LangGraph graph."""
 from contextlib import nullcontext
 from contextlib import redirect_stdout, redirect_stderr
 import csv
-import importlib.util
 from io import StringIO
 import json
 from pathlib import Path
@@ -14,8 +13,6 @@ from . import orchestration
 from .admission import receipt
 from .agent import research_cycle
 from .evidence import digest
-
-HAS_GRAPH = importlib.util.find_spec("langgraph") is not None
 
 
 class OrchestrationTests(unittest.TestCase):
@@ -39,16 +36,15 @@ class OrchestrationTests(unittest.TestCase):
             "reason":"Synthetic difference","confounder":"Fixture generator","evidence_ids":[]}})
         self.reflection = '{"interpretation":"Fixture outcome","limitation":"Synthetic","next_question":"Independent review"}'
 
-    def cycle(self,model,driver="python",folder="out",**kwargs):
+    def cycle(self,model,folder="out",**kwargs):
         return research_cycle(self.source,self.root/folder,"fixture context",model,{},2,self.approval,
-                              recheck=lambda:receipt(self.source,self.review),
-                              orchestrator=driver,**kwargs)
+                              recheck=lambda:receipt(self.source,self.review),**kwargs)
 
-    def test_python_shared_stages_record_backend(self):
+    def test_graph_records_backend_and_trace(self):
         result = self.cycle(Mock(side_effect=['{"tool":"inspect_dataset","args":{}}',self.proposal,self.reflection]))
         plan = json.loads(Path(result["plan"]).read_bytes())
-        self.assertEqual(plan["frameworks"]["orchestration"]["name"],"python")
-        self.assertEqual(result["orchestration"]["name"],"python")
+        self.assertEqual(plan["frameworks"]["orchestration"]["name"],"langgraph")
+        self.assertEqual(result["orchestration"]["checkpointer"],"in_memory")
         self.assertEqual(len(plan["prompt_sha256"]),2)
         self.assertEqual(plan["tool_trace"][0]["tool"],"inspect_dataset")
         self.assertEqual(result["plan_sha256"],digest(Path(result["plan"]).read_bytes()))
@@ -66,7 +62,7 @@ class OrchestrationTests(unittest.TestCase):
         with patch("tradehlt_research.orchestration.load_langgraph",side_effect=ValueError("install orchestration")), \
                 patch("tradehlt_research.agent.read_sample") as read:
             with self.assertRaisesRegex(ValueError,"install orchestration"):
-                self.cycle(model,driver="langgraph")
+                self.cycle(model)
             read.assert_not_called()
         model.assert_not_called()
 
@@ -79,10 +75,10 @@ class OrchestrationTests(unittest.TestCase):
             read.assert_not_called()
         model.assert_not_called()
 
-    def test_cli_optional_backend_preflight(self):
+    def test_cli_missing_backend_preflight(self):
         from .__main__ import main
         out,err = StringIO(),StringIO()
-        with patch("sys.argv",["agent","research","--orchestrator","langgraph"]), \
+        with patch("sys.argv",["agent","research"]), \
                 patch("tradehlt_research.orchestration.load_langgraph",
                       side_effect=ValueError("install orchestration")) as dependency, \
                 redirect_stdout(out),redirect_stderr(err):
@@ -113,40 +109,27 @@ class OrchestrationTests(unittest.TestCase):
         self.assertEqual(config["recursion_limit"],34)
         self.assertTrue(config["configurable"]["thread_id"])
 
-    @unittest.skipUnless(HAS_GRAPH,"optional LangGraph not installed")
-    def test_real_graph_matches_python_measurements_and_trace(self):
-        replies = ['{"tool":"inspect_dataset","args":{}}',self.proposal,self.reflection]
-        py = self.cycle(Mock(side_effect=replies),folder="python")
-        lg = self.cycle(Mock(side_effect=replies),driver="langgraph",folder="graph")
-        self.assertEqual(lg["measurement"],py["measurement"])
-        self.assertEqual(lg["hypothesis"],py["hypothesis"])
-        p,q = (json.loads(Path(result["plan"]).read_bytes()) for result in (py,lg))
-        self.assertEqual(p["tool_trace"],q["tool_trace"])
-        self.assertEqual(p["prompt_sha256"],q["prompt_sha256"])
-        self.assertEqual(q["frameworks"]["orchestration"]["name"],"langgraph")
-        self.assertEqual(lg["orchestration"]["checkpointer"],"in_memory")
-
-    @unittest.skipUnless(HAS_GRAPH,"optional LangGraph not installed")
     def test_real_graph_rejects_invalid_tool_and_caps_steps(self):
         model = Mock(return_value='{"tool":"shell","args":{"cmd":"invalid"}}')
-        result = self.cycle(model,driver="langgraph",max_steps=12)
+        result = self.cycle(model,max_steps=12)
         self.assertEqual(result["status"],"step_limit")
         self.assertEqual(model.call_count,12)
         self.assertFalse(list((self.root/"out").rglob("*.plan.json")))
 
-    @unittest.skipUnless(HAS_GRAPH,"optional LangGraph not installed")
     def test_real_graph_recovers_previously_frozen_python_plan(self):
         with patch("tradehlt_research.agent.measurement_for",side_effect=RuntimeError("interrupted")):
             with self.assertRaises(RuntimeError):
                 self.cycle(Mock(return_value=self.proposal))
+        # Plans frozen by the removed plain-Python driver must stay resumable.
+        plan = next((self.root/"out").rglob("*.plan.json"))
+        plan.write_text(plan.read_text(encoding="utf-8").replace('"langgraph"','"python"'),encoding="utf-8")
         model = Mock(return_value=self.reflection)
-        resumed = self.cycle(model,driver="langgraph")
+        resumed = self.cycle(model)
         self.assertTrue(resumed["resumed"])
         self.assertEqual(model.call_count,1)
         self.assertEqual(resumed["orchestration"]["name"],"langgraph")
         self.assertEqual(len(list((self.root/"out").rglob("*.plan.json"))),1)
 
-    @unittest.skipUnless(HAS_GRAPH,"optional LangGraph not installed")
     def test_real_graph_refuses_revoked_approval_before_publication(self):
         calls=0
         def model(*args):
@@ -159,7 +142,7 @@ class OrchestrationTests(unittest.TestCase):
             self.review.write_text(json.dumps(data))
             return self.reflection
         with self.assertRaises(ValueError):
-            self.cycle(model,driver="langgraph")
+            self.cycle(model)
         self.assertFalse(list((self.root/"out").rglob("*.result.json")))
 
 
