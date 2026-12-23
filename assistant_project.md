@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-23T12:30Z
+Topic: Honesty gate counts the rules tried instead of trusting a typed number
+Decision/Output: Owner: "continue next step". CH-rule-count-20261223: a run's rules are counted in the review log before any is scored; rules_tried_total must equal that count or the run stops. The log is the record, MLflow a copy. configs/research/rules_tried.json holds the starting number per set of candles (gold 3,895, CRT studies and other gold tests not included) and the nine gate runs it covers. An unlisted candle file is refused; a run made elsewhere with too low a total is recorded as FAIL. The --no-mlflow switch is gone (owner: no optional frameworks). Forward-test files untouched. Tests: tests/research/test_rule_count.py.
+Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge. Knowledge ROI: low (plumbing), but a miscount can no longer pass a rule. Action: none on the rule.
+Open Questions: the log is per checkout (results/ is not in git).
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T10:00Z
 Topic: ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas made mandatory
 Decision/Output: Owner: "we need to make it mandatory No optional". CH-required-frameworks-20261223: the six are base dependencies of tradelatest and tradehlt_research; src/utils/required_frameworks.py names a missing one and stops (called by utils.mlflow_mirror, which the honesty gate imports). tradehlt_research always uses LangGraph, hybrid retrieval, OpenTelemetry and MLflow; h4-week always runs the Ragas and DeepEval checks that need no model. The plain-Python driver and the TF-IDF-only option are gone. Honesty gate and forward-test files not edited, so their hashes hold. Its unittest suite joins the ERP CI job.

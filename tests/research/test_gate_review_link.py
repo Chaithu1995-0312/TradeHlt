@@ -14,7 +14,7 @@ for folder in (ROOT, Path(__file__).parent):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
-from test_honesty_gate import go, jump_family, planted  # noqa: E402
+from test_honesty_gate import go, jump_family, planted, counted_candles  # noqa: E402,F401
 from tradehlt_research import contracts, review, test_review, tools  # noqa: E402
 from tradehlt_research.agent import research_cycle  # noqa: E402
 
@@ -126,11 +126,10 @@ def test_the_agent_has_no_tool_that_runs_a_backtest():
 def test_every_run_from_the_command_line_is_recorded(tmp_path, monkeypatch, capsys):
     from research.honesty_gate import __main__ as cli
 
-    monkeypatch.setattr(cli, "ROOT", tmp_path)
     monkeypatch.setattr(cli, "load_candles", lambda path, inp: (planted(), "synthetic", "0" * 64))
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", "sqlite:///" + (tmp_path / "mlflow.db").as_posix())
     source = tmp_path / "input.json"
     source.write_text(json.dumps(json.loads(passing(tmp_path).read_text())["input"]))
-    assert cli.main(["run", str(source), "test_honesty_gate:jump_family", "x.csv", str(tmp_path / "out"),
-                     "--no-mlflow"]) == 0
+    assert cli.main(["run", str(source), "test_honesty_gate:jump_family", "x.csv", str(tmp_path / "out")]) == 0
     assert "in the review log" in capsys.readouterr().out
     assert review.log(tmp_path)["gate_runs"] == 1

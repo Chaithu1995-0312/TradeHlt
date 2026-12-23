@@ -109,7 +109,8 @@ def _write(client, experiment: str, ev, verdict, tracer: Tracer, out_dir: Path) 
         "code_sha256": ev.code_sha256, **{f"cost.{k}": v for k, v in inp.costs.model_dump().items()}}
     for k, v in params.items():
         client.log_param(parent, k, v)
-    metrics = _numbers(unfinished_trades=ev.unfinished_trades, lookahead_checks=ev.lookahead_checks,
+    metrics = _numbers(rules_tried_total=inp.search.rules_tried_total, unfinished_trades=ev.unfinished_trades,
+                       lookahead_checks=ev.lookahead_checks,
                        **{f"seconds/{k}": v for k, v in tracer.seconds().items()})
     is_folds = [f for f in ev.folds if f.is_mean_r is not None]
     if is_folds:
