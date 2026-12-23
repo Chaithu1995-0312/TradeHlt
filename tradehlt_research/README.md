@@ -1,5 +1,22 @@
 # Local TradeHlt research loop
 
+### V12 — Honesty-gate verdicts
+
+    python -m tradehlt_research gate-record --evidence PATH/evidence.json
+    python -m tradehlt_research review --plan PATH/000001.plan.json --decision admit --reason "..." --reviewer NAME --evidence PATH/evidence.json
+
+`gate-record` judges a backtest's evidence again with `src/research/honesty_gate`
+and adds the verdict to the decision log, once per file and policy. `review
+--evidence` does the same and refuses to admit unless the verdict is `PASS`. The
+hold-out check is still required. The reviewer must confirm that the evidence is
+about the reviewed idea: only the instrument is compared. Needs
+`pip install -e .[honesty_gate]` in the checkout.
+
+The model can read the last five verdicts with `read_gate_verdicts` and cite
+them as `G-*`. It cannot start a backtest and does not see decisions or
+hold-out results.
+
+
 ### V11 — Human review of measured hypotheses
 
 A measured hypothesis can be admitted only by a person, and only after it

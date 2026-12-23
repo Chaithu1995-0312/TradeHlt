@@ -382,3 +382,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an
 Open Questions: none.
 Next Step: Owner merges PR 19, then PR 20.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T08:40Z
+Topic: Honesty gate linked to the existing review log, review step and research agent
+Decision/Output: Owner asked to reuse what is built. CH-honesty-gate-review-link-20261223: every gate run adds one line to the hash-chained log of tradehlt_research (gate-record; the gate's run command does it itself); review --evidence judges the file again, stores the verdict with the decision and refuses to admit unless PASS, with the hold-out check unchanged; the research agent gets read_gate_verdicts and no way to start a backtest. governance.measurement_result_log was checked and not used: its lines say a contract sealed beforehand was executed, and gate runs have none. The evidence of the two gold runs is kept in docs/research/honesty-gate/runs/ as separate files. Forward-test files untouched. Tests: tests/research/test_gate_review_link.py (9), added to the ERP CI job.
+Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: low (plumbing), but failed runs are now remembered. Action: none on the rule.
+Open Questions: none.
+Next Step: Owner review; then gate-record for the two gold runs on the PC, since results/ is not in git.
+---
