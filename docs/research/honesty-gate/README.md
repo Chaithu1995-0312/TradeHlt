@@ -46,6 +46,21 @@ def my_rules(candles, names=None):           # names: only these rules are neede
 
 A rule that fails is a research result, not a broken build. CI tests the gate itself. Use `gate.assert_admissible(path)` where a rule asks for admission.
 
+## Where verdicts are recorded
+
+Every `run` adds one line to the review step's log, `results/local_research/hypothesis_admissions.jsonl`, whether it passed or not. Each line carries the hash of the line before, so an edit shows. To add a run made elsewhere, or the two gold runs kept in `runs/`:
+
+    python -m tradehlt_research gate-record --evidence docs/research/honesty-gate/runs/frozen_rule.evidence.json
+    python -m tradehlt_research gate-record --evidence docs/research/honesty-gate/runs/full_search.evidence.json
+    python -m tradehlt_research review-log
+
+`frozen_rule` (one fixed rule, `IN_SAMPLE`) and `full_search` (the search repeated in every fold, `FAIL`) are different runs and get separate lines.
+
+- **Review:** `review --evidence PATH` judges the file again and stores the verdict with the decision. A person cannot admit with evidence that does not pass. The hold-out check is still required. Without `--evidence` the decision says `NOT_SUPPLIED`.
+- **Research agent:** it can read recorded verdicts (`read_gate_verdicts`). It has no tool that starts a backtest, because each run is another rule tried.
+
+`configs/research/measurement_result_log.jsonl` is not used. A line there says that a measurement contract sealed beforehand was executed, and these runs had none.
+
 ## Not the forward test
 
 The interval here is a two-sided **backtest interval**. The forward test of the 30-minute rule (E-ASIAN-CONT-XAUUSD-M30-V1-FORWARD) is decided only by its own pre-registered one-sided bound, looks and z values. No number from this gate enters it.

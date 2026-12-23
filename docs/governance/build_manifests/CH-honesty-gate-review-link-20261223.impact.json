@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-honesty-gate-review-link-20261223",
+  "objective": "Owner-requested reuse of existing parts: record each honesty-gate run in the tradehlt_research decision log, show the verdict in the human review step and give the research agent read-only access to past verdicts. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CI_COVERAGE_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/honesty_gate/__main__.py",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/agent.py",
+    "tradehlt_research/contracts.py",
+    "tradehlt_research/review.py",
+    "tradehlt_research/tools.py",
+    "tradehlt_research/README.md",
+    "tests/research/test_gate_review_link.py",
+    "docs/research/honesty-gate/README.md",
+    "docs/research/honesty-gate/runs/frozen_rule.evidence.json",
+    "docs/research/honesty-gate/runs/full_search.evidence.json",
+    ".gitattributes",
+    ".github/workflows/erp-test-harness.yml",
+    "HtmlArtifacts/honesty_gate_20261222.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-honesty-gate-review-link-20261223.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove gate_run, gate_verdicts, read_gate_verdicts, --evidence and the evidence files; existing decision-log lines stay readable.",
+  "base": "5e2fc7a0",
+  "basis": "Reuses the hash-chained log of tradehlt_research.review and gate.judge. measurement_result_log needs a sealed measurement contract, which gate runs do not have. No control-plane, production config, formula or promotion change."
+}

@@ -16,6 +16,8 @@ from pathlib import Path
 from .contracts import BacktestInput, Evidence
 from .gate import judge
 
+ROOT = Path(__file__).resolve().parents[3]
+
 
 def load_candles(path: Path, inp: BacktestInput) -> tuple[list, str, str]:
     """UTC candles from the repository's admitted loader, the file it really read and that file's hash.
@@ -51,6 +53,15 @@ def describe(ev: Evidence, verdict) -> str:
     return "\n".join(lines + [f"  - {x}" for x in (*verdict.reasons, *verdict.warnings)])
 
 
+def record(path: Path) -> str:
+    """Add the run to the review log, whatever its verdict, so a failed run is not forgotten."""
+    try:
+        from tradehlt_research.review import gate_run
+        return f"recorded as {gate_run(ROOT, path)['record_sha256'][:12]} in the review log"
+    except (ImportError, OSError, ValueError) as exc:
+        return f"NOT in the review log ({exc}); from the checkout run: python -m tradehlt_research gate-record --evidence {path}"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m research.honesty_gate")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -79,6 +90,7 @@ def main(argv=None) -> int:
                  use_mlflow=not args.no_mlflow)
     print(describe(result.evidence, result.verdict))
     print(f"  evidence: {result.path}   MLflow: {result.mlflow.status} {result.mlflow.reason}")
+    print(f"  {record(result.path)}")
     return 0
 
 

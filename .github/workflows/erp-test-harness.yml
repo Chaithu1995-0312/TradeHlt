@@ -31,7 +31,8 @@ jobs:
       - name: Install
         # The project declares no base deps (only optional extras); install the runtime libs the
         # goldens/harness import so collection succeeds on CI.
-        # The honesty_gate extra (incl. MLflow) is for tests/research/test_honesty_gate.py.
+        # The honesty_gate extra (incl. MLflow) is for tests/research/test_honesty_gate.py and
+        # test_gate_review_link.py (the gate's verdicts in tradehlt_research).
         run: pip install -e ".[honesty_gate]" && pip install pytest pandas pyyaml numpy
       - name: ERP test harness (path-scoped green subset)
         # -m "not slow" excludes the opt-in XAUUSD research smoke (forward_walk is O(bars)).
@@ -43,3 +44,4 @@ jobs:
           tests/research/test_xauusd_corpus_certification.py
           tests/research/test_stop_policy.py
           tests/research/test_honesty_gate.py
+          tests/research/test_gate_review_link.py

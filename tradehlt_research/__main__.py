@@ -54,7 +54,7 @@ def run(args):
     else:
         llm = None
     args.llm_spec = llm
-    if args.command in ("holdout-check", "review", "review-log"):
+    if args.command in ("gate-record", "holdout-check", "review", "review-log"):
         return run_review(args)
     if args.command == "h4-week":
         from .h4_week import run_week
@@ -177,6 +177,8 @@ def run(args):
     memory = (Memory.load(args.memory + ([args.notes] if args.notes else []),
                           method=args.retrieval,embedding_model=args.embedding_model)
               if args.command == "research" else None)
+    from .review import gate_verdicts
+    verdicts = gate_verdicts(root) if args.command == "research" else []
     try:
         output = []
         for _ in range(1 if args.command == "inspect" else args.cycles):
@@ -184,7 +186,8 @@ def run(args):
                 def run_cycle(observer):
                     return research_cycle(source,out,context,propose,metadata,args.min_group,admission,
                                           memory,args.focus,args.max_steps, recheck=recheck,
-                                          features_path=args.features,orchestrator=args.orchestrator,observer=observer)
+                                          features_path=args.features,orchestrator=args.orchestrator,observer=observer,
+                                          gate_verdicts=verdicts)
                 result = run_observed(args,run_cycle,metadata)
             else:
                 result = cycle(source, out, context, propose, metadata, args.min_group,
@@ -200,10 +203,14 @@ def run(args):
 
 
 def run_review(args):
-    from .review import decide, holdout_check, log
+    from .review import decide, gate_run, holdout_check, log
     root = args.repo.resolve()
     if args.command == "review-log":
         return log(root)
+    if args.command == "gate-record":
+        if args.evidence is None:
+            raise ValueError("Use --evidence with gate-record")
+        return gate_run(root, args.evidence)
     if args.plan is None:
         raise ValueError(f"Use --plan with {args.command}")
     if args.command == "holdout-check":
@@ -212,12 +219,12 @@ def run_review(args):
         return holdout_check(root, args.plan, args.holdout_source.absolute(), args.holdout_admission)
     if args.decision is None or args.reason is None or args.reviewer is None:
         raise ValueError("Use --decision, --reason and --reviewer with review")
-    return decide(root, args.plan, args.decision, args.reason, args.reviewer)
+    return decide(root, args.plan, args.decision, args.reason, args.reviewer, args.evidence)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week", "holdout-check", "review", "review-log"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week", "gate-record", "holdout-check", "review", "review-log"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -253,6 +260,7 @@ def main():
     parser.add_argument("--ollama-url", default=OLLAMA_URL, help="Loopback Ollama URL")
     parser.add_argument("--holdout-source", type=Path, help="Hold-out trades CSV or report for holdout-check")
     parser.add_argument("--holdout-admission", type=Path, help="Operator-reviewed hold-out receipt JSON")
+    parser.add_argument("--evidence", type=Path, help="Honesty-gate evidence.json for gate-record or review")
     parser.add_argument("--decision", choices=("admit", "reject"), help="Human review decision for review")
     parser.add_argument("--reason", help="Reviewer's reason for the decision")
     parser.add_argument("--reviewer", help="Name of the person deciding")
