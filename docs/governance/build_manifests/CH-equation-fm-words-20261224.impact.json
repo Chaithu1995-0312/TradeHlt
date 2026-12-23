@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-equation-fm-words-20261224",
+  "objective": "Owner-requested: register FM ids for the parts of the 30-minute gold and account D equation that had none (FM-340 to FM-348). Research only.",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/equation_words.py",
+    "tests/research/test_equation_words.py",
+    "configs/formulas/market_ontology.yaml",
+    "configs/research/fm_strategy_roles.yaml",
+    "docs/research/equation-in-fm-words.md",
+    "docs/architecture/target_state_equation.md",
+    "HtmlArtifacts/target_state_equation.html",
+    "tools/equation_monitor/last_target_build.json",
+    "HtmlArtifacts/fm_id_values.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/equation_words_20261224.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-equation-fm-words-20261224.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove equation_words.py, its test, the nine registry rows and their role lines, then rebuild the definition pages. Nothing else reads them.",
+  "base": "7eab9011",
+  "basis": "Additive registry rows for quantities that already existed in the locked rule and in account_pass_equation. No vector slot, model input, engine, gate, production config or forward-test change."
+}

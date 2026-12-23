@@ -23342,6 +23342,456 @@ decision_chain_formulas:
       file_sha256: 4430381570787e2d65c98ee4becd83874b8ac0260e70a2a6488df2d450f051a8
       citation: src/research/study/cost_rules.py:79
     semantic_equality: UNVERIFIED
+  same_direction_run:
+    id: FM-340
+    canonical_name: EQUATION__SAME_DIRECTION_RUN
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Finished candles in a row that closed the same way, with a sign.
+    observed_behaviour: Counts back from the last finished candle. Close >= open is up, so an unchanged close counts
+      as up. Stops at the first candle of the other kind; 0 with no candles.
+    mathematical_definition: up(i) = C_i >= O_i. +n when up holds for the last n candles and not for the one before;
+      -n when C_i < O_i holds for the last n and not for the one before.
+    units: candles, signed
+    formula: +n if C >= O on the last n candles; -n if C < O on the last n candles
+    dependencies:
+    - FM-085
+    - FM-088
+    required_inputs:
+    - candles
+    produced_outputs:
+    - return
+    producers:
+    - src/research/equation_words.py::same_direction_run
+    consumers:
+    - research.equation_words.prior_day_breakout_signal
+    transitions: []
+    validation_rules:
+    - An empty history gives 0.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/equation_words.py:22
+    - tests/research/test_equation_words.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.equation_words
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/equation_words.py
+      qualname: same_direction_run
+      output: return
+      reference: src/research/equation_words.py::same_direction_run
+      ast_sha256: d757dbc79d4f67cf3c966cbb324ef5ceb9b3ca678551d94af55700bd7d13ed8f
+      file_sha256: 889769885ce419954ee73ad188f522ea59a268a7d8e8ef063ffbabc6357753d7
+      citation: src/research/equation_words.py:22
+    semantic_equality: UNVERIFIED
+  prior_day_breakout_signal:
+    id: FM-341
+    canonical_name: EQUATION__PRIOR_DAY_BREAKOUT_SIGNAL
+    aliases: []
+    semantic_category: TradeSignal
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: 'S, the side of the frozen 30-minute gold rule: +1 buy, -1 sell, 0 no trade.'
+    observed_behaviour: Buy after three up candles with a close above the last finished market day's high; sell after
+      three down candles with a close below its low; only for candles that open from 00:00 to before 07:00 UTC. The
+      limits are read from the frozen specification.
+    mathematical_definition: S = +1 if run >= 3 and C > pdh_level; S = -1 if run <= -3 and C < pdl_level; else 0; S
+      = 0 outside the entry hours. The one-open-trade limit and the warm-up belong to the strategy.
+    units: signed side {-1, 0, +1}
+    formula: +1 if run >= n and close > pdh_level; -1 if run <= -n and close < pdl_level; 0 otherwise or outside the
+      entry hours
+    dependencies:
+    - FM-340
+    - FM-088
+    - FM-149
+    - FM-150
+    - FM-051
+    required_inputs:
+    - run
+    - close
+    - pdh
+    - pdl
+    - utc_hour
+    - entry
+    produced_outputs:
+    - return
+    producers:
+    - src/research/equation_words.py::prior_day_breakout_signal
+    consumers: []
+    transitions: []
+    validation_rules:
+    - Both level comparisons are strict.
+    - Equal to the locked rule at every candle tested; the locked file does not import this one.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/equation_words.py:33
+    - tests/research/test_equation_words.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.equation_words
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/equation_words.py
+      qualname: prior_day_breakout_signal
+      output: return
+      reference: src/research/equation_words.py::prior_day_breakout_signal
+      ast_sha256: 599b684a5d9113f17faa279d46e4515e88d467e69c39f2e589e9f778ddf30491
+      file_sha256: 889769885ce419954ee73ad188f522ea59a268a7d8e8ef063ffbabc6357753d7
+      citation: src/research/equation_words.py:33
+    semantic_equality: UNVERIFIED
+  swap_nights_held:
+    id: FM-342
+    canonical_name: EQUATION__SWAP_NIGHTS_HELD
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Nights charged while a trade is open; the broker's triple day counts three.
+    observed_behaviour: Adds the cost model's night weight for each market-day rollover (17:00 New York) crossed between
+      the two times. Friday to Monday crosses one.
+    mathematical_definition: nights = sum of swap_night_weight(d) over d in rollover_weekdays(calendar, opened_at, closed_at)
+    units: nights, weighted
+    formula: sum(swap_night_weight(d) for each rollover crossed)
+    dependencies:
+    - SEM-015
+    required_inputs:
+    - calendar
+    - cost_model
+    - opened_at
+    - closed_at
+    produced_outputs:
+    - return
+    producers:
+    - src/research/equation_words.py::swap_nights_held
+    consumers:
+    - research.equation_words.booked_trade_cost
+    transitions: []
+    validation_rules:
+    - The rule passes the open time of its signal candle and of its exit candle.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/equation_words.py:45
+    - tests/research/test_equation_words.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.equation_words
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/equation_words.py
+      qualname: swap_nights_held
+      output: return
+      reference: src/research/equation_words.py::swap_nights_held
+      ast_sha256: caec13050cdc7570971ee4b85b48cc83a2562d189e8f6e0a789c477726c6266c
+      file_sha256: 889769885ce419954ee73ad188f522ea59a268a7d8e8ef063ffbabc6357753d7
+      citation: src/research/equation_words.py:45
+    semantic_equality: UNVERIFIED
+  booked_trade_cost:
+    id: FM-343
+    canonical_name: EQUATION__BOOKED_TRADE_COST
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: 'k, the cost of one trade: entry leg, exit leg by order type, and the nights held.'
+    observed_behaviour: 'Uses the legs of the measured component cost model (SEM-015). A swap the broker charges is
+      negative and adds to k; a positive swap would lower k. ComponentCostModel.cost_price differs: it ignores a positive
+      swap and charges no slippage on a time exit.'
+    mathematical_definition: k = entry_leg_price + exit_leg_price(order) - swap(side) x nights
+    units: price units per unit traded
+    formula: entry_leg_price + exit_leg_price(exit_order) - swap_per_night(side) * swap_nights_held
+    dependencies:
+    - SEM-015
+    - FM-342
+    required_inputs:
+    - cost_model
+    - side
+    - exit_order
+    - nights
+    produced_outputs:
+    - return
+    producers:
+    - src/research/equation_words.py::booked_trade_cost
+    consumers:
+    - research.equation_words.booked_net_r
+    transitions: []
+    validation_rules:
+    - Raises when a night is held and the swap is not measured.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/equation_words.py:52
+    - tests/research/test_equation_words.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.equation_words
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/equation_words.py
+      qualname: booked_trade_cost
+      output: return
+      reference: src/research/equation_words.py::booked_trade_cost
+      ast_sha256: e342bb54af680b7e6843e729136832aa5d8cfb7b08fd6211f577f813c29b5f61
+      file_sha256: 889769885ce419954ee73ad188f522ea59a268a7d8e8ef063ffbabc6357753d7
+      citation: src/research/equation_words.py:52
+    semantic_equality: UNVERIFIED
+  booked_net_r:
+    id: FM-344
+    canonical_name: EQUATION__BOOKED_NET_R
+    aliases: []
+    semantic_category: OutcomeMeasurement
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: R, the result of one trade after its cost, in units of the stop distance.
+    observed_behaviour: One entry, one exit, no partial closes. FM-154 has no cost term; this one takes k off first.
+    mathematical_definition: R = (S x (X - Entry) - k) / |Entry - Stop|
+    units: dimensionless, in multiples of the initial risk
+    formula: (side * (exit_price - entry) - booked_trade_cost) / abs(entry - stop)
+    dependencies:
+    - FM-341
+    - FM-343
+    required_inputs:
+    - side
+    - entry
+    - exit_price
+    - stop
+    - cost
+    produced_outputs:
+    - return
+    producers:
+    - src/research/equation_words.py::booked_net_r
+    consumers:
+    - research.account_pass_equation.TradeProfile.from_trades
+    transitions: []
+    validation_rules:
+    - Raises when the stop equals the entry or the side is not +1 or -1.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/equation_words.py:62
+    - tests/research/test_equation_words.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.equation_words
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/equation_words.py
+      qualname: booked_net_r
+      output: return
+      reference: src/research/equation_words.py::booked_net_r
+      ast_sha256: 90d8511b3fa0232cb64f6d311cf76e6bb807a667b95a84af8dff5c80ce70bb78
+      file_sha256: 889769885ce419954ee73ad188f522ea59a268a7d8e8ef063ffbabc6357753d7
+      citation: src/research/equation_words.py:62
+    semantic_equality: UNVERIFIED
+  mean_net_r:
+    id: FM-345
+    canonical_name: EQUATION__MEAN_NET_R
+    aliases: []
+    semantic_category: OutcomeMeasurement
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: m, the average result of a rule's trades.
+    observed_behaviour: Worked out from the share of wins and the average win and loss. A result of exactly 0 counts
+      as a loss.
+    mathematical_definition: m = w x W - (1 - w) x Z
+    units: R per trade
+    formula: win_rate * avg_win_r - (1 - win_rate) * avg_loss_r
+    dependencies:
+    - FM-344
+    required_inputs:
+    - win_rate
+    - avg_win_r
+    - avg_loss_r
+    produced_outputs:
+    - return
+    producers:
+    - src/research/account_pass_equation.py::TradeProfile.mean_r
+    consumers:
+    - research.account_pass_equation.phase
+    transitions: []
+    validation_rules:
+    - A backtest value of m is an estimate; the true m is unknown.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/account_pass_equation.py:64
+    - tests/research/test_account_pass_equation.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.account_pass_equation
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/account_pass_equation.py
+      qualname: TradeProfile.mean_r
+      output: return
+      reference: src/research/account_pass_equation.py::TradeProfile.mean_r
+      ast_sha256: a03642dc1df7aff59a4eda1c46927631a7d3679fd15829a434cd1b3b2ac450bf
+      file_sha256: 1b183a05fee82136eea3104b1ec89b26c08cfcb7985218ac5d21f2f01802142b
+      citation: src/research/account_pass_equation.py:64
+    semantic_equality: UNVERIFIED
+  account_phase_pass_chance:
+    id: FM-346
+    canonical_name: EQUATION__ACCOUNT_PHASE_PASS_CHANCE
+    aliases: []
+    semantic_category: AccountRisk
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: P, the chance that an account passes one phase.
+    observed_behaviour: Chance of reaching the profit target before the loss limit, times the chance of no daily-limit
+      breach on any trading day. Both phases of account D are the product of two such values.
+    mathematical_definition: P = (1 - e^(-t L)) / (1 - e^(-t (L + U))) x (1 - q)^days, t = 2m/s^2, U = target/risk +
+      W/2, L = max loss/risk; with m = 0, P = L/(L + U) x (1 - q)^days
+    units: probability [0, 1]
+    formula: (1 - exp(-t*L)) / (1 - exp(-t*(L + U))) * (1 - q)**days
+    dependencies:
+    - FM-345
+    required_inputs:
+    - p
+    - firm
+    - risk_usd
+    produced_outputs:
+    - chance
+    producers:
+    - src/research/account_pass_equation.py::phase
+    consumers:
+    - research.account_pass_equation.main
+    transitions: []
+    validation_rules:
+    - Raises when risk_usd is not above 0.
+    - With m = 0 an account still passes by luck.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/account_pass_equation.py:95
+    - tests/research/test_account_pass_equation.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.account_pass_equation
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/account_pass_equation.py
+      qualname: phase
+      output: chance
+      reference: src/research/account_pass_equation.py::phase
+      ast_sha256: 114a089263b49d54d27845d3044b6c64610178a0e969a872335b2c095c2a8dbb
+      file_sha256: 1b183a05fee82136eea3104b1ec89b26c08cfcb7985218ac5d21f2f01802142b
+      citation: src/research/account_pass_equation.py:95
+    semantic_equality: UNVERIFIED
+  account_phase_trades:
+    id: FM-347
+    canonical_name: EQUATION__ACCOUNT_PHASE_TRADES
+    aliases: []
+    semantic_category: AccountRisk
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: N, the average number of trades to pass one phase, over the accounts that pass.
+    observed_behaviour: Average time to the target given that the loss limit was not reached first.
+    mathematical_definition: N = (C(L + U) - C(L)) / m, C(x) = x (1 + e^(-t x)) / (1 - e^(-t x)); with m = 0, N = ((L
+      + U)^2 - L^2) / (3 s^2)
+    units: trades
+    formula: (C(L + U) - C(L)) / m
+    dependencies:
+    - FM-345
+    required_inputs:
+    - p
+    - firm
+    - risk_usd
+    produced_outputs:
+    - trades
+    producers:
+    - src/research/account_pass_equation.py::phase
+    consumers:
+    - research.account_pass_equation.main
+    transitions: []
+    validation_rules:
+    - Raises when risk_usd is not above 0.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/account_pass_equation.py:95
+    - tests/research/test_account_pass_equation.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.account_pass_equation
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/account_pass_equation.py
+      qualname: phase
+      output: trades
+      reference: src/research/account_pass_equation.py::phase
+      ast_sha256: 114a089263b49d54d27845d3044b6c64610178a0e969a872335b2c095c2a8dbb
+      file_sha256: 1b183a05fee82136eea3104b1ec89b26c08cfcb7985218ac5d21f2f01802142b
+      citation: src/research/account_pass_equation.py:95
+    semantic_equality: UNVERIFIED
+  account_phase_months:
+    id: FM-348
+    canonical_name: EQUATION__ACCOUNT_PHASE_MONTHS
+    aliases: []
+    semantic_category: AccountRisk
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Average months to pass one phase, the minimum trading days included.
+    observed_behaviour: Trades needed divided by the pace of the rule, plus the average wait for the minimum number
+      of trading days.
+    mathematical_definition: months = N / trades per month + wait
+    units: months
+    formula: account_phase_trades / trades_per_month + minimum_day_wait
+    dependencies:
+    - FM-347
+    required_inputs:
+    - p
+    - firm
+    - risk_usd
+    produced_outputs:
+    - months
+    producers:
+    - src/research/account_pass_equation.py::phase
+    consumers:
+    - research.account_pass_equation.main
+    transitions: []
+    validation_rules:
+    - Raises when risk_usd is not above 0.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/account_pass_equation.py:95
+    - tests/research/test_account_pass_equation.py
+    origin: 'Owner 2026-12-24: register the parts of the 30-minute gold and account D equation that had no FM id'
+    status: registered
+    version: 1
+    owner: research.account_pass_equation
+    traceability: docs/research/equation-in-fm-words.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/account_pass_equation.py
+      qualname: phase
+      output: months
+      reference: src/research/account_pass_equation.py::phase
+      ast_sha256: 114a089263b49d54d27845d3044b6c64610178a0e969a872335b2c095c2a8dbb
+      file_sha256: 1b183a05fee82136eea3104b1ec89b26c08cfcb7985218ac5d21f2f01802142b
+      citation: src/research/account_pass_equation.py:95
+    semantic_equality: UNVERIFIED
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184
