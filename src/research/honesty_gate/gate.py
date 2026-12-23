@@ -109,6 +109,8 @@ def judge(ev: Evidence, policy: Optional[GatePolicy] = None) -> Verdict:
     kind = evidence_kind(ev.input, ev.candidate_rules, ev.folds[0].test_from)
     rules = rules_counted(ev.input, ev.candidate_rules, kind)
     why, warn = [], []
+    if kind == "FORWARD":
+        warn.append("a rule with its own pre-registered forward test is decided by that test's terms, not by this result")
     if rules < 1:
         why.append(f"{ev.candidate_rules} rules were tested but only {ev.input.search.rules_tried_total} are declared")
         rules = 1
@@ -131,11 +133,12 @@ def judge(ev: Evidence, policy: Optional[GatePolicy] = None) -> Verdict:
             why.append("too few trades or weeks for a confidence interval")
         else:
             if s.ci_low <= 0:
-                why.append(f"the lower confidence bound of mean R is {s.ci_low:+.3f}, not above 0")
+                why.append(f"the lower end of the backtest interval for mean R is {s.ci_low:+.3f}, not above 0")
             if not (out.mean_r > 0 and s.ttest_p < policy.max_ttest_p):
                 why.append(f"t-test p is {s.ttest_p:.3f} with mean R {out.mean_r:+.3f}")
             if s.deflated_sharpe < policy.min_deflated_sharpe:
-                why.append(f"Deflated Sharpe is {s.deflated_sharpe:.2f} after counting {rules} rules, "
+                inside = f" ({ev.candidate_rules} more were re-picked inside the folds)" if kind == "NESTED" else ""
+                why.append(f"Deflated Sharpe is {s.deflated_sharpe:.2f} after correcting for {rules} rules{inside}, "
                            f"{policy.min_deflated_sharpe} is needed")
         gap = out.optimistic_mean_r - out.conservative_mean_r
         if gap > policy.tie_gap_warning_r:

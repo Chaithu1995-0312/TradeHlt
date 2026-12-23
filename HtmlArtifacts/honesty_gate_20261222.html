@@ -4,14 +4,16 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
 <p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
 <h1>Backtest honesty gate</h1>
-<p>Task CH-honesty-gate-20261222. Status: IMPLEMENTED, owner review pending. Last updated 2026-12-23 00:00 IST.</p>
+<p>Task CH-honesty-gate-20261222. Status: IMPLEMENTED, owner review pending. Last updated 2026-12-23 10:00 IST.</p>
 <h2>Goal and scope</h2><p>Typed backtest inputs and outputs plus one walk-forward harness, so the six problems of the backtest audit are refused by code. Research only. Not in scope: the live paper test of the 30-minute rule, production config, promotion.</p>
 <h2>Design decisions</h2><p>The repository's candle walker, cost model, swap calendar and loader are reused. JSON files are the record; MLflow and OpenTelemetry get copies. A single rule on data it was chosen on can never pass.</p>
 <h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
 <tr><td>Contracts, engine, harness, gate</td><td>VERIFIED</td><td>src/research/honesty_gate/, tests/research/test_honesty_gate.py</td></tr>
-<tr><td>30-minute gold rule, 5 folds</td><td>IN_SAMPLE</td><td>+0.328 R over 236 trades, interval +0.154 to +0.503, Deflated Sharpe 0.42 counting 3,854 rules. Not out-of-sample</td></tr>
-<tr><td>The search that found it, repeated in each fold</td><td>FAIL</td><td>+0.024 R over 356 trades, interval -0.115 to +0.160</td></tr>
+<tr><td>30-minute gold rule, 5 folds</td><td>IN_SAMPLE</td><td>+0.328 R over 236 trades, two-sided backtest interval +0.154 to +0.503, Deflated Sharpe 0.42 on the 236 test-fold trades (0.20 is the original search on all 292), correcting for 3,854 rules. Not out-of-sample</td></tr>
+<tr><td>The search that found it, repeated in each fold</td><td>FAIL</td><td>+0.024 R over 356 trades, two-sided backtest interval -0.115 to +0.160</td></tr>
 <tr><td>False passes on random prices</td><td>VERIFIED</td><td>Lower bound above 0 in 3.0% of 500 zero-average runs (2.5% expected)</td></tr></table>
 <h2>Limits</h2><p>See docs/research/honesty-gate/README.md.</p>
+<p>No number here enters the pre-registered forward test.</p>
 <h2>Next step</h2><p>Owner reviews the pull request into semanticos_impl.</p>
+<h2>History</h2><p>2026-12-23 00:00 IST: created.</p><p>2026-12-23 10:00 IST: owner review: rule counts and Deflated Sharpe scores reconciled, backtest interval labelled, last-training-candle case tested, MLflow tests run in CI.</p>
 </body></html>

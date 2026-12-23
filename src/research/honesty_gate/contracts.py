@@ -196,7 +196,11 @@ class Bucket(Contract):
 
 
 class Significance(Contract):
-    """All None when there are too few trades or weeks to compute them."""
+    """All None when there are too few trades or weeks to compute them.
+
+    ci_low and ci_high are the two-sided BACKTEST interval. They are not the one-sided bound of any
+    pre-registered forward test, which has its own looks, z values and standard error.
+    """
 
     ci_low: Optional[float]
     ci_high: Optional[float]

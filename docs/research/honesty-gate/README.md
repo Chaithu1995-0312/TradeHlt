@@ -32,7 +32,7 @@ def my_rules(candles, names=None):           # names: only these rules are neede
 | Stop and target in one candle | Both outcomes are recorded; the stop-first one is judged |
 | Uneven risk | `PositionSizing` refuses a trade more than 1% off target risk |
 | Session and rollover | `SessionFilter` is required; swap nights follow the market calendar; results are split by hour |
-| Luck | Week bootstrap interval, t-test and Deflated Sharpe, with the number of rules tried as a required input |
+| Luck | Two-sided 95% backtest interval (weeks resampled), t-test and Deflated Sharpe, with the number of rules tried as a required input |
 
 ## Three kinds of evidence
 
@@ -45,6 +45,29 @@ def my_rules(candles, names=None):           # names: only these rules are neede
 `check` recomputes every number from the recorded trades, so an edited summary fails. The limits are in `configs/research/honesty_gate_policy.json` and can only be made stricter.
 
 A rule that fails is a research result, not a broken build. CI tests the gate itself. Use `gate.assert_admissible(path)` where a rule asks for admission.
+
+## Not the forward test
+
+The interval here is a two-sided **backtest interval**. The forward test of the 30-minute rule (E-ASIAN-CONT-XAUUSD-M30-V1-FORWARD) is decided only by its own pre-registered one-sided bound, looks and z values. No number from this gate enters it.
+
+An interval above 0 is not enough: `ci_low > 0` alone would have wrongly passed the 30-minute rule.
+
+## Rule counts and scores on record
+
+| Count | What it is |
+|---|---|
+| 3,857 | Rules in the pattern search with at least 300 signals. The gate re-picks among all of them |
+| 3,844 | Those with at least 200 trades, which the original search scored; 13 were not scored |
+| 3,854 | 3,844 plus 10 filters tried on the chosen rule. Used by the pre-registration and for the fixed rule here |
+| 3,867 | 3,857 plus the same 10 filters. Declared for the repeated search |
+| 11 | What the repeated search's Deflated Sharpe corrects for: the 10 filters plus the one picking procedure. The 3,857 are re-picked on past data in every fold, so they are not charged twice. Charging all 3,867 gives 0.0005 instead of 0.10; both fail |
+
+| Deflated Sharpe of the 30-minute rule | Trades | Correcting for |
+|---|---|---|
+| 0.20, original search on realistic fills | all 292, May 2023 to November 2026 | 3,854 |
+| 0.42, walk-forward harness | 236 in the test folds, from May 2024 | 3,854 |
+
+0.42 is not an improvement. The first fold needs training data, so the 56 earliest trades, which averaged -0.10 R, fall outside the test folds. On all 292 trades the harness gives 0.22, and the realistic fills on the same 236 trades give 0.41. The week bootstrap plays no part in this score.
 
 ## Limits
 

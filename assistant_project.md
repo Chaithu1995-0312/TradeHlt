@@ -382,3 +382,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief: on XAUUSD M30 the fixed rul
 Open Questions: Should short_break_retest and other existing studies be re-run through the gate?
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T04:30Z
+Topic: Honesty gate (PR 20): owner review reconciled
+Decision/Output: Rule counts traced by re-running the original search: 3,857 rules with 300+ signals (same names as the gate's family), 3,844 of them scored, plus 10 filters = 3,854. The gate's repeated search declares 3,867 (3,857 + 10). Deflated Sharpe 0.20 is all 292 trades on realistic fills; 0.42 is the 236 test-fold trades from May 2024 (all 292 in the harness: 0.22). Interval labelled two-sided backtest interval; FORWARD results warn that a pre-registered test is decided by its own terms. New test: a trade from the last training candle held to the limit ends one candle before the test fold, so the gap stays one holding period. CI installs the honesty_gate extra, so the MLflow tests run. Table: docs/research/honesty-gate/README.md.
+Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: medium (a consistent record for the forward test). Action: none on the rule.
+Open Questions: none.
+Next Step: Owner merges PR 19, then PR 20.
+---

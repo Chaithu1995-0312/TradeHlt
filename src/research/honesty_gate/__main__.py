@@ -46,8 +46,8 @@ def describe(ev: Evidence, verdict) -> str:
         lines.append(f"  mean R {o.mean_r:+.3f} over {o.n_trades} trades, optimistic {o.optimistic_mean_r:+.3f} "
                      f"({o.ambiguous_bar_count} ties), break-even slippage {even}")
         if s.ci_low is not None:
-            lines.append(f"  interval {s.ci_low:+.3f} to {s.ci_high:+.3f}, t-test p {s.ttest_p:.3f}, "
-                         f"Deflated Sharpe {s.deflated_sharpe:.2f} counting {s.rules_counted} rules")
+            lines.append(f"  two-sided backtest interval {s.ci_low:+.3f} to {s.ci_high:+.3f}, t-test p {s.ttest_p:.3f}, "
+                         f"Deflated Sharpe {s.deflated_sharpe:.2f} correcting for {s.rules_counted} rules")
     return "\n".join(lines + [f"  - {x}" for x in (*verdict.reasons, *verdict.warnings)])
 
 

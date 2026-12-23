@@ -238,6 +238,20 @@ def test_no_training_trade_can_end_in_the_test_fold(tmp_path):
     assert all(a.exit_at < b.signal_at for a, b in zip(ev.trades, ev.trades[1:]))
 
 
+def test_trade_from_the_last_training_candle_held_to_the_limit_ends_before_the_test_fold(tmp_path):
+    candles = candles_from(2000 + np.random.default_rng(0).normal(0, 0.05, 4000), wick=0.0)     # no level is ever hit
+    first_test, hold = 4000 - 3 * 800, 6
+    last_train = first_test - hold - 1
+    side = np.zeros(4000, int)
+    side[last_train - 30 * 10:last_train + 1:10] = 1          # 31 signals, the last on the last training candle
+    family = lambda c, names=None: {"r": Signals(side[:len(c)], np.full(len(c), 10.0), 2.0)}
+    fold = go(tmp_path, candles, family).evidence.folds[0]
+    assert (fold.train_to, fold.test_from) == (candles[last_train].timestamp, candles[first_test].timestamp)
+    assert fold.is_trades == 31
+    booked, _ = Engine(candles, BacktestInput(**make_input())).book(family(candles)["r"], last_train, last_train + 1)
+    assert booked[0].trade.exit_kind == "TIMEOUT" and booked[0].exit_index == first_test - 1
+
+
 def test_rules_without_an_edge_do_not_pass(tmp_path):
     passed = sum(go(tmp_path, random_walk(seed=s), noise_family, name=str(s),
                     search=dict(rules_tried_total=8)).verdict.status == "PASS" for s in range(8))
@@ -252,6 +266,7 @@ def test_fixed_rule_on_seen_data_is_never_out_of_sample(tmp_path):
     assert late.verdict.status == "IN_SAMPLE"      # frozen after the first test fold began
     forward = go(tmp_path, planted(), follow, name="forward",
                  search=dict(rules_tried_total=3854, rule_frozen_at=datetime(2023, 12, 1, tzinfo=timezone.utc)))
+    assert any("pre-registered" in w for w in forward.verdict.warnings)
     assert forward.verdict.evidence_kind == "FORWARD" and forward.evidence.output.significance.rules_counted == 1
 
 
@@ -291,7 +306,7 @@ def test_edited_evidence_does_not_pass(tmp_path):
     data["output"]["significance"].update(ci_low=0.2, ci_high=0.8, ttest_p=0.001, deflated_sharpe=0.99)
     verdict = judge(Evidence.model_validate(data))
     assert verdict.status == "FAIL" and "does not match" in verdict.reasons[0]
-    assert any("lower confidence bound" in r for r in verdict.reasons)      # judged on the recomputed numbers
+    assert any("lower end of the backtest interval" in r for r in verdict.reasons)      # judged on the recomputed numbers
 
 
 def test_trades_added_or_moved_do_not_pass(tmp_path):

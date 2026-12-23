@@ -31,10 +31,8 @@ jobs:
       - name: Install
         # The project declares no base deps (only optional extras); install the runtime libs the
         # goldens/harness import so collection succeeds on CI.
-        # pydantic, scipy, scikit-learn and opentelemetry-sdk are for tests/research/test_honesty_gate.py.
-        run: >-
-          pip install -e . && pip install pytest pandas pyyaml numpy
-          "pydantic>=2.7,<3" "scipy>=1.15" "scikit-learn>=1.4,<2" "opentelemetry-sdk>=1.35,<2"
+        # The honesty_gate extra (incl. MLflow) is for tests/research/test_honesty_gate.py.
+        run: pip install -e ".[honesty_gate]" && pip install pytest pandas pyyaml numpy
       - name: ERP test harness (path-scoped green subset)
         # -m "not slow" excludes the opt-in XAUUSD research smoke (forward_walk is O(bars)).
         run: >-
