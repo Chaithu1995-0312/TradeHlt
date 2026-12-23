@@ -148,6 +148,84 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-22T18:08Z
+Topic: Preregistered forward test of ASIAN-CONT-XAUUSD-M30-V1, judged only by the lower confidence bound of mean R
+Decision/Output: Owner's five points (freeze, forward sample, multiple testing, sequential looks, lower bound of mean R above 0). CH-asian-continuation-forward-prereg-20261222: docs/research/asian-continuation-xauusd-v1-forward/ (PREREGISTRATION.md, test.json, freeze.json) and src/research/asian_continuation_forward_test.py. The paper runner refuses to start if the rule, code, costs, config or terms changed, or if shared code changes the rule's trades on a fixed made-up series. summary.json shows counts between looks and a mean only at a look. Tests: tests/research/test_asian_continuation_forward_test.py (11).
+Belief Update / ROI / Goal: Goal: account D. Belief: backtest profit and pass chance are not evidence for a rule picked from 3,854; one frozen rule on new trades is one test with a four-look correction. Simulated false pass 4.3%, power 81% at +0.239 R, 35% at half. Knowledge ROI: high, slow (about 38 months to the last look). Action: no tuning and no early verdict.
+Open Questions: Two forward tests at 5% each (with E-CRT-SWEEP-XAUUSD-V1) give about 10% chance of at least one false pass.
+Next Step: Owner reviews the PR and starts the run on the trading PC.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T17:50Z
+Topic: Live-candle paper run for the Asian-hours continuation rule (MT5 feed, 45 USD risk, off by default)
+Decision/Output: CH-asian-continuation-live-paper-20261222, on top of the merged MT5 candle feed (#18). src/research/asian_continuation_paper.py reads MT5CandlePort bars, applies the frozen rule and appends OPEN/CLOSE events to <out>/events.jsonl plus summary.json. Only entries recorded within 60 s of the signal candle's close count as forward. Restarting with the same --out rebuilds an open trade from 2,000 candles of history and writes nothing twice. MT5CandlePort.quote() (read-only symbol_info) records the broker's real bid and ask at each live entry and exit. No order manager, executor or kill-switch dependency; ACTIVE_VERSION unchanged. Replay of 16,000 real gold candles through a stand-in terminal: 65 of 65 reference trades from 2026-03-20, 4 of them too wide to size at 45 USD. Tests: tests/research/test_asian_continuation_paper.py (6).
+Belief Update / ROI / Goal: Goal: account D. Belief: realistic fills keep +0.239 R of +0.263 R, but the search that found the rule made +0.002 R in a walk-forward, so only new candles can settle it. Knowledge ROI: high, slow (about 7 trades a month). Action: run it forward unchanged.
+Open Questions: Not yet run on a real MT5 terminal; ICMarkets demo prices are not FundedNext prices.
+Next Step: Owner reviews the PR and starts the run on the trading PC.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T17:10Z
+Topic: Asian-hours continuation rule for gold added as a paper-only strategy, off by default
+Decision/Output: CH-asian-continuation-paper-20261222. src/research/asian_continuation.py streams M15 candles and applies the frozen 30-minute rule in docs/research/asian-continuation-xauusd-v1/ (hash-pinned spec, 293 reference trades). Reuses RangeDetector.compute_atr, ParentCandleBuilder D1, walk_prices, ComponentCostModel and rollover_weekdays. XAUUSD M15 2023-05-01..2026-11-20 (84,390 candles): 292 closed trades and 1 open at the end of the file, 0 differences from the study. No config, live rail or control-plane change; ACTIVE_VERSION unchanged. Tests: tests/research/test_asian_continuation.py (15). Status page: HtmlArtifacts/asian_continuation_paper_20261222.html.
+Belief Update / ROI / Goal: Goal: account D. Belief: +0.263 R after costs (t 3.18) is the best of 3,854 rules tried on this same file, luck p 0.66, so it is a lead and not an edge. Knowledge ROI: medium. Action: keep the rule frozen; only candles it was not found on can test it.
+Open Questions: Does the owner want it on a live paper feed (needs the MT5 paper feed of PR 18)?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T11:05Z
+Topic: Live MT5 candle feed for the paper runner (read-only) and the broker-time fix in its replay
+Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_rail/mt5_candle_port.py): closed M15 candles polled from a running terminal through ReadOnlyTerminal, which keeps only seven read/connect calls (no order_send). Server clock converted once through the configured clock; refuses another broker server, future candles, missing candles and repeated read failures. LiveRailOrchestrator.run_candles tags each audit record phase=history|live and refuses to start with an uninitialised or tripped kill switch. CLI: run_live_rail.py --paper --arm mt5 with configs/experimental/spec/live_rail_mt5_paper_run.json. Replay arms (bars/ticks) now convert the corpus through its reviewed clock record instead of labeling broker time UTC. Tests: tests/test_live_rail_mt5_candles.py (17).
+Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
+Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T09:10Z
+Topic: Live feeder marks native MT5 candle volume as MT5 tick count, so the live planner can score it
+Decision/Output: LiveRailFeeder now sets volume_basis=MT5_BAR_TICK_COUNT and source_binding_verified on its frame only when every bar in the window has venue MT5_CANDLES and was not summed from ticks (n_ticks == 0). Before this nothing in src/ set those attributes, so GateIntelligence answered INCOMPLETE_INPUT to every live plan. TickDB, Binance, LongPort, tick-summed and mixed windows stay refused. GateIntelligence and FeaturePipeline are unchanged. Tests: tests/test_live_rail_feeder.py (6 new, feeder output through ExecutionPlannerV1_2).
+Belief Update / ROI / Goal: Goal: account D needs a live path that can place a trade. Belief: the planner refused 32/32 baseline trades on this check alone or with an unsupported intent; with the check satisfied it approves 4/32, so the backtest does not describe what the live planner would trade. No effect today: MT5_CANDLES still builds no port (F-099 update 2026-10-04). Knowledge ROI: medium. Action: decide on an MT5 candle source before relying on the live planner.
+Open Questions: Who builds the MT5 candle source for the live rail; should the backtest apply the live planner's score?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T05:30Z
+Topic: Human review step for tradehlt_research hypotheses (hold-out check, admit/reject log) and optional Ollama backend
+Decision/Output: Owner chose to extend the existing tradehlt_research package (feature/local-research-agent, rebased onto semanticos_impl) instead of the pasted "connected design" layout, with the defaults stated in the project thread. CH local-research-hypothesis-review: tradehlt_research/review.py adds holdout-check (operator receipt with role holdout, no shared trade IDs, frozen comparison re-measured, label-shuffled zero-edge p-value; settings in review_policy.json), review (admit only after a passed hold-out check; one decision per plan) and review-log (append-only hash-chained results/local_research/hypothesis_admissions.jsonl). model.py adds a loopback Ollama /api/chat backend using llama_gate sampling; BitNet stays default. Ragas/DeepEval remain report-only; the monitor stays read-only. Tests: tradehlt_research/test_review.py (10); package suite 104 pass, 6 skipped (ragas, deepeval, sentence-transformers absent).
+Belief Update / ROI / Goal: Goal: research ideas reach a person with evidence that they repeat out of sample. Belief: with about 32 engine trades in 3.5 years most hypotheses will fail the hold-out check; that is the intended outcome. Knowledge ROI: medium. Action: run the agent on account_backtest discovery reports and hold out 2025-07..2026-11.
+Open Questions: Which hold-out file the owner will approve; whether admitted hypotheses should feed the pre-registration list automatically.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T19:40Z
+Topic: Fix 1 of the missed-trades plan: optional reset when price closes through the sweep wick (off by default)
+Decision/Output: Owner said "continue" to building fix 1. CH-sweep-close-through-reset-20261221: backtest.sweep_close_through_reset (optional bool, absent = false). New constructor rule CR-SWEEP-CLOSE-THROUGH (priority 30, after sweep-age expiry), handler sweep_close_through, op op.sweep.closed_through (strict: SHORT close > sweep price, LONG close < sweep price), terminal reason SWEEP_CLOSE_THROUGH (terminal_reason_map.yaml). CRTBarDriver sets engine._sweep_close_through_reset. Resolver path untouched. No config declares the key; ACTIVE_VERSION unchanged. Tests: tests/config_layer/test_sweep_close_through.py (11); policy rule count 14 -> 15. Re-pinned decision-chain file hashes and source-surface AST hashes for touched files (validator clean on Python 3.12). active_models.yaml citation 486 -> 531.
+Belief Update / ROI / Goal: Goal: account D / find missed trades. Belief: on XAUUSD M15 2023-05..2026-11 the switch replaces 22 of 32 trades; 30 trades +5.31R vs +2.67R; development 2023-05..2025-06 -0.34R -> +0.01R (n 21 -> 20); hold-out 2025-07..2026-11 +0.89R -> +0.51R (n 11 -> 10). Fails the pre-set hold-out bar (worse than active, n < 30). Account D 7/23 vs twin 1/23 (active 3/24 vs 3/24). Adding the extension reset after an H4 flip (fix 2) is worse: 35 trades +2.95R, hold-out +0.17R. Knowledge ROI: medium. Action: keep the switch off; the engine trades ~9 times a year, so no single fix can be judged on 17 months of one instrument.
+Open Questions: Can a fix be judged at all with ~10 hold-out trades? More instruments, or forward data after 2026-11-20?
+Next Step: Owner review of the PR; fix 3 (session check before the setup is spent) next per the plan.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T18:40Z
+Topic: Control plane switched to FastAPI + uvicorn (route logic unchanged, stdlib fallback)
+Decision/Output: Owner: "Switching the control panel to FastAPI". CH-control-plane-fastapi-20261221: src/control_plane/asgi_app.py replays each request into server.create_handler over an in-memory connection (one route table, identical answers); ROUTES declares every handler route as a FastAPI path operation (/docs, /openapi.json; drift test); request_guard runs as middleware so /docs is guarded too. ControlPlaneServer(backend=fastapi|stdlib), default fastapi when installed; loopback-only host check fixes FRC-190 (strict xfail removed). Extra tradelatest[control_plane]. Docs updated (architecture.md, conventions.md, architecture-memory.md, topics/context-report.md). Tests: tests/control_plane/test_asgi_app.py (26: parity stdlib vs fastapi, drift, guard, loopback).
+Belief Update / ROI / Goal: Goal: a standard server with docs and middleware, without changing what any route does. Belief: TradeHlt's request_guard already gave the Host/Origin protection FastAPI was expected to add; the gain is uvicorn, /docs, middleware, and a safe path to native routes. Knowledge ROI: low (infrastructure). Action: port routes natively only area by area, guarded by the parity tests.
+Open Questions: Port routes to native FastAPI handlers? Token for mutating routes?
+Next Step: Owner runs scripts/control_plane/run_server.py on the PC after pip install tradelatest[control_plane] and checks /docs.
+Date: 2026-12-22T07:30Z
+Topic: Preregistered E-CRT-SWEEP-XAUUSD-V1 (textbook H4 CRT setups taken only while the engine is in SWEEP)
+Decision/Output: Owner asked to pursue Account D and approved the forward test of the strongest lead. Re-ran the engine trace on the full XAUUSD M15 file (84,390 bars, faec9cfb, active v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11; 32 trades +2.67 R, matches 2026-12-21). Reproduced the post-hoc split (93 trades +0.45 R, t 2.00; halves +0.43 / +0.47). Rule with the filter applied before trade management: 97 trades +0.41 R net (t 1.89); unfiltered 284 setups -0.03 R. Account D firm_legal in-sample 60/66 starts vs twin 42/66. Frozen package docs/research/crt-sweep-xauusd-v1/ (spec, rule + trace scripts, development result, freeze hashes, LF in .gitattributes) and preregistered_experiments.md entry. Forward from 2026-11-21; futility at 20 trades; decision at 40 trades or 2027-12-31.
+Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for Account D. Belief: the SWEEP split is the only lead with t near 2 and consistent across halves, but it was found on this history. Knowledge ROI: high if forward data confirms; about 27 trades a year means a slow answer. Action: log forward trades each month from the PC export; no tuning.
+Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
+Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T18:05Z
+Topic: Checked LLM output for the offline llm_research pipeline (no eval, strict policy schema, one retry, recheck on trades)
+Decision/Output: Owner said "continue" after the framework mapping (item 1). CH-llm-research-checked-output-20261221: new src/llm_research/safe_expr.py (comparisons joined by AND/OR, arithmetic over feature names; everything else refused) replaces eval() of LLM text in PolicyEngine; _parse_policy validates the whole object (keys, enums, factor in (1, factor_cap], weights, every condition naming a real CSV column), reports all errors, never truncates; _llm_extract retries once with the errors; verify_policy removes filters/boosters the trades contradict or never match and records the numbers in ExtractedPolicy.verification. Fixes review #52 (every LLM policy fell to the fallback on a TypeError) and #51 (forward test crashed on policy._source). llm_scorer (shared with the live llm_engine) untouched. Tests: tests/llm_research/test_policy_checks.py (23).
+Belief Update / ROI / Goal: Goal: research LLM output that cannot run code or invent features. Belief: the LLM path had never produced a used policy (#52), so no past forward-test result reflects an LLM policy. Knowledge ROI: medium (two latent defects found). Action: wire a CLI only if the owner wants to run this pipeline.
+Open Questions: Nothing calls extract_patterns/run_forward_test today; is this pipeline still wanted?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-21T17:45Z
 Topic: Optional MLflow copy of auto-tuner checkpoints so tuning runs can be compared
 Decision/Output: Owner picked "MLflow for parameter searches ... an optional copy". CH-tuner-mlflow-mirror-20261221: src/utils/mlflow_mirror.py reads a checkpoint JSON (TunerResult list, multi or single shape) and writes parent run (keyed by checkpoint sha256; best params/score, trial_score curve) + one child per trial (params, score, flattened numeric metrics, per-instrument score/metrics; -999 trials FAILED without score). Same bytes twice = no-op; grown checkpoint = new parent; crash-left partial parent replaced. CLI scripts/training/mlflow_mirror_tuner.py (SCR-550), extra tradelatest[mlflow], default store sqlite results/mlflow/mlflow.db. Tests: tests/test_mlflow_mirror.py (8).
@@ -274,131 +352,13 @@ Belief Update / ROI / Goal: Technical readiness is now followed by explicit rese
 Open Questions: Canonical outcome reconstruction, matched B1 recosting and all frozen statistical/payout gates remain in progress. No automatic retry or post-outcome tuning. Parent lifecycle remains open.
 Next Step: Monitor this single attempt and publish its verified result or explicit guard failure, preserving all sealed packages.
 ---
-📝 SESSION LOG ENTRY
-Date: 2026-12-01T12:23:27+05:30
-Topic: V4-bound economic driver readiness
-Decision/Output: Sealed LC-S3-ECONOMIC-DRIVER-V1 supplies canonical SE-1/B1 recosting and full frozen-family orchestration. Exported 54 synthetic tests and metadata preflight pass: 189 source caches, 29,873 exit joins, 28,526 eligible B1 bindings. Missing D6 and inactive-template probes reject before loaders; no actual outcomes or economic scoring. V4/V3 preserved.
-Belief Update / ROI / Goal: Technical integration readiness is distinct from economic authorization. Rebuild both candidate and B1 net R from canonical gross R and joined physical clocks; never reuse label-clock net caches.
-Open Questions: Only later explicit owner D6 authorization remains for an actual run; runtime and economic results remain unmeasured. Stage 3 NOT_STARTED; production authority absent. Global shared-tree completion remains separately blocked by unrelated changes.
-Next Step: Supply a later D6 owner record bound to driver seal 27bfc448a742c34e9fd69f8270cc5eebe3e0c5fbcb99adceea29259a7eb8370d, reviewed V4, scope and checkpoint before any economic run.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-01T11:14:31+05:30
-Topic: Immutable V4 cutoff and exit-clock repairs
-Decision/Output: Both V3 P1 findings repaired in sealed V4. Historical cutoff is mandatory, pinned independently of decision bounds and retained in the prepared plan. All 29,873 exits join exactly to admissions, canonical clocks and V3 producer references. Draft and exported suites each passed 274 tests; four coherent-shadow negative cases reject stale labels, duplicates, wrong bars and altered producer references.
-Belief Update / ROI / Goal: Preserve fixed source history separately from simulated inherited settlements; use producer anchors plus semantic joins rather than trusting checksums or aggregate counts alone.
-Open Questions: Review V4 and verify the future canonical re-costing/clock/cache driver before separate D6 economic authorization. No economic scoring; stage 3 NOT STARTED. V3, prior seals and frozen 135/85/50 accounting preserved.
-Next Step: Review sealed V4 before any authorized economic run; retain the closed economic entry and prohibit stale label-clock net R/cache inputs.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-01T10:48:08+05:30
-Topic: Sealed V3 non-economic review
-Decision/Output: Economic clearance BLOCKED by two reproduced P1 guards: bootstrap accepts a synthetic close 15 minutes beyond the original cutoff; metadata validator accepts a stale V2 entry label in a disposable exit receipt. All 244 existing tests pass on that shadow copy. Original package and all 29,873 actual exit associations remain intact and correct.
-Belief Update / ROI / Goal: Separate decision-domain bounds from source observation cutoff. Byte seals and aggregate counts cannot replace exact admission/exit/clock joins.
-Open Questions: New-version repairs and regressions, verified V3 re-costing driver and separate D6 authority remain required. No economic scoring; stage 3 NOT STARTED.
-Next Step: Preserve V3; repair cutoff enforcement and exit-identity/clock binding in a new immutable version before any economic run.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-01T02:12:34+05:30
-Topic: Canonical integration receipts and V3 clock resolution
-Decision/Output: Owner-authorized counts-only reconstruction preserves frozen135/85/50 accounting. Actual metadata adapter passed85eligible populations/28,526IDs;41,105clock rows,189event sources,28HTF publication frames and29,873admission/exit timestamps bound. Independent reconstruction repeats admissions byte-for-byte. Sealed exported V3 suite244passed; no economic scoring.
-Belief Update / ROI / Goal: Keep label cohorts separate from physical close decisions. Include reset/expiry and verified absence in context history. Retain43nontrading boundary records as fixed bootstrap segments. V3 requires canonical re-costing for candidate/B1 on clarified clocks;237grid records change night basis, so old label-clock netR/cache reuse is forbidden.
-Open Questions: Separate D6 authority and a V3-compliant economic driver remain required. No actual return/PnL values exported; stage3 NOT STARTED. Prior seals and measured source unchanged.
-Next Step: Review sealed V3 metadata/binding package before any authorized economic run; do not score with stale V2 label-clock inputs.
----
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-12-21T18:05Z
-Topic: Checked LLM output for the offline llm_research pipeline (no eval, strict policy schema, one retry, recheck on trades)
-Decision/Output: Owner said "continue" after the framework mapping (item 1). CH-llm-research-checked-output-20261221: new src/llm_research/safe_expr.py (comparisons joined by AND/OR, arithmetic over feature names; everything else refused) replaces eval() of LLM text in PolicyEngine; _parse_policy validates the whole object (keys, enums, factor in (1, factor_cap], weights, every condition naming a real CSV column), reports all errors, never truncates; _llm_extract retries once with the errors; verify_policy removes filters/boosters the trades contradict or never match and records the numbers in ExtractedPolicy.verification. Fixes review #52 (every LLM policy fell to the fallback on a TypeError) and #51 (forward test crashed on policy._source). llm_scorer (shared with the live llm_engine) untouched. Tests: tests/llm_research/test_policy_checks.py (23).
-Belief Update / ROI / Goal: Goal: research LLM output that cannot run code or invent features. Belief: the LLM path had never produced a used policy (#52), so no past forward-test result reflects an LLM policy. Knowledge ROI: medium (two latent defects found). Action: wire a CLI only if the owner wants to run this pipeline.
-Open Questions: Nothing calls extract_patterns/run_forward_test today; is this pipeline still wanted?
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T19:40Z
-Topic: Fix 1 of the missed-trades plan: optional reset when price closes through the sweep wick (off by default)
-Decision/Output: Owner said "continue" to building fix 1. CH-sweep-close-through-reset-20261221: backtest.sweep_close_through_reset (optional bool, absent = false). New constructor rule CR-SWEEP-CLOSE-THROUGH (priority 30, after sweep-age expiry), handler sweep_close_through, op op.sweep.closed_through (strict: SHORT close > sweep price, LONG close < sweep price), terminal reason SWEEP_CLOSE_THROUGH (terminal_reason_map.yaml). CRTBarDriver sets engine._sweep_close_through_reset. Resolver path untouched. No config declares the key; ACTIVE_VERSION unchanged. Tests: tests/config_layer/test_sweep_close_through.py (11); policy rule count 14 -> 15. Re-pinned decision-chain file hashes and source-surface AST hashes for touched files (validator clean on Python 3.12). active_models.yaml citation 486 -> 531.
-Belief Update / ROI / Goal: Goal: account D / find missed trades. Belief: on XAUUSD M15 2023-05..2026-11 the switch replaces 22 of 32 trades; 30 trades +5.31R vs +2.67R; development 2023-05..2025-06 -0.34R -> +0.01R (n 21 -> 20); hold-out 2025-07..2026-11 +0.89R -> +0.51R (n 11 -> 10). Fails the pre-set hold-out bar (worse than active, n < 30). Account D 7/23 vs twin 1/23 (active 3/24 vs 3/24). Adding the extension reset after an H4 flip (fix 2) is worse: 35 trades +2.95R, hold-out +0.17R. Knowledge ROI: medium. Action: keep the switch off; the engine trades ~9 times a year, so no single fix can be judged on 17 months of one instrument.
-Open Questions: Can a fix be judged at all with ~10 hold-out trades? More instruments, or forward data after 2026-11-20?
-Next Step: Owner review of the PR; fix 3 (session check before the setup is spent) next per the plan.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T05:30Z
-Topic: Human review step for tradehlt_research hypotheses (hold-out check, admit/reject log) and optional Ollama backend
-Decision/Output: Owner chose to extend the existing tradehlt_research package (feature/local-research-agent, rebased onto semanticos_impl) instead of the pasted "connected design" layout, with the defaults stated in the project thread. CH local-research-hypothesis-review: tradehlt_research/review.py adds holdout-check (operator receipt with role holdout, no shared trade IDs, frozen comparison re-measured, label-shuffled zero-edge p-value; settings in review_policy.json), review (admit only after a passed hold-out check; one decision per plan) and review-log (append-only hash-chained results/local_research/hypothesis_admissions.jsonl). model.py adds a loopback Ollama /api/chat backend using llama_gate sampling; BitNet stays default. Ragas/DeepEval remain report-only; the monitor stays read-only. Tests: tradehlt_research/test_review.py (10); package suite 104 pass, 6 skipped (ragas, deepeval, sentence-transformers absent).
-Belief Update / ROI / Goal: Goal: research ideas reach a person with evidence that they repeat out of sample. Belief: with about 32 engine trades in 3.5 years most hypotheses will fail the hold-out check; that is the intended outcome. Knowledge ROI: medium. Action: run the agent on account_backtest discovery reports and hold out 2025-07..2026-11.
-Open Questions: Which hold-out file the owner will approve; whether admitted hypotheses should feed the pre-registration list automatically.
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T18:40Z
-Topic: Control plane switched to FastAPI + uvicorn (route logic unchanged, stdlib fallback)
-Decision/Output: Owner: "Switching the control panel to FastAPI". CH-control-plane-fastapi-20261221: src/control_plane/asgi_app.py replays each request into server.create_handler over an in-memory connection (one route table, identical answers); ROUTES declares every handler route as a FastAPI path operation (/docs, /openapi.json; drift test); request_guard runs as middleware so /docs is guarded too. ControlPlaneServer(backend=fastapi|stdlib), default fastapi when installed; loopback-only host check fixes FRC-190 (strict xfail removed). Extra tradelatest[control_plane]. Docs updated (architecture.md, conventions.md, architecture-memory.md, topics/context-report.md). Tests: tests/control_plane/test_asgi_app.py (26: parity stdlib vs fastapi, drift, guard, loopback).
-Belief Update / ROI / Goal: Goal: a standard server with docs and middleware, without changing what any route does. Belief: TradeHlt's request_guard already gave the Host/Origin protection FastAPI was expected to add; the gain is uvicorn, /docs, middleware, and a safe path to native routes. Knowledge ROI: low (infrastructure). Action: port routes natively only area by area, guarded by the parity tests.
-Open Questions: Port routes to native FastAPI handlers? Token for mutating routes?
-Next Step: Owner runs scripts/control_plane/run_server.py on the PC after pip install tradelatest[control_plane] and checks /docs.
-Date: 2026-12-22T07:30Z
-Topic: Preregistered E-CRT-SWEEP-XAUUSD-V1 (textbook H4 CRT setups taken only while the engine is in SWEEP)
-Decision/Output: Owner asked to pursue Account D and approved the forward test of the strongest lead. Re-ran the engine trace on the full XAUUSD M15 file (84,390 bars, faec9cfb, active v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11; 32 trades +2.67 R, matches 2026-12-21). Reproduced the post-hoc split (93 trades +0.45 R, t 2.00; halves +0.43 / +0.47). Rule with the filter applied before trade management: 97 trades +0.41 R net (t 1.89); unfiltered 284 setups -0.03 R. Account D firm_legal in-sample 60/66 starts vs twin 42/66. Frozen package docs/research/crt-sweep-xauusd-v1/ (spec, rule + trace scripts, development result, freeze hashes, LF in .gitattributes) and preregistered_experiments.md entry. Forward from 2026-11-21; futility at 20 trades; decision at 40 trades or 2027-12-31.
-Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for Account D. Belief: the SWEEP split is the only lead with t near 2 and consistent across halves, but it was found on this history. Knowledge ROI: high if forward data confirms; about 27 trades a year means a slow answer. Action: log forward trades each month from the PC export; no tuning.
-Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
-Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T09:10Z
-Topic: Live feeder marks native MT5 candle volume as MT5 tick count, so the live planner can score it
-Decision/Output: LiveRailFeeder now sets volume_basis=MT5_BAR_TICK_COUNT and source_binding_verified on its frame only when every bar in the window has venue MT5_CANDLES and was not summed from ticks (n_ticks == 0). Before this nothing in src/ set those attributes, so GateIntelligence answered INCOMPLETE_INPUT to every live plan. TickDB, Binance, LongPort, tick-summed and mixed windows stay refused. GateIntelligence and FeaturePipeline are unchanged. Tests: tests/test_live_rail_feeder.py (6 new, feeder output through ExecutionPlannerV1_2).
-Belief Update / ROI / Goal: Goal: account D needs a live path that can place a trade. Belief: the planner refused 32/32 baseline trades on this check alone or with an unsupported intent; with the check satisfied it approves 4/32, so the backtest does not describe what the live planner would trade. No effect today: MT5_CANDLES still builds no port (F-099 update 2026-10-04). Knowledge ROI: medium. Action: decide on an MT5 candle source before relying on the live planner.
-Open Questions: Who builds the MT5 candle source for the live rail; should the backtest apply the live planner's score?
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T11:05Z
-Topic: Live MT5 candle feed for the paper runner (read-only) and the broker-time fix in its replay
-Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_rail/mt5_candle_port.py): closed M15 candles polled from a running terminal through ReadOnlyTerminal, which keeps only seven read/connect calls (no order_send). Server clock converted once through the configured clock; refuses another broker server, future candles, missing candles and repeated read failures. LiveRailOrchestrator.run_candles tags each audit record phase=history|live and refuses to start with an uninitialised or tripped kill switch. CLI: run_live_rail.py --paper --arm mt5 with configs/experimental/spec/live_rail_mt5_paper_run.json. Replay arms (bars/ticks) now convert the corpus through its reviewed clock record instead of labeling broker time UTC. Tests: tests/test_live_rail_mt5_candles.py (17).
-Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
-Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T17:10Z
-Topic: Asian-hours continuation rule for gold added as a paper-only strategy, off by default
-Decision/Output: CH-asian-continuation-paper-20261222. src/research/asian_continuation.py streams M15 candles and applies the frozen 30-minute rule in docs/research/asian-continuation-xauusd-v1/ (hash-pinned spec, 293 reference trades). Reuses RangeDetector.compute_atr, ParentCandleBuilder D1, walk_prices, ComponentCostModel and rollover_weekdays. XAUUSD M15 2023-05-01..2026-11-20 (84,390 candles): 292 closed trades and 1 open at the end of the file, 0 differences from the study. No config, live rail or control-plane change; ACTIVE_VERSION unchanged. Tests: tests/research/test_asian_continuation.py (15). Status page: HtmlArtifacts/asian_continuation_paper_20261222.html.
-Belief Update / ROI / Goal: Goal: account D. Belief: +0.263 R after costs (t 3.18) is the best of 3,854 rules tried on this same file, luck p 0.66, so it is a lead and not an edge. Knowledge ROI: medium. Action: keep the rule frozen; only candles it was not found on can test it.
-Open Questions: Does the owner want it on a live paper feed (needs the MT5 paper feed of PR 18)?
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T17:50Z
-Topic: Live-candle paper run for the Asian-hours continuation rule (MT5 feed, 45 USD risk, off by default)
-Decision/Output: CH-asian-continuation-live-paper-20261222, on top of the merged MT5 candle feed (#18). src/research/asian_continuation_paper.py reads MT5CandlePort bars, applies the frozen rule and appends OPEN/CLOSE events to <out>/events.jsonl plus summary.json. Only entries recorded within 60 s of the signal candle's close count as forward. Restarting with the same --out rebuilds an open trade from 2,000 candles of history and writes nothing twice. MT5CandlePort.quote() (read-only symbol_info) records the broker's real bid and ask at each live entry and exit. No order manager, executor or kill-switch dependency; ACTIVE_VERSION unchanged. Replay of 16,000 real gold candles through a stand-in terminal: 65 of 65 reference trades from 2026-03-20, 4 of them too wide to size at 45 USD. Tests: tests/research/test_asian_continuation_paper.py (6).
-Belief Update / ROI / Goal: Goal: account D. Belief: realistic fills keep +0.239 R of +0.263 R, but the search that found the rule made +0.002 R in a walk-forward, so only new candles can settle it. Knowledge ROI: high, slow (about 7 trades a month). Action: run it forward unchanged.
-Open Questions: Not yet run on a real MT5 terminal; ICMarkets demo prices are not FundedNext prices.
-Next Step: Owner reviews the PR and starts the run on the trading PC.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T18:08Z
-Topic: Preregistered forward test of ASIAN-CONT-XAUUSD-M30-V1, judged only by the lower confidence bound of mean R
-Decision/Output: Owner's five points (freeze, forward sample, multiple testing, sequential looks, lower bound of mean R above 0). CH-asian-continuation-forward-prereg-20261222: docs/research/asian-continuation-xauusd-v1-forward/ (PREREGISTRATION.md, test.json, freeze.json) and src/research/asian_continuation_forward_test.py. The paper runner refuses to start if the rule, code, costs, config or terms changed, or if shared code changes the rule's trades on a fixed made-up series. summary.json shows counts between looks and a mean only at a look. Tests: tests/research/test_asian_continuation_forward_test.py (11).
-Belief Update / ROI / Goal: Goal: account D. Belief: backtest profit and pass chance are not evidence for a rule picked from 3,854; one frozen rule on new trades is one test with a four-look correction. Simulated false pass 4.3%, power 81% at +0.239 R, 35% at half. Knowledge ROI: high, slow (about 38 months to the last look). Action: no tuning and no early verdict.
-Open Questions: Two forward tests at 5% each (with E-CRT-SWEEP-XAUUSD-V1) give about 10% chance of at least one false pass.
-Next Step: Owner reviews the PR and starts the run on the trading PC.
+Date: 2026-12-23T04:17Z
+Topic: Forward-test registration reconciled with the owner's review of PRs 19 and 20, dated notes added and lock renewed
+Decision/Output: CH-asian-continuation-forward-prereg-notes-20261223. PREREGISTRATION.md section 8: 3,857 rules generated, 3,844 traded, 3,854 with the 10 later filters (Deflated Sharpe 0.20 with each); 0.20 is the original search, 0.42 the walk-forward harness on 236 trades. The verdict uses only mean - z x sd / sqrt(n); the honesty gate's week-bootstrap interval never decides it. Drawing whole weeks gives a 4.1% false-pass rate against 4.3% by single trades, so the z values stay. Counting starts 2026-12-24 so nothing counted predates the notes. Rule, costs, looks and bounds unchanged.
+Belief Update / ROI / Goal: Goal: account D. Belief: the repeated search made +0.024 R in a walk-forward, so +0.239 R is optimistic; at +0.024 R the test passes 7% of the time. A result other than SUPPORTED is the likeliest and would not prove zero. Knowledge ROI: high, slow. Action: run the frozen rule forward, no tuning.
+Open Questions: The runner has not run on a real MT5 terminal.
+Next Step: Owner merges PR 19, then PR 20 (keep both entries where they conflict in this file and system_flow_atlas.html).
 ---

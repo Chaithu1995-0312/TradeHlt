@@ -1,6 +1,6 @@
 # E-ASIAN-CONT-XAUUSD-M30-V1-FORWARD
 
-Registered 2026-12-22, before the first live paper trade. Paper only. Terms a program reads are in `test.json`; if the two
+Registered 2026-12-22, amended 2026-12-23 (section 8), both before any trade was counted. Paper only. Terms a program reads are in `test.json`; if the two
 differ, `test.json` wins.
 
 ## Question
@@ -15,7 +15,7 @@ runner refuses to start if any of them differ. A change to the rule, costs, look
 starts again at zero. A repair that leaves every recorded trade the same may be re-locked, with a dated note here.
 
 ## 2. Which trades count
-- **Counted:** every signal from 2026-12-23 00:00 UTC whose entry was recorded within 60 seconds of the signal candle
+- **Counted:** every signal from 2026-12-24 00:00 UTC whose entry was recorded within 60 seconds of the signal candle
   closing, in time order, from the first output folder used. Starting a second folder does not start a second test.
 - **Late entries** (PC off, feed down): not counted, but always reported. A pass also needs the mean with late entries
   included to be above zero, so missing trades cannot create a pass.
@@ -32,7 +32,9 @@ swap, divided by the stop distance. No recorded quote: a $0.09 spread is used an
 stop triggers on the candle's bid price, so a stop touched only by the ask is missed.
 
 ## 4. When it is judged
-The lower confidence bound is mean - z x standard error. It is one-sided at 5% for the whole test, all looks together.
+The lower confidence bound is mean - z x sd / sqrt(n): n is the number of counted trades at the look, sd their standard deviation
+(dividing by n - 1), z the value below. It is one-sided at 5% for the whole test, all looks together. No other interval decides
+this test (note 8.3).
 
 | Look (counted trades) | z | SUPPORTED if lower bound above 0 | Stop as futile if mean R is |
 |---|---|---|---|
@@ -45,7 +47,7 @@ Nothing is decided between looks, and the report shows no average until a look. 
 are not reached by 2030-12-31 and no result was final, the result is INSUFFICIENT.
 
 ## 5. The 3,854 rules
-The Deflated Sharpe Ratio (0.20 on realistic fills, 0.95 needed) applies to the backtest, where the best of 3,854 rules was
+The original search's Deflated Sharpe Ratio (0.20 on realistic fills, 0.95 needed; notes 8.1 and 8.2) applies to the backtest, where the best of 3,854 rules was
 picked. This test uses new trades and one rule fixed beforehand, so it is one test and needs no 3,854-rule correction. It does
 need a correction for its own four looks, which the z values contain. That holds only while this rule is not swapped or tuned.
 
@@ -60,6 +62,7 @@ Simulated 100,000 times from the 292 realistic backtest trades (standard deviati
 | True mean R | Chance of SUPPORTED | Average trades used | Trades for 80% power with one look |
 |---|---|---|---|
 | 0 | 4.3% | 156 | |
+| +0.024 (added 2026-12-23, note 8.4) | 7% | | |
 | +0.12 (half) | 35% | 202 | 921 |
 | +0.239 | 81% | 192 | 232 |
 
@@ -69,3 +72,45 @@ probably miss it, so NOT_SUPPORTED or STOPPED_FUTILE means "not shown", not "pro
 ## 7. After the result
 SUPPORTED grants no trading authority. Real orders or a config change still need the owner's decision and TradeHlt's own gates.
 The feed is the ICMarkets demo account, so a pass is about those prices, not FundedNext's.
+
+## 8. Notes added 2026-12-23
+Added after the owner's review, before any trade was counted. The rule, costs, looks, z values and futility stops are unchanged. The
+start moved from 23 to 24 December, so that no counted trade can be older than these notes. The lock was renewed.
+
+**8.1 Number of rules tried.** Both counts in circulation are right, for different things:
+
+| Count | What it is |
+|---|---|
+| 3,857 | rules the search generated |
+| 3,844 | of those, the ones traded and ranked; 13 had fewer than 200 trades and were dropped |
+| 3,854 | 3,844 plus 10 filters tried on the winner afterwards. This is the count used for this rule |
+| 3,867 | 3,857 plus the 10 filters, the strictest count |
+
+The original search's Deflated Sharpe is 0.20 with every one of them.
+
+**8.2 Two Deflated Sharpe figures.** They measure different trades and neither reaches 0.95:
+
+- **Original search DSR 0.20:** all 292 closed backtest trades, realistic fills, 3,854 rules.
+- **Walk-forward harness DSR 0.42:** the honesty gate's run of this fixed rule on 236 of its trades (+0.328R), with that gate's own
+  costs, 3,854 rules. It is still in-sample, because the rule was chosen on those candles.
+
+**8.3 The error formula.** The honesty gate reports a two-sided 95% interval that resamples whole weeks. That interval describes a
+backtest. It never decides this test, even if the gate is run on these trades. The verdict uses only the formula and z values in
+section 4, as the locked code computes them.
+
+The formula treats trades as independent. That was checked on the 292 realistic trades by drawing whole weeks instead of single
+trades, 100,000 times: the chance of a false pass is 4.1% by weeks and 4.3% by single trades. Trades in the same week were not
+alike (correlation -0.03, about two trades a week). So the z values stay as registered. If live trades cluster more than these
+did, the true false-pass chance would be higher.
+
+**8.4 Expected result.** Repeating the whole search inside a walk-forward gave +0.024R (356 trades, 95% -0.115 to +0.160). That
+measures the search method, not this rule, so it is not a direct estimate. It does make +0.239R optimistic, and with it the 81% in
+section 6. At a true +0.024R the simulated outcomes are:
+
+| SUPPORTED | STOPPED_FUTILE | NOT_SUPPORTED |
+|---|---|---|
+| 7% | 66% | 27% |
+
+This assumes the looks are reached; too few trades by the end date gives INSUFFICIENT. A result other than SUPPORTED is the likeliest
+ending. It would mean "not shown", not "proven zero". At +0.024R even a SUPPORTED result would be little more than luck, because a
+rule with no edge passes 4% of the time.

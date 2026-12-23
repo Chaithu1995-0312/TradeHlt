@@ -2,7 +2,8 @@
  "test_id": "E-ASIAN-CONT-XAUUSD-M30-V1-FORWARD",
  "strategy_id": "ASIAN-CONT-XAUUSD-M30-V1",
  "registered_utc": "2026-12-22",
- "start_signal_utc": "2026-12-23T00:00:00",
+ "amended_utc": "2026-12-23",
+ "start_signal_utc": "2026-12-24T00:00:00",
  "end_signal_utc": "2030-12-31T00:00:00",
  "one_sided_alpha": 0.05,
  "looks": [
