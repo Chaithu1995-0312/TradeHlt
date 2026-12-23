@@ -643,7 +643,7 @@ def probe_C_artifact_dataset() -> dict:
             "note": "FeaturePipeline → CANONICAL_FEATURES vectors; models/*/rr_dataset.json",
             "on_disk_examples": [
                 str(p.relative_to(_ROOT)).replace("\\", "/")
-                for p in (_ROOT / "models").rglob("rr_dataset.json")
+                for p in (_ROOT / "models").rglob("rr_dataset*.json")
             ][:6],
         },
         {

@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-data-file-shrink-20261223",
+  "objective": "Owner-requested smaller checkout with no loss of information or functionality: track the 24 llm_lookup .jsonl files as .jsonl.gz with an unpack-and-verify script, and remove 4 rr_dataset.json files that are byte-identical to the rr_dataset_202605_v1.json beside them.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE",
+    "MODEL_ARTIFACT_CHANGE"
+  ],
+  "affected_files": [
+    "docs/analysis/llm_lookup_*/*.jsonl",
+    "docs/analysis/llm_lookup_*/*.jsonl.gz",
+    "docs/analysis/llm_lookup_packed_files.json",
+    "models/BNBUSDT/bnbusdt_balanced_20260524/rr_dataset.json",
+    "models/BNBUSDT/bnbusdt_training_20260524/rr_dataset.json",
+    "models/ETHUSDT/20260519_113806/rr_dataset.json",
+    "models/ETHUSDT/20260519_134711/rr_dataset.json",
+    "scripts/maintenance/unpack_lookup_data.py",
+    "scripts/analysis/pit_swing_blast_radius.py",
+    "tests/test_unpack_lookup_data.py",
+    ".gitignore",
+    "docs/governance/GITIGNORE_SCHEMA.md",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "HtmlArtifacts/data_file_shrink_20261223.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-data-file-shrink-20261223.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_zone_manifest_runtime_parity.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Single commit. Reverting it restores every original path; unpack_lookup_data.py restores the lookup files without a revert.",
+  "base": "077af652",
+  "basis": "The original sha256 of all 24 lookup files is already pinned by the packets' own manifests. No Python file reads them. train_rr_model.py falls back to rr_dataset_*.json when rr_dataset.json is absent. No active model, registry entry, production config or formula changes. Removing tracked models/ files needs the owner's authorization (GITIGNORE_SCHEMA.md section 3): merging this pull request is that authorization."
+}

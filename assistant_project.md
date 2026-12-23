@@ -392,3 +392,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an
 Open Questions: none.
 Next Step: Owner review; then gate-record for the two gold runs on the PC, since results/ is not in git.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T10:00Z
+Topic: Checkout shrunk from about 1.5 GB to 0.7 GB with no loss of information
+Decision/Output: CH-data-file-shrink-20261223. The 24 docs/analysis/llm_lookup_* .jsonl files (706 MB) are tracked as .jsonl.gz (100 MB); docs/analysis/llm_lookup_packed_files.json lists the original hashes, all 24 already pinned by the packets' manifests, and scripts/maintenance/unpack_lookup_data.py (SCR-551) restores and verifies them. Removed 4 models/*/*/rr_dataset.json files byte-identical to the rr_dataset_202605_v1.json beside them; train_rr_model.py already falls back to that name. No trading code, config or active model changed.
+Belief Update / ROI / Goal: Goal: smaller codebase. Belief: the size is data, not code; identical functions in src, scripts and tests are only about 1,800 lines. Knowledge ROI: low (maintenance). Action: none on trading.
+Open Questions: Merge the repeated functions? What to do with archive/? Both left alone.
+Next Step: Owner review; merging also authorizes removing the 4 tracked models/ files (GITIGNORE_SCHEMA.md section 3).
+---

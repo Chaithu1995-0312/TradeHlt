@@ -41,7 +41,7 @@ xauusd_backtest_run/
 *results*.zip
 
 # --- LOCAL_MODEL (INV-051) ---
-# New files ignored. 32 already-tracked files = MIXED_RESIDUE (see schema §3).
+# New files ignored. 28 already-tracked files = MIXED_RESIDUE (see schema §3).
 /models/*
 !/models/README.md
 
@@ -63,6 +63,10 @@ multi_llm/turns/
 multi_llm/turn_ledger.jsonl
 bundles/
 agent-tools/
+
+# --- LOCAL_CACHE: unpacked lookup data (2026-12-23) ---
+# Tracked as .jsonl.gz; restore with scripts/maintenance/unpack_lookup_data.py.
+docs/analysis/llm_lookup_*/*.jsonl
 
 # --- LOCAL_RUN archives / scratch ---
 *.zip
@@ -86,7 +90,7 @@ scripts (*).zip
 !.grok/bot_drop/*/outbox/.gitkeep
 
 # --- MIXED_RESIDUE (named, not rewritten this turn) ---
-# models/ : 32 files still in the index despite the ignore rule.
+# models/ : 28 files still in the index despite the ignore rule.
 # reports/ : 126 files still in the index; new files now LOCAL_RUN.
 # Untrack only under a separate authorization. Schema §3.
 

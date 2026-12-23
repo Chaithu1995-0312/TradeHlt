@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data file shrink</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Data file shrink</h1>
+<p>Task CH-data-file-shrink-20261223. Status: IMPLEMENTED, owner review pending. Parent design (a smaller codebase with no loss of information or function): IN_PROGRESS. Last updated 2026-12-23 15:30 IST.</p>
+<h2>Goal and scope</h2><p>Make the checkout smaller without losing information or functionality. In scope: the 24 llm_lookup data files and 4 duplicate RR datasets. Not in scope: trading code, production config, active models, repeated functions, archive/.</p>
+<h2>Acceptance criteria</h2><p>Every packed file restores to its original bytes; every removed dataset has an identical tracked copy; affected tests give the same result as before.</p>
+<h2>Design decisions</h2><p>The lookup .jsonl files are tracked as .jsonl.gz. The original hashes, the same ones the packets' manifests pin, are listed in docs/analysis/llm_lookup_packed_files.json. The unpacked files are gitignored. The packets' own READMEs and recipes are unchanged because review records pin them.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>24 lookup files packed, 706 MB to 100 MB</td><td>VERIFIED</td><td>scripts/maintenance/unpack_lookup_data.py --check; tests/test_unpack_lookup_data.py</td></tr>
+<tr><td>4 rr_dataset.json copies removed, 171 MB</td><td>VERIFIED</td><td>Same git blob as rr_dataset_202605_v1.json in the same folder. scripts/training/train_rr_model.py already falls back to rr_dataset_*.json</td></tr>
+<tr><td>Owner consent to untrack tracked models/ files</td><td>PLANNED</td><td>GITIGNORE_SCHEMA.md section 3 asks for it; merging the pull request gives it</td></tr></table>
+<h2>Limits</h2><p>Git history keeps the old files, so a fresh clone does not get much smaller. Unpack before searching the lookup data or replaying a generation.md.</p>
+<h2>Next step</h2><p>Owner reviews the pull request. Possible later steps, each needing its own decision: merge about 1,800 lines of repeated functions; decide what to do with archive/.</p>
+<h2>History</h2><p>2026-12-23 15:30 IST: created.</p>
+</body></html>
