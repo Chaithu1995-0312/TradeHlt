@@ -51,6 +51,6 @@ Largest gap to the replay: 1.3 points for both phases, 2.4 points for one phase,
 - **Time:** this is the real cost of small risk. FundedNext sets no time limit.
 
 ## Limits
-Trades are taken as independent, and the same size every time; lot steps, and stops too wide for 0.01 lots, are ignored. Results are not net of the challenge fee.
+Trades are taken as independent, and the same size every time; lot steps, and stops too wide for 0.01 lots, are ignored here and added in [the lot size step](../account_d_lot_size_20261224/README.md). Results are not net of the challenge fee.
 
     PYTHONPATH=src python -m research.account_pass_equation docs/analysis/account_d_pass_equation_20261223/realistic_trades.json --risk 45 60 90 --mean 0.12 0.024 0 --runs 3000

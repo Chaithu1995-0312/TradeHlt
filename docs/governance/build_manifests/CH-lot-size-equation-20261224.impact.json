@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-lot-size-equation-20261224",
+  "objective": "Add the lot size step (FM-249) to the account D pass equation. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/lot_size_equation.py",
+    "tests/research/test_lot_size_equation.py",
+    "docs/analysis/account_d_lot_size_20261224/README.md",
+    "docs/analysis/account_d_lot_size_20261224/stop_distances.json",
+    "docs/analysis/account_d_pass_equation_20261223/README.md",
+    "docs/research/equation-in-fm-words.md",
+    "docs/architecture/target_state_equation.md",
+    "HtmlArtifacts/target_state_equation.html",
+    "tools/equation_monitor/last_target_build.json",
+    "HtmlArtifacts/lot_size_step_20261224.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-lot-size-equation-20261224.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove lot_size_equation.py, its test and its analysis folder, then rebuild the target-state page. Nothing else reads them.",
+  "base": "e8dbe3da",
+  "basis": "Additive research module over the existing size_trade_lots and account_pass_equation. No formula row, engine, gate, production config or forward-test change."
+}

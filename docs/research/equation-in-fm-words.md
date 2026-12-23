@@ -14,12 +14,15 @@ nights = swap_nights_held                                    FM-342
 k      = entry leg + exit leg - swap x nights                FM-343  (cost model SEM-015)
 R      = (S x (X - Entry) - k) / |Entry - Stop|              FM-344
 m      = w x W - (1 - w) x Z                                 FM-345
+Lots   = Risk / (100 x |Entry - Stop|), rounded down         FM-249
 P      = chance to pass one phase                            FM-346
 N      = average trades to pass                              FM-347
 months = N / trades per month + wait                         FM-348
 ```
 
 X is the stop, the target, or the close after 48 candles, whichever comes first; `execution.primitives.forward_walk.walk_prices` decides it (SEM-017). The full formulas for P, N and months are in `research.account_pass_equation`.
+
+**Lot size.** Rounding down to 0.01 lots risks less than planned and skips a stop too wide for 0.01 lots. `research.lot_size_equation` turns m, W, Z, s and the trades per month into their real-lot values, and P, N and months then use those: [method and results](../analysis/account_d_lot_size_20261224/README.md).
 
 **New ids and their code.** FM-340 to FM-344 are in `src/research/equation_words.py`; FM-345 to FM-348 are existing outputs of `src/research/account_pass_equation.py`. The registry rows are in `configs/formulas/market_ontology.yaml`.
 

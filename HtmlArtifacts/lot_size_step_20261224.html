@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lot size step</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Lot size step of the account D equation</h1>
+<p>Task CH-lot-size-equation-20261224 (IMPLEMENTED, owner review pending). Last updated 2026-12-24 02:00 IST.</p>
+<h2>Goal and scope</h2><p>Let the pass equation use lots the broker can trade (FM-249). Not in scope: the locked rule, its forward test, the engine, production config and live trading.</p>
+<h2>Design decisions</h2><p>The pass equation's file is hashed by the FM registry, so the step is a new file that changes its inputs. Lots come from the existing sizing function and the configured gold specs.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Lot step and its command</td><td>VERIFIED</td><td>tests/research/test_lot_size_equation.py</td></tr>
+<tr><td>Agreement with the firm-rule replay</td><td>VERIFIED</td><td>12 cases within 5 points and 2.2 months; docs/analysis/account_d_lot_size_20261224/README.md</td></tr>
+<tr><td>Broker's smallest lot and lot step</td><td>NOT MEASURED</td><td>Configured values are used</td></tr>
+<tr><td>The rule makes money</td><td>NOT PROVEN</td><td>Only its forward test can show this</td></tr></table>
+<h2>Next step</h2><p>Owner reviews the pull request.</p>
+<h2>History</h2><p>2026-12-24 02:00 IST: created.</p>
+</body></html>
