@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-asian-continuation-paper-20261222",
+  "objective": "Add the frozen 30-minute Asian-hours continuation rule for XAUUSD as a paper-only, off-by-default research strategy whose replay reproduces the 293 reference trades.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/asian_continuation.py",
+    "tests/research/test_asian_continuation.py",
+    "docs/research/asian-continuation-xauusd-v1/README.md",
+    "docs/research/asian-continuation-xauusd-v1/specification.json",
+    "docs/research/asian-continuation-xauusd-v1/reference_trades.csv",
+    "docs/research/asian-continuation-xauusd-v1/freeze.json",
+    ".gitattributes",
+    "HtmlArtifacts/asian_continuation_paper_20261222.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-asian-continuation-paper-20261222.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the module, its test and its docs package; nothing in the runtime, the control plane or any config imports or names it.",
+  "base": "d8d0a9ef4369553c0adc6d31ec53ae6157114b96",
+  "basis": "Reuses RangeDetector.compute_atr, ParentCandleBuilder D1, walk_prices with AdverseFill, ComponentCostModel and rollover_weekdays; no new formula or feature identity. No src/control_plane or dashboard change is needed because the strategy is deliberately not registered as a runnable job."
+}

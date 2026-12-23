@@ -1,0 +1,12 @@
+{
+  "_doc": "Forward paper run of ASIAN-CONT-XAUUSD-M30-V1 on live MT5 gold candles (python -m research.asian_continuation_paper --paper). Research only, not read by ACTIVE_VERSION or the live rail. It holds no order venue. history_bars covers warmup plus the longest trade, so a restart rebuilds an open trade from candles.",
+  "strategy_id": "ASIAN-CONT-XAUUSD-M30-V1",
+  "candle_feed_config": "configs/experimental/spec/live_rail_mt5_paper_run.json",
+  "history_bars": 2000,
+  "max_entry_lag_seconds": 60.0,
+  "risk_usd": 45.0,
+  "contract_size": 100.0,
+  "lot_step": 0.01,
+  "lot_min": 0.01,
+  "lot_max": 10.0
+}

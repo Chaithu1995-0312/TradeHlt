@@ -1,0 +1,21 @@
+{
+ "test_id": "E-ASIAN-CONT-XAUUSD-M30-V1-FORWARD",
+ "strategy_id": "ASIAN-CONT-XAUUSD-M30-V1",
+ "registered_utc": "2026-12-22",
+ "amended_utc": "2026-12-23",
+ "start_signal_utc": "2026-12-24T00:00:00",
+ "end_signal_utc": "2030-12-31T00:00:00",
+ "one_sided_alpha": 0.05,
+ "looks": [
+  {"trades": 65, "z": 3.47, "futility_mean_r": -0.10},
+  {"trades": 130, "z": 2.46, "futility_mean_r": 0.0},
+  {"trades": 195, "z": 2.01, "futility_mean_r": 0.05},
+  {"trades": 260, "z": 1.74, "futility_mean_r": null}
+ ],
+ "judged_r_costs": {
+  "commission_per_leg": 0.04,
+  "entry_slippage": 0.18,
+  "stop_or_time_exit_slippage": 0.18,
+  "minimum_spread": 0.09
+ }
+}

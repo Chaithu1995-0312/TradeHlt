@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-asian-continuation-live-paper-20261222",
+  "objective": "Run the frozen ASIAN-CONT-XAUUSD-M30-V1 rule forward on live MT5 gold candles, paper only, off by default, at 45 USD risk.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/asian_continuation_paper.py",
+    "configs/research/asian_continuation_paper.json",
+    "src/inout/live_rail/mt5_candle_port.py",
+    "tests/research/test_asian_continuation_paper.py",
+    "tests/research/test_asian_continuation.py",
+    "HtmlArtifacts/asian_continuation_paper_20261222.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-asian-continuation-live-paper-20261222.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the runner, its config and tests, and MT5CandlePort.quote; the replay strategy and the live rail are unaffected.",
+  "base": "77dbad9777977f3d76a51ced18fd5d118355194e",
+  "basis": "Research imports the read-only MT5 candle port; no kernel module imports research. MT5CandlePort gains one read-only method (quote) over the already allowed symbol_info call. No order manager, executor, production config or ACTIVE_VERSION change."
+}

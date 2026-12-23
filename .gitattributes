@@ -134,3 +134,7 @@ archive/ui_legacy/dashboard_ARCHIVED_2026_05_02.py text eol=crlf
 
 # CRT-in-SWEEP forward prereg byte hashes.
 docs/research/crt-sweep-xauusd-v1/* text eol=lf
+
+# Asian-hours continuation paper strategy byte hashes.
+docs/research/asian-continuation-xauusd-v1/* text eol=lf
+docs/research/asian-continuation-xauusd-v1-forward/* text eol=lf

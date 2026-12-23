@@ -1,0 +1,9 @@
+{
+ "freeze_id": "FREEZE-ASIAN-CONT-XAUUSD-M30-V1",
+ "frozen_utc": "2026-12-22",
+ "frozen_files": {
+  "docs/research/asian-continuation-xauusd-v1/README.md": "4a503a32216ed0489430443345b83bdd88a22c4ef75fcf6b46d8b453a259eb39",
+  "docs/research/asian-continuation-xauusd-v1/reference_trades.csv": "24cb42dbe23acb37a492a89ac04c57654606ac7b84cbf1f58dce66842759c5b2",
+  "docs/research/asian-continuation-xauusd-v1/specification.json": "55e67c80e89f8a14dd46a79523d8f8c194dadc637be383246a8eb7d9758e1295"
+ }
+}
