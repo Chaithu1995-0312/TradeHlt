@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-account-pass-equation-20261223",
+  "objective": "Owner-requested: add the 300 USD daily loss limit, the time to pass and the 5-trading-day minimum to the account D pass equation, in the equation document and as a research module checked against core.firm_rules.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/account_pass_equation_20261223.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "HtmlArtifacts/target_state_equation.html",
+    "assistant_project.md",
+    "docs/analysis/account_d_pass_equation_20261223/README.md",
+    "docs/analysis/account_d_pass_equation_20261223/realistic_trades.json",
+    "docs/architecture/target_state_equation.md",
+    "docs/governance/build_manifests/CH-account-pass-equation-20261223.impact.json",
+    "src/research/account_pass_equation.py",
+    "tests/research/test_account_pass_equation.py",
+    "tools/equation_monitor/last_target_build.json",
+    "tools/equation_monitor/target_status_history.jsonl"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Delete the module, its test, the analysis folder and row C10.8; nothing imports them.",
+  "base": "9617cf2d57e486bff3ff036076612f6aac033c7a",
+  "basis": "Research calculation that reads the account record and calls the existing replay. No firm-rule, order path, formula, production config or ACTIVE_VERSION change."
+}

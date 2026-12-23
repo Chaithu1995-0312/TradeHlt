@@ -313,3 +313,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not 
 Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
 Next Step: Owner review of the PR; Gemini Q1-Q5 run.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T12:03Z
+Topic: Account D pass equation with the daily limit, the time to pass and the 5-trading-day minimum
+Decision/Output: CH-account-pass-equation-20261223. src/research/account_pass_equation.py and target_state_equation.md C10.8. Account values come from the account D record; the check runs core.firm_rules.payout_path (firm_legal). 12 cases of 3,000 random accounts at 45, 60 and 90 USD: both phases within 1.3 points, months per phase within 0.4. Adding half an average win to the target distance removed gaps of up to 7 points. For the 30-minute rule's trades (at most 2 a day) the 300 USD limit never binds below about 147 USD risk, and the 5 days add under one trading day even at 90 USD. No config, runtime or firm_rules change.
+Belief Update / ROI / Goal: Goal: account D. Belief: with no edge both phases still pass about 1 time in 3, so a pass chance is no evidence for a rule. Knowledge ROI: medium. Action: use the equation for planning risk and time only.
+Open Questions: None.
+Next Step: Owner review of the PR into semanticos_impl.
+---
