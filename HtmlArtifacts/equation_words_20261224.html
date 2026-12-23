@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equation in FM words</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>The 30-minute gold and account D equation in FM words</h1>
+<p>Task CH-equation-fm-words-20261224 (IMPLEMENTED, owner review pending). Last updated 2026-12-24 00:20 IST.</p>
+<h2>Goal and scope</h2><p>Give an FM id to each part of the equation that had none: FM-340 to FM-348. Not in scope: the locked rule, its forward test, the engine, production config and live trading.</p>
+<h2>Design decisions</h2><p>The rule's own file is locked, so the words are in a new file and a test holds them to it. m, P, N and months point at the existing pass-equation code. No word is a search input or a model feature.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Nine registry rows with producers</td><td>VERIFIED</td><td>tests/research/test_equation_words.py, tests/features/test_decision_chain_registry.py</td></tr>
+<tr><td>Words equal the locked rule on the gold file</td><td>VERIFIED</td><td>37,695 candles, 293 signals and 292 closed trades the same; docs/research/equation-in-fm-words.md</td></tr>
+<tr><td>The rule makes money</td><td>NOT PROVEN</td><td>Only its forward test can show this</td></tr></table>
+<h2>Next step</h2><p>Owner reviews the pull request.</p>
+<h2>History</h2><p>2026-12-24 00:20 IST: created.</p>
+</body></html>

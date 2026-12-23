@@ -345,3 +345,12 @@ fms:
   FM-337: {name: lifecycle_event_age_bars, roles: [], why: "event-bound lifecycle observation, requires setup ledger"}
   FM-338: {name: lifecycle_invalidation_distance_atr, roles: [], why: "event-bound invalidation measurement, not a stop selector"}
   FM-339: {name: parent_child_direction_agreement, roles: [], why: "explicit parent-child observation, no automatic entry permission"}
+  FM-340: {name: same_direction_run, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-341: {name: prior_day_breakout_signal, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-342: {name: swap_nights_held, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-343: {name: booked_trade_cost, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-344: {name: booked_net_r, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-345: {name: mean_net_r, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-346: {name: account_phase_pass_chance, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-347: {name: account_phase_trades, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-348: {name: account_phase_months, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}

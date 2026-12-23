@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-23T18:42Z
+Topic: FM ids for the parts of the 30-minute gold and account D equation that had none
+Decision/Output: Owner: "update the equation part and register fm id of the new invented words". CH-equation-fm-words-20261224: FM-340 same_direction_run, 341 prior_day_breakout_signal (S), 342 swap_nights_held, 343 booked_trade_cost (k), 344 booked_net_r (R), 345 mean_net_r (m), 346 account_phase_pass_chance (P), 347 account_phase_trades (N), 348 account_phase_months. Producers: src/research/equation_words.py (new) and research.account_pass_equation (unchanged). On the gold file the words give the locked rule's S on all 37,695 candles and the same R on 292 closed trades. Locked forward-test files untouched. Equation: docs/research/equation-in-fm-words.md.
+Belief Update / ROI / Goal: none (naming; not evidence of an edge). Action: none on trading.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T17:55Z
 Topic: Rules tried on gold raised from 3,895 to 4,168 after the FM tests
 Decision/Output: CH-rule-count-fm-20261223. Owner asked to use the FM list to improve the 30-minute equation. Plan written first, 67 FM values, all three tests failed: best single FM as a filter -0.132R and all FMs by ridge -0.065R against keeping all 195 later trades; an FM model on every 30-minute candle +0.009R over 476 trades (95% -0.116 to +0.135). The equation is unchanged. configs/research/rules_tried.json now starts gold at 4,168 (268 + 1 + 4 more) and lists the run by hash.
