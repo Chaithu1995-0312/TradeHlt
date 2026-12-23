@@ -75,17 +75,20 @@ class FrameworkTests(unittest.TestCase):
 
     def test_cli_retrieval_only(self):
         from .__main__ import main
+        from .test_semantic import save_bow_model
         benchmark = self.path.with_name("benchmark.json")
         benchmark.write_text(json.dumps({"version":1,"cases":[{"query":"AN-034",
                              "relevant":[{"sha256":self.sha,"line":5}]}]}),encoding="utf-8")
+        model = save_bow_model(self.path.with_name("bow"),["AN-031","AN-032","AN-033","AN-034","research","bicycle"])
         for args in (["memory-search","--focus","AN-034"],
                      ["retrieval-eval","--benchmark",str(benchmark)]):
             out, err = StringIO(), StringIO()
-            with patch("sys.argv",["agent",*args,"--memory",str(self.path),"--top-k","1"]), \
+            with patch("sys.argv",["agent",*args,"--memory",str(self.path),"--top-k","1",
+                                    "--repo",str(self.path.parent),"--embedding-model",str(model)]), \
                     redirect_stdout(out), redirect_stderr(err):
                 self.assertEqual(main(),0,err.getvalue())
             value = json.loads(out.getvalue())
-            self.assertEqual(value["backend"]["name"],"sklearn_tfidf_cosine")
+            self.assertEqual(value["backend"]["name"],"hybrid_rrf")
             if args[0]=="memory-search":
                 self.assertEqual(value["hits"][0]["line"],5)
             else:

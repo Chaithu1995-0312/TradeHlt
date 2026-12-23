@@ -75,12 +75,12 @@ The committed `userinvestigation/h4_week_20260727/` example contains only
 the deterministic run. Its five date queries check whether the matching daily
 note ranks first. They do not measure general reasoning or price prediction.
 
-To exercise the optional integrations with the existing local completion server
-and a saved Sentence Transformers model, use the following in the checkout.
+To add the parts that need the existing local completion server
+and the DuckDB cross-check, use the following in the checkout.
 
 ```bash
-python -m pip install './tradehlt_research[semantic,orchestration,evaluation,observability,columnar]'
-python -m tradehlt_research h4-week --full-stack --embedding-model /path/to/local/embedding-model
+python -m pip install './tradehlt_research[columnar]'
+python -m tradehlt_research h4-week --full-stack
 ```
 
 The full route uses LangGraph to execute the same stages. Pydantic validates
@@ -95,17 +95,17 @@ there is no separate reference narrative. No LLM output changes a candle or coun
 OpenTelemetry, MLflow and the monitor share the run ID. Weekly reports live in
 `results/local_research_observability/weekly/<run-id>/`, separate from MLflow.
 
-The stages can also be requested individually with `--columnar`,
-`--orchestrator langgraph`, `--retrieval hybrid --embedding-model PATH`,
-`--local-llm`, `--ai-eval`, `--judge-local` and `--observe`.
-Model evaluation implies a local model, and local judging implies evaluation.
+A plain `h4-week` already runs LangGraph, hybrid retrieval, OpenTelemetry, MLflow
+and the Ragas and DeepEval checks that need no model. `--columnar`, `--local-llm`
+and `--judge-local` add the rest one at a time; judging implies the local model.
 Missing required packages or model connections stop the requested run.
 Unavailable judge scores remain unscored. No broker or alert adapter is called.
 
 This is an additive Python 3.10+ extension for TradeHlt, checked against selected
 files from semanticos_impl at 9b297c32bfc5b740a9e79cc77afee64c5db6c9f9.
 It uses Pydantic 2 and scikit-learn for strict model-output contracts and
-scoped memory retrieval. Run from the TradeHlt checkout with
+scoped memory retrieval, plus Sentence Transformers, ChromaDB, LangGraph, MLflow,
+OpenTelemetry, Ragas and DeepEval. All are required. Run from the TradeHlt checkout with
 tradehlt_research next to src and configs. Install the isolated package
 and its declared dependencies:
 
@@ -294,20 +294,21 @@ with their original deterministic measurements. The repository's broader
 truth-tier BM25/DuckDB index and persistent Chroma collection are not opened
 by this agent: its source scope is intentionally restricted to the chosen
 memory files. Ragas and hosted observability frameworks are not required
-dependencies. The optional LangGraph orchestration extra is described below.
+dependencies of this step. LangGraph orchestration is described below.
 
-## Optional semantic and hybrid RAG (0.5)
+## Semantic and hybrid RAG (0.5, the default since 0.11)
 
 The same Sentence Transformers and ChromaDB library choices used in the
 main repository are supported in an isolated, in-memory adapter. Unlike
 the repo-wide persistent index, it cannot automatically download a model,
 scan the repository, or reuse a shared vector collection.
 
-Install the optional extra once in your local environment:
+Save the embedding model once (about 90 MB) at the default location:
 
-    python -m pip install "./tradehlt_research[semantic]"
+    python -c "from sentence_transformers import SentenceTransformer as S; S('all-MiniLM-L6-v2').save('data/models/local-minilm')"
 
-Provide a trusted, self-contained Sentence Transformers model directory
+Without it, commands that read memory files stop and print this line. To use
+another folder, set `TRADEHLT_EMBEDDING_MODEL` or pass `--embedding-model`: a trusted, self-contained Sentence Transformers model directory
 (for example, a previously saved all-MiniLM-L6-v2 model containing
 `modules.json`, configuration, tokenizer and weights). A remote model ID
 is not accepted. The folder must not contain symlinks. The model loads on
@@ -328,8 +329,8 @@ Sentence Transformers/Chroma cosine retrieval, and equal-weight reciprocal
 rank fusion (fixed rank constant 60 and candidate depth 20 per method).
 The requested top-k controls the final output size. There is no automatic
 fallback when the dense dependencies/model are missing or a dense query
-fails. TF-IDF remains the default until real benchmark results support a
-different choice. Semantic candidates use a nearest-neighbor search and
+fails. Hybrid is the default by owner decision (2026-12-23), not because a
+benchmark showed it to be better. Semantic candidates use a nearest-neighbor search and
 may be irrelevant; their scores do not establish truth or financial edge.
 
 Add independently labeled unanswerable queries with `"relevant": []` to
@@ -338,35 +339,24 @@ queries. The evaluator does not tune thresholds or choose a winner.
 On each new experiment plan, the retrieval backend and local model
 fingerprint are recorded.
 
-To use the selected backend in actual discovery research, append
-`--retrieval hybrid --embedding-model data/models/local-minilm` to the
-existing research command. The usual operator admission and feature
+Discovery research uses the same default. The usual operator admission and feature
 review rules are unchanged.
 
 The integration suite contains synthetic adapter-contract fixtures and
-optional real-library round trips (including a locally constructed BoW
+real-library round trips (including a locally constructed BoW
 model requiring no pretrained download). Set
 `TRADEHLT_TEST_EMBEDDING_MODEL` to a trusted saved model directory for the
 additional actual-model smoke. A passing fixture is not evidence of real
-semantic improvement. Measure with independent labels before making
-semantic/hybrid the default.
+semantic improvement; measure that with independent labels.
 
-## Optional LangGraph orchestration (0.6)
+## LangGraph orchestration (0.6, always on since 0.11)
 
-Install the optional workflow driver:
+Every reviewed discovery research command runs as a graph:
 
-    python -m pip install "./tradehlt_research[orchestration]"
+    python -m tradehlt_research research --source results/run_example/XAUUSD_trades.csv --admission discovery-review.json --memory Trad-Evidence-Register.md --focus "Review prior findings"
 
-For both optional features:
-
-    python -m pip install "./tradehlt_research[semantic,orchestration]"
-
-Select the graph on an existing, reviewed discovery research command:
-
-    python -m tradehlt_research research --source results/run_example/XAUUSD_trades.csv --admission discovery-review.json --memory Trad-Evidence-Register.md --focus "Review prior findings" --orchestrator langgraph
-
-Both drivers use exactly the same research stages and domain functions.
-With LangGraph the directed workflow is:
+The plain-Python driver was removed in 0.11; plans it froze can still be
+resumed. The directed workflow is:
 
 ```text
 prepare (verify source/review, replay history)
@@ -385,9 +375,8 @@ deterministic measurement functions, source and manifest checks and
 write-once result publication remain authoritative. The model step budget
 is unchanged (default seven, range 1–12); the graph has an additional finite
 recursion limit. A publication race fails immediately instead of retrying
-another model proposal. The original Python driver is the default; opting
-into an unavailable LangGraph installation fails before data access, rather
-than silently switching drivers.
+another model proposal. A missing LangGraph installation fails before data
+access.
 
 LangGraph uses an **in-memory** checkpointer with a fresh thread ID for each
 invocation. Its checkpoints are not a restartable persistent database.
@@ -398,12 +387,9 @@ checkpoint is accepted as approval to execute or publish an experiment.
 Hosted LangSmith tracing is disabled within the graph invocation. No chat
 interface, external API or remote checkpoint service is introduced.
 
-New frozen plans record the orchestration backend, its version (when
-LangGraph is used), and recovery method. Results also record the driver
-that actually published them. The offline suite covers both the shared
-Python stages and graph-construction contracts; the actual LangGraph
-integration tests run only if the optional package is installed. Do not
-infer live framework execution or research accuracy from skipped tests.
+New frozen plans record the orchestration backend, its version and recovery
+method. Results also record the driver that actually published them. The test
+suite runs the real graph.
 
 ## V3 dynamic feature experiments
 
@@ -523,11 +509,10 @@ The feature branch contains the isolated extension. The scheduler and production
 ### V7 — Offline AI evaluation (Ragas + DeepEval)
 
 This is an explicit, read-only evaluation workflow, separate from research cycles,
-the earlier retrieval benchmark, and financial validation. The optional evaluation
-extra pins Ragas 0.4.4 and DeepEval 4.2.4; run in a dedicated environment/process.
+the earlier retrieval benchmark, and financial validation. The package
+pins Ragas 0.4.4 and DeepEval 4.2.4; run in a dedicated environment/process.
 
 ```bash
-python -m pip install './tradehlt_research[evaluation]'
 python -m tradehlt_research eval-export --plan path/to/000001.plan.json \
   --result path/to/000001.result.json > candidate.json
 # Independently review the question, evidence, and intended tool sequence.
@@ -587,29 +572,27 @@ is requested. Use an egress-restricted runtime for additional assurance. A judge
 failure, unsupported schema output, missing claims or incomplete verdict coverage
 produces an unavailable metric, not a pass. The same local model may be biased toward
 its own output; none of these scores guarantees truth, a causal effect, a trading
-edge, or independent holdout validation. No research records are modified. Optional
-framework tests require their installed dependencies; the ordinary unit tests exercise
-the adapter contracts with fixtures rather than claiming real metric execution.
+edge, or independent holdout validation. No research records are modified. Some
+unit tests exercise the adapter contracts with fixtures; others run the real metrics.
 
-### V8 — Opt-in local observability (OpenTelemetry + MLflow)
+### V8 — Local observability (OpenTelemetry + MLflow, always on since 0.11)
 
-Install the optional frameworks and add `--observe` to **research**, **ai-eval**
-or **retrieval-eval**. Use the existing reviewed discovery arguments for research:
+Every **research**, **ai-eval**, **retrieval-eval** and **h4-week** run is recorded;
+`--observe` is still accepted and does nothing. Use the existing reviewed discovery arguments for research:
 
 ```bash
-python -m pip install './tradehlt_research[observability]'
 python -m tradehlt_research research --source path/to/discovery.csv \
-  --admission path/to/review.json --observe
-python -m tradehlt_research ai-eval --benchmark reviewed-benchmark.json --observe
+  --admission path/to/review.json
+python -m tradehlt_research ai-eval --benchmark reviewed-benchmark.json
 python -m tradehlt_research retrieval-eval --memory path/to/reviewed-notes.md \
-  --benchmark labeled-retrieval.json --observe
+  --benchmark labeled-retrieval.json
 ```
 
 OpenTelemetry uses a private SDK tracer provider, a simple processor and an in-memory
 exporter. No global provider or remote OTLP collector is configured. Each observed
 research cycle produces one root span and child spans for the seven workflow stages;
 LLM proposal/reflection calls and memory searches have separate timed child spans.
-Both Python and LangGraph use the same stage wrappers. Evaluations trace evaluation
+Evaluations trace evaluation
 execution and optional local-judge calls; memory-index construction and the individual
 retrieval benchmark rankings are not instrumented. Rejected tool turns and unavailable
 reflections are visible as handled failures; exception messages and stack traces are
@@ -624,7 +607,7 @@ Neither integration receives raw prompts, responses, memory excerpts, trades, P&
 rejected arguments or exception messages. No model artifacts or research records are
 uploaded or copied to MLflow.
 
-The repository's file-backed design is preserved: the optional MLflow store is a
+The repository's file-backed design is preserved: the MLflow store is a
 local filesystem store, explicitly selected via a file URI (no server or database).
 The modern MLflow file store is in maintenance mode, so the CLI sets
 `MLFLOW_ALLOW_FILE_STORE=true` along with telemetry opt-out flags before import.
@@ -644,8 +627,7 @@ cycles; never retry a committed measurement automatically. A failed operation ke
 its original error and an attempted failed-run record. Immutable plans and results
 remain the research authorities. This extension does not modify production settings,
 financial calculations, data admission, or scheduling. Use an egress-restricted
-runtime for additional assurance. Optional real-framework tests require installation;
-the default suite checks the adapter using explicitly labeled fixtures.
+runtime for additional assurance.
 
 ### V9 — Local research monitor
 
@@ -656,7 +638,7 @@ python -m tradehlt_research monitor
 # Open http://127.0.0.1:8765
 ```
 
-In another terminal, use the existing reviewed commands with `--observe` to record
+In another terminal, use the existing reviewed commands to record
 research or evaluation runs. The monitor refreshes every three seconds while
 enabled. Choose a run using the run selector or the recent runs table. The new
 monitor has five views:

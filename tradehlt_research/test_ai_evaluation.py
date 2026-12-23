@@ -1,6 +1,5 @@
-"""Evaluation-contract fixtures and optional real-library integration tests."""
+"""Evaluation-contract fixtures and real-library integration tests."""
 from contextlib import nullcontext
-import importlib.util
 import json
 from pathlib import Path
 import tempfile
@@ -14,7 +13,6 @@ from .admission import receipt
 from .agent import research_cycle
 from .evidence import digest
 
-HAS_EVAL = all(importlib.util.find_spec(n) is not None for n in ("ragas", "deepeval"))
 
 
 def fixture(**overrides):
@@ -178,7 +176,6 @@ class AIEvaluationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ai.export_case(changed,json.dumps({**json.loads(r),"plan_sha256":digest(changed)}).encode())
 
-    @unittest.skipUnless(HAS_EVAL,"optional Ragas and DeepEval not installed")
     def test_real_deterministic_frameworks(self):
         mismatch = fixture(id="wrong",expected_tools=[{"name":"search_research",
                               "args":{"query":"different","limit":2}}])
@@ -190,7 +187,6 @@ class AIEvaluationTests(unittest.TestCase):
         self.assertEqual(b["tool_exact_match"]["score"],0.)
         self.assertEqual(a["judge_calls"],0)
 
-    @unittest.skipUnless(HAS_EVAL,"optional Ragas and DeepEval not installed")
     def test_real_order_matters(self):
         call = {"name":"inspect_dataset","args":{}}
         a = fixture()

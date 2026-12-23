@@ -29,11 +29,14 @@ jobs:
           # market_ontology.yaml hash ast.dump(), whose text differs between Python minor versions.
           python-version: "3.12"
       - name: Install
-        # The project declares no base deps (only optional extras); install the runtime libs the
-        # goldens/harness import so collection succeeds on CI.
-        # The honesty_gate extra (incl. MLflow) is for tests/research/test_honesty_gate.py and
+        # The base deps are the six required frameworks; install the other runtime libs the
+        # goldens/harness import so collection succeeds on CI. CPU torch first: the default Linux
+        # wheel brings gigabytes of CUDA. The honesty_gate extra is for tests/research/test_honesty_gate.py and
         # test_gate_review_link.py (the gate's verdicts in tradehlt_research).
-        run: pip install -e ".[honesty_gate]" && pip install pytest pandas pyyaml numpy
+        run: >-
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          && pip install -e ".[honesty_gate]" "./tradehlt_research[columnar]"
+          && pip install pytest pandas pyyaml numpy
       - name: ERP test harness (path-scoped green subset)
         # -m "not slow" excludes the opt-in XAUUSD research smoke (forward_walk is O(bars)).
         run: >-
@@ -45,3 +48,8 @@ jobs:
           tests/research/test_stop_policy.py
           tests/research/test_honesty_gate.py
           tests/research/test_gate_review_link.py
+          tests/test_mlflow_mirror.py
+      - name: Research extension with the real required frameworks
+        # unittest, not pytest: the repo root is itself a package, so pytest imports a second copy
+        # of tradehlt_research and the tests' patches miss it.
+        run: python -m unittest discover -s tradehlt_research -t . -p "test_*.py"

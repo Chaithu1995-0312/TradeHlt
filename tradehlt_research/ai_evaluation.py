@@ -139,7 +139,7 @@ def load_frameworks():
         from deepeval.test_case import LLMTestCase, ToolCall, ToolCallParams
         from langsmith import tracing_context
     except ImportError:
-        raise ValueError("AI evaluation requires pip install './tradehlt_research[evaluation]'") from None
+        raise ValueError("Required packages are missing (ragas, deepeval). Run: pip install ./tradehlt_research") from None
     return dict(sample=SingleTurnSample, precision=IDBasedContextPrecision, recall=IDBasedContextRecall,
                 tool_metric=ToolCorrectnessMetric, faithfulness=FaithfulnessMetric,
                 agreement=HallucinationMetric, base_model=DeepEvalBaseLLM, test_case=LLMTestCase,

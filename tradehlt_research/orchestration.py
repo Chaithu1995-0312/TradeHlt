@@ -1,4 +1,4 @@
-"""Shared stage routing with an optional, local LangGraph backend."""
+"""Research stages routed by a local LangGraph graph."""
 from importlib.metadata import version
 from typing import Any
 from typing_extensions import TypedDict
@@ -29,18 +29,8 @@ def load_langgraph():
         from langgraph.checkpoint.memory import InMemorySaver
         from langsmith import tracing_context
     except ImportError:
-        raise ValueError("LangGraph orchestration requires pip install ./tradehlt_research[orchestration]") from None
+        raise ValueError("Required package langgraph is missing. Run: pip install ./tradehlt_research") from None
     return StateGraph,START,END,InMemorySaver,tracing_context,version("langgraph")
-
-
-def run_python(stages):
-    """Dependency-light compatibility runner over the same stage functions."""
-    state = {"route":"prepare"}
-    nodes = {name:getattr(stages,name) for name in
-             ("prepare","model","dispatch","freeze","measure","reflect","publish")}
-    while state["route"] != "end":
-        state.update(nodes[state["route"]](state))
-    return state["result"]
 
 
 def build_graph(stages, components):

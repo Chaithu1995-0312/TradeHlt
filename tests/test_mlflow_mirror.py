@@ -1,11 +1,12 @@
-"""Floors for `utils.mlflow_mirror` — the optional MLflow copy of auto-tuner checkpoints.
+"""Floors for `utils.mlflow_mirror` — the MLflow copy of auto-tuner checkpoints.
 
 Pins: one parent + one child per trial; invalid (-999) trials are FAILED children with no score;
 same bytes mirrored twice is a no-op; a grown checkpoint is a new parent; a crash-left partial
-parent is replaced; the checkpoint itself is never modified; mlflow absent -> UNAVAILABLE.
+parent is replaced; the checkpoint itself is never modified; a missing framework stops the import.
 """
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ _SRC = Path(__file__).resolve().parents[1] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from utils import mlflow_mirror as mm  # noqa: E402
+from utils import mlflow_mirror as mm, required_frameworks  # noqa: E402
 
 
 def _trial(i, score, phase="random"):
@@ -42,7 +43,6 @@ def checkpoint(tmp_path):
 
 @pytest.fixture()
 def uri(tmp_path):
-    pytest.importorskip("mlflow")
     return "sqlite:///" + (tmp_path / "mlflow.db").as_posix()
 
 
@@ -148,13 +148,12 @@ def test_not_a_trial_list_raises(tmp_path, uri):
         mm.mirror_checkpoint(p, tracking_uri=uri)
 
 
-def test_mlflow_absent_is_unavailable_and_writes_nothing(checkpoint, tmp_path, monkeypatch):
-    monkeypatch.setattr(mm, "_import_mlflow",
-                        lambda: (None, None, None, None, ImportError("no mlflow")))
-    db = tmp_path / "never.db"
-    r = mm.mirror_checkpoint(checkpoint, tracking_uri="sqlite:///" + db.as_posix())
-    assert r.status == mm.UNAVAILABLE and "mlflow" in r.reason
-    assert not db.exists()
+@pytest.mark.parametrize("module, package", required_frameworks.REQUIRED.items())
+def test_a_missing_framework_stops_the_import(monkeypatch, module, package):
+    real = required_frameworks.installed
+    monkeypatch.setattr(required_frameworks, "installed", lambda name: name != module and real(name))
+    with pytest.raises(required_frameworks.MissingFrameworks, match=f"{package}.*pip install -e"):
+        importlib.reload(mm)
 
 
 def test_cli_mirrors_and_reports(checkpoint, uri, capsys):

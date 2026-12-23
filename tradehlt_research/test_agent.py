@@ -137,6 +137,7 @@ class AgentTests(unittest.TestCase):
 
     def test_v2_cli_against_fake_local_server(self):
         from .__main__ import main
+        from .test_semantic import save_bow_model
         responses=iter(['{"tool":"search_research","args":{"query":"AN-031","limit":1}}',
                         self.proposal(),self.reflection()])
         calls=[]
@@ -157,7 +158,8 @@ class AgentTests(unittest.TestCase):
                 out=StringIO();err=StringIO()
                 argv=["agent","research","--repo",str(self.root),"--source",str(self.source),
                       "--admission",str(self.admission),"--memory",str(self.root/"research.md"),
-                      "--focus","AN-031","--min-group","2"]
+                      "--focus","AN-031","--min-group","2",
+                      "--embedding-model",str(save_bow_model(self.root/"bow",["AN-031","experiments","Unrelated"]))]
                 with patch("sys.argv",argv),patch.dict("os.environ",{"TRADEHLT_CONTEXT":""}),redirect_stdout(out),redirect_stderr(err):
                     self.assertEqual(main(),0,err.getvalue())
                 self.assertEqual(json.loads(out.getvalue())["measurement"]["equal_weight_delta_r"],-1)
