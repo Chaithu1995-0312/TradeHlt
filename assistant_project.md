@@ -148,6 +148,46 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-23T10:00Z
+Topic: ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas made mandatory
+Decision/Output: Owner: "we need to make it mandatory No optional". CH-required-frameworks-20261223: the six are base dependencies of tradelatest and tradehlt_research; src/utils/required_frameworks.py names a missing one and stops (called by utils.mlflow_mirror, which the honesty gate imports). tradehlt_research always uses LangGraph, hybrid retrieval, OpenTelemetry and MLflow; h4-week always runs the Ragas and DeepEval checks that need no model. The plain-Python driver and the TF-IDF-only option are gone. Honesty gate and forward-test files not edited, so their hashes hold. Its unittest suite joins the ERP CI job.
+Belief Update / ROI / Goal: none (tooling; no effect on account D).
+Open Questions: The live path, the lexical search in src/retrieval and the Dockerfile do not use the six.
+Next Step: Owner review; save the embedding model once on the PC (tradehlt_research/README.md).
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T08:40Z
+Topic: Honesty gate linked to the existing review log, review step and research agent
+Decision/Output: Owner asked to reuse what is built. CH-honesty-gate-review-link-20261223: every gate run adds one line to the hash-chained log of tradehlt_research (gate-record; the gate's run command does it itself); review --evidence judges the file again, stores the verdict with the decision and refuses to admit unless PASS, with the hold-out check unchanged; the research agent gets read_gate_verdicts and no way to start a backtest. governance.measurement_result_log was checked and not used: its lines say a contract sealed beforehand was executed, and gate runs have none. The evidence of the two gold runs is kept in docs/research/honesty-gate/runs/ as separate files. Forward-test files untouched. Tests: tests/research/test_gate_review_link.py (9), added to the ERP CI job.
+Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: low (plumbing), but failed runs are now remembered. Action: none on the rule.
+Open Questions: none.
+Next Step: Owner review; then gate-record for the two gold runs on the PC, since results/ is not in git.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T04:30Z
+Topic: Honesty gate (PR 20): owner review reconciled
+Decision/Output: Rule counts traced by re-running the original search: 3,857 rules with 300+ signals (same names as the gate's family), 3,844 of them scored, plus 10 filters = 3,854. The gate's repeated search declares 3,867 (3,857 + 10). Deflated Sharpe 0.20 is all 292 trades on realistic fills; 0.42 is the 236 test-fold trades from May 2024 (all 292 in the harness: 0.22). Interval labelled two-sided backtest interval; FORWARD results warn that a pre-registered test is decided by its own terms. New test: a trade from the last training candle held to the limit ends one candle before the test fold, so the gap stays one holding period. CI installs the honesty_gate extra, so the MLflow tests run. Table: docs/research/honesty-gate/README.md.
+Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: medium (a consistent record for the forward test). Action: none on the rule.
+Open Questions: none.
+Next Step: Owner merges PR 19, then PR 20.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T04:17Z
+Topic: Forward-test registration reconciled with the owner's review of PRs 19 and 20, dated notes added and lock renewed
+Decision/Output: CH-asian-continuation-forward-prereg-notes-20261223. PREREGISTRATION.md section 8: 3,857 rules generated, 3,844 traded, 3,854 with the 10 later filters (Deflated Sharpe 0.20 with each); 0.20 is the original search, 0.42 the walk-forward harness on 236 trades. The verdict uses only mean - z x sd / sqrt(n); the honesty gate's week-bootstrap interval never decides it. Drawing whole weeks gives a 4.1% false-pass rate against 4.3% by single trades, so the z values stay. Counting starts 2026-12-24 so nothing counted predates the notes. Rule, costs, looks and bounds unchanged.
+Belief Update / ROI / Goal: Goal: account D. Belief: the repeated search made +0.024 R in a walk-forward, so +0.239 R is optimistic; at +0.024 R the test passes 7% of the time. A result other than SUPPORTED is the likeliest and would not prove zero. Knowledge ROI: high, slow. Action: run the frozen rule forward, no tuning.
+Open Questions: The runner has not run on a real MT5 terminal.
+Next Step: Owner merges PR 19, then PR 20 (keep both entries where they conflict in this file and system_flow_atlas.html).
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-22T18:30Z
+Topic: Backtest honesty gate: typed backtest inputs, a walk-forward harness and one admission check
+Decision/Output: Owner asked for the BacktestInput/CostModel/PositionSizing Pydantic modules and a harness joining TimeSeriesSplit, scipy.stats.bootstrap, MLflow and OpenTelemetry. CH-honesty-gate-20261222: src/research/honesty_gate/ (contracts, engine, significance, walk_forward, gate, telemetry, CLI), configs/research/honesty_gate_policy.json, docs/research/honesty-gate/README.md, extra tradelatest[honesty_gate], test added to the ERP CI job, M30 added to research.resample. Reuses walk_prices, ComponentCostModel, rollover_weekdays and CandleLoader. The frozen 30-minute rule, its paper runner and its forward test are untouched. Tests: tests/research/test_honesty_gate.py (46). Status page: HtmlArtifacts/honesty_gate_20261222.html.
+Belief Update / ROI / Goal: Goal: account D. Belief: on XAUUSD M30 the fixed rule's folds give +0.328 R with an interval above 0, yet repeating the 3,857-rule search inside each training window gives +0.024 R (interval -0.115 to +0.160). A positive interval on folds of an already chosen rule is therefore not evidence, and the gate labels it IN_SAMPLE. Knowledge ROI: high. Action: send new ideas through the gate as families; judge the frozen rule only by its forward test.
+Open Questions: Should short_break_retest and other existing studies be re-run through the gate?
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-22T18:08Z
 Topic: Preregistered forward test of ASIAN-CONT-XAUUSD-M30-V1, judged only by the lower confidence bound of mean R
 Decision/Output: Owner's five points (freeze, forward sample, multiple testing, sequential looks, lower bound of mean R above 0). CH-asian-continuation-forward-prereg-20261222: docs/research/asian-continuation-xauusd-v1-forward/ (PREREGISTRATION.md, test.json, freeze.json) and src/research/asian_continuation_forward_test.py. The paper runner refuses to start if the rule, code, costs, config or terms changed, or if shared code changes the rule's trades on a fixed made-up series. summary.json shows counts between looks and a mean only at a look. Tests: tests/research/test_asian_continuation_forward_test.py (11).
@@ -272,123 +312,4 @@ Decision/Output: TradingEngine review tool (branch claude/project-thread-0dzk5z,
 Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not explain CRT's missing edge; entry/stop/target logic (Q1-Q5) is not reviewed yet. Knowledge ROI: medium. Action: review Q1-Q5 after the Gemini quota resets.
 Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
 Next Step: Owner review of the PR; Gemini Q1-Q5 run.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T05:05Z
-Topic: CORRECTION - firm_legal breach doubling was float error; limits now compared in cents
-Decision/Output: Margin re-run (1,000 worlds, commit bec635ff): CRT firm_legal breach 0.264 -> 0.062, stuck 0.718 -> 0.919, paid 0.143 unchanged vs twin 0.161. Diagnosis on 400 worlds with no margin: 64 of 69 overall breaches over by < $0.000001; margin 1.000001 leaves 5. So the cause was a sized stop landing exactly on the floor, not loss overshoot. firm_legal (daily_limit_strict) now compares both limits in whole cents. Loss tail: CRT 530 losers, 4 > 1.0x budget, 1 > 1.25x (max 3.95x, Fri-Sun hold); RANDOM 698 losers, 3 > 1.25x (max 4.85x). Largest losses are weekend holds. Equation row C8d.6 corrected at source.
-Belief Update / ROI / Goal: Goal: account D. Belief: CRT has no edge under any replay (paid below its zero-edge twin by 1-2 points); the replay is no longer the bottleneck. Knowledge ROI: medium. Action: stop tuning firm rules; next lead is the weekend-hold tail (exit or skip before the weekend), as a tail trim, not an edge.
-Open Questions: Re-run with the cent comparison not yet done.
-Next Step: Push to PR #8; re-run the firm_legal rows.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T04:45Z
-Topic: firm_legal funnel re-run result and loss-overshoot margin in firm_legal sizing
-Decision/Output: Funnel re-run on the owner PC (1,000 worlds, seed 7, ideas256_pool.parquet 2,916 rows, commit 386d7ca1, TradingEngine .venv 3.12.10): legacy CRT row reproduces the 2026-11-28 funnel (p1 0.455, funded 0.241, paid 0.127). CRT paid legacy 0.127 / firm_legal 0.143 / firm_legal+on_demand 0.104 vs zero-edge twin 0.139 / 0.154 / 0.119: no edge; the lift is the rules. CRT breaches 0.136 -> 0.264 under firm_legal (twin 0.136 -> 0.084). Owner 'add it': TrialPolicy.loss_overshoot_multiple (firm_legal 1.25, legacy 1.0); size-down policies size every trade to min(stop, daily room / k, floor room / k). Script docs/analysis/account_d_firm_legal_20261221/funnel_firm_legal.py added. Manifest CH-firm-trial-policy-margin-20261221. 75 firm/stack tests pass on 3.12.
-Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D and pay. Belief: CRT carries no edge on account D under either replay; net $ per account is positive even at zero edge because loss is capped at the fee, so it is not evidence. Knowledge ROI: high (closes the "replay was the problem" question). Action: re-run firm_legal rows with the margin; then look for edge, not rules.
-Open Questions: 1.25 ASSUMED until the pool's loss tail is measured. Training windows only, in-sample.
-Next Step: Owner review of the PR; re-run the funnel with the margin on the owner PC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T01:50:00+05:30
-Topic: TradingEngine research joined to TradeHlt decisions, shadow only (owner: "Shadow log only", 2026-12-20)
-Decision/Output: New src/research/external_research_shadow.py (python -m research.external_research_shadow): reads TradingEngine xauusd_research_asof/v1 lines and a trades.csv (via governance.identity_chain.read_trades_csv) or signal_audit.jsonl, attaches the latest research line with as_of <= row timestamp (server clock -> UTC via explicit --server-utc-offset), statuses matched/none_before/stale/not_accepted, agrees vs trade direction; writes research_shadow/v1 JSONL + exploratory summary. Imported by nothing in src/ (test-enforced). schemas.md 9.23 added. Impact manifest CH-external-research-shadow-20261220 (TRACE_OBSERVATION_JOIN, closest class; APPROVED). 15 new tests pass. Real-data check on XAUUSD week 2026-10-12 (H4 research from TradingEngine sweep, every M15 bar as a decision row): 448/460 matched, 12 none_before (first H4 not closed yet), 0 rows used research with as_of after the decision.
-Belief Update / ROI / Goal: Goal: learn whether external LLM research adds edge before it gets any authority. Belief: unchanged; no economic result yet (fake LLM, one week). Knowledge ROI: medium (measurement plumbing). Action: run a real Gemini sweep over a multi-week window on the owner PC, then join to a real backtest trades.csv.
-Open Questions: Pre-existing reds on this checkout, unchanged by this change: test_crt_construction_trace_envelope::test_resolver_envelope_populated_against_the_real_resolver and test_archive_manifests::test_repository_archive_ledger_is_clean. No completion manifest written while they are red.
-Next Step: Owner review of the PR; real sweep + join on the trading PC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-20T22:10Z
-Topic: Account D firm-rule replay fixes (opt-in firm_legal TrialPolicy) and payout money view, from the FundedNext Stellar 2-Step code review
-Decision/Output: Owner picked "Fixes plus money view" (2026-12-20). core.firm_rules: TrialPolicy + LEGACY_POLICY (default, every existing caller unchanged); firm_legal policy in configs/research/accounts/account_d_stellar_2step_6k.json trial_policies: FN-01 target lock with 0.01-lot fillers on the next open firm days, FN-02 size down to min($90, daily room, floor room) and STUCK below $30, FN-03 overlapping trades' open loss summed and their stops counted at admission, FN-07 daily breach only when the loss exceeds $300. FN-06: PayoutRules.option (21_days / three_day / on_demand, phases.funded.payout_options) and the money view in payout_goal (phases.money: $59.99 fee, refunded with the first reward; expected_net_per_attempt_usd). Equation rows C0.7 and C8d.6 added. Impact manifest CH-firm-trial-policy-money-20261220 (RUNTIME_DECISION_PATH_CHANGE, as 20261114-firm-goal-row-day-gate; APPROVED). 21 new tests; 72 firm/stack tests pass on Python 3.12. Rules snapshot and review report: project files fundednext_review/ (FundedNext help 17255124 page dated 2026-10-02, blog 2026-10-15).
-Belief Update / ROI / Goal: Goal: know whether any candidate can pass account D and pay. Belief: the legacy replay understated pass rates (it gave back early passes and froze accounts near the floor, the funnel's main "stuck" failure), but this changes the yardstick, not the edge (CRT net about -0.019R vs about +0.19R needed). Knowledge ROI: medium. Action: re-run the account D funnel under firm_legal with each candidate AND its zero-edge twin; compare only within the same policy.
-Open Questions: Filler cost -$0.50 and min_risk $30 are ASSUMED. FN-04 (funded 40% news rule) and FN-05 (funded 3% open-risk cap) not built: need a high-impact calendar source. FN-08 server DST rule unverified. Pre-existing reds on this checkout, unchanged: tests/test_equation_citation_pins.py (context_attribution.py:476 pin), 18 errors in test_fusion_veto_lifecycle / test_backtest_admission_trace (data/mt5 window CSV missing in the cloud container). No completion manifest written while they are red. Task HTML artifact / atlas index entry not created in this change.
-Next Step: Owner review of the PR; then the firm_legal funnel re-run on the trading PC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-20T20:45:00+05:30
-Topic: Archive ledger `rehash` action for 9 unreproducible archive copies (owner chose option A)
-Decision/Output: src/governance/archive_manifest.py gains action `rehash`: an appended, reasoned row re-binds an archive copy to its committed bytes; the original row stays and its mismatch becomes a warning. A rehash row must name an earlier archive-copy row, carry sha256_before and a reason, and its own hash must verify; it cannot track a stray file. 9 rows appended across 7 MANIFEST.csv files; ARCHIVE_INDEX.md entry added. 4 new synthetic tests; tests/governance/test_archive_manifests.py 16 passed.
-Belief Update / ROI / Goal: none (governance mechanics; no finding or conclusion changed).
-Open Questions: none.
-Next Step: CI green on PR #5; owner review.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-20T16:05:00+05:30
-Topic: Governance green floor made runnable on Linux CI (owner: "fix those")
-Decision/Output: Floor on a CI-equivalent checkout went from 13 failures (3.10) to 1 (3.12). Causes, verified at source: (1) ast_sha256 pins in market_ontology.yaml match only Python 3.12 (owner venv 3.12.10) -> CI python 3.12; corpus_read_lint also differs on 3.10. (2) file sha256 pins taken from CRLF bytes on the Windows checkout: 79 decision-chain producer pins (11 files), 29 F-083 sealed artifacts, 46 archive copies; every one equals the CRLF form of the tracked LF blob -> `.gitattributes text eol=crlf` for exactly those paths, no recorded hash edited. (3) session log rotated (keep 20). (4) geometry census regenerated; 3 F-148 live_scan.py derivations adjudicated in geometry_adjudication_overrides.json. (5) claude-operating-details link README.md -> readme.md (case). (6) F-064 Evidence cites tracked sources (corpus CSV is gitignored); conclusion unchanged. (7) semantic_grounding._contained_repo_path rejects Windows drive/UNC anchors on every platform. (8) R4 model-artifact test and select_window slice test skip only when the gitignored local store is absent.
-Belief Update / ROI / Goal: Goal: a CI gate that enforces something. Belief: most "hash drift" here was line endings, not content change; CRLF must be ruled out before a mismatch is called real. Knowledge ROI: high (stops false drift alarms).
-Open Questions: 9 archive copies match no line-ending form of their recorded sha256_before (bytes changed at commit, likely mixed endings); owner choosing between a correction row type, leaving red, or restoring bytes from the Windows PC.
-Next Step: Owner decision on the 9 archive rows; then CI green on the PR.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-20T15:10:00+05:30
-Topic: CI installs pytest for governance green-floor and ERP harness (owner-requested, separate from PR #2)
-Decision/Output: governance.yml now installs pytest pandas pyyaml numpy jsonschema; erp-test-harness.yml adds pytest. Local run on Python 3.10 with exactly those deps: harness subset 199 passed / 3 skipped; governance floor runs (previously never started) and reports 13 failed / 983 passed / 15 skipped. Failures are pre-existing, not caused by the workflow change: session log 47 entries > cap 30, decision_chain producer source drift (200 items), stale geometry census (F-148 live_scan.py), F-083 measurement-contract hash mismatches, corpus read lint, plus checkout-only gaps (gitignored models/ and data/mt5 artifacts, a Windows-path test on Linux).
-Belief Update / ROI / Goal: Goal: make CI enforce something. Belief: the E-001 green floor has never actually run in CI (pytest absent), so the "curated green" set has drifted red unobserved. Action: owner decides which reds to fix or move out of GREEN_FLOOR.
-Open Questions: Whether to rotate the session log and regenerate census/registry artifacts as separate changes.
-Next Step: Owner reviews PR; triage the 13 floor failures.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-20T14:45:00+05:30
-Topic: Lookahead check for swing/BOS, volatility_regime and session split (indicator-layer review follow-up)
-Decision/Output: The three leaks reported by the cross-repo indicator review exist on `main` (35-feature schema: centred swing window, full-frame ATR rank, `<8/<16` session partition) but are already closed on `semanticos_impl`: FC1-A publishes swings shifted by k (`swing_high_causal_confirmed`), FC1-D binds `volatility_regime` to the rolling-200 causal rank, and FM-052 v4.0 moved sessions to `session_windows_utc` via `session_classifier`, which keeps feature windows and CRT filter bands (00-03/07-10/13-16) separate by design. Measured on XAUUSD M15 week 2026-10-12 (460 bars): all 79 canonical features prefix-invariant on semanticos_impl; on main 6 of 35 change when future bars are appended (swing_low, sweep_detected, liquidity_sweep, lower_low, break_of_structure, higher_high). Added tests/test_feature_pipeline_prefix_invariance.py (whole-vector guard); mutation check: binding volatility_regime to the global rank fails it, binding swing_high to the centred pivot trips finalize.
-Open Questions: Whether models/baselines trained from `main`-era features are still in use anywhere; none retrained, no promotion.
-Next Step: Owner reviews the PR; decide whether `main` should take semanticos_impl's feature layer.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-20T13:30:00+05:30
-Topic: Findings F-142..F-148 commit check; F-148 Evidence path and stale definition pages
-Decision/Output: F-142..F-148 and their evidence were already tracked at 9b297c32; tests/test_current_findings.py 11/11 pass. Owner-approved fixes: F-148 Evidence now cites `docs/analysis/live_leads_f148_20261129/README.md` (a file, not a directory) so test_epistemic_invariants [Likely] passes; rebuilt HtmlArtifacts/fm_id_values.html and fm_schema_names_aliases_formulas.html via build_definition_pages.py --write after the market_ontology.yaml change. No finding conclusion changed (DOC_DRIFT auto-fix).
-Belief Update / ROI / Goal: none (pure mechanics).
-Open Questions: Pre-existing failures remain: F-064 Certain evidence has no file path; archive MANIFEST sha256 mismatches (likely CRLF vs LF checkout); claude-operating-details.md links to missing docs/analysis/README.md; test_config_promotion_fixes ModuleNotFoundError config_layer in a Linux checkout (UNVERIFIED on owner's Windows venv).
-Next Step: Owner decides whether to address the pre-existing governance failures.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-01T12:37:06+05:30
-Topic: Owner-authorized Stage 3 historical economic run
-Decision/Output: Recorded the owner's exact D6 instruction for ONE run with reviewed V4 and sealed driver V1. Preflight passed; process launched in a fresh attempt. Preserve 135/85/50 accounting and all scoring rules. No live trading or production changes; no completed economic results yet.
-Belief Update / ROI / Goal: Technical readiness is now followed by explicit research economic authorization; frozen-scope evaluation may return qualifying regions or no qualifying region.
-Open Questions: Canonical outcome reconstruction, matched B1 recosting and all frozen statistical/payout gates remain in progress. No automatic retry or post-outcome tuning. Parent lifecycle remains open.
-Next Step: Monitor this single attempt and publish its verified result or explicit guard failure, preserving all sealed packages.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T04:17Z
-Topic: Forward-test registration reconciled with the owner's review of PRs 19 and 20, dated notes added and lock renewed
-Decision/Output: CH-asian-continuation-forward-prereg-notes-20261223. PREREGISTRATION.md section 8: 3,857 rules generated, 3,844 traded, 3,854 with the 10 later filters (Deflated Sharpe 0.20 with each); 0.20 is the original search, 0.42 the walk-forward harness on 236 trades. The verdict uses only mean - z x sd / sqrt(n); the honesty gate's week-bootstrap interval never decides it. Drawing whole weeks gives a 4.1% false-pass rate against 4.3% by single trades, so the z values stay. Counting starts 2026-12-24 so nothing counted predates the notes. Rule, costs, looks and bounds unchanged.
-Belief Update / ROI / Goal: Goal: account D. Belief: the repeated search made +0.024 R in a walk-forward, so +0.239 R is optimistic; at +0.024 R the test passes 7% of the time. A result other than SUPPORTED is the likeliest and would not prove zero. Knowledge ROI: high, slow. Action: run the frozen rule forward, no tuning.
-Open Questions: The runner has not run on a real MT5 terminal.
-Next Step: Owner merges PR 19, then PR 20 (keep both entries where they conflict in this file and system_flow_atlas.html).
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T18:30Z
-Topic: Backtest honesty gate: typed backtest inputs, a walk-forward harness and one admission check
-Decision/Output: Owner asked for the BacktestInput/CostModel/PositionSizing Pydantic modules and a harness joining TimeSeriesSplit, scipy.stats.bootstrap, MLflow and OpenTelemetry. CH-honesty-gate-20261222: src/research/honesty_gate/ (contracts, engine, significance, walk_forward, gate, telemetry, CLI), configs/research/honesty_gate_policy.json, docs/research/honesty-gate/README.md, extra tradelatest[honesty_gate], test added to the ERP CI job, M30 added to research.resample. Reuses walk_prices, ComponentCostModel, rollover_weekdays and CandleLoader. The frozen 30-minute rule, its paper runner and its forward test are untouched. Tests: tests/research/test_honesty_gate.py (46). Status page: HtmlArtifacts/honesty_gate_20261222.html.
-Belief Update / ROI / Goal: Goal: account D. Belief: on XAUUSD M30 the fixed rule's folds give +0.328 R with an interval above 0, yet repeating the 3,857-rule search inside each training window gives +0.024 R (interval -0.115 to +0.160). A positive interval on folds of an already chosen rule is therefore not evidence, and the gate labels it IN_SAMPLE. Knowledge ROI: high. Action: send new ideas through the gate as families; judge the frozen rule only by its forward test.
-Open Questions: Should short_break_retest and other existing studies be re-run through the gate?
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T04:30Z
-Topic: Honesty gate (PR 20): owner review reconciled
-Decision/Output: Rule counts traced by re-running the original search: 3,857 rules with 300+ signals (same names as the gate's family), 3,844 of them scored, plus 10 filters = 3,854. The gate's repeated search declares 3,867 (3,857 + 10). Deflated Sharpe 0.20 is all 292 trades on realistic fills; 0.42 is the 236 test-fold trades from May 2024 (all 292 in the harness: 0.22). Interval labelled two-sided backtest interval; FORWARD results warn that a pre-registered test is decided by its own terms. New test: a trade from the last training candle held to the limit ends one candle before the test fold, so the gap stays one holding period. CI installs the honesty_gate extra, so the MLflow tests run. Table: docs/research/honesty-gate/README.md.
-Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: medium (a consistent record for the forward test). Action: none on the rule.
-Open Questions: none.
-Next Step: Owner merges PR 19, then PR 20.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T08:40Z
-Topic: Honesty gate linked to the existing review log, review step and research agent
-Decision/Output: Owner asked to reuse what is built. CH-honesty-gate-review-link-20261223: every gate run adds one line to the hash-chained log of tradehlt_research (gate-record; the gate's run command does it itself); review --evidence judges the file again, stores the verdict with the decision and refuses to admit unless PASS, with the hold-out check unchanged; the research agent gets read_gate_verdicts and no way to start a backtest. governance.measurement_result_log was checked and not used: its lines say a contract sealed beforehand was executed, and gate runs have none. The evidence of the two gold runs is kept in docs/research/honesty-gate/runs/ as separate files. Forward-test files untouched. Tests: tests/research/test_gate_review_link.py (9), added to the ERP CI job.
-Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: low (plumbing), but failed runs are now remembered. Action: none on the rule.
-Open Questions: none.
-Next Step: Owner review; then gate-record for the two gold runs on the PC, since results/ is not in git.
 ---

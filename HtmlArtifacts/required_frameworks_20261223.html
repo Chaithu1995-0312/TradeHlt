@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six required frameworks</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Six required frameworks</h1>
+<p>Task CH-required-frameworks-20261223 (IMPLEMENTED, owner review pending). Parent: none. Last updated 2026-12-23 15:30 IST.</p>
+<h2>Goal and scope</h2><p>ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas stop being optional. Not in scope: live trading decisions, production config, promotion, the lexical code search in src/retrieval, the Dockerfile.</p>
+<h2>Design decisions</h2><p>They are base dependencies. A missing package stops the run and is named; a service or store that is down is reported and does not lose the run. The honesty gate's own files are not edited, so past runs keep a matching code hash.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Missing package stops the tuner mirror and the honesty gate</td><td>VERIFIED</td><td>src/utils/required_frameworks.py, tests/test_mlflow_mirror.py</td></tr>
+<tr><td>Research extension: LangGraph, hybrid retrieval, traces and MLflow on every run; Ragas and DeepEval in every weekly replay</td><td>VERIFIED</td><td>tradehlt_research tests, now part of the ERP CI job</td></tr>
+<tr><td>Trained all-MiniLM-L6-v2 model in this repository</td><td>IMPLEMENTED_UNVERIFIED</td><td>Tests use an untrained model; the download site was blocked where they ran</td></tr></table>
+<h2>Next step</h2><p>Owner reviews the pull request, then saves the embedding model once on the PC (command in tradehlt_research/README.md).</p>
+<h2>History</h2><p>2026-12-23 15:30 IST: created.</p>
+</body></html>

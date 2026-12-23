@@ -10,6 +10,8 @@ python -m research.honesty_gate check OUT_DIR/evidence.json      (exit code 1 un
 mlflow ui --backend-store-uri sqlite:///results/mlflow/mlflow.db
 ```
 
+MLflow and OpenTelemetry are required: without them the gate stops before it runs.
+
 `run` prints the file it really read. TradeHlt's loader sends every XAUUSD M15 request to the registered file.
 
 ## Writing a rule

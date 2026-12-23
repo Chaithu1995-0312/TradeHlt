@@ -1,4 +1,4 @@
-"""Optional offline Sentence Transformers + Chroma retrieval.
+"""Offline Sentence Transformers + Chroma retrieval.
 
 Unlike the repo-wide persistent index, this adapter accepts only the explicit
 memory snapshot. It never sends text to a server or opens a shared collection.
@@ -13,6 +13,10 @@ import numpy as np
 
 
 def model_identity(path):
+    if not Path(path).is_dir():
+        raise ValueError(f"No embedding model saved at {path}. Save it once with: python -c "
+                         "\"from sentence_transformers import SentenceTransformer as S; "
+                         f"S('all-MiniLM-L6-v2').save('{Path(path).as_posix()}')\"")
     folder = Path(path).resolve(strict=True)
     if not folder.is_dir() or not (folder / "modules.json").is_file():
         raise ValueError("Use an explicitly saved local Sentence Transformers model directory")
@@ -41,7 +45,7 @@ def local_libraries():
         import chromadb
         from chromadb.config import Settings
     except ImportError:
-        raise ValueError("Semantic retrieval requires pip install ./tradehlt_research[semantic]") from None
+        raise ValueError("Required packages are missing (sentence-transformers, chromadb). Run: pip install ./tradehlt_research") from None
     return SentenceTransformer, chromadb, Settings
 
 

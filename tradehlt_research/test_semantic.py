@@ -1,5 +1,4 @@
-"""Semantic adapter contract tests; real-library smokes are separately gated."""
-import importlib.util
+"""Semantic adapter contract tests; the trained-model smoke is separately gated."""
 import json
 import os
 from contextlib import redirect_stdout, redirect_stderr
@@ -14,6 +13,13 @@ import numpy as np
 from .memory import Memory, reciprocal_rank_fusion
 from .retrieval_eval import evaluate
 from .semantic import model_identity
+
+
+def save_bow_model(folder, vocab):
+    """A real, untrained Sentence Transformers model: checks the APIs, not semantic quality."""
+    from sentence_transformers import SentenceTransformer, models
+    SentenceTransformer(modules=[models.BoW(vocab=vocab)],device="cpu").save(str(folder))
+    return folder
 
 
 class FixtureModel:
@@ -152,7 +158,7 @@ class SemanticTests(unittest.TestCase):
         from .__main__ import main
         out,err = StringIO(),StringIO()
         argv = ["agent","memory-search","--memory",str(self.note),"--focus","squeeze",
-                "--retrieval","hybrid","--embedding-model",str(self.model_path),"--top-k","1"]
+                "--embedding-model",str(self.model_path),"--top-k","1"]
         with patch("sys.argv",argv),patch("tradehlt_research.semantic.local_libraries",
                 return_value=(self.factory,self.chroma,self.settings)), \
                 patch("tradehlt_research.semantic.version",return_value="fixture"), \
@@ -162,7 +168,6 @@ class SemanticTests(unittest.TestCase):
         self.assertEqual(result["hits"][0]["line"],1)
         self.client.delete_collection.assert_called_once()
 
-    @unittest.skipUnless(importlib.util.find_spec("chromadb"),"optional ChromaDB not installed")
     def test_real_chroma_with_fixture_vectors(self):
         import chromadb
         from chromadb.config import Settings
@@ -174,9 +179,7 @@ class SemanticTests(unittest.TestCase):
         finally:
             memory.close()
 
-    @unittest.skipUnless(os.environ.get("TRADEHLT_TEST_EMBEDDING_MODEL") and
-                         importlib.util.find_spec("sentence_transformers") and
-                         importlib.util.find_spec("chromadb"), "real local embedding model and semantic extra required")
+    @unittest.skipUnless(os.environ.get("TRADEHLT_TEST_EMBEDDING_MODEL"),"real local embedding model required")
     def test_real_local_embedding_and_chroma(self):
         memory = Memory.load([self.note],method="hybrid",embedding_model=os.environ["TRADEHLT_TEST_EMBEDDING_MODEL"])
         try:
@@ -187,16 +190,8 @@ class SemanticTests(unittest.TestCase):
         finally:
             memory.close()
 
-    @unittest.skipUnless(importlib.util.find_spec("sentence_transformers") and
-                         importlib.util.find_spec("chromadb"),"optional semantic libraries not installed")
     def test_real_libraries_with_saved_bow_fixture(self):
-        # A real library round trip with no network model or pretrained weights.
-        # This verifies the APIs, not dense-model semantic quality.
-        from sentence_transformers import SentenceTransformer, models
-        folder = self.root / "bow-fixture"
-        model = SentenceTransformer(modules=[models.BoW(
-            vocab=["volatility","compression","spread","execution","study"])],device="cpu")
-        model.save(str(folder))
+        folder = save_bow_model(self.root/"bow-fixture",["volatility","compression","spread","execution","study"])
         memory = Memory.load([self.note],method="hybrid",embedding_model=folder)
         try:
             self.assertEqual(memory.compare("volatility compression",1)["semantic"][0]["line"],1)

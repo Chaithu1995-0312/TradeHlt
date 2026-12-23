@@ -6,6 +6,16 @@ build-backend = "setuptools.build_meta"
 name = "tradelatest"
 version = "1.0.0"
 requires-python = ">=3.10"
+# Required by owner decision 2026-12-23: none of these six is optional, so a missing one stops the run
+# (src/utils/required_frameworks.py). MLflow and the traces only record; no trading decision reads them.
+dependencies = [
+    "chromadb>=1,<2",
+    "sentence-transformers>=3.3,<6",
+    "langgraph>=1,<2",
+    "mlflow>=3.6,<4",
+    "opentelemetry-sdk>=1.35,<2",
+    "ragas==0.4.4",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -17,12 +27,8 @@ hummingbot = ["hummingbot>=2.0.0"]
 # build/projection needs pyarrow; query needs duckdb. Every read path degrades to the
 # JSONL source when pyarrow is absent; duckdb_query raises only when a query is attempted.
 parquet = ["pyarrow", "duckdb"]
-# Optional MLflow copy of auto-tuner checkpoints (src/utils/mlflow_mirror.py) so tuning runs can be
-# compared in the MLflow UI. The checkpoint JSON stays the record; the MLflow store is disposable.
-mlflow = ["mlflow>=3.5,<4"]
-# Backtest honesty gate (src/research/honesty_gate/): typed inputs, walk-forward, significance. MLflow and
-# OpenTelemetry only record a run; without them the result is the same.
-honesty_gate = ["pydantic>=2.7,<3", "scipy>=1.15", "scikit-learn>=1.4,<2", "mlflow>=3.5,<4", "opentelemetry-sdk>=1.35,<2"]
+# Backtest honesty gate (src/research/honesty_gate/): typed inputs, walk-forward, significance.
+honesty_gate = ["pydantic>=2.7,<3", "scipy>=1.15", "scikit-learn>=1.4,<2"]
 # FastAPI + uvicorn front for the control plane (src/control_plane/asgi_app.py, owner decision
 # 2026-12-21). Absent, ControlPlaneServer falls back to the stdlib ThreadingHTTPServer.
 control_plane = ["fastapi>=0.115", "uvicorn>=0.30"]
@@ -38,8 +44,6 @@ live_rail = ["websockets>=12"]
 # MT5-first analytics subsystem (mt5_analytics/). Foundation/kernel needs only
 # MetaTrader5 (behind an import guard); the rest support later phases (storage,
 # dashboard, research).
-# Phase-5 optional dense rerank (lexical core remains mandatory).
-retrieval = ["sentence-transformers", "torch", "chromadb"]
 mt5_analytics = [
     "MetaTrader5",
     "pandas",

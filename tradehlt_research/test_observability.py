@@ -1,7 +1,6 @@
-"""Tests of local tracking contracts plus opt-in real framework integration."""
+"""Tests of local tracking contracts plus real framework integration."""
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import csv
-import importlib.util
 import io
 import json
 import os
@@ -15,11 +14,6 @@ from . import observability as obs
 from .admission import receipt
 from .agent import research_cycle
 from .evidence import digest
-
-HAS_OBSERVABILITY = (importlib.util.find_spec("opentelemetry") is not None
-                     and importlib.util.find_spec("mlflow") is not None)
-if HAS_OBSERVABILITY:
-    HAS_OBSERVABILITY = importlib.util.find_spec("opentelemetry.sdk") is not None
 
 
 class Span:
@@ -108,7 +102,7 @@ class ObservabilityTests(unittest.TestCase):
                    self.proposal,self.reflection]
         model = Mock(side_effect=replies)
         baseline = self.cycle(Mock(side_effect=replies),folder="baseline")
-        result = obs.observed(self.root,"research",{"orchestrator":"python","focus":"private query"},
+        result = obs.observed(self.root,"research",{"orchestrator":"langgraph","focus":"private query"},
                               lambda observer:self.cycle(model,observer=observer),frameworks=fw)
         self.assertEqual(result["measurement"],baseline["measurement"])
         self.assertEqual(model.call_count,4)
@@ -174,20 +168,17 @@ class ObservabilityTests(unittest.TestCase):
                                 "reflection_faithfulness.total":2})
         self.assertEqual(obs.metric_summary("research",result),{})
 
-    def test_cli_opt_in_preflight_and_default(self):
-        from .__main__ import main, run_observed
+    def test_cli_always_observes(self):
+        from .__main__ import run_observed
         from argparse import Namespace
-        operation = Mock(return_value={"status":"measured"})
+        operation = Mock()
+        args = Namespace(repo=self.root,command="research")
         with patch.object(obs,"observed") as track:
-            run_observed(Namespace(observe=False),operation)
-            track.assert_not_called()
-        operation.assert_called_once_with(None)
-        with patch("sys.argv",["agent","demo","--observe"]),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
-            self.assertEqual(main(),1)
+            run_observed(args,operation)
+        track.assert_called_once_with(self.root.resolve(),"research",vars(args),operation,None)
 
-    @unittest.skipUnless(HAS_OBSERVABILITY,"optional OpenTelemetry SDK and MLflow not installed")
     def test_real_local_trace_and_mlflow_readback(self):
-        result = obs.observed(self.root,"research",{"orchestrator":"python"},
+        result = obs.observed(self.root,"research",{"orchestrator":"langgraph"},
                     lambda observer:self.cycle(Mock(side_effect=[self.proposal,self.reflection]),observer=observer))
         tracked = result["observability"]
         self.assertEqual(tracked["status"],"recorded")
