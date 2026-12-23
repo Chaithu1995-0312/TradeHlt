@@ -1,4 +1,4 @@
-"""Tests for research.setup_similarity (SCR-551): causality, cold start, scaler freeze, backends."""
+"""Tests for research.setup_similarity (SCR-552): causality, cold start, scaler freeze, backends."""
 from __future__ import annotations
 
 import csv

@@ -1,6 +1,6 @@
 {
   "change_id": "CH-setup-similarity-gate-20261221",
-  "objective": "Owner-requested (2026-12-21, project thread: 'we need to use these frameworks to move towards goal' -- the goal being FundedNext account D, which needs about +0.19R per trade). Research-only causal similar-past-setups gate: each candidate CRT trade (a backtest trades.csv row) becomes a vector of the engine's own entry features; it is scored by the mean net R of its k nearest PAST candidates whose trades closed strictly before it opened. Measured against the engine's baseline run, the session-filter subset of a harvest run (session filter off), the zero-edge twin under the Account D replay (core.firm_rules.replay_trials) and a random same-size pick. New src/research/setup_similarity/ (gate.py, evaluate.py), thin CLI scripts/research/setup_similarity_gate.py (SCR-551), research config configs/research/setup_similarity.json. Optional ChromaDB backend (exact same neighbours as numpy, tested) and optional MLflow copy (experiment tradehlt-setup-similarity).",
+  "objective": "Owner-requested (2026-12-21, project thread: 'we need to use these frameworks to move towards goal' -- the goal being FundedNext account D, which needs about +0.19R per trade). Research-only causal similar-past-setups gate: each candidate CRT trade (a backtest trades.csv row) becomes a vector of the engine's own entry features; it is scored by the mean net R of its k nearest PAST candidates whose trades closed strictly before it opened. Measured against the engine's baseline run, the session-filter subset of a harvest run (session filter off), the zero-edge twin under the Account D replay (core.firm_rules.replay_trials) and a random same-size pick. New src/research/setup_similarity/ (gate.py, evaluate.py), thin CLI scripts/research/setup_similarity_gate.py (SCR-552), research config configs/research/setup_similarity.json. Optional ChromaDB backend (exact same neighbours as numpy, tested) and optional MLflow copy (experiment tradehlt-setup-similarity).",
   "change_classes": [
     "SCRIPT_LIFECYCLE_CHANGE"
   ],
@@ -39,5 +39,5 @@
       "reason": "The harvest run (session filter off) is produced outside this change by running backtest_v2 with crt allowed_sessions widened; its setups can differ from the baseline run's because the filter also resets the CRT state machine."
     }
   ],
-  "rollback_boundary": "Delete src/research/setup_similarity/, the CLI, the research config, the test, the SCR-551 stub line and its script-matrix row, this manifest and the session log entry. Delete results/setup_similarity/ and the MLflow experiment on any machine that ran it; nothing else reads them."
+  "rollback_boundary": "Delete src/research/setup_similarity/, the CLI, the research config, the test, the SCR-552 stub line and its script-matrix row, this manifest and the session log entry. Delete results/setup_similarity/ and the MLflow experiment on any machine that ran it; nothing else reads them."
 }

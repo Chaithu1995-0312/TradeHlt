@@ -1,5 +1,5 @@
 """
-gate.py — causal "similar past setups" score for CRT trade candidates (research only, SCR-551).
+gate.py — causal "similar past setups" score for CRT trade candidates (research only, SCR-552).
 
 WHAT IT DOES
 ------------
