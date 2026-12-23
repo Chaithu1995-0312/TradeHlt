@@ -81,7 +81,7 @@ start moved from 23 to 24 December, so that no counted trade can be older than t
 
 | Count | What it is |
 |---|---|
-| 3,857 | rules the search generated |
+| 3,857 | rules the search generated with at least 300 signals |
 | 3,844 | of those, the ones traded and ranked; 13 had fewer than 200 trades and were dropped |
 | 3,854 | 3,844 plus 10 filters tried on the winner afterwards. This is the count used for this rule |
 | 3,867 | 3,857 plus the 10 filters, the strictest count |
@@ -93,6 +93,9 @@ The original search's Deflated Sharpe is 0.20 with every one of them.
 - **Original search DSR 0.20:** all 292 closed backtest trades, realistic fills, 3,854 rules.
 - **Walk-forward harness DSR 0.42:** the honesty gate's run of this fixed rule on 236 of its trades (+0.328R), with that gate's own
   costs, 3,854 rules. It is still in-sample, because the rule was chosen on those candles.
+
+The gap comes from the trades, not the costs: the gate tests from May 2024 and leaves out the first 56 trades, which lost on average.
+This study's realistic fills on the same 236 trades give 0.41.
 
 **8.3 The error formula.** The honesty gate reports a two-sided 95% interval that resamples whole weeks. That interval describes a
 backtest. It never decides this test, even if the gate is run on these trades. The verdict uses only the formula and z values in

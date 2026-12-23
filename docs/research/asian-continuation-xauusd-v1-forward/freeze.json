@@ -3,7 +3,7 @@
  "locked_utc": "2026-12-23",
  "behaviour_sha256": "4331e28d363ab4a042b770dcbb9da714b7c56b08aeb3a278825bce13f88ce4d3",
  "locked_files": {
-  "docs/research/asian-continuation-xauusd-v1-forward/PREREGISTRATION.md": "5abc7d0082c6a83ce679bf613b3c711f9c102ae42ee656069a6d06ddb0010173",
+  "docs/research/asian-continuation-xauusd-v1-forward/PREREGISTRATION.md": "1b7e5c72cde8269dfdd6d2d2ddf0434958a7763a238c0103959b6f0e20d33663",
   "docs/research/asian-continuation-xauusd-v1-forward/test.json": "70ba8f2a65ba2e441daaae9b56c6861f35dcf82077f1e6d8990058f6b0cd2e83",
   "docs/research/asian-continuation-xauusd-v1/freeze.json": "7020d1feaf184e27799e91739840f8950767e0857513c6edc234a56aa187d5c3",
   "docs/research/asian-continuation-xauusd-v1/specification.json": "55e67c80e89f8a14dd46a79523d8f8c194dadc637be383246a8eb7d9758e1295",
