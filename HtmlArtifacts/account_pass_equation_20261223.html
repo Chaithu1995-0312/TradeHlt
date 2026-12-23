@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account D pass equation</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Account D pass equation</h1>
+<p>Task CH-account-pass-equation-20261223. Status: IMPLEMENTED, owner review pending. Last updated 2026-12-23 17:33 IST.</p>
+<h2>Goal and scope</h2><p>Add the $300 daily loss limit, the time a pass takes and the 5-trading-day minimum to the pass equation, in maths and in code. Not in scope: any change to a rule, config or the firm-rule replay.</p>
+<h2>Acceptance criteria</h2><p>The equation agrees with the replay of TradeHlt's own account rules, and account values are read from the account D record.</p>
+<h2>Design decisions</h2><p>One research module. The rules stay in <code>core.firm_rules</code>; the check runs through <code>payout_path</code>. The output always says that a pass chance is not evidence of an edge.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Equation, letters and results</td><td>VERIFIED</td><td>docs/analysis/account_d_pass_equation_20261223/README.md; target_state_equation.md C10.8</td></tr>
+<tr><td>Code</td><td>VERIFIED</td><td>src/research/account_pass_equation.py</td></tr>
+<tr><td>Agreement with the replay</td><td>VERIFIED</td><td>12 cases of 3,000 accounts: both phases within 1.3 points, time per phase within 0.4 months</td></tr>
+<tr><td>Tests</td><td>VERIFIED</td><td>tests/research/test_account_pass_equation.py, 12 tests</td></tr></table>
+<h2>Limits</h2><p>Independent trades of equal size; lot steps are ignored.</p>
+<h2>Next step</h2><p>Owner reviews the pull request into semanticos_impl.</p>
+<h2>History</h2><p>2026-12-23 17:33 IST: created.</p>
+</body></html>

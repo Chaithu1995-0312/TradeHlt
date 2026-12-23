@@ -47,6 +47,7 @@ jobs:
           tests/research/test_xauusd_corpus_certification.py
           tests/research/test_stop_policy.py
           tests/research/test_honesty_gate.py
+          tests/research/test_rule_count.py
           tests/research/test_gate_review_link.py
           tests/test_mlflow_mirror.py
       - name: Research extension with the real required frameworks

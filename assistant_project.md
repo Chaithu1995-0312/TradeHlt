@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-23T12:30Z
+Topic: Honesty gate counts the rules tried instead of trusting a typed number
+Decision/Output: Owner: "continue next step". CH-rule-count-20261223: a run's rules are counted in the review log before any is scored; rules_tried_total must equal that count or the run stops. The log is the record, MLflow a copy. configs/research/rules_tried.json holds the starting number per set of candles (gold 3,895, CRT studies and other gold tests not included) and the nine gate runs it covers. An unlisted candle file is refused; a run made elsewhere with too low a total is recorded as FAIL. The --no-mlflow switch is gone (owner: no optional frameworks). Forward-test files untouched. Tests: tests/research/test_rule_count.py.
+Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge. Knowledge ROI: low (plumbing), but a miscount can no longer pass a rule. Action: none on the rule.
+Open Questions: the log is per checkout (results/ is not in git).
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T10:00Z
 Topic: ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas made mandatory
 Decision/Output: Owner: "we need to make it mandatory No optional". CH-required-frameworks-20261223: the six are base dependencies of tradelatest and tradehlt_research; src/utils/required_frameworks.py names a missing one and stops (called by utils.mlflow_mirror, which the honesty gate imports). tradehlt_research always uses LangGraph, hybrid retrieval, OpenTelemetry and MLflow; h4-week always runs the Ragas and DeepEval checks that need no model. The plain-Python driver and the TF-IDF-only option are gone. Honesty gate and forward-test files not edited, so their hashes hold. Its unittest suite joins the ERP CI job.
@@ -312,6 +320,16 @@ Decision/Output: TradingEngine review tool (branch claude/project-thread-0dzk5z,
 Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not explain CRT's missing edge; entry/stop/target logic (Q1-Q5) is not reviewed yet. Knowledge ROI: medium. Action: review Q1-Q5 after the Gemini quota resets.
 Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
 Next Step: Owner review of the PR; Gemini Q1-Q5 run.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T12:03Z
+Topic: Account D pass equation with the daily limit, the time to pass and the 5-trading-day minimum
+Decision/Output: CH-account-pass-equation-20261223. src/research/account_pass_equation.py and target_state_equation.md C10.8. Account values come from the account D record; the check runs core.firm_rules.payout_path (firm_legal). 12 cases of 3,000 random accounts at 45, 60 and 90 USD: both phases within 1.3 points, months per phase within 0.4. Adding half an average win to the target distance removed gaps of up to 7 points. For the 30-minute rule's trades (at most 2 a day) the 300 USD limit never binds below about 147 USD risk, and the 5 days add under one trading day even at 90 USD. No config, runtime or firm_rules change.
+Belief Update / ROI / Goal: Goal: account D. Belief: with no edge both phases still pass about 1 time in 3, so a pass chance is no evidence for a rule. Knowledge ROI: medium. Action: use the equation for planning risk and time only.
+Open Questions: None.
+Next Step: Owner review of the PR into semanticos_impl.
 ---
 
 ---
