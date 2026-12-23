@@ -1,0 +1,101 @@
+{
+ "_doc": "Original bytes of each packed lookup file (<path>.gz). scripts/maintenance/unpack_lookup_data.py checks against these.",
+ "files": {
+  "docs/analysis/llm_lookup_atoms_20261117/atoms.jsonl": {
+   "sha256": "2a952ac3148fe1856cc165655df5919bbeb1ee563665005374b03d8c222da18d",
+   "bytes": 49221312
+  },
+  "docs/analysis/llm_lookup_atoms_20261117/parent_coverage.jsonl": {
+   "sha256": "fbf94a15207011ece948ab42c4bab2da53c96e7794d64f502adf0716e80b274a",
+   "bytes": 12581694
+  },
+  "docs/analysis/llm_lookup_calls_20261117/call_sites.jsonl": {
+   "sha256": "04661bbaa08b07bd874df42c12ca30797a0e057a38798324c7444a4ff6d5bb94",
+   "bytes": 49997548
+  },
+  "docs/analysis/llm_lookup_calls_20261117/collection_coverage.jsonl": {
+   "sha256": "bbaaaa615e58df8c39278d0f5119a75b65b0a837464256eecda9464dd43426b3",
+   "bytes": 8737910
+  },
+  "docs/analysis/llm_lookup_calls_20261117/import_sites.jsonl": {
+   "sha256": "86d839e2678685b56753c12ee1de5bf4949889de2a39f04a6bdb9ee2a832170e",
+   "bytes": 3825205
+  },
+  "docs/analysis/llm_lookup_calls_20261117/module_proofs.jsonl": {
+   "sha256": "f835fa94c09f48b0bf1e2b6642009c1973daa0f7a15cf0fb7f858b71fa005d51",
+   "bytes": 4079226
+  },
+  "docs/analysis/llm_lookup_calls_20261117/omission_debts.jsonl": {
+   "sha256": "f6e3ab6b09ccec681bebffa6dcb71061ffeb3024b38e72b10defe3f1f137e981",
+   "bytes": 2922
+  },
+  "docs/analysis/llm_lookup_expansion_20261117/amendments.jsonl": {
+   "sha256": "b02273444b13bb9620de6ae8a5122ad5a250f313bfd403c13b628442007137ed",
+   "bytes": 13571544
+  },
+  "docs/analysis/llm_lookup_expansion_20261117/member_obligations.jsonl": {
+   "sha256": "1ea1a1114cdee2d3867b17dc4bf89fd539b73ee65d47cba62a3cb7ea252cd4d6",
+   "bytes": 50979917
+  },
+  "docs/analysis/llm_lookup_expansion_20261117/members.jsonl": {
+   "sha256": "6f06d73eb6c9dcf915383b59c83a539cbe8484f9c84648219f4c3f5f3694a0fc",
+   "bytes": 41504573
+  },
+  "docs/analysis/llm_lookup_expansion_20261117/parent_amendments.jsonl": {
+   "sha256": "ce2a249c2bd3c61ac1156569203507af4c202f68b94445361742c8655f9b5166",
+   "bytes": 7960266
+  },
+  "docs/analysis/llm_lookup_expansion_20261117/set_requirements.jsonl": {
+   "sha256": "d116f106b392c58a1a1443caec7c13891d7092acc8e24fed5a3fb835cd632556",
+   "bytes": 61610172
+  },
+  "docs/analysis/llm_lookup_inventory_20261117/assertions.jsonl": {
+   "sha256": "287fa516010faf520ad76dc32216895f3a4c6e5d3186bb9c33292518043a85ad",
+   "bytes": 18821468
+  },
+  "docs/analysis/llm_lookup_inventory_20261117/universe.jsonl": {
+   "sha256": "e27ab81347ffc3aab873477e35efd9c605f99ee4b7a62d96c117535919dc7c80",
+   "bytes": 3603986
+  },
+  "docs/analysis/llm_lookup_members_20261117/collection_coverage.jsonl": {
+   "sha256": "ce860f28202a4f8c6d56beda6f861679bf77d75898599ec315f77d5fd5d98a50",
+   "bytes": 68862293
+  },
+  "docs/analysis/llm_lookup_members_20261117/omission_debts.jsonl": {
+   "sha256": "d1a609a4dbaa8aa87f62b4a1479a5ae379ca0dc703d59008f66464c365825fe3",
+   "bytes": 3054933
+  },
+  "docs/analysis/llm_lookup_members_20261117/source_members.jsonl": {
+   "sha256": "23f0406d638a70773d3ce3f9b48d459613dd1388858890deff210e217816d762",
+   "bytes": 6303769
+  },
+  "docs/analysis/llm_lookup_members_20261117/source_scope_proofs.jsonl": {
+   "sha256": "1c22042130e5208c1118e89cd676c6f1d090ce0b16a089928beeb9f7bf1dc858",
+   "bytes": 22787654
+  },
+  "docs/analysis/llm_lookup_members_20261117/syntax_witnesses.jsonl": {
+   "sha256": "03d084e1a1973cd6c45d8c5b437c0163830a4461d30efe9b8199d5f32c6b1f9b",
+   "bytes": 26040317
+  },
+  "docs/analysis/llm_lookup_representation_v2_20261117/collection_bindings_v2.jsonl": {
+   "sha256": "94901424ecc0c1f8c83b245d15231a529850c6b0d6ee011fa7f1f3a8a2668389",
+   "bytes": 35308082
+  },
+  "docs/analysis/llm_lookup_representation_v2_20261117/subject_reconciliation.jsonl": {
+   "sha256": "e52313dbb107a88d26677c8401174331cfe00dbbc0d72cebc6d5ed6778aff4dd",
+   "bytes": 8308206
+  },
+  "docs/analysis/llm_lookup_universes_20261117/anchors.jsonl": {
+   "sha256": "c471bf234af157a97c66090832191656387ae709e6b3e8155eb7abba4557d182",
+   "bytes": 93877517
+  },
+  "docs/analysis/llm_lookup_universes_20261117/applicability_decisions.jsonl": {
+   "sha256": "ba3a279f094da66edc41eaffcd377cf61cca9a458a10fb9dc14d80bac608029a",
+   "bytes": 65466886
+  },
+  "docs/analysis/llm_lookup_universes_20261117/collection_bindings.jsonl": {
+   "sha256": "f75ef0f7ee3ddc966e69d31d5ab8ae745dabeee74373d29bf47b68d53de5e87c",
+   "bytes": 49660777
+  }
+ }
+}

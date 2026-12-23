@@ -69,6 +69,7 @@ Every path is exactly one class. Mixing occupancy into a tracked class is a sche
 |---|---|---|---|
 | `src/` `scripts/` `tests/` `configs/` | TRACKED_CODE | yes | — |
 | `docs/` (except generated scratch) | TRACKED_MEANING | yes | — |
+| `docs/analysis/llm_lookup_*/*.jsonl.gz` | TRACKED_MEANING | yes, packed | `docs/analysis/llm_lookup_packed_files.json` lists each original sha256. The unpacked `.jsonl` is LOCAL_CACHE: restore it with `scripts/maintenance/unpack_lookup_data.py` before searching it or replaying a `generation.md` |
 | `context/*.md` (Portable Mind) | TRACKED_MEANING | yes | **RECLASSIFIED 2026-09-17** (was LOCAL_CACHE): user decision — this is now the whole-codebase context handoff for any LLM without repo access (STORY-19.10 `multi_llm/build_queue.jsonl`), so it must travel with the repo, not be regenerated blind per clone. Still built by `scripts/context/build_context.py` (the `Compile` trigger); still never hand-edited. |
 | `docs/governance/datasets/` | TRACKED_BINDING | yes | `canonical_artifact.sha256` |
 | `docs/governance/dataset_identity_registry.json` | TRACKED_BINDING | yes | dataset_id → record |
@@ -100,7 +101,7 @@ Ignore rules do not untrack files already in the index. Measured 2026-09-03:
 | `data/` | yes | **0** | leave |
 | `logs/` | yes | **0** | leave |
 | `results/` | yes | **0** | leave |
-| `models/` | yes (`models/` since before this schema) | **32** | **MIXED_RESIDUE** — do not `git add` more; do not `git rm --cached` without a separate authorization (clone today still carries those 32) |
+| `models/` | yes (`models/` since before this schema) | **28** (32 until 2026-12-23) | **MIXED_RESIDUE** — do not `git add` more; do not `git rm --cached` without a separate authorization (clone today still carries those 28). CH-data-file-shrink-20261223 removed 4 `rr_dataset.json` files, each byte-identical to the `rr_dataset_202605_v1.json` beside it |
 | `reports/` | **was not ignored**; 126 tracked + new untracked | 126 | new files ignored going forward; tracked 126 stay until a separate untrack/move-to-`docs/analysis/` pass |
 
 Untracking `models/` would drop `zone_registry.json` / `rr_model.json` from a fresh clone. That is a runtime-resolution change, not a gitignore-schema change. Out of scope here.
