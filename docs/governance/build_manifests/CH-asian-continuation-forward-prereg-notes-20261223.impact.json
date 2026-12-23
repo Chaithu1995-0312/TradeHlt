@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-asian-continuation-forward-prereg-notes-20261223",
+  "objective": "Reconcile the forward-test registration with the owner's review before any trade is counted: rule counts, labelled Deflated Sharpe figures, the exact error formula, expected result, later start date, renewed lock.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/asian_continuation_paper_20261222.html",
+    "assistant_project.md",
+    "docs/analysis/session-log-archive/session-log-2026-12-01_to_2026-12-01.md",
+    "docs/governance/build_manifests/CH-asian-continuation-forward-prereg-notes-20261223.impact.json",
+    "docs/research/asian-continuation-xauusd-v1-forward/PREREGISTRATION.md",
+    "docs/research/asian-continuation-xauusd-v1-forward/freeze.json",
+    "docs/research/asian-continuation-xauusd-v1-forward/test.json",
+    "preregistered_experiments.md",
+    "tests/research/test_asian_continuation_forward_test.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore the previous registration package; only valid while no trade has been counted.",
+  "base": "1a204457b534fdca044ee872a54aaa9271824224",
+  "basis": "Registration text, start date and lock only. No rule, cost, look, bound, order path, production config or ACTIVE_VERSION change."
+}
