@@ -83,6 +83,7 @@ TOOLS = {
     "inspect_dataset": Empty,
     "search_research": Search,
     "read_history": Empty,
+    "read_gate_verdicts": Empty,
     "propose_experiment": Compare,
     "inspect_features": Empty,
     "propose_feature_experiment": FeatureExperiment,

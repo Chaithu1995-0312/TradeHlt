@@ -1,0 +1,50 @@
+{
+  "change_id": "CH-required-frameworks-20261223",
+  "objective": "Owner decision 2026-12-23 ('we need to make it mandatory No optional'): ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas are base dependencies, and the research extension uses them on every run.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CI_COVERAGE_CHANGE"
+  ],
+  "affected_files": [
+    ".github/workflows/erp-test-harness.yml",
+    ".github/workflows/governance.yml",
+    ".github/workflows/python-coverage.yml",
+    "HtmlArtifacts/required_frameworks_20261223.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-required-frameworks-20261223.impact.json",
+    "docs/research/honesty-gate/README.md",
+    "pyproject.toml",
+    "scripts/training/mlflow_mirror_tuner.py",
+    "src/utils/mlflow_mirror.py",
+    "src/utils/required_frameworks.py",
+    "tests/test_mlflow_mirror.py",
+    "tradehlt_research/README.md",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/agent.py",
+    "tradehlt_research/ai_evaluation.py",
+    "tradehlt_research/h4_week.py",
+    "tradehlt_research/observability.py",
+    "tradehlt_research/orchestration.py",
+    "tradehlt_research/pyproject.toml",
+    "tradehlt_research/semantic.py",
+    "tradehlt_research/test_agent.py",
+    "tradehlt_research/test_ai_evaluation.py",
+    "tradehlt_research/test_frameworks.py",
+    "tradehlt_research/test_h4_week.py",
+    "tradehlt_research/test_observability.py",
+    "tradehlt_research/test_orchestration.py",
+    "tradehlt_research/test_semantic.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the commit; records written meanwhile stay readable and frozen plans stay resumable.",
+  "base": "077af652",
+  "basis": "src/research/honesty_gate/ is not edited, so its recorded code_sha256 is unchanged; the check sits in utils.mlflow_mirror, which the gate already imports. No trading decision, production config, formula or promotion change."
+}

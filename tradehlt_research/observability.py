@@ -1,4 +1,4 @@
-"""Opt-in local OpenTelemetry traces and MLflow run metadata.
+"""Local OpenTelemetry traces and MLflow run metadata.
 
 Only allowlisted metadata enters telemetry. Immutable research records remain the
 authority; tracking failures never trigger a repeated research/model operation.
@@ -43,7 +43,7 @@ def load_frameworks():
         from opentelemetry.sdk.trace.sampling import ALWAYS_ON
         from mlflow import MlflowClient
     except ImportError:
-        raise ValueError("Observability requires pip install './tradehlt_research[observability]'") from None
+        raise ValueError("Required packages are missing (opentelemetry-sdk, mlflow). Run: pip install ./tradehlt_research") from None
     return dict(trace=trace, context=Context, resource=Resource, provider=TracerProvider,
                 processor=SimpleSpanProcessor, exporter=InMemorySpanExporter,
                 sampler=ALWAYS_ON, client=MlflowClient,
@@ -102,7 +102,7 @@ def metric_summary(command, result):
 
 
 def safe_params(command, params):
-    allowed = {"orchestrator": ("python", "langgraph"), "retrieval": ("tfidf", "semantic", "hybrid"),
+    allowed = {"orchestrator": ("langgraph",), "retrieval": ("semantic", "hybrid"),
                "judge_local": (True, False)}
     output = {"command":command}
     for key, options in allowed.items():
@@ -352,7 +352,7 @@ class Tracking:
 
 
 def observed(root, command, params, operation, metadata=None, *, frameworks=None):
-    """An optional, separate run around one operation. Never retry an operation."""
+    """A separate run around one operation. Never retry an operation."""
     if command not in ("research","ai-eval","retrieval-eval","h4-week"):
         raise ValueError("Unsupported observed command")
     with redirect_stdout(sys.stderr):

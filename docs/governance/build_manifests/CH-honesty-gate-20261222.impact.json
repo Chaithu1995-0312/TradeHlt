@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-honesty-gate-20261222",
+  "objective": "Owner-requested typed backtest contracts (BacktestInput, CostModel, PositionSizing, SessionFilter, BacktestOutput) and a walk-forward harness joining TimeSeriesSplit, scipy.stats.bootstrap, MLflow and OpenTelemetry, with one admission check. Research only; nothing in the runtime imports it.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CI_COVERAGE_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/honesty_gate/__init__.py",
+    "src/research/honesty_gate/__main__.py",
+    "src/research/honesty_gate/contracts.py",
+    "src/research/honesty_gate/engine.py",
+    "src/research/honesty_gate/gate.py",
+    "src/research/honesty_gate/significance.py",
+    "src/research/honesty_gate/telemetry.py",
+    "src/research/honesty_gate/walk_forward.py",
+    "src/research/resample.py",
+    "tests/research/test_resample_m5.py",
+    "tests/research/test_honesty_gate.py",
+    "configs/research/honesty_gate_policy.json",
+    "docs/research/honesty-gate/README.md",
+    "docs/research/honesty-gate/example_input.json",
+    "pyproject.toml",
+    ".github/workflows/erp-test-harness.yml",
+    "HtmlArtifacts/honesty_gate_20261222.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-honesty-gate-20261222.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the package, its config, docs and test, the extra and the CI line; M30 in resample is additive.",
+  "base": "77dbad97",
+  "basis": "Reuses walk_prices(tie_break=observable_only) with AdverseFill, ComponentCostModel leg prices, rollover_weekdays, CandleLoader and resample. No new formula or feature identity: rules supply their own signals. No control-plane, production config or promotion change."
+}

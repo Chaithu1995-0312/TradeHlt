@@ -1,0 +1,35 @@
+{
+ "instrument": "XAUUSD",
+ "timeframe": "M30",
+ "calendar": "fx_metals",
+ "entry_offset": 1,
+ "costs": {
+  "spread_bps": 0.5,
+  "slippage_bps": 0.6,
+  "commission_per_lot": 4.0,
+  "contract_size": 100.0,
+  "swap_long_per_night": 1.07151,
+  "swap_short_per_night": 0.46917,
+  "triple_swap_weekday": 2,
+  "source": "Spread, slippage at about twice the measured 0.09 USD/oz; commission and swap from instrument_specs.XAUUSD.round_trip_cost (SEM-015)"
+ },
+ "sizing": {
+  "risk_per_trade_currency": 45.0,
+  "unit_step": null
+ },
+ "session": {
+  "excluded_hours_utc": [],
+  "excluded_weekdays": [],
+  "max_hold_candles": 48
+ },
+ "strategy_id": "ASIAN-CONT-XAUUSD-M30-V1",
+ "search": {
+  "rules_tried_total": 3854,
+  "rule_frozen_at": "2026-12-22T00:00:00Z"
+ },
+ "walk_forward": {
+  "n_splits": 5,
+  "test_candles": 6000,
+  "min_train_trades": 20
+ }
+}

@@ -27,7 +27,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ERP harness and coverage dependencies
-        run: python -m pip install -e . pandas pyyaml numpy pytest coverage==7.16.1
+        # CPU torch first: the default Linux wheel brings gigabytes of CUDA.
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu && python -m pip install -e . pandas pyyaml numpy pytest coverage==7.16.1
       - name: Measure the offline ERP harness
         id: measure
         continue-on-error: true

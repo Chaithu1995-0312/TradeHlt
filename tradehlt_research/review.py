@@ -2,7 +2,9 @@
 
 The model never runs these commands. A person checks a frozen, measured
 hypothesis on separate hold-out trades, then records a decision in an
-append-only JSONL log whose lines are hash-chained. Admission records a
+append-only JSONL log whose lines are hash-chained. Runs of the backtest
+honesty gate (src/research/honesty_gate) are lines in the same log, so the
+reviewer and the research agent read one record. Admission records a
 reviewed research candidate only; it changes no configuration and grants no
 trading authority.
 """
@@ -20,6 +22,7 @@ from .loop import save_once
 from .tools import evaluate, short_text
 
 POLICY = Path(__file__).with_name("review_policy.json")
+GATE_RUN = "HONESTY_GATE_RUN"
 KINDS = {"admit": "HYPOTHESIS_ADMITTED", "reject": "HYPOTHESIS_REJECTED"}
 
 
@@ -204,10 +207,83 @@ def log(root):
     records = read_log(path)
     return {"status": "chain_intact", "decisions": len(records),
             "admitted": sum(r["kind"] == KINDS["admit"] for r in records),
-            "rejected": sum(r["kind"] == KINDS["reject"] for r in records), "records": records}
+            "rejected": sum(r["kind"] == KINDS["reject"] for r in records),
+            "gate_runs": sum(r["kind"] == GATE_RUN for r in records), "records": records}
 
 
-def decide(root, plan_path, decision, reason, reviewer):
+def append(path, records, record):
+    """Chain one line onto the records just read from the log."""
+    record["prev_sha256"] = records[-1]["record_sha256"] if records else None
+    record["record_sha256"] = digest(canonical(record))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("ab") as stream:
+        stream.write(canonical(record) + b"\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    if read_log(path)[-1]["record_sha256"] != record["record_sha256"]:
+        raise ValueError("Concurrent record written; inspect review-log")
+    return record
+
+
+def log_path(root):
+    path = Path(root) / policy()["decision_log"]
+    for folder in (path.parent, path.parent.parent):
+        if folder.is_symlink():
+            raise ValueError("Refusing symlinked decision log folder")
+    return path
+
+
+def gate_run(root, evidence_path):
+    """Judge an honesty-gate evidence file again and record the verdict, once per file and policy.
+
+    The verdict is recomputed from the recorded trades; the stored verdict.json is not read.
+    """
+    try:
+        from research.honesty_gate.contracts import Evidence
+        from research.honesty_gate.gate import POLICY_PATH, judge
+    except ImportError as error:
+        raise ValueError(f"The honesty gate is not installed ({error}); "
+                         "run pip install -e .[honesty_gate] in the TradeHlt checkout") from None
+    evidence_path = Path(evidence_path)
+    if evidence_path.is_symlink():
+        raise ValueError("Refusing symlinked evidence")
+    raw = evidence_path.read_bytes()
+    evidence = Evidence.model_validate(parse(raw))
+    verdict, given, out = judge(evidence), evidence.input, evidence.output
+    policy_sha = digest(POLICY_PATH.read_bytes().replace(b"\r\n", b"\n"))
+    path = log_path(root)
+    records = read_log(path)
+    for old in records:
+        if old["kind"] == GATE_RUN and (old["evidence_sha256"], old["policy_sha256"]) == (digest(raw), policy_sha):
+            if old["status"] != verdict.status:
+                raise ValueError(f"The gate now says {verdict.status} but {old['status']} is on record; "
+                                 "the gate's code changed, so run the backtest again")
+            return old
+    score = None if out is None else out.significance
+    return append(path, records, {
+        "kind": GATE_RUN, "schema_version": 1, "timestamp": now(),
+        "evidence_file": relative(Path(root).resolve(), evidence_path), "evidence_sha256": digest(raw),
+        "policy_sha256": policy_sha, "input_id": given.fingerprint, "corpus_sha256": evidence.corpus_sha256,
+        "code_sha256": evidence.code_sha256, "strategy_id": given.strategy_id, "instrument": given.instrument,
+        "timeframe": given.timeframe, "status": verdict.status, "evidence_kind": verdict.evidence_kind,
+        "reasons": list(verdict.reasons), "candidate_rules": evidence.candidate_rules,
+        "rules_tried_total": given.search.rules_tried_total,
+        "trades": 0 if out is None else out.n_trades, "mean_r": None if out is None else out.mean_r,
+        "ci_low": score and score.ci_low, "ci_high": score and score.ci_high,
+        "deflated_sharpe": score and score.deflated_sharpe, "rules_counted": score and score.rules_counted})
+
+
+VERDICT_FIELDS = ("strategy_id", "instrument", "timeframe", "status", "evidence_kind", "reasons", "trades",
+                  "mean_r", "ci_low", "ci_high", "deflated_sharpe", "rules_counted", "rules_tried_total")
+
+
+def gate_verdicts(root):
+    """Recorded gate verdicts for the research agent. Decisions and hold-out results stay out."""
+    return [{"id": f"G-{r['record_sha256'][:12]}", **{k: r[k] for k in VERDICT_FIELDS}}
+            for r in read_log(log_path(root)) if r["kind"] == GATE_RUN]
+
+
+def decide(root, plan_path, decision, reason, reviewer, evidence_path=None):
     settings = policy()
     root = Path(root)
     plan, plan_sha, result, result_sha = measured_plan(plan_path)
@@ -221,26 +297,21 @@ def decide(root, plan_path, decision, reason, reviewer):
             raise ValueError("Hold-out check belongs to another plan or result")
     if decision == "admit" and (holdout is None or holdout.get("passed") is not True):
         raise ValueError("Admit needs a passed hold-out check for this plan; run holdout-check first")
-    path = root / settings["decision_log"]
-    for folder in (path.parent, path.parent.parent):
-        if folder.is_symlink():
-            raise ValueError("Refusing symlinked decision log folder")
-    records = read_log(path)
-    if any(r["plan_sha256"] == plan_sha for r in records):
+    path = log_path(root)
+    if any(r["kind"] != GATE_RUN and r["plan_sha256"] == plan_sha for r in read_log(path)):
         raise ValueError("This plan already has a decision; decisions are not overwritten")
+    gate = None if evidence_path is None else gate_run(root, evidence_path)
+    if gate is not None and gate["instrument"] != plan["source"]["instrument"]:
+        raise ValueError("Honesty-gate evidence is for another instrument than the plan")
+    if decision == "admit" and gate is not None and gate["status"] != "PASS":
+        raise ValueError(f"The honesty gate says {gate['status']} for {gate['strategy_id']}: "
+                         + "; ".join(gate["reasons"]))
     record = {"kind": KINDS[decision], "schema_version": 1, "timestamp": now(),
               "plan_file": relative(root, plan_path), "plan_sha256": plan_sha, "result_sha256": result_sha,
               "holdout_sha256": holdout_sha, "hypothesis": plan["hypothesis"],
               "discovery_outcome": result["measurement"].get("outcome"),
               "holdout_p_value": None if holdout is None else holdout["zero_edge_baseline"]["p_value"],
-              "reviewer": reviewer, "reason": reason, "next_gate": settings["next_gate"],
-              "prev_sha256": records[-1]["record_sha256"] if records else None}
-    record["record_sha256"] = digest(canonical(record))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("ab") as stream:
-        stream.write(canonical(record) + b"\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    if read_log(path)[-1]["record_sha256"] != record["record_sha256"]:
-        raise ValueError("Concurrent decision written; inspect review-log")
-    return record
+              "honesty_gate": {"status": "NOT_SUPPLIED"} if gate is None else
+                              {k: gate[k] for k in ("status", "evidence_kind", "strategy_id", "record_sha256")},
+              "reviewer": reviewer, "reason": reason, "next_gate": settings["next_gate"]}
+    return append(path, read_log(path), record)

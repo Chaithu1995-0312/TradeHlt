@@ -8,12 +8,13 @@ CATALOG = {
     "inspect_dataset": {},
     "search_research": {"query": "text", "limit": "integer 1..5"},
     "read_history": {},
+    "read_gate_verdicts": {},
     "propose_experiment": {
         "field": "direction/session/day_of_week",
         "left": "observed group", "right": "different observed group",
         "stratum": "another observed field or null",
         "prediction": "higher/lower", "reason": "mechanism",
-        "confounder": "alternative explanation", "evidence_ids": ["retrieved M-* or H-* IDs"],
+        "confounder": "alternative explanation", "evidence_ids": ["retrieved M-*, H-* or G-* IDs"],
     },
     "stop": {"reason": "why no defensible new comparison is available"},
 }

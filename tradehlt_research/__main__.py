@@ -37,9 +37,17 @@ def demo():
         return result
 
 
+def default_embedding_model(repo):
+    """Where the saved Sentence Transformers model is read from unless --embedding-model says otherwise."""
+    return Path(os.environ.get("TRADEHLT_EMBEDDING_MODEL") or Path(repo)/"data/models/local-minilm")
+
+
+def load_memory(args, paths):
+    # Without memory files there is nothing to embed, so no model is needed.
+    return Memory.load(paths,method=args.retrieval,embedding_model=args.embedding_model) if paths else Memory.load([])
+
+
 def run_observed(args, operation, metadata=None):
-    if not args.observe:
-        return operation(None)
     from .observability import observed
     return observed(args.repo.resolve(), args.command, vars(args), operation, metadata)
 
@@ -54,30 +62,26 @@ def run(args):
     else:
         llm = None
     args.llm_spec = llm
-    if args.command in ("holdout-check", "review", "review-log"):
+    semantic_options = args.retrieval is not None or args.embedding_model is not None
+    args.retrieval = args.retrieval or "hybrid"
+    args.embedding_model = args.embedding_model or default_embedding_model(args.repo)
+    if args.command in ("gate-record", "holdout-check", "review", "review-log"):
         return run_review(args)
     if args.command == "h4-week":
         from .h4_week import run_week
         return run_week(args)
-    if args.full_stack or args.local_llm or args.ai_eval or args.columnar:
+    if args.full_stack or args.local_llm or args.columnar:
         raise ValueError("Weekly workflow options require h4-week")
     if args.monitor_demo and args.command!="monitor":
         raise ValueError("--monitor-demo applies only to monitor")
     if args.command=="monitor":
-        if args.observe:
-            raise ValueError("Monitor is read-only; run research or evaluation separately with --observe")
         from .monitor import serve
         serve(args.repo,args.monitor_port,args.monitor_demo)
         return {"status":"monitor_stopped"}
-    if args.observe and args.command not in ("research","ai-eval","retrieval-eval"):
-        raise ValueError("--observe applies only to research, ai-eval or retrieval-eval")
-    if args.orchestrator!="python" and args.command!="research":
-        raise ValueError("LangGraph orchestration applies only to the research command")
-    if args.orchestrator=="langgraph":
+    if args.command == "research":
         from .orchestration import load_langgraph
         load_langgraph()
-    if args.command not in ("memory-search","retrieval-eval","research") and (
-            args.retrieval!="tfidf" or args.embedding_model is not None):
+    if args.command not in ("memory-search","retrieval-eval","research") and semantic_options:
         raise ValueError("Semantic options apply only to memory-search, retrieval-eval or research")
     if args.judge_local and args.command != "ai-eval":
         raise ValueError("--judge-local applies only to ai-eval")
@@ -99,13 +103,11 @@ def run(args):
             def completion(system, task):
                 return complete(gate, system, task, args.timeout, llm)
         def evaluate_ai(observer):
-            judge = completion
-            if observer is not None and completion is not None:
+            judge = None
+            if completion is not None:
                 def judge(system, task):
                     return observer.call("llm.judge", completion, system, task)
             raw = read_bytes(args.benchmark)
-            if observer is None:
-                return evaluate(raw, judge, metadata)
             return observer.call("evaluation.ai", evaluate, raw, judge, metadata)
         return run_observed(args,evaluate_ai,metadata)
     if args.command == "demo":
@@ -113,7 +115,7 @@ def run(args):
     if args.command in ("memory-search", "retrieval-eval"):
         if not args.memory:
             raise ValueError("Choose explicit reviewed memory files with --memory")
-        memory = Memory.load(args.memory,method=args.retrieval,embedding_model=args.embedding_model)
+        memory = load_memory(args,args.memory)
         try:
             if args.command == "memory-search":
                 return {"backend":memory.backend, "sources":list(memory.sources),
@@ -124,8 +126,6 @@ def run(args):
             def evaluate_retrieval(observer):
                 with args.benchmark.open("rb") as stream:
                     raw = stream.read(1_000_001)
-                if observer is None:
-                    return evaluate(memory,raw,args.top_k)
                 from .evidence import digest
                 result = observer.call("evaluation.retrieval",evaluate,memory,raw,args.top_k)
                 return {**result, "benchmark_sha256":digest(raw)}
@@ -174,9 +174,10 @@ def run(args):
     out = out / "reviewed-v3" / admission["dataset_id"]
     if out.is_symlink() or out.parent.is_symlink():
         raise ValueError("Refusing symlinked reviewed history")
-    memory = (Memory.load(args.memory + ([args.notes] if args.notes else []),
-                          method=args.retrieval,embedding_model=args.embedding_model)
+    memory = (load_memory(args,args.memory + ([args.notes] if args.notes else []))
               if args.command == "research" else None)
+    from .review import gate_verdicts
+    verdicts = gate_verdicts(root) if args.command == "research" else []
     try:
         output = []
         for _ in range(1 if args.command == "inspect" else args.cycles):
@@ -184,7 +185,8 @@ def run(args):
                 def run_cycle(observer):
                     return research_cycle(source,out,context,propose,metadata,args.min_group,admission,
                                           memory,args.focus,args.max_steps, recheck=recheck,
-                                          features_path=args.features,orchestrator=args.orchestrator,observer=observer)
+                                          features_path=args.features,observer=observer,
+                                          gate_verdicts=verdicts)
                 result = run_observed(args,run_cycle,metadata)
             else:
                 result = cycle(source, out, context, propose, metadata, args.min_group,
@@ -200,10 +202,14 @@ def run(args):
 
 
 def run_review(args):
-    from .review import decide, holdout_check, log
+    from .review import decide, gate_run, holdout_check, log
     root = args.repo.resolve()
     if args.command == "review-log":
         return log(root)
+    if args.command == "gate-record":
+        if args.evidence is None:
+            raise ValueError("Use --evidence with gate-record")
+        return gate_run(root, args.evidence)
     if args.plan is None:
         raise ValueError(f"Use --plan with {args.command}")
     if args.command == "holdout-check":
@@ -212,12 +218,12 @@ def run_review(args):
         return holdout_check(root, args.plan, args.holdout_source.absolute(), args.holdout_admission)
     if args.decision is None or args.reason is None or args.reviewer is None:
         raise ValueError("Use --decision, --reason and --reviewer with review")
-    return decide(root, args.plan, args.decision, args.reason, args.reviewer)
+    return decide(root, args.plan, args.decision, args.reason, args.reviewer, args.evidence)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week", "holdout-check", "review", "review-log"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week", "gate-record", "holdout-check", "review", "review-log"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -229,21 +235,22 @@ def main():
     parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON")
     parser.add_argument("--plan", type=Path, help="Recorded discovery plan for eval-export")
     parser.add_argument("--result", type=Path, help="Matching discovery result for eval-export")
-    parser.add_argument("--full-stack",action="store_true",help="H4 replay with all research extras and local models")
+    parser.add_argument("--full-stack",action="store_true",help="H4 replay with the local models and the DuckDB cross-check too")
     parser.add_argument("--columnar",action="store_true",help="Cross-check H4 Parquet rows with DuckDB")
     parser.add_argument("--local-llm",action="store_true",help="Local H4 tool lookup and reflection")
-    parser.add_argument("--ai-eval",action="store_true",help="Evaluate H4 model lookup with Ragas and DeepEval")
+    parser.add_argument("--ai-eval",action="store_true",help="Always on now; accepted so older commands still work")
     parser.add_argument("--monitor-port",type=int,default=8765,help="Local read-only monitor port")
     parser.add_argument("--monitor-demo",action="store_true",help="Show clearly labeled synthetic monitor preview")
-    parser.add_argument("--observe", action="store_true", help="Opt in to local OpenTelemetry and MLflow tracking")
+    parser.add_argument("--observe", action="store_true", help="Always on now; accepted so older commands still work")
     parser.add_argument("--judge-local", action="store_true", help="Opt in to local model judging for ai-eval")
     parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")
-    parser.add_argument("--retrieval", choices=("tfidf","semantic","hybrid"), default="tfidf",
-                        help="Memory retrieval method; dense modes require the optional extra")
+    parser.add_argument("--retrieval", choices=("semantic","hybrid"),
+                        help="Memory retrieval method (default: hybrid)")
     parser.add_argument("--embedding-model", type=Path,
-                        help="Explicit saved local Sentence Transformers model directory (no downloads)")
-    parser.add_argument("--orchestrator", choices=("python","langgraph"), default="python",
-                        help="Research workflow driver (LangGraph requires the orchestration extra)")
+                        help="Saved local Sentence Transformers model directory, never downloaded "
+                             "(default: $TRADEHLT_EMBEDDING_MODEL, else data/models/local-minilm)")
+    parser.add_argument("--orchestrator", choices=("langgraph",), default="langgraph",
+                        help="Always LangGraph; accepted so older commands still work")
     parser.add_argument("--max-steps", type=int, default=7, help="V2 model tool requests per experiment")
     parser.add_argument("--cycles", type=int, default=1, help="Maximum sequential research steps")
     parser.add_argument("--min-group", type=int, default=30, help="Descriptive count floor per side")
@@ -253,6 +260,7 @@ def main():
     parser.add_argument("--ollama-url", default=OLLAMA_URL, help="Loopback Ollama URL")
     parser.add_argument("--holdout-source", type=Path, help="Hold-out trades CSV or report for holdout-check")
     parser.add_argument("--holdout-admission", type=Path, help="Operator-reviewed hold-out receipt JSON")
+    parser.add_argument("--evidence", type=Path, help="Honesty-gate evidence.json for gate-record or review")
     parser.add_argument("--decision", choices=("admit", "reject"), help="Human review decision for review")
     parser.add_argument("--reason", help="Reviewer's reason for the decision")
     parser.add_argument("--reviewer", help="Name of the person deciding")

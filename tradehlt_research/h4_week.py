@@ -7,7 +7,6 @@ import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TypedDict
-from uuid import uuid4
 
 from pydantic import Field, model_validator
 
@@ -136,12 +135,7 @@ class FlowState(TypedDict, total=False):
     evaluation: dict
 
 
-def run_stages(nodes, driver):
-    if driver == "python":
-        state = {}
-        for _,fn in nodes:
-            state.update(fn(state))
-        return state
+def run_stages(nodes):
     from .orchestration import load_langgraph
     Graph,start,end,_,tracing,_ = load_langgraph()
     graph = Graph(FlowState)
@@ -219,15 +213,13 @@ def pipeline(args, root, output, metadata, observer):
                               **contracts.validated(contracts.Reflection,parse(raw))}}
 
     def assess(state):
-        if not args.ai_eval:
-            return {"evaluation":{"status":"not_requested"}}
         from .ai_evaluation import evaluate
         lookup = state["lookup"]
         case = {"id":"H4-week-20260727","input":GOAL,
                 "retrieved_context_ids":[h["id"] for h in lookup["hits"]],
                 "reference_context_ids":lookup["expected_ids"],
                 "tools_called":[lookup["tool"]],"expected_tools":[EXPECTED],"invalid_tool_turns":0,
-                "actual_output":state["reflection"]["interpretation"],
+                "actual_output":state["reflection"].get("interpretation"),
                 "grounding_context":[RULE,json.dumps(state["measurement"])],
                 "reference_contexts":[]}
         # No independent reference narrative is available to judge agreement.
@@ -243,13 +235,13 @@ def pipeline(args, root, output, metadata, observer):
         return name,invoke
     nodes = [node("ingest",ingest),node("count",count),node("retrieve",retrieve),
              node("review",review),node("assess",assess)]
-    state = run_stages(nodes,args.orchestrator)
+    state = run_stages(nodes)
     evaluation = state["evaluation"]
     return {"status":"h4_described","goal":GOAL,"rule":RULE,"instrument":"XAUUSD","timeframe":"H4",
             "week":"2026-07-27 / 2026-07-31","clock":"source file time, timezone unverified",
             "scope":"Historical discovery only. Overlapping observations. No trading or economic claims.",
             "source":SOURCE,"source_sha256_lf":FINGERPRINT,"bars_sha256":digest((output/"bars.csv").read_bytes()),
-            "orchestrator":args.orchestrator,"pydantic":contracts.version(),"model":dict(metadata),
+            "orchestrator":"langgraph","pydantic":contracts.version(),"model":dict(metadata),
             **state,"aggregate":evaluation.get("aggregate",{}),"frameworks":evaluation.get("frameworks",{}),
             "benchmark_sha256":evaluation.get("benchmark_sha256")}
 
@@ -264,14 +256,10 @@ def model_complete(gate, system, task, timeout, spec):
 def run_week(args):
     from .observability import observed
     if args.full_stack:
-        args.orchestrator,args.retrieval = "langgraph","hybrid"
-        args.local_llm = args.ai_eval = args.judge_local = args.observe = args.columnar = True
+        args.retrieval = "hybrid"
+        args.local_llm = args.judge_local = args.columnar = True
     if args.judge_local:
-        args.ai_eval = True
-    if args.ai_eval:
         args.local_llm = True
-    if (args.retrieval=="tfidf") != (args.embedding_model is None):
-        raise ValueError("Hybrid/semantic mode requires --embedding-model pointing to a saved local model")
     if not math.isfinite(args.timeout) or args.timeout<=0:
         raise ValueError("Invalid timeout")
     root = args.repo.resolve()
@@ -280,12 +268,10 @@ def run_week(args):
         raise ValueError("Refusing linked weekly output")
     metadata = {}
     def operation(observer):
-        run_id = observer.run_id if observer else uuid4().hex
+        run_id = observer.run_id
         output = base/run_id
         output.mkdir(parents=True,exist_ok=False)
         report = pipeline(args,root,output,metadata,observer)
         save_once(output/"report.json",report)
         return {"run_id":run_id,**report}
-    if args.observe:
-        return observed(root,"h4-week",vars(args),operation,metadata)
-    return operation(None)
+    return observed(root,"h4-week",vars(args),operation,metadata)

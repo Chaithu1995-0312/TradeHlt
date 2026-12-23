@@ -1,5 +1,5 @@
 """
-mlflow_mirror.py — optional MLflow copy of auto-tuner checkpoints, so tuning runs can be compared.
+mlflow_mirror.py — MLflow copy of auto-tuner checkpoints, so tuning runs can be compared.
 
 The tuner's checkpoint JSON (`results/tuner/checkpoint*.json`, a list of `TunerResult.to_dict()`
 records written by `scripts/training/auto_tuner*.py`) stays the SYSTEM OF RECORD. This module only
@@ -10,8 +10,9 @@ production config, the promotion log or any decision path, and no promotion ever
 Why a projection and not a tuner dependency: TradeHlt is file-backed (CLAUDE.md §1, §4 — no mutable
 database). MLflow's default store here is SQLite, so it is treated exactly like the Parquet
 projections in `utils.parquet_store`: rebuildable from files at any time, safe to delete, never an
-input. `mlflow` sits behind a lazy import guard (conventions.md 3.2); absent, `mirror_checkpoint`
-returns status UNAVAILABLE and the tuner's own files are unaffected.
+input. MLflow is a required package: importing this module without it (or without any of the other
+frameworks in `utils.required_frameworks`) raises MissingFrameworks. The honesty gate's telemetry imports
+this module, so the same check covers the gate. `mlflow` itself is imported on use because it is slow.
 
 Identity: a parent run is keyed by the sha256 of the checkpoint bytes (`tradehlt.source_sha256`).
 Mirroring the same bytes twice is a no-op (ALREADY_MIRRORED); a checkpoint that grew (more trials,
@@ -35,6 +36,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
+from utils.required_frameworks import require_frameworks
+
+require_frameworks()
+
 logger = logging.getLogger("mlflow_mirror")
 
 DEFAULT_EXPERIMENT = "tradehlt-tuner"
@@ -44,7 +49,6 @@ INVALID_SCORE = -999.0   # the tuners' own "trial failed / no CSV" sentinel (Tun
 
 MIRRORED = "MIRRORED"
 ALREADY_MIRRORED = "ALREADY_MIRRORED"
-UNAVAILABLE = "UNAVAILABLE"
 
 _TAG = "tradehlt."
 _PARAM_MAX = 6000   # MLflow's param value length limit
@@ -79,13 +83,9 @@ def default_tracking_uri() -> str:
 
 
 def _import_mlflow():
-    try:
-        import mlflow  # noqa: F401  (heavy; imported only when a mirror is requested)
-        from mlflow.entities import Metric, Param, RunTag
-        from mlflow.tracking import MlflowClient
-        return MlflowClient, Metric, Param, RunTag, None
-    except Exception as exc:  # noqa: BLE001 - absence is a supported state
-        return None, None, None, None, exc
+    from mlflow.entities import Metric, Param, RunTag     # heavy; imported only when a mirror is requested
+    from mlflow.tracking import MlflowClient
+    return MlflowClient, Metric, Param, RunTag
 
 
 def _sha256(path: Path) -> str:
@@ -205,19 +205,14 @@ def mirror_checkpoint(
 ) -> MirrorResult:
     """Copy one tuner checkpoint into MLflow: a parent run + one child run per trial.
 
-    Raises MirrorError for a checkpoint that is not a list of trial records. Returns status
-    UNAVAILABLE (and writes nothing) when mlflow is not installed."""
+    Raises MirrorError for a checkpoint that is not a list of trial records."""
     src = Path(path)
     trials = load_trials(src)
     sha = _sha256(src)
     uri = tracking_uri or default_tracking_uri()
     base = dict(source_path=str(src), source_sha256=sha, tracking_uri=uri, experiment=experiment)
 
-    MlflowClient, Metric, Param, RunTag, err = _import_mlflow()
-    if MlflowClient is None:
-        return MirrorResult(status=UNAVAILABLE, reason=f"mlflow not importable: {err}. "
-                            "Install it with `pip install tradelatest[mlflow]`.", **base)
-
+    MlflowClient, Metric, Param, RunTag = _import_mlflow()
     if uri.startswith("sqlite:///"):
         Path(uri[len("sqlite:///"):]).parent.mkdir(parents=True, exist_ok=True)
     client = MlflowClient(tracking_uri=uri)
