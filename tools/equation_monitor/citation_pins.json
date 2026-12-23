@@ -141,42 +141,42 @@
    "before": "",
    "after": "\"\"\""
   },
-  "src/config_layer/crt_engine_v2.py:3671": {
+  "src/config_layer/crt_engine_v2.py:3674": {
    "text": "def _intrabar_trigger_price(self, trade: Trade, candle: Candle) -> float:",
    "before": "",
    "after": "\"\"\"[trust-layer F2/WS4B] Intrabar high/low-touch trigger price for the active"
   },
-  "src/config_layer/crt_engine_v2.py:3946": {
+  "src/config_layer/crt_engine_v2.py:3949": {
    "text": "def _expansion_stop_breach(self, candle: Candle) -> Optional[float]:",
    "before": "",
    "after": "\"\"\"retest_stop_guard: the stop price when `candle`'s CLOSE has reached it, else None."
   },
-  "src/config_layer/crt_engine_v2.py:4305": {
+  "src/config_layer/crt_engine_v2.py:4308": {
    "text": "if self.state.active_trade and self.state.active_trade.status == \"OPEN\":",
    "before": "if should_reset:",
    "after": "self.log.warning(\"Active trade aborted on reset.\")"
   },
-  "src/config_layer/crt_engine_v2.py:4385": {
+  "src/config_layer/crt_engine_v2.py:4388": {
    "text": "elif self.state.evaluating_soft_conf:",
    "before": "# ── SOFT CONFIRMATION MANIFOLD (replaces binary awaiting_confirmation) ──",
    "after": ""
   },
-  "src/config_layer/crt_engine_v2.py:4468": {
+  "src/config_layer/crt_engine_v2.py:4471": {
    "text": "mid = (rng.h_ref + rng.l_ref) / 2",
    "before": "else self.state.retest_candle.close)",
    "after": "if self.state.direction == Direction.LONG and entry_price > mid:"
   },
-  "src/config_layer/crt_engine_v2.py:4492": {
+  "src/config_layer/crt_engine_v2.py:4495": {
    "text": "elif (",
    "before": "# enabled=false (v2_multi_2026_04) keeps this elif unreachable.",
    "after": "self._parent_crt_enabled"
   },
-  "src/config_layer/crt_engine_v2.py:4548": {
+  "src/config_layer/crt_engine_v2.py:4551": {
    "text": "if _sess_name not in self.config.allowed_sessions:",
    "before": "_sess_name = self._session_name_at(candle)",
    "after": "self.ev_log.record("
   },
-  "src/config_layer/crt_engine_v2.py:4694": {
+  "src/config_layer/crt_engine_v2.py:4697": {
    "text": "elif self.state.soft_conf_candles >= self.config.soft_conf_max_candles:",
    "before": "",
    "after": "# Evaluation window expired — no qualifying manifold found"
@@ -186,7 +186,7 @@
    "before": "self._expansion_active = True",
    "after": "self._expansion_start_ts = candle_ts # Phase 3a"
   },
-  "src/config_layer/crt_transition_ops.py:110": {
+  "src/config_layer/crt_transition_ops.py:124": {
    "text": "def evaluate_setup_reset(",
    "before": "",
    "after": "*,"
@@ -201,7 +201,7 @@
    "before": "",
    "after": "\"\"\"Engine [PATCH 2]: a sweep older than ``max_sweep_age_candles`` bars is stale (strict >).\"\"\""
   },
-  "src/config_layer/crt_transition_ops.py:55": {
+  "src/config_layer/crt_transition_ops.py:69": {
    "text": "def evaluate_sweep_to_displacement(",
    "before": "",
    "after": "*,"
@@ -271,47 +271,47 @@
    "before": "",
    "after": "\"\"\""
   },
-  "src/core/engine_runner.py:1103": {
+  "src/core/engine_runner.py:1005": {
+   "text": "fusion_threshold = _safe_float(_cfg_require(self.dual_cfg, \"fusion_min_score\", \"engine_runner.dual_engine\"), 0.0)",
+   "before": "final_score = _safe_float(fusion_result.get(\"final_score\"), 0.0)",
+   "after": "fusion_rejected = final_score < fusion_threshold"
+  },
+  "src/core/engine_runner.py:1146": {
    "text": "# Attach routing metadata (read-only — does NOT change the decision)",
    "before": ")",
    "after": "decision_result[\"regime\"] = regime"
   },
-  "src/core/engine_runner.py:206": {
+  "src/core/engine_runner.py:229": {
    "text": "def detect_regime(features: dict, cfg: dict) -> str:",
    "before": "",
    "after": "# NOTE (2026-07-31): local named `ema_spread_abs`, NOT `ma_slope_z` — this is abs(ema_spread),"
   },
-  "src/core/engine_runner.py:227": {
+  "src/core/engine_runner.py:250": {
    "text": "def breakout_engine(features: dict, cfg: dict) -> dict:",
    "before": "",
    "after": "trend = _safe_float(features.get(\"trend_bias\"), 0.0)"
   },
-  "src/core/engine_runner.py:284": {
+  "src/core/engine_runner.py:307": {
    "text": "def _regime_governor_legacy(regime: str, dual_results: dict, cfg: dict) -> dict:",
    "before": "",
    "after": "# LEGACY free-function version of RegimeGovernor."
-  },
-  "src/core/engine_runner.py:962": {
-   "text": "fusion_threshold = _safe_float(_cfg_require(self.dual_cfg, \"fusion_min_score\", \"engine_runner.dual_engine\"), 0.0)",
-   "before": "final_score = _safe_float(fusion_result.get(\"final_score\"), 0.0)",
-   "after": "fusion_rejected = final_score < fusion_threshold"
   },
   "src/core/fusion_engine.py:336": {
    "text": "def compute(self, engine_results: dict, trade=None, weights=None, regime: str = _REGIME_NOT_PROVIDED) -> dict:",
    "before": "",
    "after": "\"\"\""
   },
-  "src/core/position_sizing.py:104": {
+  "src/core/position_sizing.py:110": {
    "text": "def size_trade_lots(",
    "before": "",
    "after": "risk_capital_inr: float,"
   },
-  "src/core/position_sizing.py:317": {
+  "src/core/position_sizing.py:323": {
    "text": "class AccountRules:",
    "before": "@dataclass(frozen=True)",
    "after": "\"\"\"The selected account and its per-trade investment / stop budget.\"\"\""
   },
-  "src/core/position_sizing.py:455": {
+  "src/core/position_sizing.py:461": {
    "text": "def min_net_target_inr(self, capital_inr: float) -> float:",
    "before": "",
    "after": "\"\"\"Required net profit in INR for an account of ``capital_inr``.\"\"\""
@@ -346,7 +346,7 @@
    "before": "",
    "after": "LONDON = 1"
   },
-  "src/research/evidence/context_attribution.py:476": {
+  "src/research/evidence/context_attribution.py:478": {
    "text": "def long_only_control(rows: list, y_key: str) -> dict:",
    "before": "",
    "after": "\"\"\"Passive same-direction exposure. THE binding control, not zero."
@@ -361,42 +361,42 @@
    "before": "losses = math.fsum(-min(0.0, float(record.pnl_inr_pre_tax)) for record in journal.closed",
    "after": "and _naive(record.closed_at) <= moment)"
   },
-  "src/runtime/backtest_v2.py:1530": {
+  "src/runtime/backtest_v2.py:1537": {
    "text": "def on_trade_opened(",
    "before": "",
    "after": "self, trade: Trade, candle: Candle, candle_index: int,"
   },
-  "src/runtime/backtest_v2.py:1561": {
+  "src/runtime/backtest_v2.py:1568": {
    "text": "entry_fill = trade.entry_price + _sgn * self.cost_model.entry_leg_price()",
    "before": "# Measured basis: half spread + commission + entry slippage, the admission's entry leg.",
    "after": "else:"
   },
-  "src/runtime/backtest_v2.py:1572": {
+  "src/runtime/backtest_v2.py:1579": {
    "text": "_min_sl_dist = self.sl_atr_buffer * atr",
    "before": "# the resolved CRTConfig) instead of duplicating it as a 0.2 literal.",
    "after": "_raw_sl_dist = abs(entry_fill - trade.sl_price)"
   },
-  "src/runtime/backtest_v2.py:1608": {
+  "src/runtime/backtest_v2.py:1615": {
    "text": "if self.net_target_policy is not None and not _reviewed_trade:",
    "before": "_nt_detail: dict = {}",
    "after": "if self._tp1_fraction is None:"
   },
-  "src/runtime/backtest_v2.py:2223": {
+  "src/runtime/backtest_v2.py:2230": {
    "text": "def _resolve_exit(",
    "before": "",
    "after": "action: str, t, trade_status: str, candle: \"Candle\","
   },
-  "src/runtime/backtest_v2.py:4925": {
+  "src/runtime/backtest_v2.py:4932": {
    "text": "_feat_map_er[\"direction\"] = _dir_int",
    "before": "if _dir_int is not None:",
    "after": "_feat_map_er[\"signal_dir\"] = _dir_int"
   },
-  "src/runtime/backtest_v2.py:924": {
+  "src/runtime/backtest_v2.py:931": {
    "text": "def position_size(self, entry: float, sl: float, pip_size: float, *,",
    "before": "",
    "after": "stop_exit_cost: float = 0.0) -> float:"
   },
-  "src/runtime/backtest_v2.py:935": {
+  "src/runtime/backtest_v2.py:942": {
    "text": "risk_distance = abs(entry - sl) + stop_exit_cost",
    "before": "\"\"\"",
    "after": "if risk_distance == 0:"

@@ -354,3 +354,14 @@ fms:
   FM-346: {name: account_phase_pass_chance, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
   FM-347: {name: account_phase_trades, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
   FM-348: {name: account_phase_months, roles: [], why: "part of the frozen 30-minute gold or account D equation, not a search input"}
+  FM-349: {name: crt_parent_bias_gate, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-350: {name: crt_entry_location_gate, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-351: {name: crt_session_admission_gate, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-352: {name: crt_vote_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-353: {name: ema_momentum_kernel_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-354: {name: zone_cluster_vote_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-355: {name: strategy_consensus_vote, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-356: {name: fusion_weighted_score, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-357: {name: fusion_direction_conflict, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-358: {name: convergence_variance_penalty, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-359: {name: final_decision_admission, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}

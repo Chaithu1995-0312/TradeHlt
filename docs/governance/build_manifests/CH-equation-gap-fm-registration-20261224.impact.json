@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-equation-gap-fm-registration-20261224",
+  "objective": "Owner request: register FM ids for the eleven equation terms that had none (FM-349 to FM-359) and update the equation document to cite them. Declaration only; no runtime, config or threshold change.",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/equation_map.html",
+    "HtmlArtifacts/equation_monitor.html",
+    "HtmlArtifacts/fm_id_values.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "assistant_project.md",
+    "configs/formulas/market_ontology.yaml",
+    "configs/research/fm_strategy_roles.yaml",
+    "docs/analysis/fm-equation-links-2026-12-24.csv",
+    "docs/analysis/fm-equation-links-2026-12-24.md",
+    "docs/architecture/execution_state_equation.md",
+    "docs/governance/build_manifests/CH-equation-gap-fm-registration-20261224.impact.json",
+    "tests/features/test_equation_gap_formulas.py",
+    "tools/equation_monitor/citation_pins.json",
+    "tools/equation_monitor/last_build.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove decision_chain_formulas entries FM-349 to FM-359, the new test and the equation document edits together.",
+  "base": "077af652",
+  "basis": "New entries follow the FM-298 to FM-303 layout. The frozen runtime sections, the active config and all producer source files stay byte-unchanged."
+}
