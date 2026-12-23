@@ -121,6 +121,6 @@ def test_bucket_floor_matches_original_bucket_start_for_hours():
 
 def test_unsupported_rule_still_raises():
     with pytest.raises(ValueError):
-        resample(_m5_series(datetime(2026, 1, 1), 8), "M30")
+        resample(_m5_series(datetime(2026, 1, 1), 8), "M10")
     with pytest.raises(ValueError):
         bucket_floor(datetime(2026, 1, 1), "M1")
