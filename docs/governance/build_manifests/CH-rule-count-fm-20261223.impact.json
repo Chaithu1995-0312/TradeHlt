@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-rule-count-fm-20261223",
+  "objective": "Raise the starting count of rules tried on the gold file from 3,895 to 4,168, for the 273 FM tests run outside the repository on 2026-12-23. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "configs/research/rules_tried.json",
+    "docs/research/honesty-gate/README.md",
+    "tests/research/test_rule_count.py",
+    "HtmlArtifacts/rule_count_20261223.html",
+    "docs/governance/build_manifests/CH-rule-count-fm-20261223.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore 3,895 and remove the added evidence hash.",
+  "base": "7eab9011",
+  "basis": "The FM run is listed by evidence hash, so recording it with gate-record does not count it twice. No rule, gate, production config or forward-test change."
+}
