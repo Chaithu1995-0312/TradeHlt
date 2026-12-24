@@ -24878,7 +24878,7 @@ decision_chain_formulas:
       qualname: equal_highs_at_formation_atr
       output: return
       reference: src/research/formation_words.py::equal_highs_at_formation_atr
-      ast_sha256: 47b3e096b5b8f4370cb1c3c2f7c10037c34eced07e85bb52704d1d029c7a47c1
+      ast_sha256: 62d3b68317f2e1187f845e0dc69b63affce5c06d1ed215f1c4788f41e9aae0de
       file_sha256: 8848447bd04ab85de73b3a7cfaa424fc1550e211296b7df78b8750743579baa2
       citation: src/research/formation_words.py:38
     semantic_equality: UNVERIFIED
@@ -24932,7 +24932,7 @@ decision_chain_formulas:
       qualname: equal_lows_at_formation_atr
       output: return
       reference: src/research/formation_words.py::equal_lows_at_formation_atr
-      ast_sha256: b6e099dbf84c0f63ffebc79205e0463c746210f8b6b88755a2a1b6a20c4e4b19
+      ast_sha256: 585df33529d8b28231f7d2246cd6f56c8e87ac5844acf06b81f75ddefb28e2aa
       file_sha256: 8848447bd04ab85de73b3a7cfaa424fc1550e211296b7df78b8750743579baa2
       citation: src/research/formation_words.py:44
     semantic_equality: UNVERIFIED

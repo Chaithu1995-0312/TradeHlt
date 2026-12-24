@@ -6,6 +6,8 @@
   ],
   "affected_files": [
     "assistant_project.md",
+    "HtmlArtifacts/equal_levels_20261224.html",
+    "HtmlArtifacts/system_flow_atlas.html",
     "HtmlArtifacts/fm_formula_hardcoded_constants.html",
     "HtmlArtifacts/fm_id_values.html",
     "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
