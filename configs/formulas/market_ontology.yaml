@@ -18421,7 +18421,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_soft_confirmation
       output: return
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
-      citation: "src/config_layer/crt_engine_v2.py:2500"
+      citation: "src/config_layer/crt_engine_v2.py:2520"
       ast_sha256: "e2f4844ce9edd6b68efbfa1fb173f2f6284dcaabccf7a63cb413c65660f12cc1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -18522,7 +18522,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.approve_with_soft_conf
       output: return
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve_with_soft_conf
-      citation: "src/config_layer/crt_engine_v2.py:2577"
+      citation: "src/config_layer/crt_engine_v2.py:2605"
       ast_sha256: "a1be6ea92b1fcbda8da8a13a8e235ef6bb7b9beeff550c0600f4ac4f59d4bd2d"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -18622,7 +18622,7 @@ decision_chain_formulas:
       qualname: ExecutionEngine.stop_price
       output: return
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.stop_price
-      citation: "src/config_layer/crt_engine_v2.py:2802"
+      citation: "src/config_layer/crt_engine_v2.py:2840"
       ast_sha256: "94f7f4d34638be5b384c5ffa4fe7d650b6e48518b739fd142fbefd191a93e9f8"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -18711,7 +18711,7 @@ decision_chain_formulas:
       qualname: ExecutionEngine.build_trade
       output: tp1,tp2
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
-      citation: "src/config_layer/crt_engine_v2.py:2924"
+      citation: "src/config_layer/crt_engine_v2.py:2963"
       ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -18804,7 +18804,7 @@ decision_chain_formulas:
       qualname: ExecutionEngine.update_trade
       output: trade.sl_price
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
-      citation: "src/config_layer/crt_engine_v2.py:3080"
+      citation: "src/config_layer/crt_engine_v2.py:3134"
       ast_sha256: "f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -18902,7 +18902,7 @@ decision_chain_formulas:
       qualname: ExecutionEngine.update_trade
       output: trade.pnl
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
-      citation: "src/config_layer/crt_engine_v2.py:3080"
+      citation: "src/config_layer/crt_engine_v2.py:3134"
       ast_sha256: "f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -18999,7 +18999,7 @@ decision_chain_formulas:
       qualname: Trade.risk_reward_tp1
       output: return
       reference: src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1
-      citation: "src/config_layer/crt_engine_v2.py:288"
+      citation: "src/config_layer/crt_engine_v2.py:291"
       ast_sha256: "e2e2eeb91990e6570d9f4ef34d1b2809b7a1bba7d2522221b023d058962793ba"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -19314,7 +19314,7 @@ decision_chain_formulas:
       qualname: CapitalCurve.apply_trade
       output: return
       reference: src/runtime/backtest_v2.py::CapitalCurve.apply_trade
-      citation: "src/runtime/backtest_v2.py:918"
+      citation: "src/runtime/backtest_v2.py:954"
       ast_sha256: "469770753a553e2754a5852caa72a54a2f385850698183d97f02ba49152dd998"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -19409,7 +19409,7 @@ decision_chain_formulas:
       qualname: TradeJournal.on_trade_closed
       output: rec.pnl_rr_net
       reference: src/runtime/backtest_v2.py::TradeJournal.on_trade_closed
-      citation: "src/runtime/backtest_v2.py:1665"
+      citation: "src/runtime/backtest_v2.py:1740"
       ast_sha256: "d8672e81a78fb3c47f5270e8667d24fb2e8553a75ddde0b6d3b15203d22fba2b"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -19522,7 +19522,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_soft_confirmation
       output: f_body
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
-      citation: "src/config_layer/crt_engine_v2.py:2500"
+      citation: "src/config_layer/crt_engine_v2.py:2520"
       ast_sha256: "e2f4844ce9edd6b68efbfa1fb173f2f6284dcaabccf7a63cb413c65660f12cc1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -19613,7 +19613,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_soft_confirmation
       output: f_disp
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
-      citation: "src/config_layer/crt_engine_v2.py:2500"
+      citation: "src/config_layer/crt_engine_v2.py:2520"
       ast_sha256: "e2f4844ce9edd6b68efbfa1fb173f2f6284dcaabccf7a63cb413c65660f12cc1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -19708,7 +19708,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_soft_confirmation
       output: f_mom
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
-      citation: "src/config_layer/crt_engine_v2.py:2500"
+      citation: "src/config_layer/crt_engine_v2.py:2520"
       ast_sha256: "e2f4844ce9edd6b68efbfa1fb173f2f6284dcaabccf7a63cb413c65660f12cc1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -19802,7 +19802,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_soft_confirmation
       output: f_dist
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
-      citation: "src/config_layer/crt_engine_v2.py:2500"
+      citation: "src/config_layer/crt_engine_v2.py:2520"
       ast_sha256: "e2f4844ce9edd6b68efbfa1fb173f2f6284dcaabccf7a63cb413c65660f12cc1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -19894,7 +19894,7 @@ decision_chain_formulas:
       qualname: FeaturePipeline.compute_volume_features
       output: df.volume_range_proxy_ratio
       reference: src/features/feature_pipeline.py::FeaturePipeline.compute_volume_features
-      citation: "src/features/feature_pipeline.py:577"
+      citation: "src/features/feature_pipeline.py:591"
       ast_sha256: "6bf5f3fa0797791a20446dda3e3278f59bbb92178eb0d091ffd08842c50445c3"
       file_sha256: "8588fc36a0a9ded49cea28e73418c42d9c3ec17cba56df406bdabac89e06d60d"
       source_inputs:
@@ -19979,7 +19979,7 @@ decision_chain_formulas:
       qualname: FeaturePipeline.compute_canonical_price_features
       output: df.price_position
       reference: src/features/feature_pipeline.py::FeaturePipeline.compute_canonical_price_features
-      citation: "src/features/feature_pipeline.py:984"
+      citation: "src/features/feature_pipeline.py:1016"
       ast_sha256: "48c562aec732b162021cc40f28e46c0580fbf68b2ad5f147c115281d4da16627"
       file_sha256: "8588fc36a0a9ded49cea28e73418c42d9c3ec17cba56df406bdabac89e06d60d"
       source_inputs:
@@ -20344,7 +20344,7 @@ decision_chain_formulas:
       qualname: ExecutionEngine.build_trade
       output: risk_pct
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
-      citation: "src/config_layer/crt_engine_v2.py:2924"
+      citation: "src/config_layer/crt_engine_v2.py:2963"
       ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -20441,7 +20441,7 @@ decision_chain_formulas:
       qualname: Trade
       output: risk_pct
       reference: src/config_layer/crt_engine_v2.py::Trade
-      citation: "src/config_layer/crt_engine_v2.py:252"
+      citation: "src/config_layer/crt_engine_v2.py:254"
       ast_sha256: "69cd17459a48a43710da5acd1dc0431ce8bfc2fce490a2be37ace2972aaa9736"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -20649,7 +20649,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.approve
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve
-      citation: "src/config_layer/crt_engine_v2.py:2652"
+      citation: "src/config_layer/crt_engine_v2.py:2685"
       ast_sha256: "79a3d9f728f333ac26ba7fe77fc75f84ef9c71cce4bcc0362dcdb01170c9f846"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -20753,7 +20753,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.score_breakout
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
-      citation: "src/config_layer/crt_engine_v2.py:2360"
+      citation: "src/config_layer/crt_engine_v2.py:2379"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -20852,7 +20852,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.score_sweep
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep
-      citation: "src/config_layer/crt_engine_v2.py:2350"
+      citation: "src/config_layer/crt_engine_v2.py:2369"
       ast_sha256: "fbbe489ecd1e16ad2417d36e67c85cf6fef3c7059f5fed430dd7cf9d38c4df7f"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -20948,7 +20948,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.score_time
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_time
-      citation: "src/config_layer/crt_engine_v2.py:2391"
+      citation: "src/config_layer/crt_engine_v2.py:2411"
       ast_sha256: "a0888da51f00c3ca4ee68782214f926a87ba4c3387d0b844b960fa4952e065a1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -21437,7 +21437,7 @@ decision_chain_formulas:
       qualname: run_backtest
       output: return / declared side effects
       reference: src/runtime/backtest_v2.py::run_backtest
-      citation: "src/runtime/backtest_v2.py:5851"
+      citation: "src/runtime/backtest_v2.py:6303"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -21535,7 +21535,7 @@ decision_chain_formulas:
       qualname: ExecutionPlannerV1_2._compute_entry
       output: return / declared side effects
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._compute_entry
-      citation: "src/config_layer/execution_planner.py:463"
+      citation: "src/config_layer/execution_planner.py:460"
       ast_sha256: "ea6d4c18bcbb2a48bcd6543065352a99cf08a78775bc0d65eead8e4f8d184a7d"
       file_sha256: "50cc5be23eed1e342e4c5c9d6842d342c3b673a7085789a5ffa0fb9ad01bf9b3"
       source_inputs:
@@ -21739,7 +21739,7 @@ decision_chain_formulas:
       qualname: TelemetryCollector.on_expansion_ended
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended
-      citation: "src/config_layer/crt_engine_v2.py:537"
+      citation: "src/config_layer/crt_engine_v2.py:555"
       ast_sha256: "40521fe6fff19343755df19d94d54bd65b7ea37ac07fba2362b5e29646f86d5c"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -21842,7 +21842,7 @@ decision_chain_formulas:
       qualname: TelemetryCollector.flush
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
-      citation: "src/config_layer/crt_engine_v2.py:912"
+      citation: "src/config_layer/crt_engine_v2.py:930"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -21934,7 +21934,7 @@ decision_chain_formulas:
       qualname: TradeJournal.to_csv_rows
       output: return / declared side effects
       reference: src/runtime/backtest_v2.py::TradeJournal.to_csv_rows
-      citation: "src/runtime/backtest_v2.py:1867"
+      citation: "src/runtime/backtest_v2.py:1973"
       ast_sha256: "5bb8855cbd7f1ecfb7b6eb846e23849e00db63f82f16a568b2696688496714fe"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -22034,7 +22034,7 @@ decision_chain_formulas:
       qualname: TelemetryCollector.on_reset
       output: return / declared side effects
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
-      citation: "src/config_layer/crt_engine_v2.py:653"
+      citation: "src/config_layer/crt_engine_v2.py:671"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -22258,7 +22258,7 @@ decision_chain_formulas:
       qualname: _validate_gap_reset_vs_bar_size
       output: return / declared side effects
       reference: src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size
-      citation: "src/runtime/backtest_v2.py:5454"
+      citation: "src/runtime/backtest_v2.py:5862"
       ast_sha256: "3b35196868f284376556428dcf0d80db5f6ca6b669d2fe5b299059a885dfa9e9"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -22354,7 +22354,7 @@ decision_chain_formulas:
       qualname: RiskScore.final
       output: return
       reference: src/config_layer/crt_engine_v2.py::RiskScore.final
-      citation: "src/config_layer/crt_engine_v2.py:228"
+      citation: "src/config_layer/crt_engine_v2.py:230"
       ast_sha256: "ed2bb13a8d36a4038db808523443abf6f22f0e7af549024d6c6511eee3d05023"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -22448,7 +22448,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_score
       output: return
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_score
-      citation: "src/config_layer/crt_engine_v2.py:2422"
+      citation: "src/config_layer/crt_engine_v2.py:2442"
       ast_sha256: "8ad89fa428223f2293d5f814c51d1601742c17f8a2166ec4e267e719594c42b7"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -22545,7 +22545,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.compute_decay_factor
       output: return
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_decay_factor
-      citation: "src/config_layer/crt_engine_v2.py:2404"
+      citation: "src/config_layer/crt_engine_v2.py:2424"
       ast_sha256: "df15e5e37278dd8c0e3876a02b0717a8a2b4aa2e9a6ee89915aa40a34c0e8730"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -22637,7 +22637,7 @@ decision_chain_formulas:
       qualname: UltronRiskEngine.score_retest
       output: return
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_retest
-      citation: "src/config_layer/crt_engine_v2.py:2368"
+      citation: "src/config_layer/crt_engine_v2.py:2387"
       ast_sha256: "07735f9913190c5c5fbae1952250cb1180e74e3f23982c942d0f4c54cd943015"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -22873,7 +22873,7 @@ decision_chain_formulas:
     - EQUAL requires all eleven source fields and definition/source-bound synthetic plus real numerical proof.
     confidence: Source inspected; equality UNVERIFIED
     evidence:
-    - src/config_layer/crt_engine_v2.py:2891
+    - src/config_layer/crt_engine_v2.py:2930
     origin: User-approved EPIC-85 L-A registration, 2026-10-18
     status: registered
     version: 1
@@ -22902,7 +22902,7 @@ decision_chain_formulas:
       qualname: ExecutionEngine._derive_trade_intent
       output: return
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
-      citation: src/config_layer/crt_engine_v2.py:2891
+      citation: src/config_layer/crt_engine_v2.py:2930
       ast_sha256: dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649
       file_sha256: 2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0
       source_inputs: *w85_engine_intent_007
@@ -24869,7 +24869,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.approve
       output: 'literal parameter: engine.approval.double_sweep_bonus'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve
-      citation: "src/config_layer/crt_engine_v2.py:2652"
+      citation: "src/config_layer/crt_engine_v2.py:2685"
       ast_sha256: "79a3d9f728f333ac26ba7fe77fc75f84ef9c71cce4bcc0362dcdb01170c9f846"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -24984,7 +24984,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.approve
       output: 'literal parameter: engine.approval.off_session_penalty'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve
-      citation: "src/config_layer/crt_engine_v2.py:2652"
+      citation: "src/config_layer/crt_engine_v2.py:2685"
       ast_sha256: "79a3d9f728f333ac26ba7fe77fc75f84ef9c71cce4bcc0362dcdb01170c9f846"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25099,7 +25099,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.score_breakout
       output: 'literal parameter: engine.breakout.atr_saturation'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
-      citation: "src/config_layer/crt_engine_v2.py:2360"
+      citation: "src/config_layer/crt_engine_v2.py:2379"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25215,7 +25215,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.score_breakout
       output: 'literal parameter: engine.breakout.atr_weight'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
-      citation: "src/config_layer/crt_engine_v2.py:2360"
+      citation: "src/config_layer/crt_engine_v2.py:2379"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25331,7 +25331,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.score_breakout
       output: 'literal parameter: engine.breakout.body_weight'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
-      citation: "src/config_layer/crt_engine_v2.py:2360"
+      citation: "src/config_layer/crt_engine_v2.py:2379"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25447,7 +25447,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.compute_soft_confirmation
       output: 'literal parameter: engine.confirmation.displacement_scale'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
-      citation: "src/config_layer/crt_engine_v2.py:2500"
+      citation: "src/config_layer/crt_engine_v2.py:2520"
       ast_sha256: "e2f4844ce9edd6b68efbfa1fb173f2f6284dcaabccf7a63cb413c65660f12cc1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25563,7 +25563,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine._derive_trade_intent
       output: 'literal parameter: engine.intent.breakout.body_min'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
-      citation: "src/config_layer/crt_engine_v2.py:2891"
+      citation: "src/config_layer/crt_engine_v2.py:2930"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25679,7 +25679,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine._derive_trade_intent
       output: 'literal parameter: engine.intent.pullback.lower'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
-      citation: "src/config_layer/crt_engine_v2.py:2891"
+      citation: "src/config_layer/crt_engine_v2.py:2930"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25795,7 +25795,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine._derive_trade_intent
       output: 'literal parameter: engine.intent.pullback.recency'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
-      citation: "src/config_layer/crt_engine_v2.py:2891"
+      citation: "src/config_layer/crt_engine_v2.py:2930"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -25911,7 +25911,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine._derive_trade_intent
       output: 'literal parameter: engine.intent.pullback.upper'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
-      citation: "src/config_layer/crt_engine_v2.py:2891"
+      citation: "src/config_layer/crt_engine_v2.py:2930"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26027,7 +26027,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.score_sweep
       output: 'literal parameter: engine.sweep.base_score'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep
-      citation: "src/config_layer/crt_engine_v2.py:2350"
+      citation: "src/config_layer/crt_engine_v2.py:2369"
       ast_sha256: "fbbe489ecd1e16ad2417d36e67c85cf6fef3c7059f5fed430dd7cf9d38c4df7f"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26143,7 +26143,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.score_sweep
       output: 'literal parameter: engine.sweep.proximity_penalty_cap'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep
-      citation: "src/config_layer/crt_engine_v2.py:2350"
+      citation: "src/config_layer/crt_engine_v2.py:2369"
       ast_sha256: "fbbe489ecd1e16ad2417d36e67c85cf6fef3c7059f5fed430dd7cf9d38c4df7f"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26259,7 +26259,7 @@ decision_chain_thresholds:
       qualname: UltronRiskEngine.score_time
       output: 'literal parameter: engine.time_score.overlap_count'
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_time
-      citation: "src/config_layer/crt_engine_v2.py:2391"
+      citation: "src/config_layer/crt_engine_v2.py:2411"
       ast_sha256: "a0888da51f00c3ca4ee68782214f926a87ba4c3387d0b844b960fa4952e065a1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26374,7 +26374,7 @@ decision_chain_thresholds:
       qualname: Trade
       output: 'literal parameter: engine.trade.default_risk'
       reference: src/config_layer/crt_engine_v2.py::Trade
-      citation: "src/config_layer/crt_engine_v2.py:252"
+      citation: "src/config_layer/crt_engine_v2.py:254"
       ast_sha256: "69cd17459a48a43710da5acd1dc0431ce8bfc2fce490a2be37ace2972aaa9736"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26490,7 +26490,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine.build_trade
       output: 'literal parameter: engine.trade.risk_cap'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
-      citation: "src/config_layer/crt_engine_v2.py:2924"
+      citation: "src/config_layer/crt_engine_v2.py:2963"
       ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26610,7 +26610,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine.build_trade
       output: 'literal parameter: engine.trade.risk_floor'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
-      citation: "src/config_layer/crt_engine_v2.py:2924"
+      citation: "src/config_layer/crt_engine_v2.py:2963"
       ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -26736,7 +26736,7 @@ decision_chain_thresholds:
       qualname: ExecutionEngine.build_trade
       output: 'literal parameter: engine.trade.risk_gain'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
-      citation: "src/config_layer/crt_engine_v2.py:2924"
+      citation: "src/config_layer/crt_engine_v2.py:2963"
       ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -28766,7 +28766,7 @@ decision_chain_thresholds:
       qualname: run_backtest
       output: 'literal parameter: legacy_backtest.signal.long_cutoff'
       reference: src/runtime/backtest_v2.py::run_backtest
-      citation: "src/runtime/backtest_v2.py:5851"
+      citation: "src/runtime/backtest_v2.py:6303"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -28881,7 +28881,7 @@ decision_chain_thresholds:
       qualname: run_backtest
       output: 'literal parameter: legacy_backtest.signal.short_cutoff'
       reference: src/runtime/backtest_v2.py::run_backtest
-      citation: "src/runtime/backtest_v2.py:5851"
+      citation: "src/runtime/backtest_v2.py:6303"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -28997,7 +28997,7 @@ decision_chain_thresholds:
       qualname: ExecutionPlannerV1_2._compute_entry
       output: 'literal parameter: planner.entry.sweep_offset'
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._compute_entry
-      citation: "src/config_layer/execution_planner.py:463"
+      citation: "src/config_layer/execution_planner.py:460"
       ast_sha256: "ea6d4c18bcbb2a48bcd6543065352a99cf08a78775bc0d65eead8e4f8d184a7d"
       file_sha256: "50cc5be23eed1e342e4c5c9d6842d342c3b673a7085789a5ffa0fb9ad01bf9b3"
       source_inputs:
@@ -29597,7 +29597,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.on_expansion_ended
       output: 'literal parameter: telemetry.age_drift.notice'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended
-      citation: "src/config_layer/crt_engine_v2.py:537"
+      citation: "src/config_layer/crt_engine_v2.py:555"
       ast_sha256: "40521fe6fff19343755df19d94d54bd65b7ea37ac07fba2362b5e29646f86d5c"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -29717,7 +29717,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.on_expansion_ended
       output: 'literal parameter: telemetry.age_drift.warning'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended
-      citation: "src/config_layer/crt_engine_v2.py:537"
+      citation: "src/config_layer/crt_engine_v2.py:555"
       ast_sha256: "40521fe6fff19343755df19d94d54bd65b7ea37ac07fba2362b5e29646f86d5c"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -29826,7 +29826,7 @@ decision_chain_thresholds:
     evidence:
     - src/config_layer/crt_engine_v2.py:869
     - src/config_layer/crt_engine_v2.py:870
-    - src/config_layer/crt_engine_v2.py:912
+    - src/config_layer/crt_engine_v2.py:930
     origin: STORY-85.7 source triage; user-approved STORY-85.1 registration
     status: registered
     version: 1
@@ -29839,7 +29839,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.flush
       output: 'literal parameter: telemetry.dwell.minimum_sample'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
-      citation: "src/config_layer/crt_engine_v2.py:912"
+      citation: "src/config_layer/crt_engine_v2.py:930"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -29961,7 +29961,7 @@ decision_chain_thresholds:
       qualname: TradeJournal.to_csv_rows
       output: 'literal parameter: telemetry.feature_zero.warning_divisor'
       reference: src/runtime/backtest_v2.py::TradeJournal.to_csv_rows
-      citation: "src/runtime/backtest_v2.py:1867"
+      citation: "src/runtime/backtest_v2.py:1973"
       ast_sha256: "5bb8855cbd7f1ecfb7b6eb846e23849e00db63f82f16a568b2696688496714fe"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -30077,7 +30077,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.flush
       output: 'literal parameter: telemetry.unbounded.median_multiplier'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
-      citation: "src/config_layer/crt_engine_v2.py:912"
+      citation: "src/config_layer/crt_engine_v2.py:930"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -30191,7 +30191,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.flush
       output: 'literal parameter: telemetry.unbounded.p95_multiplier'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
-      citation: "src/config_layer/crt_engine_v2.py:912"
+      citation: "src/config_layer/crt_engine_v2.py:930"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -30305,7 +30305,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.on_reset
       output: 'literal parameter: telemetry.would_expand.age_scale'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
-      citation: "src/config_layer/crt_engine_v2.py:653"
+      citation: "src/config_layer/crt_engine_v2.py:671"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -30430,7 +30430,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.on_reset
       output: 'literal parameter: telemetry.would_expand.age_weight'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
-      citation: "src/config_layer/crt_engine_v2.py:653"
+      citation: "src/config_layer/crt_engine_v2.py:671"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -30555,7 +30555,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.on_reset
       output: 'literal parameter: telemetry.would_expand.cutoff'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
-      citation: "src/config_layer/crt_engine_v2.py:653"
+      citation: "src/config_layer/crt_engine_v2.py:671"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -30680,7 +30680,7 @@ decision_chain_thresholds:
       qualname: TelemetryCollector.on_reset
       output: 'literal parameter: telemetry.would_expand.remaining_weight'
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
-      citation: "src/config_layer/crt_engine_v2.py:653"
+      citation: "src/config_layer/crt_engine_v2.py:671"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
       file_sha256: "2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0"
       source_inputs:
@@ -30921,7 +30921,7 @@ decision_chain_thresholds:
       qualname: _validate_gap_reset_vs_bar_size
       output: 'literal parameter: validation.bar_interval.minimum_share'
       reference: src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size
-      citation: "src/runtime/backtest_v2.py:5454"
+      citation: "src/runtime/backtest_v2.py:5862"
       ast_sha256: "3b35196868f284376556428dcf0d80db5f6ca6b669d2fe5b299059a885dfa9e9"
       file_sha256: "d7634d8ab66677163460f6c7eb718e00d6af7718a4fd8d2c71b6ae9c4c76133d"
       source_inputs:
@@ -31486,7 +31486,7 @@ decision_chain_inventory:
       qualname: UltronRiskEngine.approve_with_soft_conf
       output: return
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve_with_soft_conf
-      citation: src/config_layer/crt_engine_v2.py:2577
+      citation: src/config_layer/crt_engine_v2.py:2605
       ast_sha256: a1be6ea92b1fcbda8da8a13a8e235ef6bb7b9beeff550c0600f4ac4f59d4bd2d
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
@@ -31525,7 +31525,7 @@ decision_chain_inventory:
       qualname: ExecutionEngine._derive_trade_intent
       output: return
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
-      citation: src/config_layer/crt_engine_v2.py:2891
+      citation: src/config_layer/crt_engine_v2.py:2930
       ast_sha256: dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
@@ -31564,7 +31564,7 @@ decision_chain_inventory:
       qualname: ExecutionEngine.stop_price
       output: return
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.stop_price
-      citation: src/config_layer/crt_engine_v2.py:2802
+      citation: src/config_layer/crt_engine_v2.py:2840
       ast_sha256: 94f7f4d34638be5b384c5ffa4fe7d650b6e48518b739fd142fbefd191a93e9f8
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
@@ -31601,7 +31601,7 @@ decision_chain_inventory:
       qualname: ExecutionEngine.build_trade
       output: tp1,tp2
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
-      citation: src/config_layer/crt_engine_v2.py:2924
+      citation: src/config_layer/crt_engine_v2.py:2963
       ast_sha256: 68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
@@ -31640,7 +31640,7 @@ decision_chain_inventory:
       qualname: ExecutionEngine.update_trade
       output: trade.sl_price
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
-      citation: src/config_layer/crt_engine_v2.py:3080
+      citation: src/config_layer/crt_engine_v2.py:3134
       ast_sha256: f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
@@ -31680,7 +31680,7 @@ decision_chain_inventory:
       qualname: Trade.risk_reward_tp1
       output: return
       reference: src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1
-      citation: src/config_layer/crt_engine_v2.py:288
+      citation: src/config_layer/crt_engine_v2.py:291
       ast_sha256: e2e2eeb91990e6570d9f4ef34d1b2809b7a1bba7d2522221b023d058962793ba
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
@@ -31791,7 +31791,7 @@ decision_chain_inventory:
       qualname: ExecutionEngine.update_trade
       output: trade.pnl
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
-      citation: src/config_layer/crt_engine_v2.py:3080
+      citation: src/config_layer/crt_engine_v2.py:3134
       ast_sha256: f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac
       file_sha256: a281ffc2d4cadcad39ed2dd37d9f77a3b7a100ccbd84bf35fbc1805ba39c06d6
       source_inputs:
