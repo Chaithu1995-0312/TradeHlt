@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-english-rules-20261225",
+  "objective": "Owner-requested: trading rules written in English that run, developed on one year of gold and checked once on the next. Signals only. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/english_rules_20261225.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "configs/research/rule_words.yaml",
+    "configs/research/rules_in_english.txt",
+    "docs/governance/build_manifests/CH-english-rules-20261225.impact.json",
+    "docs/research/english-rules.md",
+    "src/research/rule_language.py",
+    "src/research/rule_words.py",
+    "tests/research/test_rule_language.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the two modules, the word table, the rule book, the page and the test. Nothing in the engine reads them.",
+  "base": "f0f6aa6",
+  "basis": "Additive. Words point at existing FM rows and call existing producers; safe_expr parses the sums. The older sweep words that the pipeline no longer emits are restated from their registry formulas. No FM row, engine, gate, production config, rules-tried count or forward-test change."
+}

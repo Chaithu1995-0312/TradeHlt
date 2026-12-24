@@ -1,0 +1,749 @@
+# The 36 trade rules in English that runs. Grammar: docs/research/english-rules.md. Checked by src/research/rule_language.py.
+# None of these rules is proven to make money. A changed sentence is a new rule and counts as one more try.
+
+# ── names used by several rules ──────────────────────────────────────────────────────────────────
+
+Let next level above be the nearest price above close out of pdh level, eqh level or rejection bear zone low
+Let next level below be the nearest price below close out of pdl level, eql level or rejection bull zone high
+Let road level above be the nearest price above close out of pdh level, eqh level or last swing high price
+Let road level below be the nearest price below close out of pdl level, eql level or last swing low price
+Let swing range be last swing high price minus last swing low price
+Let open range be nearest active swing high level minus nearest active swing low level
+
+Phrase price just outside a zone means any of:
+  all of:
+    order block zone side is support
+    close is between 0 and 0.30952 atr above order block zone high
+  all of:
+    order block zone side is resistance
+    close is between 0 and 0.30952 atr below order block zone low
+  all of:
+    fvg zone side is support
+    close is between 0 and 0.30952 atr above fvg zone high
+  all of:
+    fvg zone side is resistance
+    close is between 0 and 0.30952 atr below fvg zone low
+  all of:
+    breaker zone side is support
+    close is between 0 and 0.30952 atr above breaker zone high
+  all of:
+    breaker zone side is resistance
+    close is between 0 and 0.30952 atr below breaker zone low
+  all of:
+    mitigation block zone side is support
+    close is between 0 and 0.30952 atr above mitigation block zone high
+  all of:
+    mitigation block zone side is resistance
+    close is between 0 and 0.30952 atr below mitigation block zone low
+
+Phrase price near a support zone means any of:
+  all of:
+    order block zone side is support
+    close is within 0.25 atr of order block zone high
+  all of:
+    fvg zone side is support
+    close is within 0.25 atr of fvg zone high
+  all of:
+    breaker zone side is support
+    close is within 0.25 atr of breaker zone high
+  all of:
+    mitigation block zone side is support
+    close is within 0.25 atr of mitigation block zone high
+  close is within 0.25 atr of rejection bull zone high
+
+Phrase price near a resistance zone means any of:
+  all of:
+    order block zone side is resistance
+    close is within 0.25 atr of order block zone low
+  all of:
+    fvg zone side is resistance
+    close is within 0.25 atr of fvg zone low
+  all of:
+    breaker zone side is resistance
+    close is within 0.25 atr of breaker zone low
+  all of:
+    mitigation block zone side is resistance
+    close is within 0.25 atr of mitigation block zone low
+  close is within 0.25 atr of rejection bear zone low
+
+Phrase a buy pattern shows means any of:
+  morning star is yes
+  dragonfly doji is yes
+  all of:
+    hammer is yes
+    lower wick ratio is at least 0.6
+  all of:
+    engulfing bull is yes
+    body size atr is at least 0.5
+
+Phrase a sell pattern shows means any of:
+  gravestone doji is yes
+  all of:
+    shooting star is yes
+    upper wick ratio is at least 0.6
+  all of:
+    engulfing bear is yes
+    body size atr is at least 0.5
+
+# ── rules ────────────────────────────────────────────────────────────────────────────────────────
+
+Rule G1: Break of yesterday's level
+  Buy when all of:
+    hour of day is between 0 and 6
+    same direction run is at least 3
+    close is above pdh level
+  Sell when all of:
+    hour of day is between 0 and 6
+    same direction run is at most -3
+    close is below pdl level
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 2 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S1: CRT score
+  Buy when all of:
+    crt vote score is at least 0.65
+    trend bias is bullish
+    any of:
+      break of structure event is bullish break
+      sweep detected e01 is yes
+      retest depth level is more than 0.3
+  Sell when all of:
+    crt vote score is at least 0.65
+    trend bias is bearish
+    any of:
+      break of structure event is bearish break
+      sweep detected e01 is yes
+      retest depth level is more than 0.3
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.5 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S2: Mean reversion
+  Buy when all of:
+    rsi 14 is below 30
+    close minus bb lower is between -0.002 times close and 0.002 times close
+    trend bias is not bearish
+  Sell when all of:
+    rsi 14 is above 70
+    close minus bb upper is between -0.002 times close and 0.002 times close
+    trend bias is not bullish
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.5 atr
+  Target: 1.5 times the stop
+  Leave after: 48 candles
+
+Rule S3: Breakout with volume
+  Buy when all of:
+    break of structure event is not no break
+    close is more than 0.5 atr above last swing high price
+    volume ratio is at least 1.3
+    trend bias is not bearish
+  Sell when all of:
+    break of structure event is not no break
+    close is more than 0.5 atr below last swing low price
+    volume ratio is at least 1.3
+    trend bias is not bullish
+  Count: every candle
+  Enter: open of the next candle
+  Buy stop: close minus last swing high price plus 1 atr
+  Sell stop: last swing low price minus close plus 1 atr
+  Target: 2.5 times the stop
+  Leave after: 48 candles
+
+Rule S4: Fade a stretched average
+  Buy when all of:
+    minutes since last candle is 30
+    ema spread atr is below -1.5
+    ema spread atr is above ema spread atr one candle ago
+  Sell when all of:
+    minutes since last candle is 30
+    ema spread atr is above 1.5
+    ema spread atr is below ema spread atr one candle ago
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.5 atr
+  Target: 1.5 times the stop
+  Leave after: 48 candles
+
+Rule S5: Grid inside the range
+  Buy when all of:
+    swing range is at least 3 atr
+    volatility regime is not high volatility
+    close is at most last swing low price plus 0.5 times swing range
+    any of:
+      close is within 0.4 atr of last swing low price
+      close is within 0.4 atr of last swing low price plus 0.2 times swing range
+      close is within 0.4 atr of last swing low price plus 0.4 times swing range
+  Sell when all of:
+    swing range is at least 3 atr
+    volatility regime is not high volatility
+    close is above last swing low price plus 0.5 times swing range
+    any of:
+      close is within 0.4 atr of last swing low price plus 0.6 times swing range
+      close is within 0.4 atr of last swing low price plus 0.8 times swing range
+      close is within 0.4 atr of last swing high price
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 0.8 atr
+  Target: 1.2 times the stop
+  Leave after: 48 candles
+
+Rule S6: Scalping
+  Buy when all of:
+    hour of day is between 7 and 17
+    macd hist raw is above 0.00002 dollars
+    momentum score atr is above 0.3
+    volatility ratio is at most 2
+    assumed spread is at most 0.0003 times close
+  Sell when all of:
+    hour of day is between 7 and 17
+    macd hist raw is below -0.00002 dollars
+    momentum score atr is below -0.3
+    volatility ratio is at most 2
+    assumed spread is at most 0.0003 times close
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 0.5 atr
+  Target: 1.5 times the stop
+  Leave after: 48 candles
+
+Rule S7: Trend near a zone
+  Buy when all of:
+    trend bias is bullish
+    zone proximity for buys is at least 0.55
+    volatility ratio is less than 2
+    assumed spread is at most 0.0005 times close
+  Sell when all of:
+    trend bias is bearish
+    zone proximity for sells is at least 0.55
+    volatility ratio is less than 2
+    assumed spread is at most 0.0005 times close
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.5 atr
+  Target: 1.5 times the stop
+  Leave after: 48 candles
+
+Rule S8: Indicator vote
+  Buy when all of:
+    indicator score is at least 0.45
+    indicator votes is more buys
+  Sell when all of:
+    indicator score is at least 0.45
+    indicator votes is more sells
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.5 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S9: Candle pattern
+  Buy when all of:
+    pattern evidence score for buys is at least 0.6
+    pattern evidence score for buys is more than pattern evidence score for sells
+  Sell when all of:
+    pattern evidence score for sells is at least 0.6
+    pattern evidence score for sells is more than pattern evidence score for buys
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.2 atr
+  Target: 1.8 times the stop
+  Leave after: 48 candles
+
+Rule S10: Trap
+  Buy when all of:
+    liquidity sweep e01 is sell side sweep
+    close is above last swing low price
+    body ratio is at least 0.5
+  Sell when all of:
+    liquidity sweep e01 is buy side sweep
+    close is below last swing high price
+    body ratio is at least 0.5
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S11: Zone retest
+  Buy when all of:
+    trend bias is bullish
+    price just outside a zone
+  Sell when all of:
+    trend bias is bearish
+    price just outside a zone
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S12: Liquidity magnet
+  Buy when all of:
+    trend bias is bullish
+    liquidity proximity score is at least 0.5
+    any of:
+      all of:
+        eqh level is above close
+        eqh level is at most 0.99622 atr above close
+      all of:
+        pdh level is above close
+        pdh level is at most 0.99622 atr above close
+  Sell when all of:
+    trend bias is bearish
+    liquidity proximity score is at least 0.5
+    any of:
+      all of:
+        eql level is below close
+        eql level is at most 0.99622 atr below close
+      all of:
+        pdl level is below close
+        pdl level is at most 0.99622 atr below close
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S13: Rejection block
+  Buy when all of:
+    close is between 0 and 0.30952 atr above rejection bull zone high
+    any of:
+      pin lower is yes
+      rejection intensity lower is at least 0.5
+  Sell when all of:
+    close is between 0 and 0.30952 atr below rejection bear zone low
+    any of:
+      pin upper is yes
+      rejection intensity upper is at least 0.5
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S14: Pattern, then confirm
+  Buy when all of:
+    minutes since last candle is 30
+    close is above open
+    one candle ago, all of:
+      a buy pattern shows
+      none of:
+        a sell pattern shows
+        inside bar is yes
+        doji material is yes
+  Sell when all of:
+    minutes since last candle is 30
+    close is below open
+    one candle ago, all of:
+      a sell pattern shows
+      none of:
+        a buy pattern shows
+        inside bar is yes
+        doji material is yes
+  Count: not right after a signal
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S15: Structure with momentum
+  Buy when all of:
+    higher low is yes
+    sideways range bound is no
+    macd line is above macd signal
+    ema spread atr is above 0
+    body commitment is not low commitment
+    atr magnitude is not low atr magnitude
+    momentum magnitude is not low momentum magnitude
+    volume is more than 0
+    trading candles in a row is at least 336
+  Sell when all of:
+    lower high is yes
+    sideways range bound is no
+    macd line is below macd signal
+    ema spread atr is below 0
+    body commitment is not low commitment
+    atr magnitude is not low atr magnitude
+    momentum magnitude is not low momentum magnitude
+    volume is more than 0
+    trading candles in a row is at least 336
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S16: Next level as target
+  Buy when all of:
+    trend bias is bullish
+    next level above is at least 3 atr above close
+  Sell when all of:
+    trend bias is bearish
+    next level below is at least 3 atr below close
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Buy target: next level above
+  Sell target: next level below
+  Leave after: 48 candles
+
+Rule S17: Range between open swings
+  Buy when all of:
+    open range is at least 3 atr
+    close is at most nearest active swing low level plus 0.25 times open range
+    close is above open
+    trend bias is not bearish
+    nearest active swing high level minus close is at least 2 times (close minus nearest active swing low level plus 0.2 atr)
+  Sell when all of:
+    open range is at least 3 atr
+    close is at least nearest active swing low level plus 0.75 times open range
+    close is below open
+    trend bias is not bullish
+    close minus nearest active swing low level is at least 2 times (nearest active swing high level minus close plus 0.2 atr)
+  Count: every candle
+  Enter: open of the next candle
+  Buy stop: close minus nearest active swing low level plus 0.2 atr
+  Sell stop: nearest active swing high level minus close plus 0.2 atr
+  Buy target: nearest active swing high level
+  Sell target: nearest active swing low level
+  Leave after: 48 candles
+
+Rule N1: Room
+  Buy when all of:
+    rule G1 says buy
+    none of:
+      nearest active swing high level is less than 4 atr above close
+  Sell when all of:
+    rule G1 says sell
+    none of:
+      nearest active swing low level is less than 4 atr below close
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 2 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N2: Break, then retest
+  Buy when all of:
+    structure bias is bullish structure
+    level retest flag is yes
+    close is above open
+    one candle ago, all of:
+      level retest flag is no
+  Sell when all of:
+    structure bias is bearish structure
+    level retest flag is yes
+    close is below open
+    one candle ago, all of:
+      level retest flag is no
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N3: Deep sweep
+  Buy when all of:
+    sweep lower overshoot atr is at least 0.5
+    none of:
+      sweep upper overshoot atr is at least 0.5
+  Sell when all of:
+    sweep upper overshoot atr is at least 0.5
+    none of:
+      sweep lower overshoot atr is at least 0.5
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N4: Power candle
+  Buy when all of:
+    displacement flag is yes
+    price position is at least 0.8
+    body size atr is at least 1
+    true range atr is at least 1.5
+  Sell when all of:
+    displacement flag is yes
+    price position is at most 0.2
+    body size atr is at least 1
+    true range atr is at least 1.5
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N5: Trend stack
+  Buy when all of:
+    close is above ema fast
+    close is above ema slow
+    macd line is above 0
+    macd line is above macd signal
+    ma slope raw is above 0
+    momentum score atr is at least 0.5
+  Sell when all of:
+    close is below ema fast
+    close is below ema slow
+    macd line is below 0
+    macd line is below macd signal
+    ma slope raw is below 0
+    momentum score atr is at most -0.5
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N6: Sweep, then return to the average
+  Buy when all of:
+    the latest liquidity sweep was sell side sweep
+    candles since sweep is between 1 and 5
+    double sweep is no
+    close is within 0.5 atr of ema fast
+    close is above open
+  Sell when all of:
+    the latest liquidity sweep was buy side sweep
+    candles since sweep is between 1 and 5
+    double sweep is no
+    close is within 0.5 atr of ema fast
+    close is below open
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N7: Turn of structure
+  Buy when all of:
+    change of character structure is bullish choch
+    break of structure is bullish break
+    higher high is yes
+    lower low is no
+  Sell when all of:
+    change of character structure is bearish choch
+    break of structure is bearish break
+    lower low is yes
+    higher high is no
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N8: Near a zone, road clear
+  Buy when all of:
+    price near a support zone
+    none of:
+      road level above is less than 2 atr above close
+  Sell when all of:
+    price near a resistance zone
+    none of:
+      road level below is less than 2 atr below close
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N9: Fade the edge of a range
+  Buy when all of:
+    sideways range bound is yes
+    rsi state is oversold
+    close is at most bb lower
+  Sell when all of:
+    sideways range bound is yes
+    rsi state is overbought
+    close is at least bb upper
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule E2: Trend or trap vote
+  Buy when all of:
+    any of:
+      all of:
+        engine runner regime is trend
+        engine runner breakout vote direction is buy
+      all of:
+        engine runner regime is range
+        engine runner trap vote direction is buy
+      all of:
+        engine runner regime is neutral
+        engine runner breakout vote score is at least engine runner trap vote score
+        engine runner breakout vote direction is buy
+      all of:
+        engine runner regime is neutral
+        engine runner breakout vote score is less than engine runner trap vote score
+        engine runner trap vote direction is buy
+  Sell when all of:
+    any of:
+      all of:
+        engine runner regime is trend
+        engine runner breakout vote direction is sell
+      all of:
+        engine runner regime is range
+        engine runner trap vote direction is sell
+      all of:
+        engine runner regime is neutral
+        engine runner breakout vote score is at least engine runner trap vote score
+        engine runner breakout vote direction is sell
+      all of:
+        engine runner regime is neutral
+        engine runner breakout vote score is less than engine runner trap vote score
+        engine runner trap vote direction is sell
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S1b: CRT score, older words
+  Buy when all of:
+    crt vote score with older sweep words is at least 0.65
+    trend bias is bullish
+    any of:
+      break of structure is bullish break
+      sweep detected is yes
+      retest depth is more than 0.3
+  Sell when all of:
+    crt vote score with older sweep words is at least 0.65
+    trend bias is bearish
+    any of:
+      break of structure is bearish break
+      sweep detected is yes
+      retest depth is more than 0.3
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1.5 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule S3b: Breakout with volume, older words
+  Buy when all of:
+    break of structure is not no break
+    close is more than 0.5 atr above last swing high price
+    volume ratio is at least 1.3
+    trend bias is not bearish
+  Sell when all of:
+    break of structure is not no break
+    close is more than 0.5 atr below last swing low price
+    volume ratio is at least 1.3
+    trend bias is not bullish
+  Count: every candle
+  Enter: open of the next candle
+  Buy stop: close minus last swing high price plus 1 atr
+  Sell stop: last swing low price minus close plus 1 atr
+  Target: 2.5 times the stop
+  Leave after: 48 candles
+
+Rule S10b: Trap, older words
+  Buy when all of:
+    liquidity sweep is sell side sweep
+    close is above last swing low price
+    body ratio is at least 0.5
+  Sell when all of:
+    liquidity sweep is buy side sweep
+    close is below last swing high price
+    body ratio is at least 0.5
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N1b: Room to the last swing
+  Buy when all of:
+    rule G1 says buy
+    none of:
+      last swing high price is between 0 and 4 atr above close
+  Sell when all of:
+    rule G1 says sell
+    none of:
+      last swing low price is between 0 and 4 atr below close
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 2 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N3b: Deep sweep of the last swing
+  Buy when all of:
+    low is at least 0.5 atr below last swing low price one candle ago
+    close is at least last swing low price one candle ago
+    none of:
+      all of:
+        high is at least 0.5 atr above last swing high price one candle ago
+        close is at most last swing high price one candle ago
+  Sell when all of:
+    high is at least 0.5 atr above last swing high price one candle ago
+    close is at most last swing high price one candle ago
+    none of:
+      all of:
+        low is at least 0.5 atr below last swing low price one candle ago
+        close is at least last swing low price one candle ago
+  Count: every candle
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N6b: Sweep, then return, e01 words
+  Buy when all of:
+    the latest liquidity sweep e01 was sell side sweep
+    candles since sweep e01 is between 1 and 5
+    double sweep e01 is no
+    close is within 0.5 atr of ema fast
+    close is above open
+  Sell when all of:
+    the latest liquidity sweep e01 was buy side sweep
+    candles since sweep e01 is between 1 and 5
+    double sweep e01 is no
+    close is within 0.5 atr of ema fast
+    close is below open
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N7b: Turn of structure, older words
+  Buy when all of:
+    change of character is bullish choch
+    break of structure is bullish break
+    higher high is yes
+    lower low is no
+  Sell when all of:
+    change of character is bearish choch
+    break of structure is bearish break
+    lower low is yes
+    higher high is no
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles
+
+Rule N9b: Fade the edge of a range, older words
+  Buy when all of:
+    sideways is yes
+    rsi state is oversold
+    close is at most bb lower
+  Sell when all of:
+    sideways is yes
+    rsi state is overbought
+    close is at least bb upper
+  Count: first candle only
+  Enter: open of the next candle
+  Stop: 1 atr
+  Target: 2 times the stop
+  Leave after: 48 candles

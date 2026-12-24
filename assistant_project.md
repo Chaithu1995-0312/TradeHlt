@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-24T20:20Z
+Topic: Trading rules written in English that run, built on one year of gold and checked once on the next
+Decision/Output: CH-english-rules-20261225. Owner asked for English as code, improved on one year and tested on another. src/research/rule_language.py reads fixed sentence shapes and refuses unclear ones with a line number; rule_words.yaml ties each word to an FM row; rules_in_english.txt holds the 36 rules. Learning year 2024-11-21 to 2025-11-20, then a lock, then one run on 2025-11-21 to 2026-11-20: 36 of 36 rules give the same signals, sides, stops and targets as their code (36,501 signals). Grammar: docs/research/english-rules.md. Tests: tests/research/test_rule_language.py (51). Status page: HtmlArtifacts/english_rules_20261225.html.
+Belief Update / ROI / Goal: Goal: account D, indirectly. Belief: a rule's text can now be the code, so a rule cannot be tested wrongly because of its wording (N8 was). It says nothing about profit; no profit was read and rules tried stay 4,205. Knowledge ROI: medium. Action: write new rules in this language first.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-24T19:50Z
 Topic: Planned risk of the frozen gold rule's paper test raised from 45 to 60 USD
 Decision/Output: CH-asian-continuation-risk-60-20261225. Owner chose 60 USD. With 2026 stops and lots rounded down it really risks about 43 USD a trade (45 gave about 27). Registration section 9, counting starts 2026-12-26 UTC, lock renewed; no trade had been counted. Rule, costs, looks and bounds unchanged.
