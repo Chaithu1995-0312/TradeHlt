@@ -23,7 +23,7 @@ RULES_PATH = ROOT / "configs" / "research" / "rules_in_english.txt"
 GOLD_SPREAD_USD = 0.09           # measured full spread per ounce, as in the 27-rule test of 2026-12-24
 
 
-def read_table() -> dict[str, dict]:
+def word_table() -> dict[str, dict]:
     return yaml.safe_load(WORDS_PATH.read_text(encoding="utf-8"))["words"]
 
 
@@ -44,7 +44,7 @@ def state_name(name: str) -> str:
 
 def load_words() -> dict[str, Word]:
     rows, out = _ontology_rows(), {}
-    for name, entry in read_table().items():
+    for name, entry in word_table().items():
         states = entry.get("states")
         if entry["kind"] == "state" and not states:
             states = {state_name(s["name"]): s["value"] for s in rows[entry["fm"]]["states"]}
@@ -57,7 +57,7 @@ def check_words() -> list[str]:
     rows, problems = _ontology_rows(), []
     owner = {key: row for row in rows.values()
              for key in [(row.get("lineage") or {}).get("vector_key")] if isinstance(key, str)}
-    for name, entry in read_table().items():
+    for name, entry in word_table().items():
         if ("fm" in entry) == ("code" in entry) or ("column" in entry) == ("make" in entry):
             problems.append(f"{name}: give one of fm / code and one of column / make")
         if "make" in entry and not hasattr(Values, entry["make"]):
@@ -79,7 +79,7 @@ class Values:
 
     def __init__(self, frame: pd.DataFrame, *, instrument: str, timeframe: str):
         self.frame, self.instrument, self.timeframe = frame.reset_index(drop=True), instrument, timeframe
-        self._table, self._cache = read_table(), {}
+        self._table, self._cache = word_table(), {}
 
     def __call__(self, name: str) -> np.ndarray:
         if name not in self._cache:
