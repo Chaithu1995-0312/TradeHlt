@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-24T05:00Z
+Topic: 9 more written rules run once through the honesty gate; count of rules tried raised to 4,204
+Decision/Output: Owner chose "Run all 9 once". N8 with its buy side corrected (the first test read FM-256 and FM-258 with the wrong sign for buys) and S1b, S3b, S10b, N1b, N3b, N6b, N7b, N9b (the same rules with the older formula of some words), locked before scoring, 30-minute gold, May 2023 to November 2026. Gate NESTED FAIL: +0.140R over 377 trades, interval +0.001 to +0.276, t-test p 0.066, Deflated Sharpe 0.03. Four of five folds picked N1b, which is almost the frozen rule itself. Corrected N8 loses 0.17R a trade. With a bound for all 36 rules, none is above 0. CH-rule-count-9-20261224 lists the run by evidence hash.
+Belief Update / ROI / Goal: FM-256 and FM-258 are positive when the level is above price, FM-330 is negative. Action: none on trading; do not re-tune these rules.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T20:32Z
 Topic: 27 written rules run once through the honesty gate; count of rules tried raised to 4,195
 Decision/Output: Owner chose "Run all 27 once". Rules S1 to S17 (own code and active settings) and N1 to N9, E2 (FM words), locked before scoring, 30-minute gold, May 2023 to November 2026. Gate NESTED FAIL: +0.046R over 149 trades, interval -0.200 to +0.309. Alone, 26 of 27 lose after costs, 20 clearly. Best is N1 (+0.35R, 89 trades, bound for 27 rules -0.12R), a subset of the frozen rule on the candles it was picked on. S16 and S17 ran with fixed 3R and 2R targets. CH-rule-count-27-20261224 lists the run by evidence hash.
