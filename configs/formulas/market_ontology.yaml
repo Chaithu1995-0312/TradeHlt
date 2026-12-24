@@ -24396,6 +24396,438 @@ decision_chain_formulas:
       file_sha256: 3e99bf5dbfe5aa022da432c375423d05c765ce7689d59d315611689dd0fee875
       citation: src/core/decision_engine.py:138
     semantic_equality: UNVERIFIED
+  level_break_first_close:
+    id: FM-360
+    canonical_name: STRICT__LEVEL_BREAK_FIRST_CLOSE
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: The first close beyond a swing level, once per level.
+    observed_behaviour: A later close beyond the same level gives 0, also after price came back inside. The level is the
+      last swing known before the candle.
+    mathematical_definition: e_i = +1 if C_i > H_(i-1) and no close since H became known was above it; -1 if C_i < L_(i-1)
+      and no close since L became known was below it; else 0.
+    units: sign
+    formula: +1 on the first close above the last swing high known before the candle; -1 on the first close below the last
+      swing low known before it; else 0
+    dependencies:
+    - FM-088
+    required_inputs:
+    - close
+    - swing_high
+    - swing_low
+    - last_swing_high_price
+    - last_swing_low_price
+    produced_outputs:
+    - return[0]
+    producers:
+    - src/research/strict_words.py::level_break_first_close
+    consumers:
+    - research.strict_words.break_of_structure_first_close
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:34
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: level_break_first_close
+      output: return[0]
+      reference: src/research/strict_words.py::level_break_first_close
+      ast_sha256: 1cb544dc918c660a3282bae676a5f1a0227c56236085b572009e8049ebf8d3e4
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:34
+    semantic_equality: UNVERIFIED
+  break_of_structure_first_close:
+    id: FM-361
+    canonical_name: STRICT__BREAK_OF_STRUCTURE_FIRST_CLOSE
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: A first close beyond a swing level in the direction of the break before it.
+    observed_behaviour: The first event has none before it and gives 0.
+    mathematical_definition: b_i = e_i when e_i != 0 and e_i equals the event before it; else 0, where e is FM-360.
+    units: sign
+    formula: level_break_first_close when its sign equals the level_break_first_close event before it; else 0
+    dependencies:
+    - FM-360
+    required_inputs:
+    - event
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::break_of_structure_first_close
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:49
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-308
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: break_of_structure_first_close
+      output: return
+      reference: src/research/strict_words.py::break_of_structure_first_close
+      ast_sha256: ce7b63bea187bd8c883d07651a152d006bc857057f9194dc3a835ba3b87ed712
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:49
+    semantic_equality: UNVERIFIED
+  level_retest_touch:
+    id: FM-362
+    canonical_name: STRICT__LEVEL_RETEST_TOUCH
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: The first return to a broken level after a whole candle has left it.
+    observed_behaviour: The search ends at the first touch, at a close back through the level, at the next FM-360 event
+      or after the lookback.
+    mathematical_definition: 'For a break at b of level L with side s and candles b < i <= b + lookback: 1. some whole
+      candle since b is more than noise x ATR beyond L; 2. candle i reaches within noise x ATR of L or past it; 3. no close
+      since b, i included, is back through L. The first such i gives s.'
+    units: sign
+    formula: +1 / -1 on the first candle, 1..<feature_pipeline.retest_lookback> after an up / down level_break_first_close,
+      that comes back within <feature_pipeline.eqh_eql_tolerance_atr> ATR of the broken level after a whole candle was
+      further away, with no close back through the level; else 0
+    dependencies:
+    - FM-360
+    - FM-074
+    - FM-085
+    - FM-086
+    - FM-088
+    required_inputs:
+    - high
+    - low
+    - close
+    - atr_absolute
+    - event
+    - level
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::level_retest_touch
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:54
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-094
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: level_retest_touch
+      output: return
+      reference: src/research/strict_words.py::level_retest_touch
+      ast_sha256: 8d501bf0f23a40ea98c97a476eb19dbf0cfd5b6bee21ae76d3ee7274f7b69a16
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:54
+    semantic_equality: UNVERIFIED
+  equal_highs_unbroken_atr:
+    id: FM-363
+    canonical_name: STRICT__EQUAL_HIGHS_UNBROKEN_ATR
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: How far above the close equal highs lie that no candle has closed above.
+    observed_behaviour: Never negative. NaN when there is no such pair. The nearest swing of the pair is the level.
+    mathematical_definition: (P - C) / ATR for the newest swing high P that has an older one within tolerance x ATR, both
+      unbroken.
+    units: ATR, 0 or more
+    formula: ATR distance to the newest pair of the last <feature_pipeline.eqh_eql_max_swings> swing highs whose prices
+      differ by at most <feature_pipeline.eqh_eql_tolerance_atr> ATR, both published inside the zone window and neither
+      closed above since
+    dependencies:
+    - FM-074
+    - FM-088
+    required_inputs:
+    - close
+    - atr_absolute
+    - swing_high
+    - last_swing_high_price
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::equal_highs_unbroken_atr
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:89
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-258
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: equal_highs_unbroken_atr
+      output: return
+      reference: src/research/strict_words.py::equal_highs_unbroken_atr
+      ast_sha256: 7fb0a384efe0acdd78de84ed1ebee1110b2b1441a0df6e5915458cbe7c97ce7b
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:89
+    semantic_equality: UNVERIFIED
+  equal_lows_unbroken_atr:
+    id: FM-364
+    canonical_name: STRICT__EQUAL_LOWS_UNBROKEN_ATR
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: How far below the close equal lows lie that no candle has closed below.
+    observed_behaviour: Never negative. NaN when there is no such pair. The nearest swing of the pair is the level.
+    mathematical_definition: (C - P) / ATR for the newest swing low P that has an older one within tolerance x ATR, both
+      unbroken.
+    units: ATR, 0 or more
+    formula: ATR distance to the newest pair of the last <feature_pipeline.eqh_eql_max_swings> swing lows whose prices
+      differ by at most <feature_pipeline.eqh_eql_tolerance_atr> ATR, both published inside the zone window and neither
+      closed below since
+    dependencies:
+    - FM-074
+    - FM-088
+    required_inputs:
+    - close
+    - atr_absolute
+    - swing_low
+    - last_swing_low_price
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::equal_lows_unbroken_atr
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:95
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-259
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: equal_lows_unbroken_atr
+      output: return
+      reference: src/research/strict_words.py::equal_lows_unbroken_atr
+      ast_sha256: 68e9962a3b93ba406475e4bb3ecfddfb6750fa237c064a70744a51cae05ef4b2
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:95
+    semantic_equality: UNVERIFIED
+  sideways_inside_range:
+    id: FM-365
+    canonical_name: STRICT__SIDEWAYS_INSIDE_RANGE
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: No higher high and no lower low, and price has not closed outside the last swing high and low.
+    observed_behaviour: A close through one side turns it off until a new swing is known on that side.
+    mathematical_definition: 1 when FM-314 is 1, C_j <= H for every candle j since H became known, and C_j >= L for every
+      candle j since L became known; else 0.
+    units: 0 or 1
+    formula: 1 when sideways_range_bound is 1, no candle closed above the last swing high since it became known, and none
+      closed below the last swing low since it became known; else 0
+    dependencies:
+    - FM-314
+    - FM-088
+    required_inputs:
+    - close
+    - swing_high
+    - swing_low
+    - last_swing_high_price
+    - last_swing_low_price
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::sideways_inside_range
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:101
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-314
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: sideways_inside_range
+      output: return
+      reference: src/research/strict_words.py::sideways_inside_range
+      ast_sha256: bb7d35438979a8b40534cd881389a18f636f65498b892ab8bb2de39c1867ed17
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:101
+    semantic_equality: UNVERIFIED
+  sweep_beyond_noise:
+    id: FM-366
+    canonical_name: STRICT__SWEEP_BEYOND_NOISE
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: A wick that goes a minimum distance past an open swing level and closes back.
+    observed_behaviour: Both sides are returned; the signed word is +1 for upper, else -1 for lower, else 0. A shallower
+      poke neither sweeps nor ends the level.
+    mathematical_definition: upper_i = 1 when an open swing high P has H_i - P >= noise x ATR_i and C_i < P; lower_i the
+      mirror image. A level is open until it is swept so or closed beyond.
+    units: sign
+    formula: +1 if any open swing high L has high - L >= <feature_pipeline.eqh_eql_tolerance_atr> ATR and close < L; else
+      -1 if any open swing low L has L - low >= <feature_pipeline.eqh_eql_tolerance_atr> ATR and close > L; else 0. A level
+      is open until it is swept so or closed beyond
+    dependencies:
+    - FM-074
+    - FM-085
+    - FM-086
+    - FM-088
+    required_inputs:
+    - high
+    - low
+    - close
+    - atr_absolute
+    - swing_high
+    - swing_low
+    - last_swing_high_price
+    - last_swing_low_price
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::sweep_beyond_noise
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:115
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-090
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: sweep_beyond_noise
+      output: return
+      reference: src/research/strict_words.py::sweep_beyond_noise
+      ast_sha256: acd26143b974e8e37dec30b836747964e3e5e787e66e9fe350f2c92013f18b9d
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:115
+    semantic_equality: UNVERIFIED
+  fair_value_gap_distinct_atr:
+    id: FM-367
+    canonical_name: STRICT__FAIR_VALUE_GAP_DISTINCT_ATR
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Distance to the latest three-candle gap that has a minimum height and that price has not touched since.
+    observed_behaviour: The height is judged once, with the ATR of the candle that completes the gap. NaN when there is
+      none.
+    mathematical_definition: 'Up gap: L_m - H_(m-2) >= noise x ATR_m, edge L_m. Down gap: L_(m-2) - H_m >= noise x ATR_m,
+      edge H_m. Value = s x (C_i - edge) / ATR_i for the latest untouched gap in the window.'
+    units: ATR
+    formula: signed (close - near edge) / ATR for the latest three-candle gap in the zone window whose height is at least
+      <feature_pipeline.eqh_eql_tolerance_atr> ATR of its completing candle and that no later candle touched
+    dependencies:
+    - FM-074
+    - FM-085
+    - FM-086
+    - FM-088
+    required_inputs:
+    - high
+    - low
+    - close
+    - atr_absolute
+    produced_outputs:
+    - return
+    producers:
+    - src/research/strict_words.py::fair_value_gap_distinct_atr
+    consumers:
+    - tests/research/test_strict_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/strict_words.py:139
+    - tests/research/test_strict_words.py
+    origin: 'Owner 2026-12-24: fix the words whose name and definition disagree, found by the first chart check'
+    status: registered
+    version: 1
+    owner: research.strict_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-253
+    identity_kind: quantity
+    producer:
+      file: src/research/strict_words.py
+      qualname: fair_value_gap_distinct_atr
+      output: return
+      reference: src/research/strict_words.py::fair_value_gap_distinct_atr
+      ast_sha256: 15b99931ab46f0e439a5e3a76e53d10961ad48b854eff0b9963dd5dc303b549c
+      file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
+      citation: src/research/strict_words.py:139
+    semantic_equality: UNVERIFIED
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184

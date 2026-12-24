@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-strict-fm-words-20261224",
+  "objective": "Owner-requested: stricter FM words for six names that said more than their formula (FM-360 to FM-367), two word policies, and agreement and code grounding in the chart check. Research only.",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/strict_words.py",
+    "tests/research/test_strict_words.py",
+    "configs/formulas/market_ontology.yaml",
+    "configs/research/fm_strategy_roles.yaml",
+    "tradehlt_research/chart_check.py",
+    "tradehlt_research/test_chart_check.py",
+    "tradehlt_research/README.md",
+    "docs/governance/FM_NAME_DEFINITION_POLICY.md",
+    "docs/governance/FM_CANONICAL_WORD_POLICY.md",
+    "HtmlArtifacts/fm_id_values.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "HtmlArtifacts/chart_check_20261224.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-strict-fm-words-20261224.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove strict_words.py, its test, the eight registry rows and their role lines, and the two policies, then rebuild the definition pages. Nothing in the engine reads them.",
+  "base": "2665c866",
+  "basis": "Additive registry rows; no existing FM row is edited. The smallest distance reuses eqh_eql_tolerance_atr of the active configuration. No vector slot, model input, engine, gate, production config or forward-test change."
+}
