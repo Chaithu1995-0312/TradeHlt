@@ -317,3 +317,12 @@ Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: 
 Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:40 IST
+Topic: Equal highs/lows judged once, at formation (FM-368, FM-369)
+Decision/Output: Owner: "Goal is to align as per market". FM-363/364 judged equality with the current ATR, so a pair could become equal days later. New rows FM-368/369 judge it at the later swing; FM-363/364 unchanged. Engine and configs untouched; no profit read.
+Open Questions: whether 0.1 ATR is the right tolerance for "equal" (owner to judge on charts).
+Next Step: owner review of the PR.
+---

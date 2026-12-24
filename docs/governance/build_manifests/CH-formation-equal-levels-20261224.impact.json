@@ -1,0 +1,36 @@
+{
+  "change_id": "CH-formation-equal-levels-20261224",
+  "objective": "Owner-requested (align words with the market): equal highs and lows judged once, when the pair forms (FM-368, FM-369). FM-363/364 unchanged. Research only.",
+  "change_classes": [
+    "FORMULA_CHANGE"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "HtmlArtifacts/fm_id_values.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "configs/formulas/market_ontology.yaml",
+    "configs/research/fm_strategy_roles.yaml",
+    "docs/governance/FM_NAME_DEFINITION_POLICY.md",
+    "docs/governance/build_manifests/CH-formation-equal-levels-20261224.impact.json",
+    "src/research/formation_words.py",
+    "tests/research/test_formation_words.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove formation_words.py, its test, the two registry rows and role lines and the policy section, then rebuild the definition pages. Nothing in the engine reads them.",
+  "base": "5ec97b4c",
+  "basis": "Additive registry rows; no existing FM row is edited. Tolerance reuses eqh_eql_tolerance_atr. No vector slot, model input, engine, gate, production config or forward-test change."
+}

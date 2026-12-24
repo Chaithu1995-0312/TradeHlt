@@ -24828,6 +24828,114 @@ decision_chain_formulas:
       file_sha256: f298b2b78443afe60107be089fd49b0120a94d901b20d1059dd4a8710925aaed
       citation: src/research/strict_words.py:139
     semantic_equality: UNVERIFIED
+  equal_highs_at_formation_atr:
+    id: FM-368
+    canonical_name: STRICT__EQUAL_HIGHS_AT_FORMATION_ATR
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: How far above the close equal highs lie, judged equal once, when the later swing became known.
+    observed_behaviour: Never negative. NaN when there is no such pair. A change of ATR after the pair formed neither
+      adds nor removes it.
+    mathematical_definition: (P - C) / ATR for the newest swing high P that has an older one within tolerance x ATR_P, both
+      unbroken, where ATR_P is the ATR of the candle on which P became known.
+    units: ATR, 0 or more
+    formula: ATR distance to the newest pair of the last <feature_pipeline.eqh_eql_max_swings> swing highs whose prices
+      differ by at most <feature_pipeline.eqh_eql_tolerance_atr> ATR of the candle that published the later one, both published inside the zone window and neither
+      closed above since
+    dependencies:
+    - FM-074
+    - FM-088
+    required_inputs:
+    - close
+    - atr_absolute
+    - swing_high
+    - last_swing_high_price
+    produced_outputs:
+    - return
+    producers:
+    - src/research/formation_words.py::equal_highs_at_formation_atr
+    consumers:
+    - tests/research/test_formation_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/formation_words.py:38
+    - tests/research/test_formation_words.py
+    origin: 'Owner 2026-12-24: align the words with the market; FM-363/364 changed their answer with later ATR'
+    status: registered
+    version: 1
+    owner: research.formation_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-363
+    identity_kind: quantity
+    producer:
+      file: src/research/formation_words.py
+      qualname: equal_highs_at_formation_atr
+      output: return
+      reference: src/research/formation_words.py::equal_highs_at_formation_atr
+      ast_sha256: 47b3e096b5b8f4370cb1c3c2f7c10037c34eced07e85bb52704d1d029c7a47c1
+      file_sha256: 8848447bd04ab85de73b3a7cfaa424fc1550e211296b7df78b8750743579baa2
+      citation: src/research/formation_words.py:38
+    semantic_equality: UNVERIFIED
+  equal_lows_at_formation_atr:
+    id: FM-369
+    canonical_name: STRICT__EQUAL_LOWS_AT_FORMATION_ATR
+    aliases: []
+    semantic_category: MarketStructure
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: How far below the close equal lows lie, judged equal once, when the later swing became known.
+    observed_behaviour: Never negative. NaN when there is no such pair. A change of ATR after the pair formed neither
+      adds nor removes it.
+    mathematical_definition: (C - P) / ATR for the newest swing low P that has an older one within tolerance x ATR_P, both
+      unbroken, where ATR_P is the ATR of the candle on which P became known.
+    units: ATR, 0 or more
+    formula: ATR distance to the newest pair of the last <feature_pipeline.eqh_eql_max_swings> swing lows whose prices
+      differ by at most <feature_pipeline.eqh_eql_tolerance_atr> ATR of the candle that published the later one, both published inside the zone window and neither
+      closed below since
+    dependencies:
+    - FM-074
+    - FM-088
+    required_inputs:
+    - close
+    - atr_absolute
+    - swing_low
+    - last_swing_low_price
+    produced_outputs:
+    - return
+    producers:
+    - src/research/formation_words.py::equal_lows_at_formation_atr
+    consumers:
+    - tests/research/test_formation_words.py
+    transitions: []
+    validation_rules:
+    - Uses candles up to and including the current one only.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/research/formation_words.py:44
+    - tests/research/test_formation_words.py
+    origin: 'Owner 2026-12-24: align the words with the market; FM-363/364 changed their answer with later ATR'
+    status: registered
+    version: 1
+    owner: research.formation_words
+    traceability: docs/governance/FM_NAME_DEFINITION_POLICY.md
+    notes: Research only. Not a feature, not read by the engine, a gate or the live rail. Registration is not evidence
+      of an edge.
+    stricter_than: FM-364
+    identity_kind: quantity
+    producer:
+      file: src/research/formation_words.py
+      qualname: equal_lows_at_formation_atr
+      output: return
+      reference: src/research/formation_words.py::equal_lows_at_formation_atr
+      ast_sha256: b6e099dbf84c0f63ffebc79205e0463c746210f8b6b88755a2a1b6a20c4e4b19
+      file_sha256: 8848447bd04ab85de73b3a7cfaa424fc1550e211296b7df78b8750743579baa2
+      citation: src/research/formation_words.py:44
+    semantic_equality: UNVERIFIED
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184
