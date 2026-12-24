@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-24T07:00Z
+Topic: Chart check: exact FM lookup for reports from a chart reader, and a first read of 84 gold charts
+Decision/Output: CH-chart-check-20261224. tradehlt_research/chart_check.py and the chart-check command. All 341 FMs are looked up; a wrong id or quote rejects the report; Ragas and DeepEval score the rest. Claude read 84 charts of FM-090 to 094, 252 to 261, 304, 305, 308, 309, 313 and 314 on 30-minute gold. A second calculation agrees with the FM table on every candle except exact price ties and rounding (at most 26 of 41,900 per word), so the code follows its text. Nine suspicions about meaning passed the lookup. Counts on all candles: FM-094 is on for 52% of candles and measures the fast EMA, not the swept level; 26% of FM-308 breaks are of a level already closed beyond; 46% of FM-314 candles have already closed outside the range; 52% of equal highs (FM-258) and 46% of equal lows (FM-259) were already closed through; 21% of active gaps (FM-253) are thinner than 0.1 ATR; FM-256 has the opposite sign in the text. No profit was read, so the count of rules tried does not change. No formula, config or runtime change.
+Belief Update / ROI / Goal: Goal: account D. Belief: the FM code is right but several words mean less than their names say. Knowledge ROI: medium. Action: settle the meanings before writing new rules from them.
+Open Questions: Which meanings should change? Each would need a new FM id.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T20:32Z
 Topic: 27 written rules run once through the honesty gate; count of rules tried raised to 4,195
 Decision/Output: Owner chose "Run all 27 once". Rules S1 to S17 (own code and active settings) and N1 to N9, E2 (FM words), locked before scoring, 30-minute gold, May 2023 to November 2026. Gate NESTED FAIL: +0.046R over 149 trades, interval -0.200 to +0.309. Alone, 26 of 27 lose after costs, 20 clearly. Best is N1 (+0.35R, 89 trades, bound for 27 rules -0.12R), a subset of the frozen rule on the candles it was picked on. S16 and S17 ran with fixed 3R and 2R targets. CH-rule-count-27-20261224 lists the run by evidence hash.

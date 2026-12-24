@@ -1,5 +1,22 @@
 # Local TradeHlt research loop
 
+### V13 — Chart check
+
+During development, Claude or a person looks at charts of an FM word or a rule and writes down what
+looks wrong, in words and FM ids. The report never carries a result or a verdict.
+
+```bash
+python -m tradehlt_research chart-check --benchmark reports.json
+```
+
+`reports.json` lists the charts (candle, image hash, the FM words on it, the levels drawn by code) and the
+reports (chart, claim, and for each FM id a quote from its formula); `chart_check.ChartCheck` is the format.
+Each citation is looked up in all FMs of `configs/formulas/market_ontology.yaml`. An id that does not exist,
+or a quote that is not in the formula, rejects the report. Ragas and DeepEval then score the rest as in V7
+(`--judge-local` adds the judged scores) and only flag. In the scores, the reference is the set of FM words
+on the chart, so precision below 1 means the report cites a word that is not there. A person confirms each
+suspicion and writes the unit test. Draw levels with code that is separate from the code under review.
+
 ### V12 — Honesty-gate verdicts
 
     python -m tradehlt_research gate-record --evidence PATH/evidence.json

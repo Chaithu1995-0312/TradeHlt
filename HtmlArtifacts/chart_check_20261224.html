@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart check</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Chart check: FM citations looked up</h1>
+<p>Task CH-chart-check-20261224 (IMPLEMENTED, owner review pending). Parent design: the combined TradeHlt and TradingEngine design, IN_PROGRESS. Last updated 2026-12-24 12:30 IST.</p>
+<h2>Goal and scope</h2><p>Claude or a person reads charts during development and reports what looks wrong. A report counts only if every FM it cites exists and its quote is in that formula. Not in scope: runtime use, formulas, config, rules and promotion.</p>
+<h2>Design decisions</h2><p>The lookup rejects; Ragas and DeepEval only flag. A report has no field for a result or a verdict other than "suspected". A person confirms it and writes the unit test. Levels on the charts come from code that is separate from the code under review.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Every FM in the ontology is found; wrong ids and quotes are rejected</td><td>VERIFIED</td><td>tradehlt_research/test_chart_check.py</td></tr>
+<tr><td>First read: 84 charts, 9 reports, all passed the lookup</td><td>VERIFIED</td><td>Session log entry of 2026-12-24</td></tr>
+<tr><td>Judged scores (faithfulness, agreement)</td><td>BLOCKED</td><td>Need a local judge model; run with --judge-local</td></tr></table>
+<h2>Remaining work and next step</h2><p>Owner reviews the pull request and decides which word meanings should change. Usage: tradehlt_research/README.md, V13.</p>
+<h2>History</h2><p>2026-12-24 12:30 IST: created.</p>
+</body></html>

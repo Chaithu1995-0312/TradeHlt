@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-chart-check-20261224",
+  "objective": "Owner-requested chart check: a contract for reports written by a chart reader, an exact lookup of every cited FM and quote in the market ontology, and scoring through the existing Ragas and DeepEval evaluation. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "tradehlt_research/chart_check.py",
+    "tradehlt_research/test_chart_check.py",
+    "tradehlt_research/__main__.py",
+    "tradehlt_research/README.md",
+    "HtmlArtifacts/chart_check_20261224.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/governance/build_manifests/CH-chart-check-20261224.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove chart_check.py, its test, the chart-check command and the docs.",
+  "base": "946b1328",
+  "basis": "Reuses StrictContract, ai_evaluation.evaluate, the observed ai-eval run and features.registry.load_ontology. features.fm_resolve is unchanged: it resolves callables and covers only the callable sections. No formula, feature identity, config or runtime change."
+}
