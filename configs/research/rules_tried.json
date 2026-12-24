@@ -15,8 +15,8 @@
      "what": "data/mt5/XAUUSD_M15.csv, the older two-year export the loader sends XAUUSD M15 requests to; it covers part of the same period"
     }
    ],
-   "rules_tried_before_counting": 3895,
-   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules run on 2026-12-23.",
+   "rules_tried_before_counting": 4195,
+   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules + 273 FM tests (268 single-value filters, 1 all-values filter, 4 every-candle models), both run on 2026-12-23 + 27 written rules (S1 to S17, N1 to N9, E2) run on 2026-12-24 IST.",
    "not_included": "the CRT studies and the other gold tests in docs/current-findings.md, so the real number is higher.",
    "runs_included": [
     "a26abfaa76725276efe2ebd0a6945544cf011d5da8767e5d6787344928965beb",
@@ -27,7 +27,9 @@
     "cee9c7d967992873af52606dba10885e632f9f5946966f7531ebb2573c5674b7",
     "6265476a6ae2f5d53320089bff443e0137015a74e6cf0c300466a1b79a4a6734",
     "d1b8eb6c7de75de1a4b8fe0a19a054902e221fa77b3c899637352ad22d169532",
-    "b01c4d99885af947c92251eafc3ddf09fe750f7371fd73d8626fc70f8b495623"
+    "b01c4d99885af947c92251eafc3ddf09fe750f7371fd73d8626fc70f8b495623",
+    "416f0d6e35805ff6a7894ff529dadfc11266b901d6e908b8487f298e1f658722",
+    "a0e5d4f4319d6d2a81906696872f100992f98c8ed234ea7187ed9a7da9eb5d9b"
    ]
   }
  ]

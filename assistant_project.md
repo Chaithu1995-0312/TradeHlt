@@ -148,6 +148,38 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-23T20:32Z
+Topic: 27 written rules run once through the honesty gate; count of rules tried raised to 4,195
+Decision/Output: Owner chose "Run all 27 once". Rules S1 to S17 (own code and active settings) and N1 to N9, E2 (FM words), locked before scoring, 30-minute gold, May 2023 to November 2026. Gate NESTED FAIL: +0.046R over 149 trades, interval -0.200 to +0.309. Alone, 26 of 27 lose after costs, 20 clearly. Best is N1 (+0.35R, 89 trades, bound for 27 rules -0.12R), a subset of the frozen rule on the candles it was picked on. S16 and S17 ran with fixed 3R and 2R targets. CH-rule-count-27-20261224 lists the run by evidence hash.
+Belief Update / ROI / Goal: none of the 27 rules shows an edge on this file. Action: none on trading; do not re-tune them.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T20:30Z
+Topic: Lot size step (FM-249) in the account D pass equation
+Decision/Output: CH-lot-size-equation-20261224: src/research/lot_size_equation.py turns the trade profile into its real-lot values (lots rounded down to 0.01, no trade below that) before account_pass_equation.phase. With 2026 stop sizes at $45 planned risk, 72 of 86 signals open and a signal risks $27.5 on average; both phases take 1.7 to 2.1 times as long. 12 cases agree with the payout_path replay within 5 points. Locked forward-test files untouched.
+Belief Update / ROI / Goal: none (planning; not evidence of an edge). Action: none on trading.
+Open Questions: the broker's smallest lot and lot step are configured, not measured.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T18:42Z
+Topic: FM ids for the parts of the 30-minute gold and account D equation that had none
+Decision/Output: Owner: "update the equation part and register fm id of the new invented words". CH-equation-fm-words-20261224: FM-340 same_direction_run, 341 prior_day_breakout_signal (S), 342 swap_nights_held, 343 booked_trade_cost (k), 344 booked_net_r (R), 345 mean_net_r (m), 346 account_phase_pass_chance (P), 347 account_phase_trades (N), 348 account_phase_months. Producers: src/research/equation_words.py (new) and research.account_pass_equation (unchanged). On the gold file the words give the locked rule's S on all 37,695 candles and the same R on 292 closed trades. Locked forward-test files untouched. Equation: docs/research/equation-in-fm-words.md.
+Belief Update / ROI / Goal: none (naming; not evidence of an edge). Action: none on trading.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T17:55Z
+Topic: Rules tried on gold raised from 3,895 to 4,168 after the FM tests
+Decision/Output: CH-rule-count-fm-20261223. Owner asked to use the FM list to improve the 30-minute equation. Plan written first, 67 FM values, all three tests failed: best single FM as a filter -0.132R and all FMs by ridge -0.065R against keeping all 195 later trades; an FM model on every 30-minute candle +0.009R over 476 trades (95% -0.116 to +0.135). The equation is unchanged. configs/research/rules_tried.json now starts gold at 4,168 (268 + 1 + 4 more) and lists the run by hash.
+Belief Update / ROI / Goal: Goal: account D. Belief: FM values do not pick better trades by more than about 0.3R as filters or 0.2R as a signal. Knowledge ROI: medium (closes the FM route on this file). Action: none on the rule.
+Open Questions: smaller effects could not be seen.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T12:30Z
 Topic: Honesty gate counts the rules tried instead of trusting a typed number
 Decision/Output: Owner: "continue next step". CH-rule-count-20261223: a run's rules are counted in the review log before any is scored; rules_tried_total must equal that count or the run stops. The log is the record, MLflow a copy. configs/research/rules_tried.json holds the starting number per set of candles (gold 3,895, CRT studies and other gold tests not included) and the nine gate runs it covers. An unlisted candle file is refused; a run made elsewhere with too low a total is recorded as FAIL. The --no-mlflow switch is gone (owner: no optional frameworks). Forward-test files untouched. Tests: tests/research/test_rule_count.py.
@@ -340,6 +372,16 @@ Decision/Output: CH-data-file-shrink-20261223. The 24 docs/analysis/llm_lookup_*
 Belief Update / ROI / Goal: Goal: smaller codebase. Belief: the size is data, not code; identical functions in src, scripts and tests are only about 1,800 lines. Knowledge ROI: low (maintenance). Action: none on trading.
 Open Questions: Merge the repeated functions? What to do with archive/? Both left alone.
 Next Step: Owner review; merging also authorizes removing the 4 tracked models/ files (GITIGNORE_SCHEMA.md section 3).
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T19:27Z
+Topic: FM-349 to FM-359 registered for the equation terms that had no id; equation document updated
+Decision/Output: Owner asked to update the equation part and register the new words. CH-equation-gap-fm-registration-20261224: 11 decision_chain_formulas entries (H4 bias, midpoint and session gates; CRT, kernel, zone and consensus vote scores; F; direction conflict; variance penalty; final decision). Cards 6, 7 and 9 now cite the registered ids, stale UNREGISTERED labels replaced and 31 drifted citations repointed. Declarations only: no runtime, config or threshold change. docs/analysis/fm-equation-links-2026-12-24.md and .csv link all 47 equation terms to the FM words. Quality momentum reads FM-043/FM-044 (EMA 9/21), not crt_engine ema_fast 2/ema_slow 5. Backtest stop is FM-244 (sweep wick), live stop is FM-166 (current candle). tests/features/test_equation_gap_formulas.py checks each formula against the code.
+Belief Update / ROI / Goal: Goal: account D. Belief: the direction-conflict refusal (FM-357) cannot fire on the current EngineRunner, because only the zone payload carries a direction (1 or 0). Edge belief unchanged. Knowledge ROI: medium.
+Open Questions: Should FM-357 be made active or retired? tests/test_semantic_grounding.py needs jsonschema, which this PC lacks. pytest is available in TradingEngine/.venv.
+Next Step: Owner review; nothing committed.
 ---
 
 ---

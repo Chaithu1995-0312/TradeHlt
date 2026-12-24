@@ -4,12 +4,12 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
 <p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
 <h1>Honesty gate: count of rules tried</h1>
-<p>Task CH-rule-count-20261223 (IMPLEMENTED, owner review pending). Parent: <a href="honesty_gate_20261222.html">Backtest honesty gate</a>. Last updated 2026-12-23 18:00 IST.</p>
+<p>Task CH-rule-count-20261223 (IMPLEMENTED, owner review pending). Parent: <a href="honesty_gate_20261222.html">Backtest honesty gate</a>. Last updated 2026-12-24 02:00 IST.</p>
 <h2>Goal and scope</h2><p>The number of rules tried on a candle file is counted and checked, so a lucky rule cannot pass because of a miscount. Not in scope: the forward test, live trading, production config and promotion.</p>
-<h2>Design decisions</h2><p>The review log is the record and MLflow shows a copy. The starting number, 3,895 for gold, is in git with its source and what it leaves out. The count follows the candles by file hash; an unlisted file is refused. Rules are counted before they are scored.</p>
+<h2>Design decisions</h2><p>The review log is the record and MLflow shows a copy. The starting number, 4,195 for gold (3,895 before the FM tests and the 27 written rules), is in git with its source and what it leaves out. The count follows the candles by file hash; an unlisted file is refused. Rules are counted before they are scored.</p>
 <h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
 <tr><td>Wrong total refused; a miscounted run cannot pass</td><td>VERIFIED</td><td>tests/research/test_rule_count.py</td></tr>
 <tr><td>The nine gold runs already made keep their verdicts</td><td>VERIFIED</td><td>Judged again on 2026-12-23; two of them are also in the tests</td></tr></table>
 <h2>Next step</h2><p>Owner reviews the pull request.</p>
-<h2>History</h2><p>2026-12-23 18:00 IST: created.</p>
+<h2>History</h2><p>2026-12-23 18:00 IST: created.</p><p>2026-12-23 23:30 IST: starting number raised to 4,168 for 273 FM tests, all failed (CH-rule-count-fm-20261223).</p><p>2026-12-24 02:00 IST: raised to 4,195 for 27 written rules, none passed (CH-rule-count-27-20261224).</p>
 </body></html>

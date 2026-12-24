@@ -1,0 +1,333 @@
+﻿fm_id,word,group,equation_term_or_suggested_step,formula
+FM-001,body_size,IN EQUATION,"candle range, body, body ratio",abs(close - open)
+FM-002,candle_range,IN EQUATION,"candle range, body, body ratio",high - low
+FM-003,upper_wick,NOT NAMED - market word,Retest or approval candle shape,"high - max(open, close)"
+FM-004,lower_wick,NOT NAMED - market word,Retest or approval candle shape,"min(open, close) - low"
+FM-005,total_wick,NOT NAMED - market word,Retest or approval candle shape,upper_wick + lower_wick
+FM-010,body_ratio,IN EQUATION,"candle range, body, body ratio; trade type (sets the unused first target); CRT vote score",body_size / candle_range
+FM-011,upper_wick_ratio,RETIRED,,upper_wick / candle_range
+FM-012,lower_wick_ratio,RETIRED,,lower_wick / candle_range
+FM-013,body_to_total_wick_ratio,NOT NAMED - market word,Retest or approval candle shape,body_size / total_wick
+FM-020,disp_strength,IN EQUATION,trap vote (recorded only); CRT vote score,"clip(body_size / (atr_relative * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>) if atr_relative>0 and close>0 else nan # defaults 0.0, 3.0"
+FM-021,retest_depth,OTHER,,"If admitted legacy FM-061 flag is 0, emit known no-retest 0; if flag is 1, finite close-relative atr_relative (FM-041)>0, close>0 and finite EMA, clip(abs(close-ema_fast)/(atr_relative*close), configured bounds); otherwise unavailable"
+FM-022,ema_spread,NOT NAMED - market word,Trend and momentum (approval),(ema_fast - ema_slow) / atr_relative if atr_relative>0 else nan # emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-030 instead
+FM-023,momentum_score,NOT NAMED - market word,Trend and momentum (approval),close_delta / atr_relative if atr_relative>0 else nan # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-031 instead
+FM-024,volatility_ratio,IN EQUATION,market type,"(high-low)/(atr_relative*close), with finite inputs, close-relative atr_relative (FM-041)>0 and close>0; otherwise unavailable"
+FM-025,liquidity_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)","min of abs(close - ref_high) and abs(close - ref_low) over finite references, divided by (atr_relative * close), clipped >= 0; nan if the denominator is nonfinite/nonpositive or no finite reference"
+FM-026,liquidity_proximity_score,NOT NAMED - market word,"Zones and levels (retest location, room to target)","clip(exp(<feature_pipeline.liquidity_decay_coeff> * liquidity_distance), 0, 1); missing/nonfinite distance is unavailable; no invented distance sentinel"
+FM-027,displacement_retrace,OTHER,,"clip(abs(retest_close-disp_open)/abs(disp_close-disp_open),0,1) for finite inputs and nonzero displacement body; zero/invalid body is unavailable and must be skipped"
+FM-028,displacement_atr_ratio,IN EQUATION,displacement not too large; trade type (sets the unused first target),"candle_range/atr_relative with finite inputs and atr_relative>0; otherwise unavailable, never fabricated zero"
+FM-029,disp_strength_atr_rescale,OTHER,,"disp_strength/atr_relative with finite inputs and atr_relative>0; otherwise unavailable, never fabricated zero"
+FM-030,ema_spread_atr,IN EQUATION,market type; breakout vote (recorded only),(ema_fast - ema_slow) / (atr_relative * close) if atr_relative>0 and close>0 else nan # emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-022 instead
+FM-031,momentum_score_atr,IN EQUATION,trade type (sets the unused first target); market type; breakout vote (recorded only); EMA momentum vote score,close_delta / (atr_relative * close) if atr_relative>0 and close>0 else nan # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-023 instead
+FM-040,true_range,IN EQUATION,A (ATR14),"max(high - low, abs(high - prev_close), abs(low - prev_close))"
+FM-041,atr_relative,UNDER A LINKED FM,,"SMA(<feature_pipeline.atr_period>) of true_range, close-relative: atr_14_raw / close (atr_14_raw = true_range.rolling(<feature_pipeline.atr_period>).mean()) # default 14"
+FM-042,rsi_14,NOT NAMED - market word,Trend and momentum (approval),"SMA gains/losses over configured rsi_period: 100-100/(1+gain/loss); full-window gain=loss=0 -> 50, loss=0<gain ->100, gain=0<loss ->0; unavailable before full window"
+FM-043,ema_fast,IN EQUATION,momentum part; EMA momentum vote score,"close.ewm(span=<feature_pipeline.ema_fast_span>, adjust=False).mean() # default 9"
+FM-044,ema_slow,IN EQUATION,momentum part; EMA momentum vote score,"close.ewm(span=<feature_pipeline.ema_slow_span>, adjust=False).mean() # default 21"
+FM-045,swing_high,UNDER A LINKED FM,,"causal DELAYED publication of a centered rolling-max swing high over width 2k+1 (FC1-A: math at t, published with k-bar delay, available_at = t+k); k = <feature_pipeline.swing_window> # default 2"
+FM-046,swing_low,UNDER A LINKED FM,,causal DELAYED publication of a centered rolling-min swing low over width 2k+1 (FC1-A); k = <feature_pipeline.swing_window> # default 2
+FM-047,macd_line,NOT NAMED - market word,Trend and momentum (approval),"close.ewm(span=<feature_pipeline.macd_fast>, adjust=False).mean() - close.ewm(span=<feature_pipeline.macd_slow>, adjust=False).mean() # defaults 12, 26"
+FM-048,macd_signal,NOT NAMED - market word,Trend and momentum (approval),"macd_line.ewm(span=<feature_pipeline.macd_signal>, adjust=False).mean() # default 9"
+FM-049,macd_hist_raw,NOT NAMED - market word,Trend and momentum (approval),macd_line - macd_signal
+FM-050,volatility_regime,NOT NAMED - market word,Volatility and volume (displacement),"tercile(atr_14.rolling(<feature_pipeline.volatility_percentile_window>, min_periods=1).rank(pct=True)); atr_14 = SMA(14) of true_range (ABSOLUTE); cuts at <feature_pipeline.volatility_tercile_low>/<feature_pipeline.volatility_tercile_high> -> int8 {0,1,2} # defaults 200, 0.33/0.66"
+FM-051,hour_of_day,NOT NAMED - market word,Time and cost (entry),timestamp.dt.hour -> int8
+FM-052,session,NOT NAMED - market word,Time and cost (entry),"window model over <feature_pipeline.session_windows_utc>, half-open [start, end): OVERLAP if in LONDON and NEWYORK; else NEWYORK; else LONDON; else ASIA; else CLOSED -> int8 # defaults ASIA [0,9) LONDON [7,16) NEWYORK [12,21)"
+FM-053,macd_hist_z,NOT NAMED - market word,Trend and momentum (approval),rolling(<feature_pipeline.zscore_window>) z-score of macd_hist_raw # default 50
+FM-054,trend_bias,IN EQUATION,breakout vote (recorded only); trap vote (recorded only),"sign(ema_fast - ema_slow) -> float32 {-1, 0, +1}"
+FM-055,higher_high,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","high > prev(last_swing_high_price) -> int8 {0, 1}; NaN reference compares False"
+FM-056,lower_low,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","low < prev(last_swing_low_price) -> int8 {0, 1}; NaN reference compares False"
+FM-057,break_of_structure,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",+1 if close > prev(last_swing_high_price); -1 if close < prev(last_swing_low_price); else 0 -> int8
+FM-058,liquidity_sweep,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",+1 if high > ref_high and close <= ref_high; -1 if low < ref_low and close >= ref_low; else 0 -> int8 # ref_* = prev(last_swing_*_price)
+FM-059,sweep_detected,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","liquidity_sweep != 0 -> int8 {0, 1}"
+FM-060,double_sweep,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","any(liquidity_sweep > 0) and any(liquidity_sweep < 0) over rolling(<feature_pipeline.double_sweep_window>, min_periods=1) -> int8 {0, 1} # default 5"
+FM-061,retest_flag,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","rolling_any(liquidity_sweep != 0, <feature_pipeline.retest_lookback>) and abs(close - ema_fast) <= <feature_pipeline.retest_atr_band_mult> * atr_relative * close -> int8 {0, 1} # defaults 10, 1.0"
+FM-062,volume_ratio,NOT NAMED - market word,Volatility and volume (displacement),"volume / SMA(volume, <feature_pipeline.volume_ma_window>) only with a full window and positive finite mean; otherwise unavailable, never a neutral 1.0"
+FM-063,volume_spike,NOT NAMED - market word,Volatility and volume (displacement),volume_ratio > trailing quantile at the configured percentile only when the current ratio and the configured minimum count of valid ratios are available; otherwise unavailable; no fixed threshold or early seed
+FM-064,ma_slope_z,NOT NAMED - market word,Trend and momentum (approval),"(ma_slope_raw - rolling_mean(ma_slope_raw, feature_pipeline.zscore_window)) / rolling_sample_std(ma_slope_raw, feature_pipeline.zscore_window, ddof=1); full finite trailing window and std>0 required; no epsilon; otherwise unavailable"
+FM-065,candles_since_sweep,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",Completed bars since the latest legacy signed sweep in admitted history; reset to zero on its event bar; unavailable(NO_FOUNDING_EVENT) before the first event; no pre-event zero sentinel
+FM-066,last_swing_high_price,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","forward-fill of high where the centered swing-high pivot fired, then shifted by k = <feature_pipeline.swing_window> (FC1-A causal publication) # default 2"
+FM-067,last_swing_low_price,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","forward-fill of low where the centered swing-low pivot fired, then shifted by k = <feature_pipeline.swing_window> (FC1-A causal publication) # default 2"
+FM-068,rsi_state,NOT NAMED - market word,Trend and momentum (approval),"+1 if rsi_14 > <feature_pipeline.rsi_overbought>; -1 if rsi_14 < <feature_pipeline.rsi_oversold>; else 0 -> int8 # defaults 70, 30"
+FM-069,displacement_flag,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","body_size > candle_range * <feature_pipeline.displacement_strong_body_mult> and atr_relative > 0 -> int8 {0, 1} # default 0.6"
+FM-070,candles_since_retest_state,IN EQUATION,decay,current_candle_index - retest_candle_index
+FM-071,body_commitment,NOT NAMED - market word,Retest or approval candle shape,"bin(body_ratio; band_edges) -> int8 {0,1,2} # identity transform; edges ontology-owned"
+FM-072,atr_magnitude,NOT NAMED - market word,Volatility and volume (displacement),"bin(midrank(current value in a full trailing window ending at the completed decision bar), band_edges)"
+FM-073,momentum_magnitude,NOT NAMED - market word,Trend and momentum (approval),"bin(midrank(current value in a full trailing window ending at the completed decision bar), band_edges)"
+FM-074,atr_absolute,IN EQUATION,A (ATR14),"SMA(<feature_pipeline.atr_period>) of true_range, ABSOLUTE price units (no division by close): true_range.rolling(<feature_pipeline.atr_period>).mean() # default 14"
+FM-075,order_block_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh(sign * (close - order_block_zone_edge) / atr_relative); 0.0 if no active OB or atr_relative<=0
+FM-076,fvg_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh(sign * (close - fvg_zone_edge) / atr_relative); 0.0 if no active FVG or atr_relative<=0
+FM-077,breaker_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)","0.0 if no active breaker; otherwise tanh(sign * (close - breaker_zone_edge) / atr_absolute) for finite positive price-unit ATR, or nan for invalid/nonpositive ATR"
+FM-078,mitigation_block_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh(sign * (close - mitigation_zone_edge) / atr_relative); 0.0 if no live mitigation block or atr_relative<=0
+FM-079,pdh_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh(-(close - prev_day_high) / atr_relative); 0.0 if no closed D1 parent yet or atr_relative<=0
+FM-080,pdl_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh((close - prev_day_low) / atr_relative); 0.0 if no closed D1 parent yet or atr_relative<=0
+FM-081,eqh_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh(-(close - eqh_level) / atr_relative); 0.0 if no equal-highs cluster found or atr_relative<=0
+FM-082,eql_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)",tanh((close - eql_level) / atr_relative); 0.0 if no equal-lows cluster found or atr_relative<=0
+FM-083,change_of_character,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","break_of_structure if sign(break_of_structure) != sign(trend_bias) and both nonzero, else 0"
+FM-084,ma_slope_raw,NOT NAMED - market word,Trend and momentum (approval),"SMA(<feature_pipeline.trend_strength_window>) of diff(SMA(<feature_pipeline.ma_periods[0]>) of close) # defaults 10, 20"
+FM-085,open,IN EQUATION,"O, H, L, C",identity — raw bar-open price as ingested from the broker/data feed; no transform
+FM-086,high,IN EQUATION,"O, H, L, C",identity — raw bar-high price as ingested from the broker/data feed; no transform
+FM-087,low,IN EQUATION,"O, H, L, C",identity — raw bar-low price as ingested from the broker/data feed; no transform
+FM-088,close,IN EQUATION,"O, H, L, C; entry = approval close",identity — raw bar-close price as ingested from the broker/data feed; no transform
+FM-089,volume,NOT NAMED - market word,Volatility and volume (displacement),identity: MqlRates.tick_volume for the current MT5_BAR_TICK_COUNT profile; no real_volume or last-deal-volume fallback
+FM-090,liquidity_sweep_e01,UNDER A LINKED FM,,+1 if any ACTIVE UPPER swing_pivot(k) level is swept (high > L and close < L) on the bar; else -1 if any ACTIVE LOWER level is swept (low < L and close > L); else 0 -> int8. A level is ACTIVE from its available_at bar until it is swept (SWEPT) or closed beyond (BROKEN). Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-058.
+FM-091,sweep_detected_e01,IN EQUATION,trade type (sets the unused first target); trap vote (recorded only); CRT vote score,"liquidity_sweep_e01 != 0 -> int8 {0, 1} (= at least one MKT-E01 event on the bar). Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-059."
+FM-092,double_sweep_e01,IN EQUATION,trade type (sets the unused first target); CRT vote score,"MKT-C04 v2: at least one UPPER and at least one LOWER MKT-E01 event (FM-090 lifecycle, per side, NOT the signed slot) within rolling(<feature_pipeline.double_sweep_window>) bars, bar i included -> int8 {0, 1}. Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-060."
+FM-093,candles_since_sweep_e01,IN EQUATION,trade type (sets the unused first target); CRT vote score,Completed bars since the latest admitted MKT-E01 lifecycle sweep in admitted history; reset to zero on its event bar; unavailable(NO_FOUNDING_EVENT) before the first event; no pre-event zero sentinel
+FM-094,retest_flag_e01,UNDER A LINKED FM,,"rolling_any(liquidity_sweep_e01 != 0, <feature_pipeline.retest_lookback>) and abs(close - ema_fast) <= <feature_pipeline.retest_atr_band_mult> * atr_relative * close -> int8 {0, 1}. Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; historical latest-level mode selects FM-061."
+FM-095,retest_depth_e01,IN EQUATION,CRT vote score,"If admitted E01 FM-094 flag is 0, emit known no-retest 0; if flag is 1, finite close-relative atr_relative (FM-041)>0, close>0 and finite EMA, clip(abs(close-ema_fast)/(atr_relative*close), configured bounds); otherwise unavailable"
+FM-096,displacement_retrace_signed,IN EQUATION,trade type (sets the unused first target),"(disp_close - retest_close) / (disp_close - disp_open); signed, unclipped; zero body or nonfinite input -> unavailable (NaN)"
+FM-097,order_block_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if an unmitigated order block exists as of the bar (find_active_order_block) else 0.0
+FM-098,fvg_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if an unfilled fair value gap exists as of the bar (find_active_fvg) else 0.0
+FM-099,breaker_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if an un-retested breaker exists as of the bar (find_active_breaker) else 0.0
+FM-100,mitigation_block_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if a live mitigation block exists as of the bar (find_active_mitigation_block) else 0.0
+FM-101,eqh_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if an equal-highs cluster exists as of the bar (levels.find_equal_clusters) else 0.0
+FM-102,eql_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if an equal-lows cluster exists as of the bar (levels.find_equal_clusters) else 0.0
+FM-103,upper_wick_ratio,NOT NAMED - market word,Retest or approval candle shape,upper_wick / candle_range when candle_range>0; otherwise NaN/unavailable
+FM-104,lower_wick_ratio,NOT NAMED - market word,Retest or approval candle shape,lower_wick / candle_range when candle_range>0; otherwise NaN/unavailable
+FM-105,pin_lower,NOT NAMED - market word,Retest or approval candle shape,1 if lower_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <= <feature_pipeline.candle_patterns.pin_body_max> and upper_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0
+FM-106,pin_upper,NOT NAMED - market word,Retest or approval candle shape,1 if upper_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <= <feature_pipeline.candle_patterns.pin_body_max> and lower_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0
+FM-107,hammer,NOT NAMED - market word,Retest or approval candle shape,"1 if lower_wick >= <feature_pipeline.candle_patterns.probe_wick_body_multiple> * body_size and upper_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and low <= min(low[i-k..i-1]) (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+FM-108,shooting_star,NOT NAMED - market word,Retest or approval candle shape,"1 if upper_wick >= <feature_pipeline.candle_patterns.probe_wick_body_multiple> * body_size and lower_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and high >= max(high[i-k..i-1]) (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+FM-109,doji_material,NOT NAMED - market word,Retest or approval candle shape,1 if body_ratio <= <feature_pipeline.candle_patterns.doji_body_max> and |upper_wick_ratio - lower_wick_ratio| <= <feature_pipeline.candle_patterns.doji_wick_asymmetry_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0
+FM-110,dragonfly_doji,NOT NAMED - market word,Retest or approval candle shape,1 if body_ratio <= <feature_pipeline.candle_patterns.doji_extreme_body_max> and lower_wick_ratio >= <feature_pipeline.candle_patterns.doji_extreme_wick_min> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0
+FM-111,gravestone_doji,NOT NAMED - market word,Retest or approval candle shape,1 if body_ratio <= <feature_pipeline.candle_patterns.doji_extreme_body_max> and upper_wick_ratio >= <feature_pipeline.candle_patterns.doji_extreme_wick_min> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0
+FM-112,engulfing_bull,NOT NAMED - market word,Retest or approval candle shape,"1 if contiguous(i-1,i) and close[i-1] < open[i-1] and close > open and open <= close[i-1] and close >= open[i-1] and body_size > body_size[i-1] else 0"
+FM-113,engulfing_bear,NOT NAMED - market word,Retest or approval candle shape,"1 if contiguous(i-1,i) and close[i-1] > open[i-1] and close < open and open >= close[i-1] and close <= open[i-1] and body_size > body_size[i-1] else 0"
+FM-114,inside_bar,NOT NAMED - market word,Retest or approval candle shape,"1 if contiguous(i-1,i) and high <= high[i-1] and low >= low[i-1] else 0"
+FM-115,compression_ratio,NOT NAMED - market word,Retest or approval candle shape,"candle_range / candle_range[i-1] clipped to [0, <feature_pipeline.candle_patterns.compression_ratio_cap>]; 1.0 when candle_range[i-1] == 0 or not contiguous"
+FM-116,rejection_intensity_signed,NOT NAMED - market word,Retest or approval candle shape,"clip(lower_wick_ratio - upper_wick_ratio, -1, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
+FM-117,rejection_intensity_lower,NOT NAMED - market word,Retest or approval candle shape,"clip(lower_wick_ratio - body_ratio, 0, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
+FM-118,engulfing_strength,NOT NAMED - market word,Retest or approval candle shape,"min(body_size / body_size[i-1], <feature_pipeline.candle_patterns.engulfing_strength_cap>) if engulfing_bull or engulfing_bear else 0.0"
+FM-119,rejection_intensity_upper,NOT NAMED - market word,Retest or approval candle shape,"clip(upper_wick_ratio - body_ratio, 0, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
+FM-120,morning_star,NOT NAMED - market word,Retest or approval candle shape,"close[i-2] < open[i-2] and body_ratio[i-2] >= <feature_pipeline.candle_patterns.morning_star_body_min> and (body_ratio[i-1] <= <feature_pipeline.candle_patterns.morning_star_mid_max> or the middle bar has open = high = low = close) and close[i] > open[i] and body_ratio[i] >= <feature_pipeline.candle_patterns.morning_star_body_min>, both joins contiguous; else 0. Middle color is free. No ATR gate. No trend argument. No evening star."
+FM-121,higher_low,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","On a causal swing_low confirmation, last_swing_low_price > the same series one bar earlier (strict). 1 persists until the next swing low that is not strictly higher. 0 before the second swing low. Equals are 0."
+FM-122,lower_high,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","On a causal swing_high confirmation, last_swing_high_price < the same series one bar earlier (strict). 1 persists until the next swing high that is not strictly lower. 0 before the second swing high. Equals are 0."
+FM-123,sideways,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",1 when both swing pairs are known and the pair is not (higher high and higher low) and not (lower high and lower low). 0 until two swing highs and two swing lows exist. Expanding range and equal swings are sideways.
+FM-124,rejection_bull_present,NOT NAMED - market word,Retest or approval candle shape,1.0 if a live bullish rejection block (lower wick of a confirmed causal swing low) exists else 0.0
+FM-125,rejection_bear_present,NOT NAMED - market word,Retest or approval candle shape,1.0 if a live bearish rejection block (upper wick of a confirmed causal swing high) exists else 0.0
+FM-126,rejection_bull_distance,NOT NAMED - market word,Retest or approval candle shape,"signed_atr_distance(close, bullish_rejection_body_bottom, atr_relative, favorable_sign=1); 0.0 when no block"
+FM-127,rejection_bear_distance,NOT NAMED - market word,Retest or approval candle shape,"signed_atr_distance(close, bearish_rejection_body_top, atr_relative, favorable_sign=-1); 0.0 when no block"
+FM-128,wait_for_next_candle,NOT NAMED - market word,Retest or approval candle shape,"A setup armed on bar t-1 confirms on contiguous bar t: +1 if close > open and the long arm fired, -1 if close < open and the short arm fired, else 0. A gap expires the setup. close == open confirms neither. If both arms fired, the close side wins."
+FM-129,reward_risk_bracket,OTHER,,Validate finite LONG stop<entry<target or SHORT target<entry<stop; then abs(target-entry)/abs(entry-stop) >= required positive multiple; invalid/zero risk -> false
+FM-130,order_block_distance_raw_atr,RETIRED,,"atanh(clip(order_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when order_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-131,fvg_distance_raw_atr,RETIRED,,"atanh(clip(fvg_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when fvg_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-132,breaker_distance_raw_atr,RETIRED,,"atanh(clip(breaker_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when breaker_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-133,mitigation_block_distance_raw_atr,RETIRED,,"atanh(clip(mitigation_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when mitigation_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-134,pdh_distance_raw_atr,RETIRED,,"atanh(clip(pdh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-135,pdl_distance_raw_atr,RETIRED,,"atanh(clip(pdl_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdl_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-136,eqh_distance_raw_atr,RETIRED,,"atanh(clip(eqh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eqh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-137,eql_distance_raw_atr,RETIRED,,"atanh(clip(eql_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eql_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-138,rejection_bull_distance_raw_atr,RETIRED,,"atanh(clip(rejection_bull_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bull_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-139,rejection_bear_distance_raw_atr,RETIRED,,"atanh(clip(rejection_bear_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bear_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+FM-140,nearest_active_swing_high_level,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",Lowest price among the UPPER swing_pivot(k) levels still ACTIVE after bar i is stepped (MKT-L01: a level is ACTIVE from its available_at bar until it is SWEPT (GP-04 pierce-and-reject) or BROKEN (close strictly beyond)); NaN when none. Levels as FM-090: pivot at i-k published at i (FC1-A). k = <feature_pipeline.swing_window>
+FM-141,nearest_active_swing_low_level,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",Highest price among the LOWER swing_pivot(k) levels still ACTIVE after bar i is stepped (MKT-L01: a level is ACTIVE from its available_at bar until it is SWEPT (GP-04 pierce-and-reject) or BROKEN (close strictly beyond)); NaN when none. Levels as FM-090: pivot at i-k published at i (FC1-A). k = <feature_pipeline.swing_window>
+FM-142,active_zone_bounds,NOT NAMED - market word,"Zones and levels (retest location, room to target)","For kind in {order_block, fvg, breaker, mitigation_block, rejection_bull, rejection_bear}: {kind}_zone_side = +1 for a bullish (support) zone, -1 for a bearish (resistance) zone, 0 for none; {kind}_zone_high / {kind}_zone_low = the zone's edges in price (NaN when none). The zones are exactly the ones the SMC finders report for the *_distance / *_present slots on the same bar (same window of <feature_pipeline.smc_max_window> bars, same break events)."
+FM-143,rejection_support,NOT NAMED - market word,Retest or approval candle shape,BUY: pin_lower or hammer; SELL: pin_upper or shooting_star -> bool. Undirected wick flags never count for the other side.
+FM-144,pattern_evidence_score,NOT NAMED - market word,Retest or approval candle shape,"max over the patterns pointing in direction d (LONG_ARM / SHORT_ARM of features.confirmation_state) of w_p * flag_p; weights w_p versioned in the strategy_context config section (pattern_weights_version), each in [0, 1]; 0 when no pattern points in d."
+FM-145,zone_proximity,NOT NAMED - market word,"Zones and levels (retest location, room to target)","max over the active zones whose side supports direction d of clip(1 - dist(reference, [low, high]) / (radius_atr * atr_absolute), 0, 1) with radius_atr = strategy_context.zone_proximity_radius_atr; dist = 0 inside the zone; 0 when no eligible zone; MISSING (None) when the zone context is not supplied."
+FM-146,quote_spread_fraction,NOT NAMED - market word,Time and cost (entry),"(ask - bid) / ((ask + bid) / 2), a FRACTION (0.0005 = 0.05 %); MISSING (None) without a valid synchronized quote (bid > 0, ask >= bid)."
+FM-147,bb_upper,NOT NAMED - market word,Trend and momentum (approval),"SMA(close, feature_pipeline.bb_period) + feature_pipeline.bb_std * STD(close, feature_pipeline.bb_period, ddof=1); full-window warmup is NaN."
+FM-148,bb_lower,NOT NAMED - market word,Trend and momentum (approval),"SMA(close, feature_pipeline.bb_period) - feature_pipeline.bb_std * STD(close, feature_pipeline.bb_period, ddof=1); full-window warmup is NaN."
+FM-149,pdh_level,NOT NAMED - market word,"Zones and levels (retest location, room to target)",Absolute high of the last candle in the caller's CLOSED D1 parent history; None when that history is empty.
+FM-150,pdl_level,NOT NAMED - market word,"Zones and levels (retest location, room to target)",Absolute low of the last candle in the caller's CLOSED D1 parent history; None when that history is empty.
+FM-151,eqh_level,NOT NAMED - market word,"Zones and levels (retest location, room to target)","Price of the EQH SwingPoint returned by find_equal_clusters(window, k, atr, tolerance_atr, max_swings); None when absent. Use that finder unchanged, including its most-recent-member selection and causal pivot confirmation."
+FM-152,eql_level,NOT NAMED - market word,"Zones and levels (retest location, room to target)","Price of the EQL SwingPoint returned by find_equal_clusters(window, k, atr, tolerance_atr, max_swings); None when absent. Use that finder unchanged, including its most-recent-member selection and causal pivot confirmation."
+FM-153,passive_account_reference,OTHER,,"Account-budgeted LONG passive position; canonical INR PnL, component costs and positive-profit tax; percentage returns on initial account capital."
+FM-154,journal_net_r,OTHER,,signed(quantity-weighted exit fills - entry_fill) / abs(entry_fill-initial_effective_sl); existing zero-risk numeric sentinel is not certified as an observed measurement
+FM-155,confirmation_body_component,IN EQUATION,body part,"min(1, body_ratio / confirmation_body_min)"
+FM-156,confirmation_displacement_component,IN EQUATION,displacement part,"min(1, abs(displacement.close-displacement.open)/(policy(engine.confirmation.displacement_scale)*engine_price_atr)); finite complete displacement and positive admitted engine price ATR required; otherwise unavailable"
+FM-157,confirmation_momentum_component,IN EQUATION,momentum part,"clip((ema_fast_val-ema_slow_val)*direction_sign/engine_price_atr,0,1); finite EMA values, admitted direction and positive engine price ATR required; otherwise unavailable"
+FM-158,confirmation_distance_component,IN EQUATION,distance part,"exp(-square(abs(close-directional_range_edge)/max(static_ceiling,atr_ceiling))); finite positive adaptive ceiling and admitted range/side/close required; otherwise unavailable"
+FM-159,volume_range_proxy_ratio,NOT NAMED - market word,Volatility and volume (displacement),"(high-low)/rolling_mean(high-low, feature_pipeline.volume_ma_window) with full finite configured window and positive mean; otherwise unavailable"
+FM-160,price_position,OTHER,,(close-low)/(high-low) for valid finite OHLC and high>low; otherwise unavailable
+FM-161,fraction_above_close,IN EQUATION,candle close vote,(high-close)/(high-low)
+FM-162,fraction_below_close,IN EQUATION,candle close vote,(close-low)/(high-low)
+FM-163,candle_polarity_score,IN EQUATION,candle close vote,"round(max(fraction_above_close, fraction_below_close), 4), with source error/tiny-range returns"
+FM-164,engine_trade_risk_stamp,OTHER,,"risk_pct = ExecutionEngine._account_risk_fraction (AccountRules.from_capital_management) when a risk score and the risk engine are both present and the fraction is finite in (0,1]; otherwise reject the build. No score-band map, linear map or no-score floor."
+FM-165,trade_default_risk_stamp,OTHER,,"Omitted construction risk_pct is unavailable (NaN internally), never a default economic risk fraction"
+FM-166,live_current_candle_levels,IN EQUATION,stop (live path),SL uses explicit override or current-bar low/high plus ATR buffer; targets use direction and risk multiples of abs(entry-SL)
+FM-167,legacy_engine_approval,OTHER,,Hard news/spread gates; when BitNet is enabled require its selected artifact semantic binding and a fresh finite current-input score; bounded structural score with declared session/sweep adjustments and approval threshold
+FM-168,breakout_quality_score,IN EQUATION,breakout score,"w_body*clip(body_ratio,0,1) + w_atr*clip((candle_range/atr_absolute)/atr_saturation,0,1); weights nonnegative sum one"
+FM-169,sweep_quality_score,IN EQUATION,sweep score,"clip(base + double_bonus*double_event - min(abs(event_extreme-event_reference)/frozen_range_size, penalty_cap),0,1); requires valid selected event and positive range"
+FM-170,session_time_score,IN EQUATION,time score,Calendar/session resolver with half-open intervals: zero/single/overlap match counts select the declared bounded time-score values; missing calendar unavailable
+FM-171,gate_intent_quality,OTHER,,"Versioned intent-specific bounded body/displacement, valid EMA-proximity/recency, aligned sweep, or low normalized-momentum evidence; CONTINUATION/UNKNOWN explicitly unsupported; never a probability"
+FM-172,gate_liquidity_quality,OTHER,,"w_sweep*clip(max accepted direction-aligned active-level overshoot / atr_absolute,0,1) + w_volume*clip(valid volume_ratio / volume_saturation,0,1); missing required activity unavailable"
+FM-173,gate_structure_quality,OTHER,,"w_alignment*1[direction*(ema_fast-ema_slow)>0] + w_disp*clip(body_atr_multiple/displacement_scale,0,1)"
+FM-174,gate_volatility_quality,OTHER,,"r=candle_range/atr_absolute; r<=peak ->clip(r/peak,0,1); else clip(1-(r-peak)/decay_width,0,1)"
+FM-175,legacy_backtest_signal_classifier,OTHER,,Finite named-model score > upper cutoff -> LONG; < lower cutoff -> SHORT; otherwise neutral. Signal rows are not trades or realized outcomes.
+FM-176,planner_entry_price,OTHER,,"Declared intent-specific EMA or sweep-wick-offset order proposal, or next eligible executable quote for market order; side/grid/expiry/freshness validated separately; bar close is a signal reference not a guaranteed fill"
+FM-177,planner_intent_classifier,OTHER,,Priority: aligned unambiguous active sweep; active EMA-proximity pullback with known recent event and direction*normalized_momentum>0; body/displacement breakout; against-EMA reversal context; with-EMA continuation context; otherwise UNKNOWN
+FM-178,diagnostic_age_drift,OTHER,,Preserve actual timestamp duration and bar_count*timeframe estimate separately; relative drift=abs(actual-estimate)/estimate when estimate>0; otherwise unavailable
+FM-179,diagnostic_dwell_summary,OTHER,,"Dwell count and declared percentile statistics including zero observations; below minimum sample -> insufficient sample; right censoring tagged explicitly, not proof of unbounded dwell"
+FM-180,journal_feature_zero_warning,OTHER,,Feature-join/schema/finite-value integrity warning; valid categorical zeros do not prove join failure
+FM-181,diagnostic_counterfactual_expansion,OTHER,,"Versioned weighted reset counterfactual policy score using declared age, alignment, direction and exact remaining HTF-window share; not realized expansion or probability; missing window unavailable"
+FM-182,economic_position_admission,OTHER,,Finite nonnegative portfolio measurements and integral nonnegative counts; correctly sided finite entry/SL/TP bracket; conservative supplied RR capped by final-target geometry after costs; declared account loss/exposure/net-target limits and legal lot sizing
+FM-183,bar_interval_admission,OTHER,,"Declared timeframe, ordered unique timestamps and admitted calendar/clock; modal interval share is diagnostic only; gap-reset strictness must not reset on every ordinary bar"
+FM-184,threshold__engine__approval__double_sweep_bonus,SETTING,,parameter(engine.approval.double_sweep_bonus)
+FM-185,threshold__engine__approval__off_session_penalty,SETTING,,parameter(engine.approval.off_session_penalty)
+FM-186,threshold__engine__breakout__atr_saturation,IN EQUATION,breakout score,parameter(engine.breakout.atr_saturation)
+FM-187,threshold__engine__breakout__atr_weight,IN EQUATION,breakout score,parameter(engine.breakout.atr_weight)
+FM-188,threshold__engine__breakout__body_weight,IN EQUATION,breakout score,parameter(engine.breakout.body_weight)
+FM-189,threshold__engine__confirmation__displacement_scale,IN EQUATION,displacement part,parameter(engine.confirmation.displacement_scale)
+FM-190,threshold__engine__intent__breakout__body_min,IN EQUATION,trade type (sets the unused first target),parameter(engine.intent.breakout.body_min)
+FM-191,threshold__engine__intent__pullback__lower,IN EQUATION,trade type (sets the unused first target),parameter(engine.intent.pullback.lower)
+FM-192,threshold__engine__intent__pullback__recency,IN EQUATION,trade type (sets the unused first target),parameter(engine.intent.pullback.recency)
+FM-193,threshold__engine__intent__pullback__upper,IN EQUATION,trade type (sets the unused first target),parameter(engine.intent.pullback.upper)
+FM-194,threshold__engine__sweep__base_score,IN EQUATION,sweep score,parameter(engine.sweep.base_score)
+FM-195,threshold__engine__sweep__proximity_penalty_cap,IN EQUATION,sweep score,parameter(engine.sweep.proximity_penalty_cap)
+FM-196,threshold__engine__time_score__overlap_count,IN EQUATION,time score,parameter(engine.time_score.overlap_count)
+FM-197,threshold__engine__trade__default_risk,RETIRED,,Retired construction/default/linear risk parameter; no current economic authority or runtime policy injection. Historical value retained only in prior contract revision.
+FM-198,threshold__engine__trade__risk_cap,RETIRED,,Retired construction/default/linear risk parameter; no current economic authority or runtime policy injection. Historical value retained only in prior contract revision.
+FM-199,threshold__engine__trade__risk_floor,RETIRED,,Retired construction/default/linear risk parameter; no current economic authority or runtime policy injection. Historical value retained only in prior contract revision.
+FM-200,threshold__engine__trade__risk_gain,RETIRED,,Retired construction/default/linear risk parameter; no current economic authority or runtime policy injection. Historical value retained only in prior contract revision.
+FM-201,threshold__gate__intent__breakout__body_weight,SETTING,,parameter(gate.intent.breakout.body_weight)
+FM-202,threshold__gate__intent__breakout__displacement_scale,SETTING,,parameter(gate.intent.breakout.displacement_scale)
+FM-203,threshold__gate__intent__breakout__displacement_weight,SETTING,,parameter(gate.intent.breakout.displacement_weight)
+FM-204,threshold__gate__intent__pullback__depth_weight,SETTING,,parameter(gate.intent.pullback.depth_weight)
+FM-205,threshold__gate__intent__pullback__recency_scale,SETTING,,parameter(gate.intent.pullback.recency_scale)
+FM-206,threshold__gate__intent__pullback__recency_weight,SETTING,,parameter(gate.intent.pullback.recency_weight)
+FM-207,threshold__gate__intent__sweep__double_weight,SETTING,,parameter(gate.intent.sweep.double_weight)
+FM-208,threshold__gate__intent__sweep__single_weight,SETTING,,parameter(gate.intent.sweep.single_weight)
+FM-209,threshold__gate__liquidity__sweep_weight,SETTING,,parameter(gate.liquidity.sweep_weight)
+FM-210,threshold__gate__liquidity__volume_saturation,SETTING,,parameter(gate.liquidity.volume_saturation)
+FM-211,threshold__gate__liquidity__volume_weight,SETTING,,parameter(gate.liquidity.volume_weight)
+FM-212,threshold__gate__structure__alignment_weight,SETTING,,parameter(gate.structure.alignment_weight)
+FM-213,threshold__gate__structure__displacement_scale,SETTING,,parameter(gate.structure.displacement_scale)
+FM-214,threshold__gate__structure__displacement_weight,SETTING,,parameter(gate.structure.displacement_weight)
+FM-215,threshold__gate__volatility__decay_width,SETTING,,parameter(gate.volatility.decay_width)
+FM-216,threshold__gate__volatility__peak,SETTING,,parameter(gate.volatility.peak)
+FM-217,threshold__legacy_backtest__signal__long_cutoff,SETTING,,parameter(legacy_backtest.signal.long_cutoff)
+FM-218,threshold__legacy_backtest__signal__short_cutoff,SETTING,,parameter(legacy_backtest.signal.short_cutoff)
+FM-219,threshold__planner__entry__sweep_offset,SETTING,,parameter(planner.entry.sweep_offset)
+FM-220,threshold__planner__intent__breakout__body_min,SETTING,,parameter(planner.intent.breakout.body_min)
+FM-221,threshold__planner__intent__pullback__lower,SETTING,,parameter(planner.intent.pullback.lower)
+FM-222,threshold__planner__intent__pullback__recency,SETTING,,parameter(planner.intent.pullback.recency)
+FM-223,threshold__planner__intent__pullback__upper,SETTING,,parameter(planner.intent.pullback.upper)
+FM-224,threshold__telemetry__age_drift__notice,SETTING,,parameter(telemetry.age_drift.notice)
+FM-225,threshold__telemetry__age_drift__warning,SETTING,,parameter(telemetry.age_drift.warning)
+FM-226,threshold__telemetry__dwell__minimum_sample,SETTING,,parameter(telemetry.dwell.minimum_sample)
+FM-227,threshold__telemetry__feature_zero__warning_divisor,RETIRED,,Retired telemetry parameter: the all-zero-feature warning no longer divides the feature count; it fires on a feature-join/schema mismatch or a non-finite value (FM-180). No current runtime role. Historical rule: warn when zero features exceeded len(features)//warning_divisor.
+FM-228,threshold__telemetry__unbounded__median_multiplier,SETTING,,parameter(telemetry.unbounded.median_multiplier)
+FM-229,threshold__telemetry__unbounded__p95_multiplier,SETTING,,parameter(telemetry.unbounded.p95_multiplier)
+FM-230,threshold__telemetry__would_expand__age_scale,SETTING,,parameter(telemetry.would_expand.age_scale)
+FM-231,threshold__telemetry__would_expand__age_weight,SETTING,,parameter(telemetry.would_expand.age_weight)
+FM-232,threshold__telemetry__would_expand__cutoff,SETTING,,parameter(telemetry.would_expand.cutoff)
+FM-233,threshold__telemetry__would_expand__remaining_weight,SETTING,,parameter(telemetry.would_expand.remaining_weight)
+FM-234,threshold__ultron__stop__spread_multiplier,SETTING,,parameter(ultron.stop.spread_multiplier)
+FM-235,threshold__validation__bar_interval__minimum_share,SETTING,,parameter(validation.bar_interval.minimum_share)
+FM-236,base_risk_score,IN EQUATION,G,score_override when not None; otherwise (w_sweep*sweep_score + w_breakout*breakout_score + w_retest*retest_score + w_time*time_score)*decay_factor
+FM-237,risk_score_components,IN EQUATION,G,"Require admitted sweep, active range, displacement, retest and direction; compute all four finite [0,1] components, explicit retest-clock decay and normalized configured weights; otherwise reject, no partial score"
+FM-238,retest_clock_score_decay,IN EQUATION,decay,1 when current_candle_index-retest_candle_index == 0; exp(-score_decay_lambda*age) for age > 0; raises for age < 0 or a nonfinite/negative lambda
+FM-239,retest_quality_score,IN EQUATION,retest score,"After structural validity: clip(1-max(0,signed_depth)/max(depth_fraction*range_size,atr_depth_fraction*atr_absolute),0,1); positive ceiling required; raw depth preserved separately"
+FM-240,expansion_distance,IN EQUATION,expansion,"abs(close - disp_close), emitted only when ATR is positive after the preceding direction checks"
+FM-241,reset_extension_level,IN EQUATION,reset,size = abs(disp_close - sweep_price) * extension_reset_fib; level = sweep_price + size if direction > 0 else sweep_price - size
+FM-242,soft_confirmation,IN EQUATION,Q,"min(1,max(conf_floor,(1-weak_link_weight)*sum(w_i*f_i)+weak_link_weight*min(f_body,f_mom))); every component/dependency must be admitted finite and weights normalized; missing is unavailable, not floor"
+FM-243,confirmation_approval,IN EQUATION,S = G^0.7 x Q^0.3 >= 0.30,"Hard filters; required semantically compatible BitNet validation when enabled; G**conf_alpha * C**conf_beta from complete valid components, then configured approval tiers"
+FM-244,engine_stop,IN EQUATION,stop,LONG: selected_anchor.low - sl_atr_buffer*atr_abs; SHORT: selected_anchor.high + sl_atr_buffer*atr_abs
+FM-245,engine_targets,IN EQUATION,target,"TP1 = entry + direction*intent_risk_multiplier*abs(entry-stop); TP2 = entry + direction*tp2_risk_multiplier*abs(entry-stop), or the guarded opposite frozen-range edge"
+FM-246,engine_trail,OTHER,,After first TP1: entry + trail_fraction*(tp1-entry)
+FM-247,engine_price_pnl,OTHER,,Sum actual exit quantity fractions * direction*(exit_fill-entry_fill); include stopped runner and preserve configured TP2-only/partial schedule; price-per-initial-unit view distinct from net cash PnL
+FM-248,economic_reward_risk,OTHER,,abs(tp1-entry) / abs(entry-initial_sl); NaN when the initial risk distance is zero
+FM-249,broker_lot_size,IN EQUATION,lot size,"floor_to_lot_step(min((risk_capital_inr/usd_inr_rate)/price_risk_distance/contract_size,lot_max),lot_step); reject below lot_min; finite positive inputs and declared INR/USD/contract units required; no minimum-lot round-up"
+FM-250,usd_quote_cash_pnl,OTHER,,price_move_usd_per_unit * contract_size * lots * usd_inr_rate
+FM-251,capital_update,OTHER,,"current_capital += converted price_move*position_size, using usd_quote_pnl_inr when an instrument spec is present; update peak and equity curve"
+FM-252,order_block_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected order_block edge/level) / absolute price ATR; no tanh or reconstruction
+FM-253,fvg_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected fvg edge/level) / absolute price ATR; no tanh or reconstruction
+FM-254,breaker_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected breaker edge/level) / absolute price ATR; no tanh or reconstruction
+FM-255,mitigation_block_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected mitigation_block edge/level) / absolute price ATR; no tanh or reconstruction
+FM-256,pdh_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected pdh edge/level) / absolute price ATR; no tanh or reconstruction
+FM-257,pdl_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected pdl edge/level) / absolute price ATR; no tanh or reconstruction
+FM-258,eqh_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected eqh edge/level) / absolute price ATR; no tanh or reconstruction
+FM-259,eql_distance_direct_atr,NOT NAMED - market word,"Zones and levels (retest location, room to target)",signed (close - selected eql edge/level) / absolute price ATR; no tanh or reconstruction
+FM-260,rejection_bull_distance_direct_atr,NOT NAMED - market word,Retest or approval candle shape,signed (close - selected rejection_bull edge/level) / absolute price ATR; no tanh or reconstruction
+FM-261,rejection_bear_distance_direct_atr,NOT NAMED - market word,Retest or approval candle shape,signed (close - selected rejection_bear edge/level) / absolute price ATR; no tanh or reconstruction
+FM-262,bid,RAW BROKER FIELD,,tick.bid / SYMBOL_BID
+FM-263,ask,RAW BROKER FIELD,,tick.ask / SYMBOL_ASK
+FM-264,last,RAW BROKER FIELD,,tick.last / SYMBOL_LAST
+FM-265,day_bid_high,RAW BROKER FIELD,,symbol_info.bidhigh / SYMBOL_BIDHIGH
+FM-266,day_bid_low,RAW BROKER FIELD,,symbol_info.bidlow / SYMBOL_BIDLOW
+FM-267,day_ask_high,RAW BROKER FIELD,,symbol_info.askhigh / SYMBOL_ASKHIGH
+FM-268,day_ask_low,RAW BROKER FIELD,,symbol_info.asklow / SYMBOL_ASKLOW
+FM-269,day_last_high,RAW BROKER FIELD,,symbol_info.lasthigh / SYMBOL_LASTHIGH
+FM-270,day_last_low,RAW BROKER FIELD,,symbol_info.lastlow / SYMBOL_LASTLOW
+FM-271,bar_trade_volume,RAW BROKER FIELD,,rates.real_volume / MqlRates.real_volume
+FM-272,last_deal_volume_integer,RAW BROKER FIELD,,tick.volume / SYMBOL_VOLUME
+FM-273,last_deal_volume_precise,RAW BROKER FIELD,,tick.volume_real / SYMBOL_VOLUME_REAL
+FM-274,day_volumehigh,RAW BROKER FIELD,,SYMBOL_VOLUMEHIGH / symbol_info.volumehigh
+FM-275,day_volumelow,RAW BROKER FIELD,,SYMBOL_VOLUMELOW / symbol_info.volumelow
+FM-276,day_volumehigh_real,RAW BROKER FIELD,,SYMBOL_VOLUMEHIGH_REAL / symbol_info.volumehigh_real
+FM-277,day_volumelow_real,RAW BROKER FIELD,,SYMBOL_VOLUMELOW_REAL / symbol_info.volumelow_real
+FM-278,session_deal_count,RAW BROKER FIELD,,SYMBOL_SESSION_DEALS / symbol_info.session_deals
+FM-279,session_trade_volume,RAW BROKER FIELD,,SYMBOL_SESSION_VOLUME / symbol_info.session_volume
+FM-280,tick_time_s,RAW BROKER FIELD,,tick.time
+FM-281,tick_time_ms,RAW BROKER FIELD,,tick.time_msc
+FM-282,tick_changed_mask,RAW BROKER FIELD,,tick.flags
+FM-283,bar_open_time,RAW BROKER FIELD,,rates.time
+FM-284,terminal_chart_mode,RAW BROKER FIELD,,SYMBOL_CHART_MODE / symbol_info.chart_mode
+FM-285,spread_price,NOT NAMED - market word,Time and cost (entry),tick.ask - tick.bid
+FM-286,spread_points_reported,RAW BROKER FIELD,,SYMBOL_SPREAD / symbol_info.spread
+FM-287,spread_points_derived,OTHER,,(tick.ask-tick.bid) / symbol_info.point
+FM-288,bar_spread_points,NOT NAMED - market word,Time and cost (entry),rates.spread
+FM-289,price_point,RAW BROKER FIELD,,SYMBOL_POINT / symbol_info.point
+FM-290,trade_tick_size,RAW BROKER FIELD,,SYMBOL_TRADE_TICK_SIZE / symbol_info.trade_tick_size
+FM-291,contract_size,RAW BROKER FIELD,,SYMBOL_TRADE_CONTRACT_SIZE / symbol_info.trade_contract_size
+FM-292,order_lot_min,RAW BROKER FIELD,,SYMBOL_VOLUME_MIN / symbol_info.volume_min
+FM-293,order_lot_max,RAW BROKER FIELD,,SYMBOL_VOLUME_MAX / symbol_info.volume_max
+FM-294,order_lot_step,RAW BROKER FIELD,,SYMBOL_VOLUME_STEP / symbol_info.volume_step
+FM-295,source_origin,RAW BROKER FIELD,,terminal build + account.server/company + exact symbol name
+FM-296,sweep_upper_overshoot,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",Maximum strict pierce/reject overshoot in price units among UPPER ACTIVE levels consumed on the current completed bar; zero when no event
+FM-297,sweep_lower_overshoot,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",Maximum strict pierce/reject overshoot in price units among LOWER ACTIVE levels consumed on the current completed bar; zero when no event
+FM-298,engine_runner_regime,IN EQUATION,market type,trend when abs(ema_spread) >= trend_strength_threshold and abs(momentum_score) >= momentum_threshold and the configured trend confirmation passes; otherwise range when volatility_ratio <= range_volatility_threshold; otherwise neutral.
+FM-299,engine_runner_breakout_vote,IN EQUATION,breakout vote (recorded only),"score = clip((abs(ema_spread) + abs(momentum_score)) / 2, 0, 1); direction = sign(trend_bias) if score >= breakout_min_score, else 0."
+FM-300,engine_runner_trap_vote,IN EQUATION,trap vote (recorded only),"If sweep_detected <= 0, score = 0 and direction = 0. Otherwise score = clip(disp_strength, 0, 1); direction = -sign(trend_bias) if score >= trap_min_score, else 0."
+FM-301,engine_runner_regime_governor,OTHER,,"Select breakout in trend, trap in range, otherwise the higher score with ties selecting breakout. Adjusted score = clip(raw score - regime_penalty - direction_penalty * I(direction == 0), 0, 1). Append the adjusted score to the regime window. Require adjusted score >= fallback_threshold until window_min_samples, then >= sorted_window[min(int(percentile * n), n - 1)]. Also require daily_count < max_trades_per_batch; reset the count on candle_date change."
+FM-302,crt_transition_timing_admission,OTHER,,"Require chronological sweep, displacement, expansion and retest timestamps. Pass iff elapsed_seconds(displacement - sweep) >= min_sweep_to_displacement_seconds and elapsed_seconds(retest - expansion) >= min_expansion_to_retest_seconds."
+FM-303,crt_entry_margin_displacement_origin,OTHER,,d * (E - O_D) / (d * (E - SL))
+FM-304,higher_high_sequence,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","On a causal swing_high confirmation, last_swing_high_price > the same series one bar earlier (strict). 1 persists until the next swing high that is not strictly higher. 0 before the second swing high. Equals are 0."
+FM-305,lower_low_sequence,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","On a causal swing_low confirmation, last_swing_low_price < the same series one bar earlier (strict). 1 persists until the next swing low that is not strictly lower. 0 before the second swing low. Equals are 0."
+FM-306,structure_break_event,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",+1 / -1 on the bar where break_of_structure (FM-057 close-beyond-swing position) becomes +1 / -1 and differs from the previous bar's position; else 0. The broken level is the swing price that bar's position was compared with.
+FM-307,structure_bias,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",Sign of the latest structure_break_event at or before the bar; 0 before the first event.
+FM-308,break_of_structure_event,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",structure_break_event when its sign equals structure_bias as of the previous event; else 0. The first event (no structure before it) is 0.
+FM-309,change_of_character_structure,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",structure_break_event when its sign is opposite structure_bias as of the previous event; else 0. The first event (no structure before it) is 0.
+FM-310,level_retest_flag,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","1 when the latest structure_break_event happened 1..<feature_pipeline.retest_lookback> bars earlier, this bar has no event, and price is back at the broken level L within <feature_pipeline.retest_atr_band_mult> x price ATR (atr_relative * close): up break low <= L + band and close >= L - band; down break high >= L - band and close <= L + band. Else 0."
+FM-311,retest_depth_level,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","If level_retest_flag (FM-310) is 0, emit known no-retest 0; if 1, clip(abs(close - L) / (atr_relative * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) where L is the swing level the latest structure_break_event closed beyond."
+FM-312,mitigation_block_failure_swing_distance,NOT NAMED - market word,"Zones and levels (retest location, room to target)","tanh(sign * (close - zone_edge) / atr_relative); 0.0 if no live mitigation block or atr_relative<=0. The zone is the full range of the last candle closing in the break's direction at or before the broken swing, for a structure break whose pullback did not trade beyond the swing preceding it (failure swing); live until price trades back into it once."
+FM-313,mitigation_block_failure_swing_present,NOT NAMED - market word,"Zones and levels (retest location, room to target)",1.0 if a live failure-swing mitigation block exists as of the bar (features.smc.mitigation.find_active_mitigation_block) else 0.0
+FM-314,sideways_range_bound,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",1 when both swing pairs are known and the latest swing high is not strictly above the one before it and the latest swing low is not strictly below the one before it (not higher_high_sequence and not lower_low_sequence). 0 until two swing highs and two swing lows exist. Flat and narrowing ranges are sideways.
+FM-315,body_size_atr,NOT NAMED - market word,Retest or approval candle shape,"body_size / atr_absolute (both absolute price units, same completed bar)"
+FM-316,candle_range_atr,NOT NAMED - market word,Retest or approval candle shape,"candle_range / atr_absolute (both absolute price units, same completed bar)"
+FM-317,upper_wick_atr,NOT NAMED - market word,Retest or approval candle shape,"upper_wick / atr_absolute (both absolute price units, same completed bar)"
+FM-318,lower_wick_atr,NOT NAMED - market word,Retest or approval candle shape,"lower_wick / atr_absolute (both absolute price units, same completed bar)"
+FM-319,total_wick_atr,NOT NAMED - market word,Retest or approval candle shape,"total_wick / atr_absolute (both absolute price units, same completed bar)"
+FM-320,true_range_atr,NOT NAMED - market word,Retest or approval candle shape,"true_range / atr_absolute (both absolute price units, same completed bar)"
+FM-321,macd_line_atr,NOT NAMED - market word,Trend and momentum (approval),"macd_line / atr_absolute (both absolute price units, same completed bar)"
+FM-322,macd_signal_atr,NOT NAMED - market word,Trend and momentum (approval),"macd_signal / atr_absolute (both absolute price units, same completed bar)"
+FM-323,sweep_upper_overshoot_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","sweep_upper_overshoot / atr_absolute (both absolute price units, same completed bar)"
+FM-324,sweep_lower_overshoot_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)","sweep_lower_overshoot / atr_absolute (both absolute price units, same completed bar)"
+FM-325,spread_price_atr,NOT NAMED - market word,Time and cost (entry),"spread_price / atr_absolute (both absolute price units, same completed bar)"
+FM-326,ema_fast_distance_atr,NOT NAMED - market word,Trend and momentum (approval),signed (close - ema_fast) / atr_absolute (same completed bar); positive = close above the level
+FM-327,ema_slow_distance_atr,NOT NAMED - market word,Trend and momentum (approval),signed (close - ema_slow) / atr_absolute (same completed bar); positive = close above the level
+FM-328,bb_upper_distance_atr,NOT NAMED - market word,Trend and momentum (approval),signed (close - bb_upper) / atr_absolute (same completed bar); positive = close above the level
+FM-329,bb_lower_distance_atr,NOT NAMED - market word,Trend and momentum (approval),signed (close - bb_lower) / atr_absolute (same completed bar); positive = close above the level
+FM-330,last_swing_high_distance_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",signed (close - last_swing_high_price) / atr_absolute (same completed bar); positive = close above the level
+FM-331,last_swing_low_distance_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",signed (close - last_swing_low_price) / atr_absolute (same completed bar); positive = close above the level
+FM-332,nearest_active_swing_high_distance_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",signed (close - nearest_active_swing_high_level) / atr_absolute (same completed bar); positive = close above the level
+FM-333,nearest_active_swing_low_distance_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",signed (close - nearest_active_swing_low_level) / atr_absolute (same completed bar); positive = close above the level
+FM-334,bar_spread_atr,NOT NAMED - market word,Time and cost (entry),"bar_spread_points * price_point / atr_absolute (spread points of the completed bar record, converted to price by the symbol point, over the same bar's absolute ATR)"
+FM-335,research_entry_cost_r,NOT NAMED - market word,Time and cost (entry),(entry_leg_price + exit_leg_price(stop)) / R0
+FM-336,research_bars_before_rollover,NOT NAMED - market word,Time and cost (entry),"max j <= horizon with rollovers(t0, t_entry+j) <= n"
+FM-337,lifecycle_event_age_bars,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",observation.index - reference.index
+FM-338,lifecycle_invalidation_distance_atr,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",reference.direction * (observation.close - reference.invalidation_level) / observation.atr_absolute
+FM-339,parent_child_direction_agreement,NOT NAMED - market word,"Swings and structure (sweep, H4 agreement)",parent.direction * reference.direction
+FM-349,crt_parent_bias_gate,IN EQUATION,H4 direction filter,pass = (not parent_crt.enabled) or bP = 0 or bP = d
+FM-350,crt_entry_location_gate,IN EQUATION,midpoint filter,pass = d * (E - (h + l) / 2) <= 0
+FM-351,crt_session_admission_gate,IN EQUATION,session filter,pass = session_label(t) in allowed_sessions
+FM-352,crt_vote_score,IN EQUATION,CRT vote score,"s_crt = round(w1*a + w2*b + w3*c + w4*e, 4); a = 0 without a sweep, 1 for a double sweep, else sweep_single_score; b = breakout_body_weight*min(body_ratio,1) + breakout_disp_weight*min(disp_strength/breakout_disp_cap,1); c = exp(-(retest_depth-retest_center)^2/retest_variance); e = exp(-time_decay_lambda*candles_since_sweep)"
+FM-353,ema_momentum_kernel_score,IN EQUATION,EMA momentum vote score,"x = ((ema_fast - ema_slow)/ema_slow + tanh(momentum_score))/2; s_kernel = round(exp(-(x - mu)^2/(2*sigma^2)), 4)"
+FM-354,zone_cluster_vote_score,IN EQUATION,zone vote score,"with z_i the finite top_scores clipped to [0,1] and n >= cluster_min_n: s_zone = 0 if max(z) - min(z) > cluster_spread_max else clip(sum(z_i^2)/sum(z_i), 0, 1); with fewer scores: s_zone = the best zone score"
+FM-355,strategy_consensus_vote,IN EQUATION,strategy consensus vote,"s_cons = min(1, sum(w_i*score_i)/sum(w_i)) over the strategies on the side with more votes; unavailable if the number of signals < min_signal_strategies or agreeing/signals < min_agreement_ratio"
+FM-356,fusion_weighted_score,IN EQUATION,"F, weighted vote total","F0 = clip(sum(w_i*s_i)/sum(w_i), 0, 1) over crt, kernel, zone, candle close and consensus"
+FM-357,fusion_direction_conflict,IN EQUATION,opposite directions refuse the trade,"conflict = any(dir_i > 0) and any(dir_i < 0) over crt, kernel, zone and candle close; under the conservative policy conflict sets F = 0"
+FM-358,convergence_variance_penalty,IN EQUATION,"P, variance penalty","P = sig(var(sig(s_i; sig_k, sig_t)); penalty_sig_k, penalty_sig_t); F = clip(F0*(1 - P), 0, 1); sig(v; k, t) = 1/(1 + exp(-k*(v - t)))"
+FM-359,final_decision_admission,IN EQUATION,final decision limits,execute = zone_ok and F >= tau and s_kernel >= p_win_threshold and (1 - F) <= weak_component_threshold
