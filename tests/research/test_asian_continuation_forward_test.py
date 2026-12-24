@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = load_frozen_spec(ROOT)
 TERMS, IDENTITY = ft.load_registration(ROOT, SPEC)
 NOW = datetime(2028, 1, 1)
-START = datetime(2026, 12, 24)
+START = datetime(2026, 12, 26)
 
 
 def trade(i, r, *, phase="live", side="BUY", lots=0.02, start=START, kind="CLOSE"):

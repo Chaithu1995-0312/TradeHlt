@@ -107,12 +107,12 @@ def test_history_entries_are_not_forward_evidence(tmp_path):
     assert json.loads((tmp_path / "summary.json").read_text())["counted_trades"] == 0
 
 
-def test_45_dollars_is_never_exceeded_and_too_wide_a_stop_gets_no_size(tmp_path):
+def test_planned_risk_is_never_exceeded_and_too_wide_a_stop_gets_no_size(tmp_path):
     bars, at = setup()
     bars = _after(bars, at, (101.5, 101.6, -100, 100), (100, 100, 100, 100), (100, 100, 100, 100))
     events = play(bars, tmp_path / "a", shown=len(bars) - 3, cfg={**CFG, "history_bars": len(bars) - 4})
     trade, order = rows(events, "CLOSE")[0], rows(events, "OPEN")[0]
-    assert order["lots"] > 0 and order["phase"] == "live" and -45 <= trade["net_usd"] < -30
+    assert order["lots"] > 0 and order["phase"] == "live" and -60 <= trade["net_usd"] < -40
     small = play(bars, tmp_path / "b", shown=len(bars) - 3, cfg={**CFG, "history_bars": len(bars) - 4, "risk_usd": 2.0})
     assert rows(small, "OPEN")[0]["lots"] is None and rows(small, "CLOSE")[0]["net_usd"] == 0
 
@@ -131,4 +131,4 @@ def test_off_by_default_and_no_order_code(tmp_path, capsys):
     assert "off by default" in capsys.readouterr().err
     source = open(paper.__file__, encoding="utf-8").read()
     assert not any(word in source for word in ("order_send", "OrderManager(", "VenueExecutor", "live_engine_hook"))
-    assert paper.load_config()["risk_usd"] == 45.0
+    assert paper.load_config()["risk_usd"] == 60.0

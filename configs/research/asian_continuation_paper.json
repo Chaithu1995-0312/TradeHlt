@@ -4,7 +4,7 @@
   "candle_feed_config": "configs/experimental/spec/live_rail_mt5_paper_run.json",
   "history_bars": 2000,
   "max_entry_lag_seconds": 60.0,
-  "risk_usd": 45.0,
+  "risk_usd": 60.0,
   "contract_size": 100.0,
   "lot_step": 0.01,
   "lot_min": 0.01,

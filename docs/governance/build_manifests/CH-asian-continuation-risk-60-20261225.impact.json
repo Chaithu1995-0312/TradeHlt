@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-asian-continuation-risk-60-20261225",
+  "objective": "Raise the planned risk per paper trade of ASIAN-CONT-XAUUSD-M30-V1 from 45 to 60 USD at the owner's choice, before any trade is counted: config value, dated registration note, later start date, renewed lock.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "configs/research/asian_continuation_paper.json",
+    "tests/research/test_asian_continuation_paper.py",
+    "HtmlArtifacts/asian_continuation_paper_20261222.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-asian-continuation-risk-60-20261225.impact.json",
+    "docs/research/asian-continuation-xauusd-v1-forward/PREREGISTRATION.md",
+    "docs/research/asian-continuation-xauusd-v1-forward/freeze.json",
+    "docs/research/asian-continuation-xauusd-v1-forward/test.json",
+    "preregistered_experiments.md",
+    "tests/research/test_asian_continuation_forward_test.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore the previous registration package; only valid while no trade has been counted.",
+  "base": "30dbbaab",
+  "basis": "Owner chose $60 on 2026-12-25 IST. The verdict is in R and does not depend on size. No rule, cost, look, bound, order path, production config or ACTIVE_VERSION change."
+}
