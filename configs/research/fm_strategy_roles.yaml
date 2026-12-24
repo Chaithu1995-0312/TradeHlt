@@ -365,3 +365,11 @@ fms:
   FM-357: {name: fusion_direction_conflict, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
   FM-358: {name: convergence_variance_penalty, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
   FM-359: {name: final_decision_admission, roles: [], why: "engine-internal formula of the CRT decision chain, not a market reading"}
+  FM-360: {name: level_break_first_close, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-361: {name: break_of_structure_first_close, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-362: {name: level_retest_touch, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-363: {name: equal_highs_unbroken_atr, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-364: {name: equal_lows_unbroken_atr, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-365: {name: sideways_inside_range, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-366: {name: sweep_beyond_noise, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-367: {name: fair_value_gap_distinct_atr, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
