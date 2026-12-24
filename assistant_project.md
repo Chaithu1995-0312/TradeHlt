@@ -148,6 +148,16 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-24T08:00Z
+Topic: Stricter FM words for six loose names, two word policies, and agreement and code grounding in the chart check
+Decision/Output: CH-strict-fm-words-20261224. Owner: name against definition is one policy, old against new formula is another; fix the words first, re-run the visual review, then measure agreement, then grounding. FM-360 to FM-367 registered (src/research/strict_words.py); the old rows are not edited and name-to-word links are in stricter_than. On 41,500 gold candles of 30 minutes the code equals a second calculation from raw candles with 0 differences. Reported faults before and after: retest on 52.5% (FM-094) to 1.8% (FM-362); equal highs and lows closed through 52.4% and 45.8% to 0; sideways outside the range 45.5% to 0; sweeps under 0.1 ATR 28.4% to 0; re-breaks 25.5% to 0; gaps under 0.1 ATR 20.6% to 0. The visual re-run found that the first FM-365 came back on after a close through the other side (123 of 4,412 candles); fixed. Agreement: 107 of 108 charts read from the picture alone match the code; the miss put a wick on the wrong candle. The 9 reports are 9 of 9 grounded on FMs and on code lines. Nothing in the engine, configuration, G1 or the forward test reads the new words. No profit was read; rules tried stay 4,204.
+Belief Update / ROI / Goal: Goal: account D. Belief: words now mean what they say, which makes the next rule readable; it is not evidence of an edge. Knowledge ROI: medium. Action: write new rules only from the standard and strict words.
+Open Questions: 16% of FM-361 breaks close less than 0.1 ATR beyond the level; not changed.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-24T07:00Z
 Topic: Chart check: exact FM lookup for reports from a chart reader, and a first read of 84 gold charts
 Decision/Output: CH-chart-check-20261224. tradehlt_research/chart_check.py and the chart-check command. All 341 FMs are looked up; a wrong id or quote rejects the report; Ragas and DeepEval score the rest. Claude read 84 charts of FM-090 to 094, 252 to 261, 304, 305, 308, 309, 313 and 314 on 30-minute gold. A second calculation agrees with the FM table on every candle except exact price ties and rounding (at most 26 of 41,900 per word), so the code follows its text. Nine suspicions about meaning passed the lookup. Counts on all candles: FM-094 is on for 52% of candles and measures the fast EMA, not the swept level; 26% of FM-308 breaks are of a level already closed beyond; 46% of FM-314 candles have already closed outside the range; 52% of equal highs (FM-258) and 46% of equal lows (FM-259) were already closed through; 21% of active gaps (FM-253) are thinner than 0.1 ATR; FM-256 has the opposite sign in the text. No profit was read, so the count of rules tried does not change. No formula, config or runtime change.

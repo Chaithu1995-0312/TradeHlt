@@ -9,10 +9,22 @@ looks wrong, in words and FM ids. The report never carries a result or a verdict
 python -m tradehlt_research chart-check --benchmark reports.json
 ```
 
-`reports.json` lists the charts (candle, image hash, the FM words on it, the levels drawn by code) and the
-reports (chart, claim, and for each FM id a quote from its formula); `chart_check.ChartCheck` is the format.
-Each citation is looked up in all FMs of `configs/formulas/market_ontology.yaml`. An id that does not exist,
-or a quote that is not in the formula, rejects the report. Ragas and DeepEval then score the rest as in V7
+`reports.json` lists the charts (candle, image hash, the FM words on it, the levels drawn by code, and the
+values code computed for that candle in `state`), the code excerpts the reader was shown, and the reports;
+`chart_check.ChartCheck` is the format. The result has three measures:
+
+- **FM grounding.** Each cited FM is looked up in all FMs of `configs/formulas/market_ontology.yaml`. An id
+  that does not exist, or a quote that is not in the formula, rejects the report.
+- **Code grounding.** A quoted code line must be in the excerpt shown, and the excerpt must be in the file.
+  A wrong quote rejects the report. A report without a code quote counts as not code-grounded.
+- **Agreement.** `visual_claim` says what the reader sees as comparisons, for example
+  `{"left": "close", "operator": "<", "right": "open"}`. Code compares each one with `state`: `agrees`,
+  `misread`, or `not_checkable` when `state` lacks the name. A misread is shown, not rejected. Write the
+  claim from the picture before opening `state`, or the rate means nothing. It says whether the reader saw
+  the chart correctly, not whether the bug is real.
+
+A cited word that means less than its name comes back with a note naming the stricter one, see
+`docs/governance/FM_NAME_DEFINITION_POLICY.md`. Ragas and DeepEval then score the rest as in V7
 (`--judge-local` adds the judged scores) and only flag. In the scores, the reference is the set of FM words
 on the chart, so precision below 1 means the report cites a word that is not there. A person confirms each
 suspicion and writes the unit test. Draw levels with code that is separate from the code under review.
