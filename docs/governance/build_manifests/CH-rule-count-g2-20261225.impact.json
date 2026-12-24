@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-rule-count-g2-20261225",
+  "objective": "Raise the starting count of rules tried on the gold file from 4,204 to 4,205, for one stricter version (G2) of the frozen 30-minute gold rule, run outside the repository on 2026-12-25 IST. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "configs/research/rules_tried.json",
+    "docs/research/honesty-gate/README.md",
+    "tests/research/test_rule_count.py",
+    "HtmlArtifacts/rule_count_20261223.html",
+    "docs/governance/build_manifests/CH-rule-count-g2-20261225.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore 4,204 and remove the added evidence hash.",
+  "base": "30dbbaab",
+  "basis": "The run is listed by evidence hash, so recording it with gate-record does not count it twice. The frozen rule, its forward test, the gate and the production config are unchanged. The run itself typed 4,214 because the review log it used counted the nine rules of 2026-12-24 a second time; that is stricter, not looser."
+}
