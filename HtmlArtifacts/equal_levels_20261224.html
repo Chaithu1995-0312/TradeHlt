@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equal highs and lows judged at formation (FM-368, FM-369)</title><style>body{font:15px/1.6 system-ui;max-width:800px;margin:24px auto;padding:0 16px}td,th{border:1px solid #bbb;padding:6px;text-align:left}table{border-collapse:collapse}</style></head><body>
+<h1>Equal highs and lows judged at formation (FM-368, FM-369)</h1>
+<p><b>Task ID:</b> CH-formation-equal-levels-20261224. <b>Status:</b> IMPLEMENTED, owner review pending (pull request 33). <b>Updated:</b> 24 December 2026, 15:45 IST. <b>Parent design:</b> <a href="../docs/governance/FM_NAME_DEFINITION_POLICY.md">name against definition policy</a>.</p>
+<p><b>Goal and scope:</b> the owner asked to align the words with the market. Research only. FM-363/364 are not edited; no engine, config or forward-test change; no profit read.</p>
+<p><b>Acceptance:</b> a pair is decided when the later swing is known and ATR changes afterwards neither add nor remove it; fixtures agree; registry floor passes.</p>
+<p><b>Design:</b> the gap allowed is eqh_eql_tolerance_atr times the ATR of the candle that published the later swing. No new number.</p>
+<table><tr><th>30-minute gold, May 2023 to November 2026</th><th>Old</th><th>New</th></tr><tr><td>Equal highs on</td><td>23.9%</td><td>24.6%</td></tr><tr><td>Equal lows on</td><td>25.9%</td><td>26.4%</td></tr></table>
+<p><b>Evidence (24 December 2026):</b> tests/research/test_formation_words.py, test_strict_words.py and test_formula_registry.py pass on Python 3.12. The first push failed CI because source hashes had been taken with Python 3.13; fixed.</p>
+<p><b>Remaining and unknown:</b> owner review; whether 0.1 ATR is the right tolerance for "equal" is UNKNOWN.</p>
+<p><b>History:</b> 24 December 2026, built and hashes corrected.</p></body></html>

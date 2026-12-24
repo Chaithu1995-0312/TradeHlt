@@ -373,3 +373,5 @@ fms:
   FM-365: {name: sideways_inside_range, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
   FM-366: {name: sweep_beyond_noise, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
   FM-367: {name: fair_value_gap_distinct_atr, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-368: {name: equal_highs_at_formation_atr, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}
+  FM-369: {name: equal_lows_at_formation_atr, roles: [], why: "stricter meaning registered 2026-12-24, not a search input until a rule is written with it"}

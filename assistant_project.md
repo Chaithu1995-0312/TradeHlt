@@ -148,6 +148,16 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-24T08:30Z
+Topic: FM registry line numbers corrected; test ties the frozen gold rule's own code to the registered FMs
+Decision/Output: CH-registry-lines-gold-parity-20261224. All 349 FMs were traced to a function, file and line. 71 registry rows named the right code at an old line (63 FM rows, SP-014 and 7 inventory rows); only the line text changed and every recorded code hash still matches. The gold rule computes its own ATR and yesterday's high and low; on real gold they equal FM-074, FM-149 and FM-150 on all 293 entries. tests/research/test_gold_rule_matches_registry.py now fails if they differ. The frozen rule is not edited.
+Belief Update / ROI / Goal: Goal: account D. Belief: the gold rule means what its FM words say. Knowledge ROI: low, it removes a risk. Action: none on trading.
+Open Questions: the Retest inventory row records an older hash of its function, so its line was left alone; the function changed after the row was reviewed.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-24T08:00Z
 Topic: Stricter FM words for six loose names, two word policies, and agreement and code grounding in the chart check
 Decision/Output: CH-strict-fm-words-20261224. Owner: name against definition is one policy, old against new formula is another; fix the words first, re-run the visual review, then measure agreement, then grounding. FM-360 to FM-367 registered (src/research/strict_words.py); the old rows are not edited and name-to-word links are in stricter_than. On 41,500 gold candles of 30 minutes the code equals a second calculation from raw candles with 0 differences. Reported faults before and after: retest on 52.5% (FM-094) to 1.8% (FM-362); equal highs and lows closed through 52.4% and 45.8% to 0; sideways outside the range 45.5% to 0; sweeps under 0.1 ATR 28.4% to 0; re-breaks 25.5% to 0; gaps under 0.1 ATR 20.6% to 0. The visual re-run found that the first FM-365 came back on after a close through the other side (123 of 4,412 candles); fixed. Agreement: 107 of 108 charts read from the picture alone match the code; the miss put a wick on the wrong candle. The 9 reports are 9 of 9 grounded on FMs and on code lines. Nothing in the engine, configuration, G1 or the forward test reads the new words. No profit was read; rules tried stay 4,204.
@@ -306,6 +316,25 @@ Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_
 Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
 Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
 Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:40 IST
+Topic: Equal highs/lows judged once, at formation (FM-368, FM-369)
+Decision/Output: Owner: "Goal is to align as per market". FM-363/364 judged equality with the current ATR, so a pair could become equal days later. New rows FM-368/369 judge it at the later swing; FM-363/364 unchanged. Engine and configs untouched; no profit read.
+Open Questions: whether 0.1 ATR is the right tolerance for "equal" (owner to judge on charts).
+Next Step: owner review of the PR.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:45 IST
+Topic: PR 33 CI fix and task artifact
+Decision/Output: green-floor failed on FM-368/369 ast_sha256: hashed with Python 3.13, CI uses 3.12. Recomputed with 3.12. The earlier PR text saying the floor already failed on the base was wrong (true only on 3.13). Added HtmlArtifacts/equal_levels_20261224.html and its atlas entry.
+Belief Update / ROI / Goal: Goal: words that mean what they say. Belief: registry hashes must be taken with the CI Python. Knowledge ROI: medium. Action: use 3.12 for registry rows.
+Open Questions: tolerance for "equal" (owner).
+Next Step: owner review of PR 33.
 ---
 
 ---

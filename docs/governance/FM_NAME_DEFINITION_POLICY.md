@@ -41,3 +41,20 @@ Owner, 2026-12-24. This policy covers **one** word whose name and formula disagr
 - Open: 16% of FM-361 breaks close less than 0.1 ATR beyond the level. The first check did not report this and it is not changed.
 
 Code: `src/research/strict_words.py`. Fixtures: `tests/research/test_strict_words.py`.
+
+## Equal highs and lows, second pass (FM-368, FM-369)
+
+A reader of the two-day chart of 13-14 October 2026 found a pair of highs 1.41 apart shown as equal a day after it formed.
+
+| Step | |
+|---|---|
+| Market meaning | Two swings that look level when the second one forms. It stays a level until price closes through it |
+| Rule text | N8: no high less than 2 ATR ahead. It names no tolerance |
+| Formula (FM-363, FM-364) | Judges "equal" with the ATR of the current candle |
+| Outlier | **Formula**: the answer changes when later candles grow or shrink |
+| Align | FM-368, FM-369: judged once, with the ATR of the candle that published the later swing |
+| Test | `tests/research/test_formation_words.py` |
+
+On 41,623 gold candles of 30 minutes (May 2023 to November 2026), equal highs are on for 23.9% (FM-363) and 24.6% (FM-368); 709 candles lose the word and 983 gain it. Equal lows: 25.9% and 26.4%; 832 lose, 1,059 gain. No profit was read.
+
+Code: `src/research/formation_words.py`.
