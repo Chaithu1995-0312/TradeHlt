@@ -23792,6 +23792,610 @@ decision_chain_formulas:
       file_sha256: 1b183a05fee82136eea3104b1ec89b26c08cfcb7985218ac5d21f2f01802142b
       citation: src/research/account_pass_equation.py:95
     semantic_equality: UNVERIFIED
+  crt_parent_bias_gate:
+    id: FM-349
+    canonical_name: DECISION_CHAIN__CRT_PARENT_BIAS_GATE
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: 'H4 direction filter: refuse a setup that opposes the closed parent-candle
+      bias.'
+    observed_behaviour: Applied after soft confirmation and the location gate, before the session
+      gate. A disagreement resets the setup to RANGE with reason "Against parent-timeframe bias".
+      A missing parent state passes.
+    mathematical_definition: d = +1 LONG, -1 SHORT. bP is the parent track bias, +1, -1 or 0
+      when it is NONE or not supplied. The gate refuses only when parent_crt.enabled is true,
+      bP is non-zero and bP differs from d.
+    units: boolean
+    formula: pass = (not parent_crt.enabled) or bP = 0 or bP = d
+    dependencies:
+    - SP-001
+    - SP-002
+    required_inputs:
+    - direction
+    - parent_state
+    - parent_crt.enabled
+    produced_outputs:
+    - gate result
+    producers:
+    - src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
+    consumers:
+    - ExecutionEngine.build_trade
+    transitions: []
+    validation_rules:
+    - A zero or missing bias passes; only an opposite bias refuses.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/config_layer/crt_engine_v2.py:4499
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: CRTEngine
+    traceability: docs/architecture/execution_state_equation.md Card 6 row 8
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. The bias itself is produced by ParentCRTTrack (Card 11).
+    identity_kind: predicate
+    producer:
+      file: src/config_layer/crt_engine_v2.py
+      qualname: CRTEngine.process_candle
+      output: gate result
+      reference: src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
+      ast_sha256: e588f40f2eee69c1d2ae154cc7f319c675994304910c8fc238272c46a76b16b8
+      file_sha256: 2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0
+      citation: src/config_layer/crt_engine_v2.py:4211
+    semantic_equality: UNVERIFIED
+  crt_entry_location_gate:
+    id: FM-350
+    canonical_name: DECISION_CHAIN__CRT_ENTRY_LOCATION_GATE
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: 'Midpoint filter: buy in the lower half of the M15 range, sell in the upper
+      half.'
+    observed_behaviour: Applied first after soft confirmation approves. A refusal resets the
+      setup to RANGE with reason "Not in discount zone" (LONG) or "Not in premium zone" (SHORT).
+      An entry exactly at the midpoint passes.
+    mathematical_definition: h and l are the active M15 range edges (SEM-011) on the approval
+      bar. E is the approval bar close when setup.entry_semantics is approval_bar_close, otherwise
+      the retest bar close. LONG needs E <= (h + l) / 2 and SHORT needs E >= (h + l) / 2.
+    units: boolean
+    formula: pass = d * (E - (h + l) / 2) <= 0
+    dependencies:
+    - SEM-011
+    - FM-088
+    required_inputs:
+    - direction
+    - entry price
+    - h_ref
+    - l_ref
+    produced_outputs:
+    - gate result
+    producers:
+    - src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
+    consumers:
+    - ExecutionEngine.build_trade
+    transitions: []
+    validation_rules:
+    - Equality passes on both sides.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/config_layer/crt_engine_v2.py:4471
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: CRTEngine
+    traceability: docs/architecture/execution_state_equation.md Card 6 row 7
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour.
+    identity_kind: predicate
+    producer:
+      file: src/config_layer/crt_engine_v2.py
+      qualname: CRTEngine.process_candle
+      output: gate result
+      reference: src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
+      ast_sha256: e588f40f2eee69c1d2ae154cc7f319c675994304910c8fc238272c46a76b16b8
+      file_sha256: 2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0
+      citation: src/config_layer/crt_engine_v2.py:4211
+    semantic_equality: UNVERIFIED
+  crt_session_admission_gate:
+    id: FM-351
+    canonical_name: DECISION_CHAIN__CRT_SESSION_ADMISSION_GATE
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: 'Session filter: accept only a configured trading session.'
+    observed_behaviour: Applied last of the location filters. A refusal resets the setup to
+      RANGE with reason "off_session:<label>". Window ends are inclusive here, while the time
+      score FM-170 uses an exclusive end.
+    mathematical_definition: t is the approval bar open time in UTC. session_label(t) is the
+      first declared window with start <= t <= end, or the first exchange-window match when
+      exchange windows are configured, and OFF_SESSION when nothing matches.
+    units: boolean
+    formula: pass = session_label(t) in allowed_sessions
+    dependencies: []
+    required_inputs:
+    - candle.timestamp
+    - session_windows
+    - allowed_sessions
+    produced_outputs:
+    - gate result
+    producers:
+    - src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
+    consumers:
+    - ExecutionEngine.build_trade
+    transitions: []
+    validation_rules:
+    - Window start and end are both inclusive.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/config_layer/crt_engine_v2.py:4551
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: CRTEngine
+    traceability: docs/architecture/execution_state_equation.md Card 6 row 9
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. Distinct from the FM-052 session feature, which uses half-open windows.
+    identity_kind: predicate
+    producer:
+      file: src/config_layer/crt_engine_v2.py
+      qualname: CRTEngine.process_candle
+      output: gate result
+      reference: src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
+      ast_sha256: e588f40f2eee69c1d2ae154cc7f319c675994304910c8fc238272c46a76b16b8
+      file_sha256: 2874def64de0669854ac0cd652dc1197993f69654d04a58fb359a416fcf91cf0
+      citation: src/config_layer/crt_engine_v2.py:4211
+    semantic_equality: UNVERIFIED
+  crt_vote_score:
+    id: FM-352
+    canonical_name: DECISION_CHAIN__CRT_VOTE_SCORE
+    aliases: []
+    semantic_category: ModelOutput
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: CRT vote score used by the weighted vote.
+    observed_behaviour: Reads the features of the entry bar. A nonfinite or missing input raises
+      in compute_scores, and the engines.crt_engine wrapper turns that into score 0 with a reason.
+      Its payload carries no direction.
+    mathematical_definition: (w1, w2, w3, w4) is crt_engine.score_component_weights in the order
+      sweep, breakout, retest, time. All other constants come from the scoring_engine config
+      section.
+    units: dimensionless score, 0 to 1
+    formula: s_crt = round(w1*a + w2*b + w3*c + w4*e, 4); a = 0 without a sweep, 1 for a double
+      sweep, else sweep_single_score; b = breakout_body_weight*min(body_ratio,1) + breakout_disp_weight*min(disp_strength/breakout_disp_cap,1);
+      c = exp(-(retest_depth-retest_center)^2/retest_variance); e = exp(-time_decay_lambda*candles_since_sweep)
+    dependencies:
+    - FM-010
+    - FM-020
+    - FM-091
+    - FM-092
+    - FM-093
+    - FM-095
+    required_inputs:
+    - body_ratio
+    - disp_strength
+    - retest_depth
+    - candles_since_sweep
+    - sweep_detected
+    - double_sweep
+    - score_component_weights
+    produced_outputs:
+    - final
+    producers:
+    - src/engines/scoring_engine.py::compute_scores
+    consumers:
+    - FusionEngine.compute
+    transitions: []
+    validation_rules:
+    - Distinct from the approval score S (FM-243) and its base G (FM-236).
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/engines/scoring_engine.py:37
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: ScoringEngine
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 1
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. Dependencies are the FMs emitted on the active config (sweep_semantics e01_lifecycle,
+      normalization_basis atr_absolute).
+    identity_kind: quantity
+    producer:
+      file: src/engines/scoring_engine.py
+      qualname: compute_scores
+      output: final
+      reference: src/engines/scoring_engine.py::compute_scores
+      ast_sha256: 2ea42855ef240f79662b169f6492a77aa24ebd13aafc1e1647445c57f3ab1f0b
+      file_sha256: aadd1a01f94ef748cbbb5bd716629107c52d95b4bb6786a95481f6b47ad16d45
+      citation: src/engines/scoring_engine.py:37
+    semantic_equality: UNVERIFIED
+  ema_momentum_kernel_score:
+    id: FM-353
+    canonical_name: DECISION_CHAIN__EMA_MOMENTUM_KERNEL_SCORE
+    aliases: []
+    semantic_category: ModelOutput
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: EMA and momentum vote score, also the p_win input of the final decision.
+    observed_behaviour: Returns score_conventions.neutral_score when both EMAs are equal and
+      momentum is 0. Raises when ema_slow is 0. The direction argument is ignored, and the score
+      is highest when x is nearest mu, so a strong move lowers it.
+    mathematical_definition: mu and sigma come from the config override, else the active Gaussian
+      registry entry, else 0 and 1. A registry entry that states neither also resolves to 0
+      and 1.
+    units: dimensionless score, 0 to 1
+    formula: x = ((ema_fast - ema_slow)/ema_slow + tanh(momentum_score))/2; s_kernel = round(exp(-(x
+      - mu)^2/(2*sigma^2)), 4)
+    dependencies:
+    - FM-043
+    - FM-044
+    - FM-031
+    required_inputs:
+    - ema_fast
+    - ema_slow
+    - momentum_score
+    - mu
+    - sigma
+    produced_outputs:
+    - score
+    producers:
+    - src/engines/ema_momentum_kernel.py::EmaMomentumKernel.compute
+    consumers:
+    - FusionEngine.compute
+    - DecisionEngine.evaluate
+    transitions: []
+    validation_rules:
+    - sigma is positive.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/engines/ema_momentum_kernel.py:357
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: EmaMomentumKernel
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 2
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour.
+    identity_kind: quantity
+    producer:
+      file: src/engines/ema_momentum_kernel.py
+      qualname: EmaMomentumKernel.compute
+      output: score
+      reference: src/engines/ema_momentum_kernel.py::EmaMomentumKernel.compute
+      ast_sha256: 1be6f5994c49c20bc7396a07a27ecbacaf190bef3143265bda062a4b3bd6744e
+      file_sha256: 969cbabfa0474bf4efbf79a78c08b7269aff19b7f4a492210839919f5eaa1635
+      citation: src/engines/ema_momentum_kernel.py:357
+    semantic_equality: UNVERIFIED
+  zone_cluster_vote_score:
+    id: FM-354
+    canonical_name: DECISION_CHAIN__ZONE_CLUSTER_VOTE_SCORE
+    aliases: []
+    semantic_category: ModelOutput
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Zone vote score from the nearest trained zones.
+    observed_behaviour: passed = s_zone >= feature_cluster_similarity_cluster_threshold. A failure
+      inside the zone model gives the neutral score. A vector that cannot be built gives score
+      0 and a block.
+    mathematical_definition: top_scores are the similarities of the nearest zones returned by
+      the loaded zone registry. The similarity of one zone belongs to that model and is not
+      defined by this entry.
+    units: dimensionless score, 0 to 1
+    formula: 'with z_i the finite top_scores clipped to [0,1] and n >= cluster_min_n: s_zone
+      = 0 if max(z) - min(z) > cluster_spread_max else clip(sum(z_i^2)/sum(z_i), 0, 1); with
+      fewer scores: s_zone = the best zone score'
+    dependencies: []
+    required_inputs:
+    - raw_features
+    - zone registry
+    - cluster_min_n
+    - cluster_spread_max
+    - feature_cluster_similarity_cluster_threshold
+    produced_outputs:
+    - score
+    producers:
+    - src/engines/zone_cluster_score.py::score_zone_cluster
+    consumers:
+    - FusionEngine.compute
+    - DecisionEngine.evaluate
+    transitions: []
+    validation_rules:
+    - Applies to feature_cluster_similarity_mode hard; soft mode replaces the score in EngineRunner.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/engines/zone_cluster_score.py:27
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: score_zone_cluster
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 2
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. Needs the zone registry artifact named by the config.
+    identity_kind: quantity
+    producer:
+      file: src/engines/zone_cluster_score.py
+      qualname: score_zone_cluster
+      output: score
+      reference: src/engines/zone_cluster_score.py::score_zone_cluster
+      ast_sha256: fef55e28b31079d92bf36548ed20fab7ffae39c122e60856c5bb875cbd71eede
+      file_sha256: 8fc2f7d974d4a4587631ba0676fb218a08cb0c132ca1f7a5b02dae89e3bf479e
+      citation: src/engines/zone_cluster_score.py:27
+    semantic_equality: UNVERIFIED
+  strategy_consensus_vote:
+    id: FM-355
+    canonical_name: DECISION_CHAIN__STRATEGY_CONSENSUS_VOTE
+    aliases: []
+    semantic_category: ModelOutput
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Consensus vote score of the S1 to S17 strategies.
+    observed_behaviour: Direction is BUY when buy votes are at least as many as sell votes,
+      else SELL. The fusion receives nothing when either gate refuses.
+    mathematical_definition: Only actionable BUY or SELL results count. w_i is the configured
+      strategy weight, or 1/(number agreeing) when none is configured, which makes an unweighted
+      mean.
+    units: dimensionless score, 0 to 1
+    formula: s_cons = min(1, sum(w_i*score_i)/sum(w_i)) over the strategies on the side with
+      more votes; unavailable if the number of signals < min_signal_strategies or agreeing/signals
+      < min_agreement_ratio
+    dependencies: []
+    required_inputs:
+    - strategy results
+    - weights
+    - min_signal_strategies
+    - min_agreement_ratio
+    produced_outputs:
+    - score
+    producers:
+    - src/strategies/strategy_orchestrator.py::StrategyOrchestrator._aggregate
+    consumers:
+    - FusionEngine.compute
+    transitions: []
+    validation_rules:
+    - A tie between buy and sell counts as BUY before the agreement gate.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/strategies/strategy_orchestrator.py:309
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: StrategyOrchestrator
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 4
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. The consensus direction is not compared with the trade direction.
+    identity_kind: quantity
+    producer:
+      file: src/strategies/strategy_orchestrator.py
+      qualname: StrategyOrchestrator._aggregate
+      output: score
+      reference: src/strategies/strategy_orchestrator.py::StrategyOrchestrator._aggregate
+      ast_sha256: 8f3b417f8f6176892e143cefb0da84d325b0435e973e763906f6c90d32ea35b4
+      file_sha256: ab10e11b40120d8bb32ae4b34895da027ae1ebfce1f6b1d15ef0fd0a274627e1
+      citation: src/strategies/strategy_orchestrator.py:309
+    semantic_equality: UNVERIFIED
+  fusion_weighted_score:
+    id: FM-356
+    canonical_name: DECISION_CHAIN__FUSION_WEIGHTED_SCORE
+    aliases: []
+    semantic_category: ModelOutput
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Weighted vote total before the variance penalty.
+    observed_behaviour: A missing consensus scores 0 while its weight stays in the sum. A zone
+      engine detected as dead has weight 0. The weights follow the market type label.
+    mathematical_definition: Weights come from an explicit override, else fusion_engine.regime_fusion_weights
+      for the market type (FM-298; trend is TRENDING, range is RANGING, anything unmapped is
+      UNKNOWN), else the scalar weights.
+    units: dimensionless score, 0 to 1
+    formula: F0 = clip(sum(w_i*s_i)/sum(w_i), 0, 1) over crt, kernel, zone, candle close and
+      consensus
+    dependencies:
+    - FM-352
+    - FM-353
+    - FM-354
+    - FM-163
+    - FM-355
+    - FM-298
+    required_inputs:
+    - engine_results
+    - regime
+    - regime_fusion_weights
+    produced_outputs:
+    - weight_audit.weighted_score
+    producers:
+    - src/core/fusion_engine.py::FusionEngine.compute
+    consumers:
+    - ConvergenceController.apply
+    transitions: []
+    validation_rules:
+    - Configured weights sum to 1 within 0.01.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/fusion_engine.py:532
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: FusionEngine
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 4
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. This is the score before the variance penalty (FM-358).
+    identity_kind: quantity
+    producer:
+      file: src/core/fusion_engine.py
+      qualname: FusionEngine.compute
+      output: weight_audit.weighted_score
+      reference: src/core/fusion_engine.py::FusionEngine.compute
+      ast_sha256: b3d06a266df89f040aece81e55d983b4992dd5788c75cafa875c2ce5268009da
+      file_sha256: 2e7de45d739b82626c6025e9adf88408501f12a292787549564a8a6cd7ad0997
+      citation: src/core/fusion_engine.py:336
+    semantic_equality: UNVERIFIED
+  fusion_direction_conflict:
+    id: FM-357
+    canonical_name: DECISION_CHAIN__FUSION_DIRECTION_CONFLICT
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Refusal when two votes point in opposite directions.
+    observed_behaviour: A payload without a direction counts as 0. On the current EngineRunner
+      path only the zone payload carries a direction, 1 when passed and 0 otherwise, so the
+      condition cannot become true there.
+    mathematical_definition: dir_i is the integer direction of each payload. Policy majority
+      continues on a strict majority and refuses a tie. An unknown policy is treated as conservative.
+    units: boolean
+    formula: conflict = any(dir_i > 0) and any(dir_i < 0) over crt, kernel, zone and candle
+      close; under the conservative policy conflict sets F = 0
+    dependencies: []
+    required_inputs:
+    - engine_results direction
+    - conflict_resolution_policy
+    produced_outputs:
+    - reason
+    producers:
+    - src/core/fusion_engine.py::FusionEngine.compute
+    consumers:
+    - EngineRunner
+    transitions: []
+    validation_rules:
+    - The consensus direction is not part of this check.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/fusion_engine.py:452
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: FusionEngine
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 3
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. Inactive on the current EngineRunner path; recorded, not changed.
+    identity_kind: predicate
+    producer:
+      file: src/core/fusion_engine.py
+      qualname: FusionEngine.compute
+      output: reason
+      reference: src/core/fusion_engine.py::FusionEngine.compute
+      ast_sha256: b3d06a266df89f040aece81e55d983b4992dd5788c75cafa875c2ce5268009da
+      file_sha256: 2e7de45d739b82626c6025e9adf88408501f12a292787549564a8a6cd7ad0997
+      citation: src/core/fusion_engine.py:336
+    semantic_equality: UNVERIFIED
+  convergence_variance_penalty:
+    id: FM-358
+    canonical_name: DECISION_CHAIN__CONVERGENCE_VARIANCE_PENALTY
+    aliases: []
+    semantic_category: ModelOutput
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Penalty that lowers the vote total when the four scores disagree.
+    observed_behaviour: 'No penalty until warmup_bars outcomes are recorded: F = F0 clipped
+      to [0, 1]. The returned F is rounded to 4 decimals. The controller also returns its own
+      accepted flag, which the final decision does not read.'
+    mathematical_definition: s_i are the crt, kernel, zone and candle-close scores. Before calibration
+      a zone score above the neutral score is raised to zone_dampening_power. var is the population
+      variance of the four calibrated scores. The consensus score is not one of them.
+    units: dimensionless multiplier input, 0 to 1
+    formula: P = sig(var(sig(s_i; sig_k, sig_t)); penalty_sig_k, penalty_sig_t); F = clip(F0*(1
+      - P), 0, 1); sig(v; k, t) = 1/(1 + exp(-k*(v - t)))
+    dependencies:
+    - FM-356
+    - FM-352
+    - FM-353
+    - FM-354
+    - FM-163
+    required_inputs:
+    - scores
+    - weighted_score
+    - convergence_controller config
+    - recorded outcomes
+    produced_outputs:
+    - final_score
+    producers:
+    - src/core/convergence_controller.py::ConvergenceController.apply
+    consumers:
+    - FusionEngine.compute
+    transitions: []
+    validation_rules:
+    - Four values in [0, 1] have a population variance of at most 0.25.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/convergence_controller.py:176
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: ConvergenceController
+    traceability: docs/architecture/execution_state_equation.md Card 9 row 5
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour.
+    identity_kind: quantity
+    producer:
+      file: src/core/convergence_controller.py
+      qualname: ConvergenceController.apply
+      output: final_score
+      reference: src/core/convergence_controller.py::ConvergenceController.apply
+      ast_sha256: 5a2165097a3ba302e68cfbff142341e052a904af9689600d29c3aa1e0ba521e8
+      file_sha256: 430576ce3052337ce6c1c96a1b3c01ed9792be50883117ce609fb57cf53a0198
+      citation: src/core/convergence_controller.py:176
+    semantic_equality: UNVERIFIED
+  final_decision_admission:
+    id: FM-359
+    canonical_name: DECISION_CHAIN__FINAL_DECISION_ADMISSION
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Final decision limits on the vote total and the kernel score.
+    observed_behaviour: 'First failure wins, in this order: non_finite_evidence, feature_cluster_similarity_invalid,
+      low_score, low_probability, weak_setup. The score is added to the history after the decision,
+      also when it is refused.'
+    mathematical_definition: tau is the element at index min(int(n*threshold_percentile/100),
+      n - 1) of the sorted last threshold_window scores, clipped to [threshold_min, threshold_max],
+      and the midpoint of the two bounds without history. zone_ok is the zone pass flag, or
+      true when the zone engine is dead.
+    units: boolean and reason
+    formula: execute = zone_ok and F >= tau and s_kernel >= p_win_threshold and (1 - F) <= weak_component_threshold
+    dependencies:
+    - FM-358
+    - FM-353
+    - FM-354
+    required_inputs:
+    - score
+    - p_win
+    - zone validity
+    - weak_component
+    - threshold history
+    produced_outputs:
+    - decision
+    producers:
+    - src/core/decision_engine.py::DecisionEngine.evaluate
+    consumers:
+    - EngineRunner
+    transitions: []
+    validation_rules:
+    - EngineRunner supplies weak_component = max(0, 1 - F).
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/decision_engine.py:138
+    - tests/features/test_equation_gap_formulas.py
+    origin: FM-to-equation link map, 2026-12-24 (owner request)
+    status: registered
+    version: 1
+    owner: DecisionEngine
+    traceability: docs/architecture/execution_state_equation.md Card 9 rows 10-11
+    notes: Existing runtime calculation. Registration adds a source-bound declaration and changes
+      no behaviour. With tau fixed at 0.55 and weak_component_threshold 0.4 the active limit
+      is F >= 0.60 and s_kernel >= 0.40. The earlier fusion_min_score check in EngineRunner
+      is a separate gate.
+    identity_kind: predicate
+    producer:
+      file: src/core/decision_engine.py
+      qualname: DecisionEngine.evaluate
+      output: decision
+      reference: src/core/decision_engine.py::DecisionEngine.evaluate
+      ast_sha256: 019937d9f3f8677dd58e77e280e0826fcc1cc22004f50044a430c2ddfba3ddc4
+      file_sha256: 3e99bf5dbfe5aa022da432c375423d05c765ce7689d59d315611689dd0fee875
+      citation: src/core/decision_engine.py:138
+    semantic_equality: UNVERIFIED
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184
