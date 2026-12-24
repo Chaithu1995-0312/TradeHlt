@@ -1,6 +1,6 @@
 # E-ASIAN-CONT-XAUUSD-M30-V1-FORWARD
 
-Registered 2026-12-22, amended 2026-12-23 (section 8), both before any trade was counted. Paper only. Terms a program reads are in `test.json`; if the two
+Registered 2026-12-22, amended 2026-12-23 (section 8) and 2026-12-24 (section 9), all before any trade was counted. Paper only. Terms a program reads are in `test.json`; if the two
 differ, `test.json` wins.
 
 ## Question
@@ -15,11 +15,11 @@ runner refuses to start if any of them differ. A change to the rule, costs, look
 starts again at zero. A repair that leaves every recorded trade the same may be re-locked, with a dated note here.
 
 ## 2. Which trades count
-- **Counted:** every signal from 2026-12-24 00:00 UTC whose entry was recorded within 60 seconds of the signal candle
+- **Counted:** every signal from 2026-12-26 00:00 UTC whose entry was recorded within 60 seconds of the signal candle
   closing, in time order, from the first output folder used. Starting a second folder does not start a second test.
 - **Late entries** (PC off, feed down): not counted, but always reported. A pass also needs the mean with late entries
   included to be above zero, so missing trades cannot create a pass.
-- **Too small for the lot size** at $45: counted in R, because R does not depend on size. Reported separately. In the
+- **Too small for the lot size** at $60: counted in R, because R does not depend on size. Reported separately. In the
   backtest leaving them out raised the average, so leaving them out here would favour the rule.
 - **PC off while a trade was open:** counted. The result is rebuilt from the candles after a restart.
 - **Result cannot be rebuilt** (PC off for about three weeks or more): counted as a full stop-out with costs. Signals inside such
@@ -117,3 +117,11 @@ section 6. At a true +0.024R the simulated outcomes are:
 This assumes the looks are reached; too few trades by the end date gives INSUFFICIENT. A result other than SUPPORTED is the likeliest
 ending. It would mean "not shown", not "proven zero". At +0.024R even a SUPPORTED result would be little more than luck, because a
 rule with no edge passes 4% of the time.
+
+## 9. Planned risk raised to $60 (2026-12-24)
+The owner raised the planned risk per trade from $45 to $60 before any trade was counted. Lots are still rounded down, so with stops as wide
+as in 2026 a trade really risks about $43 on average; at $45 it was about $27, and 14 of 86 signals were too small to open (7 at $60).
+
+The rule, costs, looks, z values and futility stops are unchanged. **The verdict cannot change with this setting**, because it is measured
+in R, which does not depend on size. The start moved from 24 to 26 December, so that no counted trade can be older than this note, and
+the lock was renewed. A paper folder started under the earlier lock is not part of this test.

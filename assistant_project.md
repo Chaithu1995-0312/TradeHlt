@@ -148,11 +148,21 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-24T19:50Z
+Topic: Planned risk of the frozen gold rule's paper test raised from 45 to 60 USD
+Decision/Output: CH-asian-continuation-risk-60-20261225. Owner chose 60 USD. With 2026 stops and lots rounded down it really risks about 43 USD a trade (45 gave about 27). Registration section 9, counting starts 2026-12-26 UTC, lock renewed; no trade had been counted. Rule, costs, looks and bounds unchanged.
+Belief Update / ROI / Goal: Goal: account D. Belief: size changes the time to pass, not the edge; the verdict in R does not depend on it. Knowledge ROI: low.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-24T19:40Z
 Topic: One stricter version of the frozen 30-minute gold rule tried once; count of rules tried raised to 4,205
 Decision/Output: Owner asked to improve the gold rule with the parts already built. G2 = the frozen rule, but the signal candle must close at least 0.1 ATR beyond yesterday's high or low (the active config's noise limit) and only the first such signal per server day and direction counts. Locked before scoring, run once. Same test folds: G2 +0.350R over 213 trades, frozen rule +0.328R over 236, difference +0.022R (95% -0.048 to +0.092), so not clearly better. Gate: IN_SAMPLE, Deflated Sharpe 0.42. The run typed 4,214 because the local review log counted the nine rules of 2026-12-24 again; the true count is 4,205.
 Belief Update / ROI / Goal: Goal: account D. Belief: the frozen rule stays; its signal cannot be improved provably on the file it came from. Knowledge ROI: low. Action: none on trading; do not re-tune G2.
-Open Questions: planned risk per trade, because lot rounding cuts 45 USD to about 27 USD with 2026 stops (owner decides).
+Open Questions: none; the planned risk is settled in the entry above.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
 
