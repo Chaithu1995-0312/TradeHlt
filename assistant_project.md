@@ -155,14 +155,20 @@ Belief Update / ROI / Goal: Goal: account D. Belief: words now mean what they sa
 Open Questions: 16% of FM-361 breaks close less than 0.1 ATR beyond the level; not changed.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
-
----
 📝 SESSION LOG ENTRY
 Date: 2026-12-24T07:00Z
 Topic: Chart check: exact FM lookup for reports from a chart reader, and a first read of 84 gold charts
 Decision/Output: CH-chart-check-20261224. tradehlt_research/chart_check.py and the chart-check command. All 341 FMs are looked up; a wrong id or quote rejects the report; Ragas and DeepEval score the rest. Claude read 84 charts of FM-090 to 094, 252 to 261, 304, 305, 308, 309, 313 and 314 on 30-minute gold. A second calculation agrees with the FM table on every candle except exact price ties and rounding (at most 26 of 41,900 per word), so the code follows its text. Nine suspicions about meaning passed the lookup. Counts on all candles: FM-094 is on for 52% of candles and measures the fast EMA, not the swept level; 26% of FM-308 breaks are of a level already closed beyond; 46% of FM-314 candles have already closed outside the range; 52% of equal highs (FM-258) and 46% of equal lows (FM-259) were already closed through; 21% of active gaps (FM-253) are thinner than 0.1 ATR; FM-256 has the opposite sign in the text. No profit was read, so the count of rules tried does not change. No formula, config or runtime change.
 Belief Update / ROI / Goal: Goal: account D. Belief: the FM code is right but several words mean less than their names say. Knowledge ROI: medium. Action: settle the meanings before writing new rules from them.
 Open Questions: Which meanings should change? Each would need a new FM id.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24T05:00Z
+Topic: 9 more written rules run once through the honesty gate; count of rules tried raised to 4,204
+Decision/Output: Owner chose "Run all 9 once". N8 with its buy side corrected (the first test read FM-256 and FM-258 with the wrong sign for buys) and S1b, S3b, S10b, N1b, N3b, N6b, N7b, N9b (the same rules with the older formula of some words), locked before scoring, 30-minute gold, May 2023 to November 2026. Gate NESTED FAIL: +0.140R over 377 trades, interval +0.001 to +0.276, t-test p 0.066, Deflated Sharpe 0.03. Four of five folds picked N1b, which is almost the frozen rule itself. Corrected N8 loses 0.17R a trade. With a bound for all 36 rules, none is above 0. CH-rule-count-9-20261224 lists the run by evidence hash.
+Belief Update / ROI / Goal: FM-256 and FM-258 are positive when the level is above price, FM-330 is negative. Action: none on trading; do not re-tune these rules.
+Open Questions: none.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
 📝 SESSION LOG ENTRY
@@ -180,6 +186,14 @@ Decision/Output: CH-lot-size-equation-20261224: src/research/lot_size_equation.p
 Belief Update / ROI / Goal: none (planning; not evidence of an edge). Action: none on trading.
 Open Questions: the broker's smallest lot and lot step are configured, not measured.
 Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T19:27Z
+Topic: FM-349 to FM-359 registered for the equation terms that had no id; equation document updated
+Decision/Output: Owner asked to update the equation part and register the new words. CH-equation-gap-fm-registration-20261224: 11 decision_chain_formulas entries (H4 bias, midpoint and session gates; CRT, kernel, zone and consensus vote scores; F; direction conflict; variance penalty; final decision). Cards 6, 7 and 9 now cite the registered ids, stale UNREGISTERED labels replaced and 31 drifted citations repointed. Declarations only: no runtime, config or threshold change. docs/analysis/fm-equation-links-2026-12-24.md and .csv link all 47 equation terms to the FM words. Quality momentum reads FM-043/FM-044 (EMA 9/21), not crt_engine ema_fast 2/ema_slow 5. Backtest stop is FM-244 (sweep wick), live stop is FM-166 (current candle). tests/features/test_equation_gap_formulas.py checks each formula against the code.
+Belief Update / ROI / Goal: Goal: account D. Belief: the direction-conflict refusal (FM-357) cannot fire on the current EngineRunner, because only the zone payload carries a direction (1 or 0). Edge belief unchanged. Knowledge ROI: medium.
+Open Questions: Should FM-357 be made active or retired? tests/test_semantic_grounding.py needs jsonschema, which this PC lacks. pytest is available in TradingEngine/.venv.
+Next Step: Owner review; nothing committed.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-12-23T18:42Z
@@ -206,12 +220,28 @@ Open Questions: the log is per checkout (results/ is not in git).
 Next Step: Owner review of the PR into semanticos_impl.
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-23T12:03Z
+Topic: Account D pass equation with the daily limit, the time to pass and the 5-trading-day minimum
+Decision/Output: CH-account-pass-equation-20261223. src/research/account_pass_equation.py and target_state_equation.md C10.8. Account values come from the account D record; the check runs core.firm_rules.payout_path (firm_legal). 12 cases of 3,000 random accounts at 45, 60 and 90 USD: both phases within 1.3 points, months per phase within 0.4. Adding half an average win to the target distance removed gaps of up to 7 points. For the 30-minute rule's trades (at most 2 a day) the 300 USD limit never binds below about 147 USD risk, and the 5 days add under one trading day even at 90 USD. No config, runtime or firm_rules change.
+Belief Update / ROI / Goal: Goal: account D. Belief: with no edge both phases still pass about 1 time in 3, so a pass chance is no evidence for a rule. Knowledge ROI: medium. Action: use the equation for planning risk and time only.
+Open Questions: None.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-23T10:00Z
 Topic: ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas made mandatory
 Decision/Output: Owner: "we need to make it mandatory No optional". CH-required-frameworks-20261223: the six are base dependencies of tradelatest and tradehlt_research; src/utils/required_frameworks.py names a missing one and stops (called by utils.mlflow_mirror, which the honesty gate imports). tradehlt_research always uses LangGraph, hybrid retrieval, OpenTelemetry and MLflow; h4-week always runs the Ragas and DeepEval checks that need no model. The plain-Python driver and the TF-IDF-only option are gone. Honesty gate and forward-test files not edited, so their hashes hold. Its unittest suite joins the ERP CI job.
 Belief Update / ROI / Goal: none (tooling; no effect on account D).
 Open Questions: The live path, the lexical search in src/retrieval and the Dockerfile do not use the six.
 Next Step: Owner review; save the embedding model once on the PC (tradehlt_research/README.md).
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-23T10:00Z
+Topic: Checkout shrunk from about 1.5 GB to 0.7 GB with no loss of information
+Decision/Output: CH-data-file-shrink-20261223. The 24 docs/analysis/llm_lookup_* .jsonl files (706 MB) are tracked as .jsonl.gz (100 MB); docs/analysis/llm_lookup_packed_files.json lists the original hashes, all 24 already pinned by the packets' manifests, and scripts/maintenance/unpack_lookup_data.py (SCR-551) restores and verifies them. Removed 4 models/*/*/rr_dataset.json files byte-identical to the rr_dataset_202605_v1.json beside them; train_rr_model.py already falls back to that name. No trading code, config or active model changed.
+Belief Update / ROI / Goal: Goal: smaller codebase. Belief: the size is data, not code; identical functions in src, scripts and tests are only about 1,800 lines. Knowledge ROI: low (maintenance). Action: none on trading.
+Open Questions: Merge the repeated functions? What to do with archive/? Both left alone.
+Next Step: Owner review; merging also authorizes removing the 4 tracked models/ files (GITIGNORE_SCHEMA.md section 3).
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-12-23T08:40Z
@@ -276,128 +306,4 @@ Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_
 Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
 Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
 Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T09:10Z
-Topic: Live feeder marks native MT5 candle volume as MT5 tick count, so the live planner can score it
-Decision/Output: LiveRailFeeder now sets volume_basis=MT5_BAR_TICK_COUNT and source_binding_verified on its frame only when every bar in the window has venue MT5_CANDLES and was not summed from ticks (n_ticks == 0). Before this nothing in src/ set those attributes, so GateIntelligence answered INCOMPLETE_INPUT to every live plan. TickDB, Binance, LongPort, tick-summed and mixed windows stay refused. GateIntelligence and FeaturePipeline are unchanged. Tests: tests/test_live_rail_feeder.py (6 new, feeder output through ExecutionPlannerV1_2).
-Belief Update / ROI / Goal: Goal: account D needs a live path that can place a trade. Belief: the planner refused 32/32 baseline trades on this check alone or with an unsupported intent; with the check satisfied it approves 4/32, so the backtest does not describe what the live planner would trade. No effect today: MT5_CANDLES still builds no port (F-099 update 2026-10-04). Knowledge ROI: medium. Action: decide on an MT5 candle source before relying on the live planner.
-Open Questions: Who builds the MT5 candle source for the live rail; should the backtest apply the live planner's score?
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T05:30Z
-Topic: Human review step for tradehlt_research hypotheses (hold-out check, admit/reject log) and optional Ollama backend
-Decision/Output: Owner chose to extend the existing tradehlt_research package (feature/local-research-agent, rebased onto semanticos_impl) instead of the pasted "connected design" layout, with the defaults stated in the project thread. CH local-research-hypothesis-review: tradehlt_research/review.py adds holdout-check (operator receipt with role holdout, no shared trade IDs, frozen comparison re-measured, label-shuffled zero-edge p-value; settings in review_policy.json), review (admit only after a passed hold-out check; one decision per plan) and review-log (append-only hash-chained results/local_research/hypothesis_admissions.jsonl). model.py adds a loopback Ollama /api/chat backend using llama_gate sampling; BitNet stays default. Ragas/DeepEval remain report-only; the monitor stays read-only. Tests: tradehlt_research/test_review.py (10); package suite 104 pass, 6 skipped (ragas, deepeval, sentence-transformers absent).
-Belief Update / ROI / Goal: Goal: research ideas reach a person with evidence that they repeat out of sample. Belief: with about 32 engine trades in 3.5 years most hypotheses will fail the hold-out check; that is the intended outcome. Knowledge ROI: medium. Action: run the agent on account_backtest discovery reports and hold out 2025-07..2026-11.
-Open Questions: Which hold-out file the owner will approve; whether admitted hypotheses should feed the pre-registration list automatically.
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T19:40Z
-Topic: Fix 1 of the missed-trades plan: optional reset when price closes through the sweep wick (off by default)
-Decision/Output: Owner said "continue" to building fix 1. CH-sweep-close-through-reset-20261221: backtest.sweep_close_through_reset (optional bool, absent = false). New constructor rule CR-SWEEP-CLOSE-THROUGH (priority 30, after sweep-age expiry), handler sweep_close_through, op op.sweep.closed_through (strict: SHORT close > sweep price, LONG close < sweep price), terminal reason SWEEP_CLOSE_THROUGH (terminal_reason_map.yaml). CRTBarDriver sets engine._sweep_close_through_reset. Resolver path untouched. No config declares the key; ACTIVE_VERSION unchanged. Tests: tests/config_layer/test_sweep_close_through.py (11); policy rule count 14 -> 15. Re-pinned decision-chain file hashes and source-surface AST hashes for touched files (validator clean on Python 3.12). active_models.yaml citation 486 -> 531.
-Belief Update / ROI / Goal: Goal: account D / find missed trades. Belief: on XAUUSD M15 2023-05..2026-11 the switch replaces 22 of 32 trades; 30 trades +5.31R vs +2.67R; development 2023-05..2025-06 -0.34R -> +0.01R (n 21 -> 20); hold-out 2025-07..2026-11 +0.89R -> +0.51R (n 11 -> 10). Fails the pre-set hold-out bar (worse than active, n < 30). Account D 7/23 vs twin 1/23 (active 3/24 vs 3/24). Adding the extension reset after an H4 flip (fix 2) is worse: 35 trades +2.95R, hold-out +0.17R. Knowledge ROI: medium. Action: keep the switch off; the engine trades ~9 times a year, so no single fix can be judged on 17 months of one instrument.
-Open Questions: Can a fix be judged at all with ~10 hold-out trades? More instruments, or forward data after 2026-11-20?
-Next Step: Owner review of the PR; fix 3 (session check before the setup is spent) next per the plan.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T18:40Z
-Topic: Control plane switched to FastAPI + uvicorn (route logic unchanged, stdlib fallback)
-Decision/Output: Owner: "Switching the control panel to FastAPI". CH-control-plane-fastapi-20261221: src/control_plane/asgi_app.py replays each request into server.create_handler over an in-memory connection (one route table, identical answers); ROUTES declares every handler route as a FastAPI path operation (/docs, /openapi.json; drift test); request_guard runs as middleware so /docs is guarded too. ControlPlaneServer(backend=fastapi|stdlib), default fastapi when installed; loopback-only host check fixes FRC-190 (strict xfail removed). Extra tradelatest[control_plane]. Docs updated (architecture.md, conventions.md, architecture-memory.md, topics/context-report.md). Tests: tests/control_plane/test_asgi_app.py (26: parity stdlib vs fastapi, drift, guard, loopback).
-Belief Update / ROI / Goal: Goal: a standard server with docs and middleware, without changing what any route does. Belief: TradeHlt's request_guard already gave the Host/Origin protection FastAPI was expected to add; the gain is uvicorn, /docs, middleware, and a safe path to native routes. Knowledge ROI: low (infrastructure). Action: port routes natively only area by area, guarded by the parity tests.
-Open Questions: Port routes to native FastAPI handlers? Token for mutating routes?
-Next Step: Owner runs scripts/control_plane/run_server.py on the PC after pip install tradelatest[control_plane] and checks /docs.
-Date: 2026-12-22T07:30Z
-Topic: Preregistered E-CRT-SWEEP-XAUUSD-V1 (textbook H4 CRT setups taken only while the engine is in SWEEP)
-Decision/Output: Owner asked to pursue Account D and approved the forward test of the strongest lead. Re-ran the engine trace on the full XAUUSD M15 file (84,390 bars, faec9cfb, active v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11; 32 trades +2.67 R, matches 2026-12-21). Reproduced the post-hoc split (93 trades +0.45 R, t 2.00; halves +0.43 / +0.47). Rule with the filter applied before trade management: 97 trades +0.41 R net (t 1.89); unfiltered 284 setups -0.03 R. Account D firm_legal in-sample 60/66 starts vs twin 42/66. Frozen package docs/research/crt-sweep-xauusd-v1/ (spec, rule + trace scripts, development result, freeze hashes, LF in .gitattributes) and preregistered_experiments.md entry. Forward from 2026-11-21; futility at 20 trades; decision at 40 trades or 2027-12-31.
-Belief Update / ROI / Goal: Goal: a forward-tested edge of at least +0.1 R for Account D. Belief: the SWEEP split is the only lead with t near 2 and consistent across halves, but it was found on this history. Knowledge ROI: high if forward data confirms; about 27 trades a year means a slow answer. Action: log forward trades each month from the PC export; no tuning.
-Open Questions: Who exports the monthly MT5 file; whether to test the same rule on other symbols (new experiment id).
-Next Step: Owner review of the PR; first forward update when data after 2026-11-20 arrives.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T18:05Z
-Topic: Checked LLM output for the offline llm_research pipeline (no eval, strict policy schema, one retry, recheck on trades)
-Decision/Output: Owner said "continue" after the framework mapping (item 1). CH-llm-research-checked-output-20261221: new src/llm_research/safe_expr.py (comparisons joined by AND/OR, arithmetic over feature names; everything else refused) replaces eval() of LLM text in PolicyEngine; _parse_policy validates the whole object (keys, enums, factor in (1, factor_cap], weights, every condition naming a real CSV column), reports all errors, never truncates; _llm_extract retries once with the errors; verify_policy removes filters/boosters the trades contradict or never match and records the numbers in ExtractedPolicy.verification. Fixes review #52 (every LLM policy fell to the fallback on a TypeError) and #51 (forward test crashed on policy._source). llm_scorer (shared with the live llm_engine) untouched. Tests: tests/llm_research/test_policy_checks.py (23).
-Belief Update / ROI / Goal: Goal: research LLM output that cannot run code or invent features. Belief: the LLM path had never produced a used policy (#52), so no past forward-test result reflects an LLM policy. Knowledge ROI: medium (two latent defects found). Action: wire a CLI only if the owner wants to run this pipeline.
-Open Questions: Nothing calls extract_patterns/run_forward_test today; is this pipeline still wanted?
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T17:45Z
-Topic: Optional MLflow copy of auto-tuner checkpoints so tuning runs can be compared
-Decision/Output: Owner picked "MLflow for parameter searches ... an optional copy". CH-tuner-mlflow-mirror-20261221: src/utils/mlflow_mirror.py reads a checkpoint JSON (TunerResult list, multi or single shape) and writes parent run (keyed by checkpoint sha256; best params/score, trial_score curve) + one child per trial (params, score, flattened numeric metrics, per-instrument score/metrics; -999 trials FAILED without score). Same bytes twice = no-op; grown checkpoint = new parent; crash-left partial parent replaced. CLI scripts/training/mlflow_mirror_tuner.py (SCR-550), extra tradelatest[mlflow], default store sqlite results/mlflow/mlflow.db. Tests: tests/test_mlflow_mirror.py (8).
-Belief Update / ROI / Goal: Goal: compare tuning sessions side by side. Belief: checkpoint JSON is the right source (live_log has no session id). The MLflow store is a disposable projection like parquet_store, so the no-database rule holds. Knowledge ROI: low (tooling). Action: mirror the PC's existing results/tuner checkpoints.
-Open Questions: Should the tuners call the mirror automatically at each checkpoint (opt-in flag)?
-Next Step: Owner runs the CLI on a real checkpoint and opens mlflow ui.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T17:30Z
-Topic: corpus_store Parquet cache integrity (fixes ported back from the TradingEngine CandleStore review)
-Decision/Output: Owner picked "the candle storage fixes". CH-corpus-store-cache-integrity-20261221: manifest 3.0 pins the Parquet payload (cache.size always, cache.sha256 under strict) so a replaced/truncated Parquet is STALE; Parquet + manifest written via temp file + os.replace (manifest last = commit point); timestamp column is timestamp[us, tz=UTC] on disk, still served as naive UTC Candle stamps; tz-aware read bounds converted to UTC; read() docstring now states the end-inclusive window the code and tests already used (DOC_DRIFT). AdmittedCorpus/load() untouched. Tests: tests/data_ingestion/test_corpus_store_cache_integrity.py (9, synthetic corpus, no real data needed).
-Belief Update / ROI / Goal: Goal: trustworthy candle reads for research windows. Belief: the cache could serve a Parquet file it never vouched for; now it cannot. Knowledge ROI: low (mechanics). Action: rebuild existing caches once (ensure_fresh does it).
-Open Questions: Spread is still dropped and reads load the whole table; neither was asked for.
-Next Step: Owner review; on the PC run tests/test_corpus_store.py against the real corpus.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T16:00Z
-Topic: PR 10 candidate tested on the full XAUUSD M15 file; 8 h EXPANSION TTL dropped (owner decision)
-Decision/Output: Runs on XAUUSD M15 2023-05-01..2026-11-20 (84,390 bars), $90 risk, Account D replay (firm_legal, full-period starts) vs zero-edge twin. Active: 32 trades +0.083 R (3/24 vs twin 3/24). Fusion fix only: 40 trades +0.095 R (4/28 vs 4/28), all 32 active trades unchanged + 8 new (+1.14 R). Fusion + 8 h TTL: 39 trades -0.188 R (2/29 vs 4/29); TTL removed 13 late-retest trades worth +7.89 R. TTL + hours filter off: 83 trades -0.228 R (0/60 vs 19/60); Asia n11 -0.50 R, other hours n33 -0.19 R. Owner picked "Fusion fix only": candidate config now differs from active only by engine_runner.crt_sweep_evidence=crt_setup.
-Belief Update / ROI / Goal: Goal: account D. Belief: the fusion fix recovers setups without harming existing trades; the 8 h TTL destroys late winners; the London/NY filter is supported (weakly). No variant has an edge (t < 2, Account D = twin). Knowledge ROI: high (stopped a harmful change). Action: keep fusion fix as candidate; do not promote on this evidence.
-Open Questions: Is a longer TTL (24-48 h) neutral on real data while still clearing synthetic jams?
-Next Step: Owner review of PR 10.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T10:50Z
-Topic: Missed-trade fixes: fusion credits the confirmed CRT sweep; EXPANSION TTL so stuck setups stop blanking days (candidate config only)
-Decision/Output: Owner: "FIX THESE". engine_runner.crt_sweep_evidence (execution_bar legacy default | crt_setup), backtest_v2 passes context crt_setup (sweep_detected, double_sweep, candles_since_sweep from the CRT sweep event). New candidate config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_setupfix_2026_12 = active + crt_sweep_evidence=crt_setup + EXPANSION TTL 495 bars/124 h -> 32 bars/8 h. ACTIVE_VERSION unchanged. Tests: tests/test_engine_runner_crt_sweep_evidence.py. Citation lines updated (entry-exit-map.md, scoring-engines.md). Manifest CH-crt-setup-sweep-and-expansion-ttl-20261221.
-Belief Update / ROI / Goal: Goal: account D. Belief: on a synthetic 4-week tape of 20 designed setups the candidate takes 5 trades vs 3, refuses 0 vs 3, and no day is blanked (4 expansions expire); account D phase 1 passes (was $4.49 short). On real XAUUSD 2026-10-30..11-20 it reaches 3 retests vs 0 but all are off-session, so 0 trades either way. More trades is not more edge. Knowledge ROI: medium. Action: measure the candidate on the 2-year corpus against the zero-edge twin before any promotion.
-Open Questions: Is 8 h the right TTL? Should live_engine_hook also pass crt_setup?
-Next Step: 2-year corpus run on the PC, old vs candidate vs zero-edge twin.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T08:10Z
-Topic: Close remaining security and promotion findings from the 2026-11-30 src code review
-Decision/Output: Re-checked against fc569a05: CORS (#21), /ui_kits traversal (#22) and partial-instrument re-validation (#41) were already fixed (CH-20261130-*). Fixed now (CH-20261221-control-plane-security-promotion): /files glob refuses '..', drive and absolute patterns and symlinks out of the repo (request_guard.glob_files); token/api_key/password/secret fields redacted from requests.log; instrument labels reduced to [A-Z0-9_-] (FRC-003); monitor_history and run-trace manifests contained (FRC-169, FRC-157); promote_v2.py passes csv_paths, compares PROMOTED and exits 1 on failure, and promote_from_report refuses the multi-strategy marker instead of writing it over every CRT param (#39); dashboard Gaussian promote goes through GaussianModelRegistry.promote_gaussian so __active__[instrument] moves and the quality guards apply (#15); _promote_registry leaves _meta alone (FRC-119); promotion.manager command forwards --data-dir/--instruments to from-report and requires --checkpoint/--report per subcommand (FRC-089, FRC-092); agent promotion tool resolves csv_paths from a required instruments arg (FRC-044). Seven strict xfails removed.
-Belief Update / ROI / Goal: Goal: safe control plane and a working promotion path. Belief: the promotion path still fails closed on the stale promotion_base_version (by design, CH-20261130-promotion-stale-base). Knowledge ROI: low. Action: owner review.
-Open Questions: Should multi-strategy reports ever reach configs/production? Mutating routes still rely on Host/Origin checks, not a token.
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-21T06:00Z
-Topic: Account D strategy review (second pass): lot-step floor fix and one_at_a_time ordering/refusal
-Decision/Output: TradingEngine review tool (branch claude/project-thread-0dzk5z, 800323d) run on the owner PC against TradeHlt 60818af8: Gemini answered Q6-Q8 (quota then exhausted), 9 findings verified at source. CONFIRMED DEFECT: floor_to_lot_step floored exact grid multiples one step low (0.29 -> 0.28; 125 of 1,000 sizes 0.01..10.00), so mt5_demo rejected valid volumes and UltronRiskGate trimmed hints; fixed by rounding the quotient to 9 decimals before the floor. one_at_a_time now stable-sorts by entry_ts and raises on missing times (current callers sort; pool has no missing exits, so recorded results are unchanged). Not defects: sizing ignores stop cost (callers add it), stack_pooled key mismatch, Candidate missing @dataclass. Probes (400 worlds, firm_legal): paid 18% at 0 edge, 38% at +0.10R, 58% at +0.20R (CRT -0.019R); weekend holds 24 trades avg -0.42R (look-ahead in the skip test); FundedNext 0.0016% commission shifts about 0.005R; best stop band +0.16R/167 trades is within multiple-testing noise. Owner approved both fixes (decision card 2026-12-21). Manifest CH-lot-step-and-one-at-a-time-20261221 (APPROVED).
-Belief Update / ROI / Goal: Goal: account D. Belief: the code bugs found do not explain CRT's missing edge; entry/stop/target logic (Q1-Q5) is not reviewed yet. Knowledge ROI: medium. Action: review Q1-Q5 after the Gemini quota resets.
-Open Questions: Backtests sized through size_trade_lots may differ by one step on exact multiples; not re-run.
-Next Step: Owner review of the PR; Gemini Q1-Q5 run.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T12:03Z
-Topic: Account D pass equation with the daily limit, the time to pass and the 5-trading-day minimum
-Decision/Output: CH-account-pass-equation-20261223. src/research/account_pass_equation.py and target_state_equation.md C10.8. Account values come from the account D record; the check runs core.firm_rules.payout_path (firm_legal). 12 cases of 3,000 random accounts at 45, 60 and 90 USD: both phases within 1.3 points, months per phase within 0.4. Adding half an average win to the target distance removed gaps of up to 7 points. For the 30-minute rule's trades (at most 2 a day) the 300 USD limit never binds below about 147 USD risk, and the 5 days add under one trading day even at 90 USD. No config, runtime or firm_rules change.
-Belief Update / ROI / Goal: Goal: account D. Belief: with no edge both phases still pass about 1 time in 3, so a pass chance is no evidence for a rule. Knowledge ROI: medium. Action: use the equation for planning risk and time only.
-Open Questions: None.
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T10:00Z
-Topic: Checkout shrunk from about 1.5 GB to 0.7 GB with no loss of information
-Decision/Output: CH-data-file-shrink-20261223. The 24 docs/analysis/llm_lookup_* .jsonl files (706 MB) are tracked as .jsonl.gz (100 MB); docs/analysis/llm_lookup_packed_files.json lists the original hashes, all 24 already pinned by the packets' manifests, and scripts/maintenance/unpack_lookup_data.py (SCR-551) restores and verifies them. Removed 4 models/*/*/rr_dataset.json files byte-identical to the rr_dataset_202605_v1.json beside them; train_rr_model.py already falls back to that name. No trading code, config or active model changed.
-Belief Update / ROI / Goal: Goal: smaller codebase. Belief: the size is data, not code; identical functions in src, scripts and tests are only about 1,800 lines. Knowledge ROI: low (maintenance). Action: none on trading.
-Open Questions: Merge the repeated functions? What to do with archive/? Both left alone.
-Next Step: Owner review; merging also authorizes removing the 4 tracked models/ files (GITIGNORE_SCHEMA.md section 3).
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T19:27Z
-Topic: FM-349 to FM-359 registered for the equation terms that had no id; equation document updated
-Decision/Output: Owner asked to update the equation part and register the new words. CH-equation-gap-fm-registration-20261224: 11 decision_chain_formulas entries (H4 bias, midpoint and session gates; CRT, kernel, zone and consensus vote scores; F; direction conflict; variance penalty; final decision). Cards 6, 7 and 9 now cite the registered ids, stale UNREGISTERED labels replaced and 31 drifted citations repointed. Declarations only: no runtime, config or threshold change. docs/analysis/fm-equation-links-2026-12-24.md and .csv link all 47 equation terms to the FM words. Quality momentum reads FM-043/FM-044 (EMA 9/21), not crt_engine ema_fast 2/ema_slow 5. Backtest stop is FM-244 (sweep wick), live stop is FM-166 (current candle). tests/features/test_equation_gap_formulas.py checks each formula against the code.
-Belief Update / ROI / Goal: Goal: account D. Belief: the direction-conflict refusal (FM-357) cannot fire on the current EngineRunner, because only the zone payload carries a direction (1 or 0). Edge belief unchanged. Knowledge ROI: medium.
-Open Questions: Should FM-357 be made active or retired? tests/test_semantic_grounding.py needs jsonschema, which this PC lacks. pytest is available in TradingEngine/.venv.
-Next Step: Owner review; nothing committed.
 ---
