@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-registry-lines-gold-parity-20261224",
+  "objective": "Owner-requested: correct the stale producer line numbers in the FM registry, and add a test that fails if the frozen gold rule's own ATR, day levels or target differ from the registered FMs.",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "tests/research/test_gold_rule_matches_registry.py",
+    "HtmlArtifacts/chart_check_20261224.html",
+    "docs/governance/build_manifests/CH-registry-lines-gold-parity-20261224.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the citation lines and remove the test.",
+  "base": "24a6e3fd",
+  "basis": "Only path:line text changes in the registry, and only where the recorded code hash still matches. No formula, dependency, hash, config, engine or frozen-rule change."
+}
