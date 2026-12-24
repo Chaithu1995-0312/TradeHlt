@@ -317,3 +317,22 @@ Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: 
 Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:40 IST
+Topic: Equal highs/lows judged once, at formation (FM-368, FM-369)
+Decision/Output: Owner: "Goal is to align as per market". FM-363/364 judged equality with the current ATR, so a pair could become equal days later. New rows FM-368/369 judge it at the later swing; FM-363/364 unchanged. Engine and configs untouched; no profit read.
+Open Questions: whether 0.1 ATR is the right tolerance for "equal" (owner to judge on charts).
+Next Step: owner review of the PR.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:45 IST
+Topic: PR 33 CI fix and task artifact
+Decision/Output: green-floor failed on FM-368/369 ast_sha256: hashed with Python 3.13, CI uses 3.12. Recomputed with 3.12. The earlier PR text saying the floor already failed on the base was wrong (true only on 3.13). Added HtmlArtifacts/equal_levels_20261224.html and its atlas entry.
+Belief Update / ROI / Goal: Goal: words that mean what they say. Belief: registry hashes must be taken with the CI Python. Knowledge ROI: medium. Action: use 3.12 for registry rows.
+Open Questions: tolerance for "equal" (owner).
+Next Step: owner review of PR 33.
+---
