@@ -47,9 +47,9 @@ def load_memory(args, paths):
     return Memory.load(paths,method=args.retrieval,embedding_model=args.embedding_model) if paths else Memory.load([])
 
 
-def run_observed(args, operation, metadata=None):
+def run_observed(args, operation, metadata=None, command=None):
     from .observability import observed
-    return observed(args.repo.resolve(), args.command, vars(args), operation, metadata)
+    return observed(args.repo.resolve(), command or args.command, vars(args), operation, metadata)
 
 
 def run(args):
@@ -83,9 +83,9 @@ def run(args):
         load_langgraph()
     if args.command not in ("memory-search","retrieval-eval","research") and semantic_options:
         raise ValueError("Semantic options apply only to memory-search, retrieval-eval or research")
-    if args.judge_local and args.command != "ai-eval":
-        raise ValueError("--judge-local applies only to ai-eval")
-    if args.command in ("eval-export", "ai-eval"):
+    if args.judge_local and args.command not in ("ai-eval", "chart-check"):
+        raise ValueError("--judge-local applies only to ai-eval or chart-check")
+    if args.command in ("eval-export", "ai-eval", "chart-check"):
         from .ai_evaluation import read_bytes, export_case, evaluate
         if args.command == "eval-export":
             if args.plan is None or args.result is None:
@@ -102,14 +102,19 @@ def run(args):
             metadata = {**metadata, "temperature": 0.0, **described(llm)}
             def completion(system, task):
                 return complete(gate, system, task, args.timeout, llm)
-        def evaluate_ai(observer):
-            judge = None
-            if completion is not None:
-                def judge(system, task):
-                    return observer.call("llm.judge", completion, system, task)
-            raw = read_bytes(args.benchmark)
-            return observer.call("evaluation.ai", evaluate, raw, judge, metadata)
-        return run_observed(args,evaluate_ai,metadata)
+        def score(raw):
+            def evaluate_ai(observer):
+                judge = None
+                if completion is not None:
+                    def judge(system, task):
+                        return observer.call("llm.judge", completion, system, task)
+                return observer.call("evaluation.ai", evaluate, raw, judge, metadata)
+            return run_observed(args,evaluate_ai,metadata,"ai-eval")
+        raw = read_bytes(args.benchmark)
+        if args.command == "chart-check":
+            from .chart_check import chart_check
+            return chart_check(raw, score)
+        return score(raw)
     if args.command == "demo":
         return demo()
     if args.command in ("memory-search", "retrieval-eval"):
@@ -223,7 +228,7 @@ def run_review(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "monitor", "h4-week", "gate-record", "holdout-check", "review", "review-log"))
+    parser.add_argument("command", choices=("demo", "inspect", "run", "research", "model-check", "memory-search", "retrieval-eval", "eval-export", "ai-eval", "chart-check", "monitor", "h4-week", "gate-record", "holdout-check", "review", "review-log"))
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="TradeHlt checkout")
     parser.add_argument("--source", type=Path, help="Discovery report.json or historical *_trades.csv")
     parser.add_argument("--context", default=os.environ.get("TRADEHLT_CONTEXT"))
@@ -232,7 +237,7 @@ def main():
     parser.add_argument("--features", type=Path, help="Reviewed recorded feature manifest for dynamic experiments")
     parser.add_argument("--admission", type=Path, help="Operator-reviewed discovery receipt JSON")
     parser.add_argument("--memory", type=Path, action="append", default=[], help="Explicit local research note, repeatable")
-    parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON")
+    parser.add_argument("--benchmark", type=Path, help="Labeled retrieval or AI evaluation benchmark JSON, or chart reports for chart-check")
     parser.add_argument("--plan", type=Path, help="Recorded discovery plan for eval-export")
     parser.add_argument("--result", type=Path, help="Matching discovery result for eval-export")
     parser.add_argument("--full-stack",action="store_true",help="H4 replay with the local models and the DuckDB cross-check too")
@@ -242,7 +247,7 @@ def main():
     parser.add_argument("--monitor-port",type=int,default=8765,help="Local read-only monitor port")
     parser.add_argument("--monitor-demo",action="store_true",help="Show clearly labeled synthetic monitor preview")
     parser.add_argument("--observe", action="store_true", help="Always on now; accepted so older commands still work")
-    parser.add_argument("--judge-local", action="store_true", help="Opt in to local model judging for ai-eval")
+    parser.add_argument("--judge-local", action="store_true", help="Opt in to local model judging for ai-eval or chart-check")
     parser.add_argument("--top-k", type=int, default=5, help="Retrieval test result count 1–5")
     parser.add_argument("--retrieval", choices=("semantic","hybrid"),
                         help="Memory retrieval method (default: hybrid)")
