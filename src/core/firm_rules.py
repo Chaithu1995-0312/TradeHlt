@@ -375,12 +375,18 @@ def _sized(firm: FirmRules, m: dict, *, own_daily_cap_usd: float, stop_budget_us
            policy: TrialPolicy) -> Optional[float]:
     """FN-02: the risk the trade may carry under ``policy.size_down_near_floor`` (None = refused): the
     smaller of the stop budget, the room to the own daily cap and the room to the max-loss floor, each room
-    divided by ``policy.loss_overshoot_multiple`` (a loss may run past its stop budget)."""
+    divided by ``policy.loss_overshoot_multiple`` (a loss may run past its stop budget). The smallest risk
+    worth taking is ``_least_risk``: ``min_risk_usd``, never above the stop budget itself, so it only refuses a
+    trade that sizing down near a limit has shrunk, not a plan that risks less than ``min_risk_usd`` a trade."""
     k = float(policy.loss_overshoot_multiple)
     daily_room = m["closed_today_usd"] + m["floating_usd"] + float(own_daily_cap_usd)
     overall_room = m["equity_usd"] - m["max_loss_floor_usd"]
     risk = min(float(stop_budget_usd), daily_room / k, overall_room / k)
-    return risk if risk >= float(policy.min_risk_usd) and risk > 0 else None
+    return risk if risk >= _least_risk(policy, stop_budget_usd) and risk > 0 else None
+
+
+def _least_risk(policy: TrialPolicy, stop_budget_usd: float) -> float:
+    return min(float(policy.min_risk_usd), float(stop_budget_usd))
 
 
 def _admit(firm: FirmRules, o: datetime, taken: list, risks: list, *, own_daily_cap_usd: float,
@@ -400,7 +406,7 @@ def _admit(firm: FirmRules, o: datetime, taken: list, risks: list, *, own_daily_
     risk = _sized(firm, m, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd, policy=policy)
     if risk is None:
         k = float(policy.loss_overshoot_multiple)
-        floor_short = (m["equity_usd"] - m["max_loss_floor_usd"]) / k < max(float(policy.min_risk_usd), 1e-9)
+        floor_short = (m["equity_usd"] - m["max_loss_floor_usd"]) / k < max(_least_risk(policy, stop_budget_usd), 1e-9)
         return (REASON_STUCK if floor_short else REASON_DAILY), 0.0
     return None, risk / float(stop_budget_usd)
 

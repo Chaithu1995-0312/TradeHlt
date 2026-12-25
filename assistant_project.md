@@ -382,3 +382,14 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the account limits and the 
 Open Questions: none.
 Next Step: owner review of PR 35.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25T11:00Z
+Topic: Account D numbers review; firm_legal min_risk only binds a sized-down trade
+Decision/Output: Checked account D numbers. Record matches FundedNext (8%/5% targets $480/$300, daily $300, max $600 static, 5 days, no time limit, fee $59.99; help 17255124 dated 2026-10-02). G1 at a $60 cap: equation 70% / 34% (no edge), replay of 1,000 accounts 70% / 31%; 13.9 vs 13.3 months; 85 trading days ~ 14 months is right (about 6 trade days a month). $40 cap: the firm_legal replay took no trades because min_risk_usd $30 applied to every trade and real risk is about $28.4. Fixed: smallest risk = min(min_risk_usd, stop budget). Replay after: $40 84% / 28.1 months, $45 80% / 22.4 months (+0.12R). Manifest CH-firm-legal-min-risk-near-floor-20261225.
+Belief Update / ROI / Goal: Goal: account D plan numbers people can trust. Belief: the pass equation agrees with the replay within 3 points at $28-$47 risk; the earlier $40 figure was right by luck of the formula, now replay-backed. Knowledge ROI: medium. Action: none beyond review.
+Open Questions: min_risk_usd 30 ASSUMED. Pass chances are planning, not evidence for G1.
+Next Step: Owner review of the PR.
+---
