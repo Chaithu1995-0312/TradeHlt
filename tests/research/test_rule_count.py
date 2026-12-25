@@ -145,12 +145,12 @@ def test_log_lines_from_before_counting_are_counted_in_full(tmp_path):
     assert total(tmp_path)["synthetic"] == 8
 
 
-def test_gold_starts_at_4382_and_the_runs_in_it_do_not_count_again(tmp_path):
+def test_gold_starts_at_4383_and_the_runs_in_it_do_not_count_again(tmp_path):
     before = total(tmp_path)["XAUUSD M15, 2023 to 2026"]
     for name, status in (("frozen_rule", "IN_SAMPLE"), ("full_search", "FAIL")):
         line = review.gate_run(tmp_path, RUNS / f"{name}.evidence.json")
         assert (line["status"], line["count_status"], line["count_problem"]) == (status, "IN_STARTING_COUNT", None)
-    assert before == total(tmp_path)["XAUUSD M15, 2023 to 2026"] == 4382
+    assert before == total(tmp_path)["XAUUSD M15, 2023 to 2026"] == 4383
 
 
 def test_the_file_in_git_is_valid(monkeypatch):

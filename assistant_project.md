@@ -323,3 +323,12 @@ Belief Update / ROI / Goal: none (naming; not evidence of an edge). Action: none
 Open Questions: none.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-26 01:30 IST
+Topic: Count one more gold test: a local AI model's up-or-down view (4,382 -> 4,383)
+Decision/Output: TradingEngine pipeline + Qwen 2.5 3B, H4, 600 moments, rule locked before scoring. Failed: 588 neutral, lean ranks rises over falls 47.8 of 100; 1 of 30 full answers accepted by its checks. rules_tried.json, README, HtmlArtifact and test updated.
+Open Questions: a stronger model is untested.
+Next Step: merge of PR 40 is the owner's.
+---
