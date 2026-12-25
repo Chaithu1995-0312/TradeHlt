@@ -5,6 +5,8 @@
     "PRODUCTION_CONFIG_CHANGE"
   ],
   "affected_files": [
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
     "HtmlArtifacts/system_flow_atlas.html",
     "HtmlArtifacts/zone_check_score_bar_20261225.html",
     "active_models.yaml",
