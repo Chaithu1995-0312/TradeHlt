@@ -69,6 +69,16 @@ replay correctness > explainability > telemetry continuity > advisory-AI >
 > Cross-reference: [`CLAUDE.md`](CLAUDE.md) §2 for the companion docs map.
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-25T15:55Z
+Topic: Buy after a fall on gold tested; count of rules tried raised to 4,334
+Decision/Output: Owner's idea: after a particular down time price should go up. 56 locked rules (falling candles in a row, falls of 2 to 4 ATR, buy at each UTC hour) against buying at any time. 0 worth a follow-up. After falls price was higher a day later about as often as after any candle (53.5 in 100).
+Belief Update / ROI / Goal: Goal: account D. Belief: a fall alone does not raise the chance of a rise on this file. Knowledge ROI: medium. Action: do not trade a plain dip buy; ask what the owner means by "down time" if not this.
+Open Questions: does "particular down time" mean something else.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-25T16:00Z
 Topic: Crossings of price lines on gold tested; count of rules tried raised to 4,278
 Decision/Output: Owner asked to track where price lines cross and see if a pattern appears. Lines through the last two turning highs and lows (30-min and 1-hour, two turn sizes, 4,801 crossings) and the open/close lines were tracked after each crossing against the same points shifted by whole weeks. 0 of 28 measurements stand out, 0 of 32 trading rules pass. Plan locked first. The count also takes in 41 changes to the frozen gold rule run earlier the same day.

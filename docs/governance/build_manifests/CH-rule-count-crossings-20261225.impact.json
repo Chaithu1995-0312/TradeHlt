@@ -1,6 +1,6 @@
 {
   "change_id": "CH-rule-count-crossings-20261225",
-  "objective": "Raise the starting count of rules tried on the gold file from 4,205 to 4,278, for 41 changes to the frozen gold rule and 32 line-crossing rules, all run outside the repository on 2026-12-25 IST. Research only.",
+  "objective": "Raise the starting count of rules tried on the gold file from 4,205 to 4,334, for 41 changes to the frozen gold rule 32 line-crossing rules and 56 buy-after-a-fall rules, all run outside the repository on 2026-12-25 IST. Research only.",
   "change_classes": [
     "RESEARCH_EXECUTION_CHANGE"
   ],
@@ -22,5 +22,5 @@
   "unknowns": [],
   "rollback_boundary": "Restore 4,205.",
   "base": "24989e24",
-  "basis": "The frozen rule, its forward test, the gate and the production config are unchanged. A higher count only makes the proof bar stricter. None of the 73 rules passed its own locked test."
+  "basis": "The frozen rule, its forward test, the gate and the production config are unchanged. A higher count only makes the proof bar stricter. None of the 129 rules passed its own locked test."
 }
