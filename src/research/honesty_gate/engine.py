@@ -26,7 +26,11 @@ class Signals:
 
     side: np.ndarray             # +1 buy, -1 sell, 0 nothing
     stop_distance: np.ndarray    # price units, > 0 wherever side is not 0
-    target_r: float              # target distance / stop distance
+    target_r: float | np.ndarray  # target distance / stop distance; one per candle when the target is a price
+
+    def target_at(self) -> np.ndarray:
+        """The target of every candle, whichever way it was given."""
+        return np.broadcast_to(np.asarray(self.target_r, float), len(self.side))
 
 
 @dataclass(frozen=True)
@@ -67,16 +71,19 @@ class Engine:
         if not np.isin(s.side, (-1, 0, 1)).all():
             raise ValueError(f"{name}: side must be -1, 0 or +1")
         stops = np.asarray(s.stop_distance, float)[on]
-        if not (np.isfinite(stops) & (stops > 0)).all() or not s.target_r > 0:
+        if np.ndim(s.target_r) and len(s.target_r) != n:
+            raise ValueError(f"{name}: signals must have one value per candle")
+        targets = s.target_at()[on]
+        if not (np.isfinite(stops) & (stops > 0)).all() or not (np.isfinite(targets) & (targets > 0)).all():
             raise ValueError(f"{name}: stop_distance and target_r must be positive where there is a signal")
 
     def book(self, s: Signals, start: int, stop: int) -> tuple[list["Booked"], int]:
         """Trades whose signal candle is in [start, stop), and how many were still open when the data ended."""
-        booked, free_from = [], start
+        booked, free_from, target = [], start, s.target_at()
         for i in (np.flatnonzero((np.asarray(s.side[start:stop]) != 0) & self.allowed[start:stop]) + start).tolist():
             if i < free_from:
                 continue
-            key = (i, int(s.side[i]), float(s.stop_distance[i]), s.target_r)
+            key = (i, int(s.side[i]), float(s.stop_distance[i]), float(target[i]))
             if key not in self._walked:
                 self._walked[key] = self._walk(*key)
             trade = self._walked[key]

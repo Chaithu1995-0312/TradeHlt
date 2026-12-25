@@ -385,6 +385,16 @@ Next Step: owner review of PR 35.
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-25 16:00 IST
+Topic: Newer FM words for new English rules, and English rules in the honesty gate
+Decision/Output: Owner: "Yes and fix the gaps and inconsistencies". CH-english-words-gate-20261225: a new rule that uses an older word is refused and told the standard one (11 words); N6, N7, S1b, S3b, S10b, N7b, N9b keep theirs to repeat past results. Added FM-304, 305, 360, 361, 362, 365, 366 as words. src/research/english_family.py and `english:RULE` run a rule in the gate as written; the gate accepts price targets. Found: S16 and S17 were counted with a fixed target, not their text, so account D now says NOT_TESTED for them instead of REJECTED. No rule was scored; rules tried stay 4,205.
+Belief Update / ROI / Goal: Goal: account D. Belief: a rule's record is only about its text if the run traded that text. Knowledge ROI: medium. Action: score S16 and S17 as written only if the owner wants to spend two tries.
+Open Questions: whether to test S16 and S17 as written.
+Next Step: owner review of the PR.
+---
+
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-25 16:05 IST
 Topic: Zone check on, and one stated 0.60 score bar (active config version)
 Decision/Output: Owner approved both. CH-zone-check-and-score-bar-20261225: new version v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12, ACTIVE_VERSION moved to it, params and hash unchanged, no source change. backtest.bypass_zone_invalid=false; decision_engine.score_threshold, threshold_min and threshold_max = 0.60. XAUUSD M15, 84,390 candles: same 32 trades and 49 decisions; 10 refusals renamed weak_setup to low_score; 0 invalid zones. With zones forced invalid on 5,999 candles: 5 trades before, 0 after. Round-one research tests now name the version they are sealed to.

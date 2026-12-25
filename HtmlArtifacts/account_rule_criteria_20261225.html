@@ -3,7 +3,7 @@
 <p><b>Task ID:</b> CH-account-rule-criteria-20261225. <b>Status:</b> IMPLEMENTED, owner review pending. <b>Updated:</b> 25 December 2026, IST. <b>Parent design:</b> <a href="../docs/research/account-rule-criteria.md">tests, sources and limits</a>.</p>
 <p><b>Goal and scope:</b> the owner asked to link account D's rules to the 36 rules, with risk up to $60 (not fixed) and trading days as an unknown x, at least 5. Research only; recorded results only; rules tried stay 4,205.</p>
 <p><b>Design:</b> three tests in order (limits, average after costs, proof beyond luck). Trading days and pass chance are reported and never decide.</p>
-<table><tr><th>Verdict</th><th>Rules</th></tr><tr><td>Accepted</td><td>none</td></tr><tr><td>Not proven</td><td>G1, N1, N1b, S3b</td></tr><tr><td>Rejected</td><td>the other 32, all lost money after costs</td></tr></table>
+<table><tr><th>Verdict</th><th>Rules</th></tr><tr><td>Accepted</td><td>none</td></tr><tr><td>Not proven</td><td>G1, N1, N1b, S3b</td></tr><tr><td>Rejected</td><td>the other 30, all lost money after costs</td></tr><tr><td>Not tested as written</td><td>S16, S17 (their counted runs used a fixed target, not the price they name)</td></tr></table>
 <p><b>Evidence (25 December 2026):</b> tests/research/test_account_rule_check.py, 14 passed on Python 3.12.</p>
 <p><b>Remaining and unknown:</b> owner review. G1 is decided by its own forward test. The 30-second closing rule cannot be checked on 30-minute candles.</p>
-<p><b>History:</b> 25 December 2026, discussed and built.</p></body></html>
+<p><b>History:</b> 25 December 2026, discussed and built. Same day: S16 and S17 corrected from rejected to not tested.</p></body></html>
