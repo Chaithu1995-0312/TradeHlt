@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trading rules in English that run</title><style>body{font:15px/1.6 system-ui;max-width:800px;margin:24px auto;padding:0 16px}td,th{border:1px solid #bbb;padding:6px;text-align:left}table{border-collapse:collapse}</style></head><body>
+<h1>Trading rules in English that run</h1>
+<p><b>Task ID:</b> CH-english-rules-20261225. <b>Status:</b> IMPLEMENTED, owner review pending. <b>Updated:</b> 25 December 2026, 01:50 IST. <b>Parent design:</b> <a href="../docs/research/english-rules.md">grammar, words and limits</a>.</p>
+<p><b>Goal and scope:</b> the owner asked for English as code, improved on one year and tested on the next. Research only. No engine, production config, FM row or forward-test change; no profit read; rules tried stay 4,205.</p>
+<p><b>Acceptance:</b> each English rule gives the same candle, side, stop and target as its existing code on the testing year, in one run after the lock.</p>
+<p><b>Design:</b> fixed sentence shapes; words bound to FM rows in rule_words.yaml; kinds checked; sums parsed by llm_research.safe_expr; unclear sentences refused with a line number.</p>
+<table><tr><th>30-minute gold</th><th>Candles</th><th>Signals</th><th>Rules that match</th></tr><tr><td>Learning, 21 Nov 2024 to 20 Nov 2025</td><td>11,820</td><td>37,193</td><td>36 of 36</td></tr><tr><td>Testing, 21 Nov 2025 to 20 Nov 2026</td><td>11,808</td><td>36,501</td><td>36 of 36</td></tr></table>
+<p><b>Evidence (25 December 2026):</b> tests/research/test_rule_language.py, 51 passed on Python 3.12.</p>
+<p><b>Remaining and unknown:</b> owner review. The language gives signals only; lot size, costs and exits stay with the existing parts. Other markets and timeframes are not compared.</p>
+<p><b>How much comes from the codebase (25 December 2026):</b> 22 of 36 rules take their logic from TradeHlt code; 161 of 163 numbers in them trace to a file and line; 104 of 109 words are registered measures. Ragas faithfulness, local judge: code rules 0.63, composed rules 0.01, wrong-code control 0.14. DeepEval (0.35, 0.41, 0.08) did not separate them and is not used. <a href="https://claude.ai/artifact/KvakiKqtY9aYhu27PXRga4">Per-rule evidence</a>.</p>
+<p><b>History:</b> 25 December 2026, built, locked and tested once.</p></body></html>

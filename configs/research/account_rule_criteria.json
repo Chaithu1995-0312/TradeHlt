@@ -1,0 +1,12 @@
+{
+ "_doc": "What account D asks of a rule (docs/research/account-rule-criteria.md). Read by research.account_rule_check only. Loss limits, targets and the least trading days come from the account record. Risk is any amount up to risk_usd of the sizing config, never fixed. Trading days (x) are worked out, never set here.",
+ "account_record": "configs/research/accounts/account_d_stellar_2step_6k.json",
+ "sizing_config": "configs/research/asian_continuation_paper.json",
+ "cost_spec": "docs/research/asian-continuation-xauusd-v1/specification.json",
+ "rule_results": "configs/research/rule_results.json",
+ "rule_book": "configs/research/rules_in_english.txt",
+ "rules_tried": "configs/research/rules_tried.json",
+ "rules_tried_data_set": "XAUUSD M15, 2023 to 2026",
+ "chance_of_a_false_pass": 0.05,
+ "planning_averages_r": [0.0, 0.12]
+}

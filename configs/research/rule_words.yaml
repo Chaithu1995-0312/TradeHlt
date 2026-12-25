@@ -1,0 +1,134 @@
+# The words a rule in English may use (owner 2026-12-24). Read by src/research/rule_words.py.
+#
+#   fm      the FM id in configs/formulas/market_ontology.yaml. The word is that row's name with spaces, and
+#           "part" is added when one FM gives several values. "code" instead of "fm": no FM row exists.
+#   kind    price (a level), dollars (a distance), atr, share, score, ratio, rsi, candles, hour, minutes, number,
+#           flag (yes / no) or state (named values, taken from the FM row unless listed here)
+#   column  the column of the 30-minute feature table that holds THIS FM. Several columns carry an older word's
+#           name and a newer word's values; tests/research/test_rule_language.py checks each against the FM row.
+#   make    a function in rule_words.py, where no column holds the word
+#   plus    for signed values: what plus means
+#
+# Signed distances (FM-075 to 082, 252 to 261, 326 to 333) are left out on purpose: their plus and minus differ
+# from word to word. A rule says "<price> is at least 2 atr above close" instead.
+schema: rule_words.v1
+words:
+  open: {fm: FM-085, kind: price, column: open}
+  high: {fm: FM-086, kind: price, column: high}
+  low: {fm: FM-087, kind: price, column: low}
+  close: {fm: FM-088, kind: price, column: close}
+  volume: {fm: FM-089, kind: number, column: volume}
+  atr absolute: {fm: FM-074, kind: dollars, column: atr_14_raw}
+  hour of day: {fm: FM-051, kind: hour, column: hour_of_day}
+  same direction run: {fm: FM-340, kind: candles, make: same_direction_run, plus: candles in a row that closed up}
+  body ratio: {fm: FM-010, kind: share, column: body_ratio}
+  body size atr: {fm: FM-315, kind: atr, make: body_size_atr}
+  true range atr: {fm: FM-320, kind: atr, make: true_range_atr}
+  price position: {fm: FM-160, kind: share, column: price_position}
+  displacement flag: {fm: FM-069, kind: flag, column: displacement_flag}
+  # trend, momentum, volatility, volume
+  trend bias: {fm: FM-054, kind: state, column: trend_bias}
+  ema fast: {fm: FM-043, kind: price, column: ema_fast}
+  ema slow: {fm: FM-044, kind: price, column: ema_slow}
+  ema spread atr: {fm: FM-030, kind: atr, column: ema_spread, plus: fast average above slow average}
+  ma slope raw: {fm: FM-084, kind: dollars, column: ma_slope_raw, plus: the average rises}
+  macd line: {fm: FM-047, kind: dollars, column: macd_line, plus: fast average above slow average}
+  macd signal: {fm: FM-048, kind: dollars, column: macd_signal, plus: as macd line}
+  macd hist raw: {fm: FM-049, kind: dollars, column: macd_hist_raw, plus: macd line above its signal}
+  momentum score atr: {fm: FM-031, kind: atr, column: momentum_score, plus: close above the close before}
+  rsi 14: {fm: FM-042, kind: rsi, column: rsi_14}
+  rsi state: {fm: FM-068, kind: state, column: rsi_state}
+  bb upper: {fm: FM-147, kind: price, column: bb_upper}
+  bb lower: {fm: FM-148, kind: price, column: bb_lower}
+  volatility ratio: {fm: FM-024, kind: ratio, column: volatility_ratio}
+  volatility regime: {fm: FM-050, kind: state, column: volatility_regime}
+  volume ratio: {fm: FM-062, kind: ratio, column: volume_ratio}
+  body commitment: {fm: FM-071, kind: state, make: body_commitment}
+  atr magnitude: {fm: FM-072, kind: state, make: atr_magnitude}
+  momentum magnitude: {fm: FM-073, kind: state, make: momentum_magnitude}
+  # swings and structure
+  last swing high price: {fm: FM-066, kind: price, column: last_swing_high_price}
+  last swing low price: {fm: FM-067, kind: price, column: last_swing_low_price}
+  nearest active swing high level: {fm: FM-140, kind: price, make: nearest_active_swing_high_level}
+  nearest active swing low level: {fm: FM-141, kind: price, make: nearest_active_swing_low_level}
+  higher high: {fm: FM-055, kind: flag, column: high_beyond_swing_high}
+  lower low: {fm: FM-056, kind: flag, column: low_beyond_swing_low}
+  break of structure: {fm: FM-057, kind: state, column: close_beyond_swing}
+  change of character: {fm: FM-083, kind: state, make: change_of_character}
+  sideways: {fm: FM-123, kind: flag, make: sideways}
+  sideways range bound: {fm: FM-314, kind: flag, column: sideways}
+  higher low: {fm: FM-121, kind: flag, column: higher_low}
+  lower high: {fm: FM-122, kind: flag, column: lower_high}
+  structure bias: {fm: FM-307, kind: state, column: structure_bias}
+  break of structure event: {fm: FM-308, kind: state, column: break_of_structure}
+  change of character structure: {fm: FM-309, kind: state, column: change_of_character}
+  level retest flag: {fm: FM-310, kind: flag, column: level_retest_flag}
+  retest depth level: {fm: FM-311, kind: atr, column: retest_depth}
+  # sweeps: the older family, then the e01 family
+  liquidity sweep: {fm: FM-058, kind: state, make: liquidity_sweep}
+  sweep detected: {fm: FM-059, kind: flag, make: sweep_detected}
+  double sweep: {fm: FM-060, kind: flag, make: double_sweep}
+  retest depth: {fm: FM-021, kind: atr, make: retest_depth}
+  candles since sweep: {fm: FM-065, kind: candles, make: candles_since_sweep}
+  liquidity sweep e01: {fm: FM-090, kind: state, column: liquidity_sweep}
+  sweep detected e01: {fm: FM-091, kind: flag, column: sweep_detected}
+  double sweep e01: {fm: FM-092, kind: flag, column: double_sweep}
+  candles since sweep e01: {fm: FM-093, kind: candles, column: candles_since_sweep}
+  sweep upper overshoot atr: {fm: FM-323, kind: atr, make: sweep_upper_overshoot_atr}
+  sweep lower overshoot atr: {fm: FM-324, kind: atr, make: sweep_lower_overshoot_atr}
+  liquidity proximity score: {fm: FM-026, kind: score, column: liquidity_proximity_score}
+  # price levels and zones
+  pdh level: {fm: FM-149, kind: price, column: pdh_level}
+  pdl level: {fm: FM-150, kind: price, column: pdl_level}
+  eqh level: {fm: FM-151, kind: price, column: eqh_level}
+  eql level: {fm: FM-152, kind: price, column: eql_level}
+  order block zone side: {fm: FM-142, part: true, kind: state, column: order_block_zone_side, states: {support: 1, none: 0, resistance: -1}}
+  order block zone high: {fm: FM-142, part: true, kind: price, column: order_block_zone_high}
+  order block zone low: {fm: FM-142, part: true, kind: price, column: order_block_zone_low}
+  fvg zone side: {fm: FM-142, part: true, kind: state, column: fvg_zone_side, states: {support: 1, none: 0, resistance: -1}}
+  fvg zone high: {fm: FM-142, part: true, kind: price, column: fvg_zone_high}
+  fvg zone low: {fm: FM-142, part: true, kind: price, column: fvg_zone_low}
+  breaker zone side: {fm: FM-142, part: true, kind: state, column: breaker_zone_side, states: {support: 1, none: 0, resistance: -1}}
+  breaker zone high: {fm: FM-142, part: true, kind: price, column: breaker_zone_high}
+  breaker zone low: {fm: FM-142, part: true, kind: price, column: breaker_zone_low}
+  mitigation block zone side: {fm: FM-142, part: true, kind: state, column: mitigation_block_zone_side, states: {support: 1, none: 0, resistance: -1}}
+  mitigation block zone high: {fm: FM-142, part: true, kind: price, column: mitigation_block_zone_high}
+  mitigation block zone low: {fm: FM-142, part: true, kind: price, column: mitigation_block_zone_low}
+  rejection bull zone high: {fm: FM-142, part: true, kind: price, column: rejection_bull_zone_high}
+  rejection bull zone low: {fm: FM-142, part: true, kind: price, column: rejection_bull_zone_low}
+  rejection bear zone high: {fm: FM-142, part: true, kind: price, column: rejection_bear_zone_high}
+  rejection bear zone low: {fm: FM-142, part: true, kind: price, column: rejection_bear_zone_low}
+  zone proximity for buys: {fm: FM-145, part: true, kind: score, make: zone_proximity_for_buys}
+  zone proximity for sells: {fm: FM-145, part: true, kind: score, make: zone_proximity_for_sells}
+  # candle patterns
+  lower wick ratio: {fm: FM-104, kind: share, column: lower_wick_ratio}
+  upper wick ratio: {fm: FM-103, kind: share, column: upper_wick_ratio}
+  pin lower: {fm: FM-105, kind: flag, column: pin_lower}
+  pin upper: {fm: FM-106, kind: flag, column: pin_upper}
+  hammer: {fm: FM-107, kind: flag, column: hammer}
+  shooting star: {fm: FM-108, kind: flag, column: shooting_star}
+  doji material: {fm: FM-109, kind: flag, column: doji_material}
+  dragonfly doji: {fm: FM-110, kind: flag, column: dragonfly_doji}
+  gravestone doji: {fm: FM-111, kind: flag, column: gravestone_doji}
+  engulfing bull: {fm: FM-112, kind: flag, column: engulfing_bull}
+  engulfing bear: {fm: FM-113, kind: flag, column: engulfing_bear}
+  inside bar: {fm: FM-114, kind: flag, column: inside_bar}
+  morning star: {fm: FM-120, kind: flag, column: morning_star}
+  rejection intensity lower: {fm: FM-117, kind: share, column: rejection_intensity_lower}
+  rejection intensity upper: {fm: FM-119, kind: share, column: rejection_intensity_upper}
+  pattern evidence score for buys: {fm: FM-144, part: true, kind: score, make: pattern_evidence_score_for_buys}
+  pattern evidence score for sells: {fm: FM-144, part: true, kind: score, make: pattern_evidence_score_for_sells}
+  # scores and votes
+  crt vote score: {fm: FM-352, kind: score, make: crt_vote_score}
+  crt vote score with older sweep words: {fm: FM-352, part: true, kind: score, make: crt_vote_score_with_older_sweep_words}
+  engine runner regime: {fm: FM-298, kind: state, make: engine_runner_regime, states: {trend: 1, range: 2, neutral: 3}}
+  engine runner breakout vote score: {fm: FM-299, part: true, kind: score, make: engine_runner_breakout_vote_score}
+  engine runner breakout vote direction: {fm: FM-299, part: true, kind: state, make: engine_runner_breakout_vote_direction, states: {buy: 1, none: 0, sell: -1}}
+  engine runner trap vote score: {fm: FM-300, part: true, kind: score, make: engine_runner_trap_vote_score}
+  engine runner trap vote direction: {fm: FM-300, part: true, kind: state, make: engine_runner_trap_vote_direction, states: {buy: 1, none: 0, sell: -1}}
+  indicator score: {code: "strategies.s08_ml_ensemble.S08MLEnsemble._feature_score", kind: score, make: indicator_score}
+  indicator votes: {code: "strategies.s08_ml_ensemble.S08MLEnsemble._vote_signal", kind: state, make: indicator_votes, states: {more buys: 1, a tie: 0, more sells: -1}}
+  # time and cost
+  minutes since last candle: {code: "research.rule_words", kind: minutes, make: minutes_since_last_candle}
+  trading candles in a row: {code: "strategies.base_strategy.BaseStrategy._contiguous", kind: candles, make: trading_candles_in_a_row}
+  assumed spread: {code: "research.rule_words: 0.09 dollars an ounce, the full spread measured for gold", kind: dollars, make: assumed_spread}
