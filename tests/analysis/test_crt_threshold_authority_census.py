@@ -50,7 +50,7 @@ def test_active_version_is_expected(report):
     # If this ever fails, ACTIVE_VERSION moved since this floor was authored -- re-run the
     # census against the new active config before touching the pinned sets below (do not just
     # bump this string).
-    assert report["active_version"] == "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
+    assert report["active_version"] == "v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12"
 
 
 def test_authority_counts_match_measured_census(report):

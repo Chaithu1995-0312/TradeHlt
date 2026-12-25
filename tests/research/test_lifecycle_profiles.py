@@ -13,6 +13,9 @@ from research.study.lifecycle_profiles import (
     walk_se1, walk_b1, count_se1,
 )
 
+# Round one is sealed to the version it was accepted on, not to whatever is active.
+ROUND1_VERSION = "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
+
 
 def cohort(direction="long", horizon=96):
     return {"corpus_sha256":"synthetic-conformance", "window":"2025-01-06..2025-01-07",
@@ -21,7 +24,7 @@ def cohort(direction="long", horizon=96):
 
 @pytest.fixture(scope="module")
 def contract():
-    return freeze_se1_contract(cohort=cohort("both"))
+    return freeze_se1_contract(cohort=cohort("both"), version=ROUND1_VERSION)
 
 
 def bars():
@@ -90,7 +93,7 @@ def test_insufficient_forward_is_censored_not_forced_close(contract):
                                    dict(window="fixture")])
 def test_se1_rejects_undeclared_timeframe_horizon_or_window(change):
     with pytest.raises(ComparisonContractError):
-        freeze_se1_contract(cohort={**cohort(), **change})
+        freeze_se1_contract(cohort={**cohort(), **change}, version=ROUND1_VERSION)
 
 
 def test_b1_is_a_linked_benchmark_not_same_execution_basis():
@@ -105,7 +108,7 @@ def test_b1_is_a_linked_benchmark_not_same_execution_basis():
 
 
 def test_b1_walks_all_ready_window_bars_at_matched_atr_risk():
-    target = freeze_se1_contract(cohort=cohort())
+    target = freeze_se1_contract(cohort=cohort(), version=ROUND1_VERSION)
     baseline = freeze_b1_contract(target, risk_atr=2.)
     x = bars()
     rows, drops, link = walk_b1(x, target_contract=target, benchmark_contract=baseline)
@@ -121,13 +124,13 @@ def test_b1_walks_all_ready_window_bars_at_matched_atr_risk():
 @pytest.mark.parametrize("risk", [0., -1., math.nan, math.inf, True])
 def test_b1_invalid_risk_rejected(risk):
     with pytest.raises(ComparisonContractError):
-        freeze_b1_contract(freeze_se1_contract(cohort=cohort()), risk_atr=risk)
+        freeze_b1_contract(freeze_se1_contract(cohort=cohort(), version=ROUND1_VERSION), risk_atr=risk)
 
 
 @pytest.mark.parametrize("axis,value", [("cost_spec", {}), ("cohort", cohort("short")),
                                       ("structural_invalidation", "engine_config")])
 def test_b1_cannot_hide_changed_common_axes_or_exit_policy(axis, value):
-    target = freeze_se1_contract(cohort=cohort())
+    target = freeze_se1_contract(cohort=cohort(), version=ROUND1_VERSION)
     baseline = freeze_b1_contract(target, risk_atr=1.)
     baseline["basis"][axis] = value
     baseline["basis_sha256"] = _digest(baseline["basis"])

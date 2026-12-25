@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-zone-check-and-score-bar-20261225",
+  "objective": "Owner decision 2026-12-25: turn off the setting that lets a trade through when its price zone is invalid, and make the settings state the 0.60 score bar the engine already enforces.",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "HtmlArtifacts/zone_check_score_bar_20261225.html",
+    "active_models.yaml",
+    "assistant_project.md",
+    "configs/production/ACTIVE_VERSION",
+    "configs/production/v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12.json",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "docs/governance/build_manifests/CH-zone-check-and-score-bar-20261225.impact.json",
+    "docs/reference/config-reference.md",
+    "docs/topics/fusion-decision.md",
+    "tests/analysis/test_crt_threshold_authority_census.py",
+    "tests/core/test_score_bar_and_zone_check.py",
+    "tests/features/test_crt_threshold_refs.py",
+    "tests/integration/test_M_reachability_vs_certification.py",
+    "tests/production_configs/test_E_config_split_brain.py",
+    "tests/research/test_lifecycle_profiles.py",
+    "tests/research/test_lifecycle_quarantine.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_config_reachability.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_active_models_registry.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Write the previous version name back into configs/production/ACTIVE_VERSION. The previous config file is byte-identical to before.",
+  "base": "3d847bba",
+  "basis": "New config version, no source change. params and config_hash unchanged. The base version file is sealed by the round-one research policy, so it was not edited; round-one tests now name that version. Before and after on XAUUSD M15 (84,390 candles): same 32 trades, same 49 decisions, 10 refusals renamed weak_setup to low_score, 0 invalid zones."
+}

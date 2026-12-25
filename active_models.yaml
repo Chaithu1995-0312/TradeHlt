@@ -626,7 +626,7 @@ ema_momentum_kernel:
     identity_status: enabled_without_checkpoint
     how_path_ref: null                   # live heuristic has no HOW model_path
     runtime_binding:
-      config_version: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+      config_version: v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12
       compatibility:
         feature_schema_dim: 38           # pipeline emits 38; trained actives may be 35/38
 
@@ -719,7 +719,7 @@ bitnet:
       config_key: model_path
       expected_value: results/model_export_format.json   # HOW claim ≠ composition_default
     runtime_binding:
-      config_version: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+      config_version: v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12
       compatibility:
         feature_schema_dim: 6            # legacy 6-feature gate contract when enabled
         dual_schema_fork: true
@@ -827,7 +827,7 @@ feature_cluster_similarity:
       config_key: feature_cluster_similarity_registry_path
       expected_value: models/zone_registry_v4_2026_07.json
     runtime_binding:
-      config_version: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+      config_version: v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12
       compatibility:
         feature_schema_dim: 39
         scored_dims: 38
@@ -923,7 +923,7 @@ rr_model:
       config_key: rr_fusion.model_path
       expected_value: models/XAUUSD/20260728_v39/rr_model_20260728_v39_xau.json
     runtime_binding:
-      config_version: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+      config_version: v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12
       compatibility:
         feature_schema_dim: 38         # CORRECTED 2026-07-23 (CH-rr-registry-dim-38)
 
@@ -994,7 +994,7 @@ tradenet:
     identity_status: selected_not_enabled
     how_path_ref: null
     runtime_binding:
-      config_version: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+      config_version: v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12
       compatibility:
         feature_schema_dim: 35
 
@@ -1280,7 +1280,7 @@ philosophy:
 # Provenance lines index src/features/feature_pipeline.py unless noted. Guard:
 # tests/test_active_models_registry.py (feature_lineage block). Code is authority.
 feature_lineage:
-  config: v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11
+  config: v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12
   authority: none
   human_source: docs/topics/model-intent-and-feature-ownership.md
   canonical_schema: src/features/feature_schema.py   # CANONICAL_FEATURES order

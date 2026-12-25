@@ -3,7 +3,7 @@
 > **Topic-visibility unit.** How the four engine scores become one number, and how that number
 > becomes an accept/reject. The middle of the candle→order spine.
 >
-> Created: 2026-06-01 · Updated: 2026-09-03 (Trd-M5) · Status: living
+> Created: 2026-06-01 · Updated: 2026-12-25 · Status: living
 
 ## In plain language
 After the four engines (CRT, Gaussian, Zone Gate, RR) each score a candle, **fusion** combines
@@ -53,4 +53,5 @@ Spine steps between scoring and planning: `EngineRunner → FusionEngine → Dec
 - **Ambiguities:** `2026-06-01` **module drift** — [`codebase-analysis.md`](../analysis/codebase-analysis.md) documents `src/engines/fusion_engine.py`, but the runtime spine imports `core/fusion_engine.py` ([`engine_runner.py:30`](../../src/core/engine_runner.py); confirmed in `graph.dot`/`code-map`). The `engines/` variant is a dead-code/drift candidate. **Not resolved here** (code change, out of scope) — flagged for the topics-vs-Bricks drift comparison.
 - **Enhancements:** `2026-06-01` surface `DynamicThreshold` state in telemetry so the relative-cutoff is auditable per run.
 - **Need more info:** `2026-06-01` exact line of `DecisionEngine.evaluate()` RR-branch + the final APPROVE return shape (read on next touch).
+- **2026-12-25 — one score bar, and no zone bypass (CH-zone-check-and-score-bar-20261225):** the active version states the 0.60 bar in `threshold_min`, `threshold_max` and `score_threshold`; `weak_component_threshold` 0.4 already enforced it, so only the refusal name of a 0.55 to 0.60 score changes (`weak_setup` to `low_score`). `backtest.bypass_zone_invalid` is false, so `feature_cluster_similarity_invalid` refuses the trade on the backtest and the paper rail.
 - **2026-09-03 — spine citation pass:** named 8 previously unreferenced spine paths under Code covered (path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.).
