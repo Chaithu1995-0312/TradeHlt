@@ -330,7 +330,7 @@ Z_t , why_t = Walk( Z_{t-1} , bar_t , ctx_t ; θ )
 
 | Condition | Registry | Source |
 |---|---|---|
-| precondition: an active range exists | — | `src/config_layer/crt_engine_v2.py:1029` |
+| precondition: an active range exists. `h` = max high, `l` = min low of its bars: the first closed HTF window at start; after a reset, the last 14 M15 bars including the current one (so this bar cannot sweep it), or, with the optional `backtest.reset_range_from_closed_parent` (2026-12-25, absent = false), the last closed calendar HTF candle, as on the chart | — | `src/config_layer/crt_engine_v2.py:1029`, reset `src/config_layer/crt_engine_v2.py:4321` |
 | `H > h ∧ C < h` ⇒ `d = −1`, `s = H` | SP-001 | `src/structure/predicates.py:71` |
 | `L < l ∧ C > l` ⇒ `d = +1`, `s = L` | SP-001 | `src/structure/predicates.py:83` |
 | both true on one bar ⇒ **no sweep**, the bar stays RANGE (changed 2026-11-11, C1.4; before: SHORT because the high was checked first) | UNREGISTERED | `src/config_layer/crt_engine_v2.py:1088` `detect_sweep` |
@@ -396,7 +396,7 @@ Runs on each bar after the retest while `evaluating_soft_conf` is set (`src/conf
 | 5 | `Cf = max(0.2, 0.7·(0.35·f_body + 0.35·f_mom + 0.15·f_dist + 0.15·f_disp) + 0.3·min(f_body, f_mom))` with `f_body = min(1, BR/0.6)`, `f_mom = clip(d·(EMA_f − EMA_s)/A, 0, 1)`, `f_dist = exp(−(depth/ceiling)²)`, `f_disp = min(1, abs(D_C − D_O)/(1.5·A))` | `conf_weights`, `weak_link_weight`, `conf_floor`, `confirmation_body_min` | FM-242 (components FM-155–158) | `src/config_layer/crt_engine_v2.py:2520` `compute_soft_confirmation` |
 | 6 | `S = G^0.7 · Cf^0.3 ≥ 0.3` (tier 2; tier 1 at 0.75) — shadow candidates use `S·exp(−λ·age)` | `conf_alpha`, `conf_beta`, `tier_2_threshold`, `tier_1_threshold` | FM-243 | `src/config_layer/crt_engine_v2.py:2666` |
 | 7 | entry in the right half of the range: LONG `E ≤ (h+l)/2`, SHORT `E ≥ (h+l)/2`, else RESET | — | FM-350 | `src/config_layer/crt_engine_v2.py:4471` |
-| 8 | parent-timeframe bias agrees: `bP = 0 ∨ bP = d`, else RESET (`bP` from Card 11; `parent_crt.enabled = true`, `bias_gate_mode = reject_on_mismatch`; objective gate off) | — | FM-349 (the gate; `bP` itself is Card 11, SP-001 / SP-002) | `src/config_layer/crt_engine_v2.py:4495` |
+| 8 | parent-timeframe bias agrees: `bP = 0 ∨ bP = d`, else RESET (`bP` from Card 11; `parent_crt.enabled = true`, `bias_gate_mode = reject_on_mismatch`; objective gate off) | — | FM-349 (the gate; `bP` itself is Card 11, SP-001 / SP-002) | `src/config_layer/crt_engine_v2.py:4506` |
 | 9 | approval bar's session ∈ {LONDON, NEWYORK, OVERLAP} else RESET (here `start ≤ t ≤ end`, end included, unlike row 4a; the active windows end at :59 — LONDON 07:00–09:59, NEWYORK 13:00–15:59 UTC — so the filter and row 4a's time score agree on every M15 bar, EQC-14) | `allowed_sessions`, `session_windows` | FM-351 | `src/config_layer/crt_engine_v2.py:4551` |
 | — | not approved within 3 bars ⇒ RESET (`CONFIRMATION_FAILED`) | `soft_conf_max_candles` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4697` |
 
@@ -490,11 +490,11 @@ One `ParentCRTTrack` per parent timeframe (`parent_crt.timeframe = H4` on the ac
 
 | # | Condition | Value | Registry | Source |
 |---|---|---|---|---|
-| 1 | first parent candle, or no sweep on this one ⇒ state `RANGE_C1`, `ph = PH`, `pl = PL` (the range rolls forward to this candle), `bP = 0` | — | UNREGISTERED | `src/config_layer/parent_crt.py:152` `_become_c1` |
-| 2 | in `RANGE_C1`: `PH > ph ∧ PC < ph` ⇒ `MANIPULATION_C2`, sweep SHORT at `PH`; else `PL < pl ∧ PC > pl` ⇒ `MANIPULATION_C2`, sweep LONG at `PL`. A candle that sweeps both sides is taken as SHORT (the high is checked first), unlike Card 1 row 4. `bP = 0` | — | SP-001 | `src/config_layer/parent_crt.py:157` `_detect_parent_sweep` |
-| 3 | in `MANIPULATION_C2`: the next candle is an impulse away from the sweep — LONG: `PC > PO ∧ PC > sweep price`; SHORT: `PC < PO ∧ PC < sweep price` ⇒ `DISTRIBUTION_C3`, `bP` = the sweep's direction; otherwise back to row 1 with this candle | — | SP-002 (F-074) | `src/config_layer/parent_crt.py:169` `_directional_impulse_confirmed` |
-| 4 | in `DISTRIBUTION_C3`: the next closed candle restarts row 1, so `bP ≠ 0` lasts one parent candle | — | UNREGISTERED | `src/config_layer/parent_crt.py:112` `on_parent_close` |
-| 5 | `bP` = the sweep's direction only in `DISTRIBUTION_C3`, else 0 | — | UNREGISTERED | `src/config_layer/parent_crt.py:102` `bias` |
+| 1 | first parent candle, or no sweep on this one ⇒ state `RANGE_C1`, `ph = PH`, `pl = PL` (the range rolls forward to this candle), `bP = 0` | — | UNREGISTERED | `src/config_layer/parent_crt.py:169` `_become_c1` |
+| 2 | in `RANGE_C1`: `PH > ph ∧ PC < ph` ⇒ `MANIPULATION_C2`, sweep SHORT at `PH`; else `PL < pl ∧ PC > pl` ⇒ `MANIPULATION_C2`, sweep LONG at `PL`. A candle that takes both sides (`PH > ph ∧ PL < pl`) is no sweep and goes to row 1, as Card 1 row 4 (C1.4, extended to the parent 2026-12-25; before that it was taken as SHORT because the high was checked first). `bP = 0`, or the sweep's direction when `parent_crt.bias_start = c2_close` (row 5) | — | SP-001 | `src/config_layer/parent_crt.py:174` `_detect_parent_sweep` |
+| 3 | in `MANIPULATION_C2`: the next candle is an impulse away from the sweep — LONG: `PC > PO ∧ PC > sweep price`; SHORT: `PC < PO ∧ PC < sweep price` ⇒ `DISTRIBUTION_C3`, `bP` = the sweep's direction; otherwise back to row 1 with this candle | — | SP-002 (F-074) | `src/config_layer/parent_crt.py:192` `_directional_impulse_confirmed` |
+| 4 | in `DISTRIBUTION_C3`: the next closed candle restarts row 1, so `bP ≠ 0` lasts one parent candle | — | UNREGISTERED | `src/config_layer/parent_crt.py:129` `on_parent_close` |
+| 5 | `bP` = the sweep's direction only in `DISTRIBUTION_C3`, else 0. Optional `parent_crt.bias_start = c2_close` (2026-12-25; absent = `c3_close`, every existing version): `bP` = the sweep's direction from the close of C2, so it also covers the C3 candle, where a chart CRT trade is taken | — | UNREGISTERED | `src/config_layer/parent_crt.py:112` `bias` |
 
 Feed: `CRTBarDriver.advance` pushes each M15 bar into `ParentCRTFeed.push` (`src/runtime/parent_crt_feed.py:131`), which calls `on_parent_close` when a calendar parent candle completes, and `process_candle` receives the bias as `parent_state`. Measured on the active version, XAUUSD M15: `bP ≠ 0` on 672 of 5,953 bars (Aug 6–Nov 6 2026) and 4,746 of 35,668 bars (May 2024–Nov 2025); Card 6 row 8 refused 4 of 56 soft-confirmation setups in the longer run and none of 14 in the shorter.
 

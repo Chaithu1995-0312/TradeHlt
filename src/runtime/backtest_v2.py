@@ -428,6 +428,9 @@ class BacktestConfig:
     # Optional backtest.sweep_close_through_reset (2026-12-21): end a SWEEP whose bar closes beyond
     # the swept wick (CR-SWEEP-CLOSE-THROUGH). Absent = False = every existing version unchanged.
     sweep_close_through_reset: bool = False
+    # Optional backtest.reset_range_from_closed_parent (2026-12-25): a reset rebuilds the sweep range
+    # from the last closed calendar HTF candle, as on the chart. Absent = False = every version unchanged.
+    reset_range_from_closed_parent: bool = False
 
     @classmethod
     def from_prod_config(
@@ -612,6 +615,9 @@ class BacktestConfig:
         sweep_close_through_reset = cfg.get("sweep_close_through_reset", False)
         if not isinstance(sweep_close_through_reset, bool):
             raise ValueError("backtest.sweep_close_through_reset must be a JSON boolean or absent")
+        reset_range_from_closed_parent = cfg.get("reset_range_from_closed_parent", False)
+        if not isinstance(reset_range_from_closed_parent, bool):
+            raise ValueError("backtest.reset_range_from_closed_parent must be a JSON boolean or absent")
 
         crt_transition_timing = CRTTransitionTiming.from_config(cfg.get("crt_transition_timing"))
         if crt_transition_timing is not None and (
@@ -658,6 +664,7 @@ class BacktestConfig:
             crt_transition_timing = crt_transition_timing,
             entry_origin_margin_min = entry_origin_margin_min,
             sweep_close_through_reset = sweep_close_through_reset,
+            reset_range_from_closed_parent = reset_range_from_closed_parent,
             scorer_mode = scorer_mode,
             allow_router_crt_config = bool(allow_router_crt_config),
             strategy_id = strategy_id,

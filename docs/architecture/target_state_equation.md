@@ -44,7 +44,7 @@ Account D: $6,000 initial balance, two phases, then the funded stage (C0.6). The
 | C1.1 | precondition: an active range exists | current | KEEP | e4af1669 |
 | C1.2 | `H > h ∧ C < h` ⇒ `d = −1`, `s = H` | SP-001 | KEEP | 84c9cb55 |
 | C1.3 | `L < l ∧ C > l` ⇒ `d = +1`, `s = L` | SP-001 | KEEP | 8f714976 |
-| C1.4 | A bar that sweeps both sides makes **no** sweep event (no direction), instead of SHORT by check order | EQC-01; MKT-E01. Applied 2026-11-11 in `RangeDetector.detect_sweep` for every version. CORRECTED: the recommendation cited 0 such bars (C7, a different level object); on the engine's ranges Aug 7–Nov 7 2026 has one (bar 969): the live version now records 4 different events and the same 0 trades, the wick version 512 events instead of 535 and the same 3 trades; Nov 2025–May 2026 and the training period are unchanged | DONE | 261c4fce |
+| C1.4 | A bar that sweeps both sides makes **no** sweep event (no direction), instead of SHORT by check order | EQC-01; MKT-E01. Applied 2026-11-11 in `RangeDetector.detect_sweep` for every version; extended 2026-12-25 to the H4 parent (`ParentCRTTrack._detect_parent_sweep`, any candle that takes both sides of C1) and the resolver mirror (`crt_state_resolver._detect_htf_range_sweep`). H4 XAUUSD Jul 6–Aug 7 2026 (149 candles): 12 of 40 C2 labels took both sides (8 closed outside C1); C2 40 → 33, C3 17 → 14. CORRECTED: the recommendation cited 0 such bars (C7, a different level object); on the engine's ranges Aug 7–Nov 7 2026 has one (bar 969): the live version now records 4 different events and the same 0 trades, the wick version 512 events instead of 535 and the same 3 trades; Nov 2025–May 2026 and the training period are unchanged | DONE | 261c4fce |
 
 ## Card 2 — DISPLACEMENT
 

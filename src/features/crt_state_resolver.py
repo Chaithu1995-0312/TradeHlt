@@ -1991,7 +1991,10 @@ class CRTStateResolver:
         swept_low = _swept_low(float(l), float(c), l_ref)
         if not swept_high and not swept_low:
             return 0
-        # Engine: if both (rare), direction = SHORT if swept_high else LONG
+        # Engine (RangeDetector.detect_sweep, C1.4 / EQC-01, 2026-11-11): a bar that sweeps both
+        # sides has no direction and makes no sweep. Mirrored here 2026-12-25 (was SHORT-first).
+        if swept_high and swept_low:
+            return 0
         if swept_high:
             return 1
         return -1

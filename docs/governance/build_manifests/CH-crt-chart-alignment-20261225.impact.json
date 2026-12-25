@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-crt-chart-alignment-20261225",
+  "objective": "Owner asked to align the codebase's CRT with the charts and chose all three fixes (2026-12-25). (1) A parent (H4) candle that takes both sides of C1 is no sweep, as the owner's C1.4 rule already says for M15; it used to become C2 SHORT because the high was checked first, including candles that closed outside C1. The resolver mirror follows the engine's both-sides rule. (2) Optional backtest.reset_range_from_closed_parent: a reset rebuilds the M15 sweep range from the last closed calendar HTF candle (the chart's previous H4) instead of the last atr_period M15 bars, which include the current bar. (3) Optional parent_crt.bias_start = c2_close: the parent bias is live from the close of C2, through the C3 candle where a chart CRT trade is taken.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/parent_crt.py",
+    "src/runtime/parent_crt_feed.py",
+    "src/features/crt_state_resolver.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_bar_driver.py",
+    "configs/formulas/market_ontology.yaml",
+    "active_models.yaml",
+    "tests/config_layer/test_crt_chart_alignment.py",
+    "tests/test_equation_cards.py",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "assistant_project.md",
+    "docs/analysis/session-log-archive/session-log-2026-12-22_to_2026-12-23.md",
+    "docs/governance/build_manifests/CH-crt-chart-alignment-20261225.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/config_layer/test_crt_chart_alignment.py",
+    "tests/test_equation_cards.py",
+    "tests/test_parent_crt_track.py",
+    "tests/test_parent_crt_feed.py",
+    "tests/test_parent_crt_wiring.py",
+    "tests/test_crt_constructor.py",
+    "tests/test_crt_state_resolver_sweep_geometry.py",
+    "tests/test_doc_citations.py",
+    "tests/test_session_log.py",
+    "tests/test_formula_registry.py",
+    "tests/test_current_findings.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py"
+  ],
+  "authorities_inspected": [
+    "docs/architecture/target_state_equation.md C1.4 (owner rule: a bar that sweeps both sides gives no sweep)",
+    "docs/architecture/execution_state_equation.md Card 1 and Card 11",
+    "src/structure/predicates.py (SP-001/SP-002, unchanged)",
+    "src/config_layer/m15_structural_range.py (from_child_window, unchanged geometry)",
+    "src/runtime/crt_bar_driver.py HTFBuilder.completed_window (calendar clock)",
+    "src/runtime/backtest_v2.py (sweep_close_through_reset optional-key pattern)",
+    "src/features/semantic_equivalence.py (decision-chain producer pins)"
+  ],
+  "classification_rationale": "Fix 1 changes every version, as C1.4 did for M15 on 2026-11-11: on H4 XAUUSD 2026-07-06..08-07 (149 candles, userinvestigation/xauusd_h4_20260706_20260807.csv) C2 labels go 40 -> 33 and C3 17 -> 14, and the parent bias differs on 11 H4 periods. Fixes 2 and 3 are switches no config declares, so the active and every stored version keep today's behaviour for them. The range for (2) reuses from_child_window (max high / min low); no new formula.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Effect of fix 1 on the active version's trades is not measured: no M15 corpus in this session. The owner runs the active-version backtest before relying on it."
+    },
+    {
+      "blocking": false,
+      "reason": "The M15 engine still counts a bar that takes both sides and closes outside the range as a one-side sweep (C1.4 covers bars that close inside). Left as is; not part of the owner's choice."
+    },
+    {
+      "blocking": false,
+      "reason": "Locally on Python 3.13 the decision-chain validator reports AST drift on unchanged producers (Python-version ast.dump); the set is identical before and after this change. CI runs 3.12."
+    }
+  ],
+  "rollback_boundary": "Revert the both-sides branch in ParentCRTTrack._detect_parent_sweep and the resolver mirror, the bias_start parameter and BIAS_STARTS, the ParentCRTFeed key read, the engine attributes and reset branch, the BacktestConfig field, the two CRTBarDriver lines and the clock check, the tests, the Card 1/Card 11/C1.4 doc edits, the file-hash re-pins, the citation line, this manifest and the session log entry."
+}

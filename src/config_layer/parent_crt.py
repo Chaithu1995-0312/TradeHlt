@@ -57,6 +57,10 @@ if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
 
 
+#: Accepted values of parent_crt.bias_start (absent = "c3_close").
+BIAS_STARTS = ("c3_close", "c2_close")
+
+
 @dataclass(frozen=True)
 class ParentRange:
     """The reference range formed by the current C1 parent candle."""
@@ -81,7 +85,13 @@ class ParentCRTTrack:
     DISTRIBUTION_C3. One instance per parent timeframe (H4, D1, W1, MN1 — each timeframe's
     3-candle narrative is independent; do not share one instance across timeframes)."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, bias_start: str = "c3_close") -> None:
+        # parent_crt.bias_start (optional key, 2026-12-25): "c3_close" (absent = today) gives a
+        # bias only once C3 has confirmed; "c2_close" gives it as soon as C2 closes back inside,
+        # so the bias covers the C3 candle itself, where a chart CRT trade is taken.
+        if bias_start not in BIAS_STARTS:
+            raise ValueError(f"ParentCRTTrack: bias_start={bias_start!r} (expected one of {BIAS_STARTS})")
+        self._bias_start = bias_start
         self._state: CRTState = CRTState.RANGE_C1
         self._range: Optional[ParentRange] = None
         self._sweep: Optional[ParentSweepEvent] = None
@@ -104,8 +114,15 @@ class ParentCRTTrack:
         `parent_state` keyword). NONE unless DISTRIBUTION_C3 has actually been reached — a
         MANIPULATION_C2 sweep alone does not set a bias. A swept range is not a confirmed
         narrative until the impulse away from it has also confirmed (F-074 at parent scale).
-        Distinct from Stage-3 ObjectiveStatus (htf_state.py)."""
-        if self._state == CRTState.DISTRIBUTION_C3 and self._sweep is not None:
+        Distinct from Stage-3 ObjectiveStatus (htf_state.py).
+
+        With bias_start="c2_close" the bias is also live in MANIPULATION_C2, i.e. from the close
+        of the sweep candle through the C3 candle, then as before through DISTRIBUTION_C3."""
+        if self._sweep is None:
+            return Direction.NONE
+        if self._state == CRTState.DISTRIBUTION_C3:
+            return self._sweep.direction
+        if self._bias_start == "c2_close" and self._state == CRTState.MANIPULATION_C2:
             return self._sweep.direction
         return Direction.NONE
 
@@ -161,6 +178,12 @@ class ParentCRTTrack:
         swept_high = _swept_high(candle.high, candle.close, rng.h_ref)
         swept_low = _swept_low(candle.low, candle.close, rng.l_ref)
         if not swept_high and not swept_low:
+            return None
+        if candle.high > rng.h_ref and candle.low < rng.l_ref:
+            # target_state_equation.md C1.4 (user 2026-11-11, EQC-01), now at parent scale too
+            # (2026-12-25): a candle that takes both sides of C1 has no single swept side, so no
+            # sweep and no C2. It used to become SHORT only because the high was tested first,
+            # including candles that closed outside C1 altogether.
             return None
         direction = Direction.SHORT if swept_high else Direction.LONG
         price = candle.high if swept_high else candle.low

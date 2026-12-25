@@ -58,7 +58,7 @@ meta:
   last_verified_against:                       # dual-form `path:line · Symbol` — enforced by tests/test_doc_citations.py
     - src/config_layer/state_identity.py:35 · CRTState              # enum + transitions extracted here 2026-07-18
     - src/config_layer/state_identity.py:69 · VALID_TRANSITIONS     # re-exported by crt_engine_v2 for back-compat
-    - src/config_layer/crt_engine_v2.py:4131 · process_candle     # SM entry point (transition defs span :910-:1957)
+    - src/config_layer/crt_engine_v2.py:4217 · process_candle     # SM entry point (transition defs span :910-:1957)
     - src/engines/ema_momentum_kernel.py:356 · compute
     - src/engines/feature_cluster_similarity.py:163 · filter_canonical_inputs
     - src/engines/candle_commitment.py:45 · compute

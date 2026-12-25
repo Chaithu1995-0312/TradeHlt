@@ -287,6 +287,11 @@ class CRTBarDriver:
         # F-075 caller: calendar-true parent CRT. None when parent_crt.enabled is false.
         # Built BEFORE `htf` because [G2] "calendar" clock basis reuses `parent_feed.rule`.
         parent_feed = ParentCRTFeed.from_prod_config(calendar)
+        if bt_cfg.reset_range_from_closed_parent and bt_cfg.htf_clock_basis != "calendar":
+            raise ValueError(
+                "backtest.reset_range_from_closed_parent requires htf_clock_basis='calendar' "
+                "(a count window is not a chart candle)."
+            )
         if bt_cfg.htf_clock_basis == "calendar" and parent_feed is None:
             raise ValueError(
                 "BacktestConfig.htf_clock_basis='calendar' requires parent_crt.enabled=true "
@@ -341,6 +346,7 @@ class CRTBarDriver:
         engine.configure_construction_route(bt_cfg.construction_route)
         engine.executor.entry_origin_margin_min = bt_cfg.entry_origin_margin_min   # S-2, optional
         engine._sweep_close_through_reset = bt_cfg.sweep_close_through_reset   # optional, 2026-12-21
+        engine._reset_range_from_parent = bt_cfg.reset_range_from_closed_parent   # optional, 2026-12-25
         return engine
 
     def advance(self, candle: Candle) -> str:
@@ -424,6 +430,8 @@ class CRTBarDriver:
         parent_feed = self.parent_feed
         parent_state = parent_feed.bias if parent_feed is not None else None
         parent_objective = parent_feed.objective.status if parent_feed is not None else None
+        if self.engine._reset_range_from_parent:   # backtest.reset_range_from_closed_parent
+            self.engine._closed_parent_window = self.htf.completed_window
         return self.engine.process_candle(
             candle, self.htf.current_htf_id,
             parent_state=parent_state,

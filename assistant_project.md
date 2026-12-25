@@ -148,6 +148,46 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-25T18:10Z
+Topic: CRT rules aligned with how the chart reads (H4 both-sides candle, reset range, parent bias start)
+Decision/Output: CH-crt-chart-alignment-20261225. Owner chose all three fixes. (1) ParentCRTTrack: a parent candle that takes both sides of C1 is no sweep (C1.4 at parent scale; changes every version). H4 XAUUSD Jul 6-Aug 7 2026, 149 candles: 12 of 40 C2 labels took both sides, 8 closed outside C1; C2 40 -> 33, C3 17 -> 14, bias differs on 11 H4 periods. Resolver mirror _detect_htf_range_sweep now follows the engine's both-sides rule. (2) Optional backtest.reset_range_from_closed_parent (absent = false): a reset rebuilds the M15 sweep range from the last closed calendar HTF candle instead of the last 14 M15 bars, which include the current bar and so could never be swept by it. Needs htf_clock_basis calendar. (3) Optional parent_crt.bias_start (absent = c3_close): c2_close makes the bias live from the close of C2 through C3. No config declares (2) or (3); ACTIVE_VERSION unchanged. Tests: tests/config_layer/test_crt_chart_alignment.py (16), Card 11 test updated. Decision-chain file hashes for crt_engine_v2.py and backtest_v2.py re-stamped; active_models.yaml citation moved.
+Belief Update / ROI / Goal: Goal: account D. Belief: the H4 C2 rule now matches the owner's C1.4 and the chart; the M15 engine still counts a both-sided bar that closes outside the range as a one-side sweep (C1.4 covers only bars that close inside). Knowledge ROI: medium. Action: none on trading until measured.
+Open Questions: effect on the active version's trades is not measured (no M15 corpus in this session).
+Next Step: Owner runs the active-version backtest with fix 1, and with (2) and (3) switched on, before any config change.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25 16:05 IST
+Topic: Zone check on, and one stated 0.60 score bar (active config version)
+Decision/Output: Owner approved both. CH-zone-check-and-score-bar-20261225: new version v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12, ACTIVE_VERSION moved to it, params and hash unchanged, no source change. backtest.bypass_zone_invalid=false; decision_engine.score_threshold, threshold_min and threshold_max = 0.60. XAUUSD M15, 84,390 candles: same 32 trades and 49 decisions; 10 refusals renamed weak_setup to low_score; 0 invalid zones. With zones forced invalid on 5,999 candles: 5 trades before, 0 after. Round-one research tests now name the version they are sealed to.
+Belief Update / ROI / Goal: Goal: account D, settings that say what the engine does. Belief: the zone bypass never mattered on this file but would have skipped the score bar on the paper rail. Knowledge ROI: medium. Action: read the bar as 0.60 everywhere.
+Open Questions: tests/test_reachability_golden.py was already stale (golden is from v2_htfcrt_2026_08).
+Next Step: owner review of the PR.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25 16:00 IST
+Topic: Newer FM words for new English rules, and English rules in the honesty gate
+Decision/Output: Owner: "Yes and fix the gaps and inconsistencies". CH-english-words-gate-20261225: a new rule that uses an older word is refused and told the standard one (11 words); N6, N7, S1b, S3b, S10b, N7b, N9b keep theirs to repeat past results. Added FM-304, 305, 360, 361, 362, 365, 366 as words. src/research/english_family.py and `english:RULE` run a rule in the gate as written; the gate accepts price targets. Found: S16 and S17 were counted with a fixed target, not their text, so account D now says NOT_TESTED for them instead of REJECTED. No rule was scored; rules tried stay 4,205.
+Belief Update / ROI / Goal: Goal: account D. Belief: a rule's record is only about its text if the run traded that text. Knowledge ROI: medium. Action: score S16 and S17 as written only if the owner wants to spend two tries.
+Open Questions: whether to test S16 and S17 as written.
+Next Step: owner review of the PR.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25 15:00 IST
+Topic: Account D as criteria for the 36 English rules
+Decision/Output: Owner: "link account d rules as a criteria to rules", risk "up to 60$, not fixed", trading days "x which we need to find". CH-account-rule-criteria-20261225: src/research/account_rule_check.py, account_rule_criteria.json, rule_results.json (recorded results tied to each rule's wording), docs/research/account-rule-criteria.md. Accepted none; not proven G1, N1, N1b, S3b; rejected 32 for losing money after costs. Tests: 14.
+Belief Update / ROI / Goal: Goal: account D. Belief: the account limits and the 5-day minimum reject nothing at up to $60; the missing part is a proven edge. Knowledge ROI: medium. Action: G1 waits for its forward test.
+Open Questions: none.
+Next Step: owner review of PR 35.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25T11:00Z
+Topic: Account D numbers review; firm_legal min_risk only binds a sized-down trade
+Decision/Output: Checked account D numbers. Record matches FundedNext (8%/5% targets $480/$300, daily $300, max $600 static, 5 days, no time limit, fee $59.99; help 17255124 dated 2026-10-02). G1 at a $60 cap: equation 70% / 34% (no edge), replay of 1,000 accounts 70% / 31%; 13.9 vs 13.3 months; 85 trading days ~ 14 months is right (about 6 trade days a month). $40 cap: the firm_legal replay took no trades because min_risk_usd $30 applied to every trade and real risk is about $28.4. Fixed: smallest risk = min(min_risk_usd, stop budget). Replay after: $40 84% / 28.1 months, $45 80% / 22.4 months (+0.12R). Manifest CH-firm-legal-min-risk-near-floor-20261225.
+Belief Update / ROI / Goal: Goal: account D plan numbers people can trust. Belief: the pass equation agrees with the replay within 3 points at $28-$47 risk; the earlier $40 figure was right by luck of the formula, now replay-backed. Knowledge ROI: medium. Action: none beyond review.
+Open Questions: min_risk_usd 30 ASSUMED. Pass chances are planning, not evidence for G1.
+Next Step: Owner review of the PR.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-25T06:35Z
 Topic: How much of the 36 English rules comes from the codebase, checked directly and scored with Ragas and DeepEval
 Decision/Output: 22 of 36 rules have their logic in code; 14 were composed in this project from registered words. 161 of 163 numbers in the code rules trace to a file and line (the other 2 are E2's stop and target). Ragas faithfulness (qwen2.5:14b on Kaggle): code rules 0.63, composed 0.01, wrong-code control 0.14. DeepEval 0.35, 0.41, 0.08: not reliable here. No repo code changed; HtmlArtifacts/english_rules_20261225.html updated.
@@ -171,8 +211,6 @@ Belief Update / ROI / Goal: Goal: account D. Belief: size changes the time to pa
 Open Questions: none.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
-
----
 📝 SESSION LOG ENTRY
 Date: 2026-12-24T19:40Z
 Topic: One stricter version of the frozen 30-minute gold rule tried once; count of rules tried raised to 4,205
@@ -181,7 +219,20 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the frozen rule stays; its 
 Open Questions: none; the planned risk is settled in the entry above.
 Next Step: Owner review of the PR into semanticos_impl.
 ---
-
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:45 IST
+Topic: PR 33 CI fix and task artifact
+Decision/Output: green-floor failed on FM-368/369 ast_sha256: hashed with Python 3.13, CI uses 3.12. Recomputed with 3.12. The earlier PR text saying the floor already failed on the base was wrong (true only on 3.13). Added HtmlArtifacts/equal_levels_20261224.html and its atlas entry.
+Belief Update / ROI / Goal: Goal: words that mean what they say. Belief: registry hashes must be taken with the CI Python. Knowledge ROI: medium. Action: use 3.12 for registry rows.
+Open Questions: tolerance for "equal" (owner).
+Next Step: owner review of PR 33.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-24 15:40 IST
+Topic: Equal highs/lows judged once, at formation (FM-368, FM-369)
+Decision/Output: Owner: "Goal is to align as per market". FM-363/364 judged equality with the current ATR, so a pair could become equal days later. New rows FM-368/369 judge it at the later swing; FM-363/364 unchanged. Engine and configs untouched; no profit read.
+Open Questions: whether 0.1 ATR is the right tolerance for "equal" (owner to judge on charts).
+Next Step: owner review of the PR.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-12-24T08:30Z
@@ -190,8 +241,6 @@ Decision/Output: CH-registry-lines-gold-parity-20261224. All 349 FMs were traced
 Belief Update / ROI / Goal: Goal: account D. Belief: the gold rule means what its FM words say. Knowledge ROI: low, it removes a risk. Action: none on trading.
 Open Questions: the Retest inventory row records an older hash of its function, so its line was left alone; the function changed after the row was reviewed.
 Next Step: Owner review of the PR into semanticos_impl.
----
-
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-12-24T08:00Z
@@ -256,160 +305,4 @@ Decision/Output: CH-rule-count-fm-20261223. Owner asked to use the FM list to im
 Belief Update / ROI / Goal: Goal: account D. Belief: FM values do not pick better trades by more than about 0.3R as filters or 0.2R as a signal. Knowledge ROI: medium (closes the FM route on this file). Action: none on the rule.
 Open Questions: smaller effects could not be seen.
 Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T12:30Z
-Topic: Honesty gate counts the rules tried instead of trusting a typed number
-Decision/Output: Owner: "continue next step". CH-rule-count-20261223: a run's rules are counted in the review log before any is scored; rules_tried_total must equal that count or the run stops. The log is the record, MLflow a copy. configs/research/rules_tried.json holds the starting number per set of candles (gold 3,895, CRT studies and other gold tests not included) and the nine gate runs it covers. An unlisted candle file is refused; a run made elsewhere with too low a total is recorded as FAIL. The --no-mlflow switch is gone (owner: no optional frameworks). Forward-test files untouched. Tests: tests/research/test_rule_count.py.
-Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge. Knowledge ROI: low (plumbing), but a miscount can no longer pass a rule. Action: none on the rule.
-Open Questions: the log is per checkout (results/ is not in git).
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T12:03Z
-Topic: Account D pass equation with the daily limit, the time to pass and the 5-trading-day minimum
-Decision/Output: CH-account-pass-equation-20261223. src/research/account_pass_equation.py and target_state_equation.md C10.8. Account values come from the account D record; the check runs core.firm_rules.payout_path (firm_legal). 12 cases of 3,000 random accounts at 45, 60 and 90 USD: both phases within 1.3 points, months per phase within 0.4. Adding half an average win to the target distance removed gaps of up to 7 points. For the 30-minute rule's trades (at most 2 a day) the 300 USD limit never binds below about 147 USD risk, and the 5 days add under one trading day even at 90 USD. No config, runtime or firm_rules change.
-Belief Update / ROI / Goal: Goal: account D. Belief: with no edge both phases still pass about 1 time in 3, so a pass chance is no evidence for a rule. Knowledge ROI: medium. Action: use the equation for planning risk and time only.
-Open Questions: None.
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T10:00Z
-Topic: ChromaDB, sentence-transformers, LangGraph, MLflow, OpenTelemetry and Ragas made mandatory
-Decision/Output: Owner: "we need to make it mandatory No optional". CH-required-frameworks-20261223: the six are base dependencies of tradelatest and tradehlt_research; src/utils/required_frameworks.py names a missing one and stops (called by utils.mlflow_mirror, which the honesty gate imports). tradehlt_research always uses LangGraph, hybrid retrieval, OpenTelemetry and MLflow; h4-week always runs the Ragas and DeepEval checks that need no model. The plain-Python driver and the TF-IDF-only option are gone. Honesty gate and forward-test files not edited, so their hashes hold. Its unittest suite joins the ERP CI job.
-Belief Update / ROI / Goal: none (tooling; no effect on account D).
-Open Questions: The live path, the lexical search in src/retrieval and the Dockerfile do not use the six.
-Next Step: Owner review; save the embedding model once on the PC (tradehlt_research/README.md).
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T10:00Z
-Topic: Checkout shrunk from about 1.5 GB to 0.7 GB with no loss of information
-Decision/Output: CH-data-file-shrink-20261223. The 24 docs/analysis/llm_lookup_* .jsonl files (706 MB) are tracked as .jsonl.gz (100 MB); docs/analysis/llm_lookup_packed_files.json lists the original hashes, all 24 already pinned by the packets' manifests, and scripts/maintenance/unpack_lookup_data.py (SCR-551) restores and verifies them. Removed 4 models/*/*/rr_dataset.json files byte-identical to the rr_dataset_202605_v1.json beside them; train_rr_model.py already falls back to that name. No trading code, config or active model changed.
-Belief Update / ROI / Goal: Goal: smaller codebase. Belief: the size is data, not code; identical functions in src, scripts and tests are only about 1,800 lines. Knowledge ROI: low (maintenance). Action: none on trading.
-Open Questions: Merge the repeated functions? What to do with archive/? Both left alone.
-Next Step: Owner review; merging also authorizes removing the 4 tracked models/ files (GITIGNORE_SCHEMA.md section 3).
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T08:40Z
-Topic: Honesty gate linked to the existing review log, review step and research agent
-Decision/Output: Owner asked to reuse what is built. CH-honesty-gate-review-link-20261223: every gate run adds one line to the hash-chained log of tradehlt_research (gate-record; the gate's run command does it itself); review --evidence judges the file again, stores the verdict with the decision and refuses to admit unless PASS, with the hold-out check unchanged; the research agent gets read_gate_verdicts and no way to start a backtest. governance.measurement_result_log was checked and not used: its lines say a contract sealed beforehand was executed, and gate runs have none. The evidence of the two gold runs is kept in docs/research/honesty-gate/runs/ as separate files. Forward-test files untouched. Tests: tests/research/test_gate_review_link.py (9), added to the ERP CI job.
-Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: low (plumbing), but failed runs are now remembered. Action: none on the rule.
-Open Questions: none.
-Next Step: Owner review; then gate-record for the two gold runs on the PC, since results/ is not in git.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T04:30Z
-Topic: Honesty gate (PR 20): owner review reconciled
-Decision/Output: Rule counts traced by re-running the original search: 3,857 rules with 300+ signals (same names as the gate's family), 3,844 of them scored, plus 10 filters = 3,854. The gate's repeated search declares 3,867 (3,857 + 10). Deflated Sharpe 0.20 is all 292 trades on realistic fills; 0.42 is the 236 test-fold trades from May 2024 (all 292 in the harness: 0.22). Interval labelled two-sided backtest interval; FORWARD results warn that a pre-registered test is decided by its own terms. New test: a trade from the last training candle held to the limit ends one candle before the test fold, so the gap stays one holding period. CI installs the honesty_gate extra, so the MLflow tests run. Table: docs/research/honesty-gate/README.md.
-Belief Update / ROI / Goal: Goal: account D. Belief unchanged: no evidence of an edge from this file. Knowledge ROI: medium (a consistent record for the forward test). Action: none on the rule.
-Open Questions: none.
-Next Step: Owner merges PR 19, then PR 20.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-23T04:17Z
-Topic: Forward-test registration reconciled with the owner's review of PRs 19 and 20, dated notes added and lock renewed
-Decision/Output: CH-asian-continuation-forward-prereg-notes-20261223. PREREGISTRATION.md section 8: 3,857 rules generated, 3,844 traded, 3,854 with the 10 later filters (Deflated Sharpe 0.20 with each); 0.20 is the original search, 0.42 the walk-forward harness on 236 trades. The verdict uses only mean - z x sd / sqrt(n); the honesty gate's week-bootstrap interval never decides it. Drawing whole weeks gives a 4.1% false-pass rate against 4.3% by single trades, so the z values stay. Counting starts 2026-12-24 so nothing counted predates the notes. Rule, costs, looks and bounds unchanged.
-Belief Update / ROI / Goal: Goal: account D. Belief: the repeated search made +0.024 R in a walk-forward, so +0.239 R is optimistic; at +0.024 R the test passes 7% of the time. A result other than SUPPORTED is the likeliest and would not prove zero. Knowledge ROI: high, slow. Action: run the frozen rule forward, no tuning.
-Open Questions: The runner has not run on a real MT5 terminal.
-Next Step: Owner merges PR 19, then PR 20 (keep both entries where they conflict in this file and system_flow_atlas.html).
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T18:30Z
-Topic: Backtest honesty gate: typed backtest inputs, a walk-forward harness and one admission check
-Decision/Output: Owner asked for the BacktestInput/CostModel/PositionSizing Pydantic modules and a harness joining TimeSeriesSplit, scipy.stats.bootstrap, MLflow and OpenTelemetry. CH-honesty-gate-20261222: src/research/honesty_gate/ (contracts, engine, significance, walk_forward, gate, telemetry, CLI), configs/research/honesty_gate_policy.json, docs/research/honesty-gate/README.md, extra tradelatest[honesty_gate], test added to the ERP CI job, M30 added to research.resample. Reuses walk_prices, ComponentCostModel, rollover_weekdays and CandleLoader. The frozen 30-minute rule, its paper runner and its forward test are untouched. Tests: tests/research/test_honesty_gate.py (46). Status page: HtmlArtifacts/honesty_gate_20261222.html.
-Belief Update / ROI / Goal: Goal: account D. Belief: on XAUUSD M30 the fixed rule's folds give +0.328 R with an interval above 0, yet repeating the 3,857-rule search inside each training window gives +0.024 R (interval -0.115 to +0.160). A positive interval on folds of an already chosen rule is therefore not evidence, and the gate labels it IN_SAMPLE. Knowledge ROI: high. Action: send new ideas through the gate as families; judge the frozen rule only by its forward test.
-Open Questions: Should short_break_retest and other existing studies be re-run through the gate?
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T18:08Z
-Topic: Preregistered forward test of ASIAN-CONT-XAUUSD-M30-V1, judged only by the lower confidence bound of mean R
-Decision/Output: Owner's five points (freeze, forward sample, multiple testing, sequential looks, lower bound of mean R above 0). CH-asian-continuation-forward-prereg-20261222: docs/research/asian-continuation-xauusd-v1-forward/ (PREREGISTRATION.md, test.json, freeze.json) and src/research/asian_continuation_forward_test.py. The paper runner refuses to start if the rule, code, costs, config or terms changed, or if shared code changes the rule's trades on a fixed made-up series. summary.json shows counts between looks and a mean only at a look. Tests: tests/research/test_asian_continuation_forward_test.py (11).
-Belief Update / ROI / Goal: Goal: account D. Belief: backtest profit and pass chance are not evidence for a rule picked from 3,854; one frozen rule on new trades is one test with a four-look correction. Simulated false pass 4.3%, power 81% at +0.239 R, 35% at half. Knowledge ROI: high, slow (about 38 months to the last look). Action: no tuning and no early verdict.
-Open Questions: Two forward tests at 5% each (with E-CRT-SWEEP-XAUUSD-V1) give about 10% chance of at least one false pass.
-Next Step: Owner reviews the PR and starts the run on the trading PC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T17:50Z
-Topic: Live-candle paper run for the Asian-hours continuation rule (MT5 feed, 45 USD risk, off by default)
-Decision/Output: CH-asian-continuation-live-paper-20261222, on top of the merged MT5 candle feed (#18). src/research/asian_continuation_paper.py reads MT5CandlePort bars, applies the frozen rule and appends OPEN/CLOSE events to <out>/events.jsonl plus summary.json. Only entries recorded within 60 s of the signal candle's close count as forward. Restarting with the same --out rebuilds an open trade from 2,000 candles of history and writes nothing twice. MT5CandlePort.quote() (read-only symbol_info) records the broker's real bid and ask at each live entry and exit. No order manager, executor or kill-switch dependency; ACTIVE_VERSION unchanged. Replay of 16,000 real gold candles through a stand-in terminal: 65 of 65 reference trades from 2026-03-20, 4 of them too wide to size at 45 USD. Tests: tests/research/test_asian_continuation_paper.py (6).
-Belief Update / ROI / Goal: Goal: account D. Belief: realistic fills keep +0.239 R of +0.263 R, but the search that found the rule made +0.002 R in a walk-forward, so only new candles can settle it. Knowledge ROI: high, slow (about 7 trades a month). Action: run it forward unchanged.
-Open Questions: Not yet run on a real MT5 terminal; ICMarkets demo prices are not FundedNext prices.
-Next Step: Owner reviews the PR and starts the run on the trading PC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T17:10Z
-Topic: Asian-hours continuation rule for gold added as a paper-only strategy, off by default
-Decision/Output: CH-asian-continuation-paper-20261222. src/research/asian_continuation.py streams M15 candles and applies the frozen 30-minute rule in docs/research/asian-continuation-xauusd-v1/ (hash-pinned spec, 293 reference trades). Reuses RangeDetector.compute_atr, ParentCandleBuilder D1, walk_prices, ComponentCostModel and rollover_weekdays. XAUUSD M15 2023-05-01..2026-11-20 (84,390 candles): 292 closed trades and 1 open at the end of the file, 0 differences from the study. No config, live rail or control-plane change; ACTIVE_VERSION unchanged. Tests: tests/research/test_asian_continuation.py (15). Status page: HtmlArtifacts/asian_continuation_paper_20261222.html.
-Belief Update / ROI / Goal: Goal: account D. Belief: +0.263 R after costs (t 3.18) is the best of 3,854 rules tried on this same file, luck p 0.66, so it is a lead and not an edge. Knowledge ROI: medium. Action: keep the rule frozen; only candles it was not found on can test it.
-Open Questions: Does the owner want it on a live paper feed (needs the MT5 paper feed of PR 18)?
-Next Step: Owner review of the PR into semanticos_impl.
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-22T11:05Z
-Topic: Live MT5 candle feed for the paper runner (read-only) and the broker-time fix in its replay
-Decision/Output: DataVenue.MT5_CANDLES now builds MT5CandlePort (src/inout/live_rail/mt5_candle_port.py): closed M15 candles polled from a running terminal through ReadOnlyTerminal, which keeps only seven read/connect calls (no order_send). Server clock converted once through the configured clock; refuses another broker server, future candles, missing candles and repeated read failures. LiveRailOrchestrator.run_candles tags each audit record phase=history|live and refuses to start with an uninitialised or tripped kill switch. CLI: run_live_rail.py --paper --arm mt5 with configs/experimental/spec/live_rail_mt5_paper_run.json. Replay arms (bars/ticks) now convert the corpus through its reviewed clock record instead of labeling broker time UTC. Tests: tests/test_live_rail_mt5_candles.py (17).
-Belief Update / ROI / Goal: Goal: forward paper evidence for account D. Belief: the paper rail equals the backtest on the same candles (8/8 trades, 2026 windows); before the clock fix the replay command took 0 of 4 trades in three windows because its times were 3 hours late. Knowledge ROI: high once it runs on the PC. Action: owner runs it; about 9 trades a year are expected, so evidence accrues slowly.
-Open Questions: Does the PC have models/zone_registry_v4_2026_07.json (gitignored; without it the run halts on its first candle)? Is its terminal on ICMarketsSC-Demo?
-Next Step: Owner review of the PR into semanticos_impl.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-24 15:40 IST
-Topic: Equal highs/lows judged once, at formation (FM-368, FM-369)
-Decision/Output: Owner: "Goal is to align as per market". FM-363/364 judged equality with the current ATR, so a pair could become equal days later. New rows FM-368/369 judge it at the later swing; FM-363/364 unchanged. Engine and configs untouched; no profit read.
-Open Questions: whether 0.1 ATR is the right tolerance for "equal" (owner to judge on charts).
-Next Step: owner review of the PR.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-24 15:45 IST
-Topic: PR 33 CI fix and task artifact
-Decision/Output: green-floor failed on FM-368/369 ast_sha256: hashed with Python 3.13, CI uses 3.12. Recomputed with 3.12. The earlier PR text saying the floor already failed on the base was wrong (true only on 3.13). Added HtmlArtifacts/equal_levels_20261224.html and its atlas entry.
-Belief Update / ROI / Goal: Goal: words that mean what they say. Belief: registry hashes must be taken with the CI Python. Knowledge ROI: medium. Action: use 3.12 for registry rows.
-Open Questions: tolerance for "equal" (owner).
-Next Step: owner review of PR 33.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-25 15:00 IST
-Topic: Account D as criteria for the 36 English rules
-Decision/Output: Owner: "link account d rules as a criteria to rules", risk "up to 60$, not fixed", trading days "x which we need to find". CH-account-rule-criteria-20261225: src/research/account_rule_check.py, account_rule_criteria.json, rule_results.json (recorded results tied to each rule's wording), docs/research/account-rule-criteria.md. Accepted none; not proven G1, N1, N1b, S3b; rejected 32 for losing money after costs. Tests: 14.
-Belief Update / ROI / Goal: Goal: account D. Belief: the account limits and the 5-day minimum reject nothing at up to $60; the missing part is a proven edge. Knowledge ROI: medium. Action: G1 waits for its forward test.
-Open Questions: none.
-Next Step: owner review of PR 35.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-25T11:00Z
-Topic: Account D numbers review; firm_legal min_risk only binds a sized-down trade
-Decision/Output: Checked account D numbers. Record matches FundedNext (8%/5% targets $480/$300, daily $300, max $600 static, 5 days, no time limit, fee $59.99; help 17255124 dated 2026-10-02). G1 at a $60 cap: equation 70% / 34% (no edge), replay of 1,000 accounts 70% / 31%; 13.9 vs 13.3 months; 85 trading days ~ 14 months is right (about 6 trade days a month). $40 cap: the firm_legal replay took no trades because min_risk_usd $30 applied to every trade and real risk is about $28.4. Fixed: smallest risk = min(min_risk_usd, stop budget). Replay after: $40 84% / 28.1 months, $45 80% / 22.4 months (+0.12R). Manifest CH-firm-legal-min-risk-near-floor-20261225.
-Belief Update / ROI / Goal: Goal: account D plan numbers people can trust. Belief: the pass equation agrees with the replay within 3 points at $28-$47 risk; the earlier $40 figure was right by luck of the formula, now replay-backed. Knowledge ROI: medium. Action: none beyond review.
-Open Questions: min_risk_usd 30 ASSUMED. Pass chances are planning, not evidence for G1.
-Next Step: Owner review of the PR.
----
-
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-25 16:00 IST
-Topic: Newer FM words for new English rules, and English rules in the honesty gate
-Decision/Output: Owner: "Yes and fix the gaps and inconsistencies". CH-english-words-gate-20261225: a new rule that uses an older word is refused and told the standard one (11 words); N6, N7, S1b, S3b, S10b, N7b, N9b keep theirs to repeat past results. Added FM-304, 305, 360, 361, 362, 365, 366 as words. src/research/english_family.py and `english:RULE` run a rule in the gate as written; the gate accepts price targets. Found: S16 and S17 were counted with a fixed target, not their text, so account D now says NOT_TESTED for them instead of REJECTED. No rule was scored; rules tried stay 4,205.
-Belief Update / ROI / Goal: Goal: account D. Belief: a rule's record is only about its text if the run traded that text. Knowledge ROI: medium. Action: score S16 and S17 as written only if the owner wants to spend two tries.
-Open Questions: whether to test S16 and S17 as written.
-Next Step: owner review of the PR.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-12-25 16:05 IST
-Topic: Zone check on, and one stated 0.60 score bar (active config version)
-Decision/Output: Owner approved both. CH-zone-check-and-score-bar-20261225: new version v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12, ACTIVE_VERSION moved to it, params and hash unchanged, no source change. backtest.bypass_zone_invalid=false; decision_engine.score_threshold, threshold_min and threshold_max = 0.60. XAUUSD M15, 84,390 candles: same 32 trades and 49 decisions; 10 refusals renamed weak_setup to low_score; 0 invalid zones. With zones forced invalid on 5,999 candles: 5 trades before, 0 after. Round-one research tests now name the version they are sealed to.
-Belief Update / ROI / Goal: Goal: account D, settings that say what the engine does. Belief: the zone bypass never mattered on this file but would have skipped the score bar on the paper rail. Knowledge ROI: medium. Action: read the bar as 0.60 everywhere.
-Open Questions: tests/test_reachability_golden.py was already stale (golden is from v2_htfcrt_2026_08).
-Next Step: owner review of the PR.
 ---

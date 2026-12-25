@@ -3470,6 +3470,12 @@ class CRTEngine:
         # backtest.sweep_close_through_reset (optional; 2026-12-21): end a SWEEP whose bar closes
         # beyond the swept wick (CR-SWEEP-CLOSE-THROUGH). False = today; set by CRTBarDriver.
         self._sweep_close_through_reset: bool = False
+        # backtest.reset_range_from_closed_parent (optional; 2026-12-25): on a reset, rebuild the
+        # sweep range from the last CLOSED HTF window (the chart's previous H4 candle) instead of
+        # the last atr_period M15 bars, which include the current bar. False = today. The window is
+        # handed over by CRTBarDriver.process from HTFBuilder.completed_window before each bar.
+        self._reset_range_from_parent: bool = False
+        self._closed_parent_window: list[Candle] = []
         # Mode C only: {bar timestamp (isoformat) -> founding row}. None until set_founding_map.
         self._founding_map: Optional[dict] = None
         self._last_typed_replay_index: Optional[int] = None  # consumed bar; survives setup reset
@@ -4312,8 +4318,13 @@ class CRTEngine:
             # The reset path does not resolve a session label for the re-seeded range; it is
             # recorded as "UNKNOWN" (the value the old parameter default supplied, EPIC-84:
             # now stated explicitly at the call site instead of hidden in the signature).
+            _reset_children = (
+                self._closed_parent_window
+                if self._reset_range_from_parent and self._closed_parent_window
+                else self.candle_buffer[-self.config.atr_period:]
+            )
             self.state.active_range = self.detector.detect_htf_range(
-                self.candle_buffer[-self.config.atr_period:], htf_candle_id, "UNKNOWN"
+                _reset_children, htf_candle_id, "UNKNOWN"
             )
             self.sm.reset_to_range(self.state, reset_reason, candle, self.ev_log)
             action["action"] = "RESET"

@@ -170,8 +170,10 @@ def test_card11_parent_bias():
     t = track_after(c1, (95, 100, 90 - EPS, 90 + EPS))
     assert t.state == CRTState.MANIPULATION_C2 and t.sweep.direction == Direction.LONG and t.bias == Direction.NONE
     assert track_after(c1, (95, 100, 90, 95)).state == CRTState.RANGE_C1          # touching pl is not beyond it
-    # both sides swept: the high is checked first ⇒ SHORT (unlike Card 1 row 4)
-    assert track_after(c1, (100, 111, 89, 100)).sweep.direction == Direction.SHORT
+    # both sides taken: no sweep, the range rolls forward (as Card 1 row 4, C1.4 at parent scale)
+    t = track_after(c1, (100, 111, 89, 100))
+    assert t.state == CRTState.RANGE_C1 and t.sweep is None and (t.range.h_ref, t.range.l_ref) == (111, 89)
+    assert track_after(c1, (100, 111, 85, 88)).state == CRTState.RANGE_C1          # took both, closed below pl
     # row 3: bullish close above the sweep price ⇒ C3, bP = LONG; a bearish candle sends it back to C1
     sweep = (95, 100, 89, 92)
     t = track_after(c1, sweep, (92, 99, 91, 98))

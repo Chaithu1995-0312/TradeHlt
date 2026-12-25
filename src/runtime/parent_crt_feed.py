@@ -37,7 +37,7 @@ from config_layer.htf_state import (
     classify_htf_state,
     resolve_objective,
 )
-from config_layer.parent_crt import ParentCRTTrack
+from config_layer.parent_crt import BIAS_STARTS, ParentCRTTrack
 from config_layer.production_config import get_prod_section
 from config_layer.state_identity import CRTState, Direction
 from features.parent_candle import ParentCandleBuilder, SUPPORTED_RULES
@@ -61,7 +61,7 @@ class ParentCRTFeed:
     (including warmup); read `.bias` / `.htf_state` / `.objective` after `push`."""
 
     def __init__(self, rule: str, thresholds: HTFStateThresholds, calendar=None,
-                 *, log_transitions: bool = True) -> None:
+                 *, log_transitions: bool = True, bias_start: str = "c3_close") -> None:
         if rule not in SUPPORTED_RULES:
             raise ValueError(
                 f"ParentCRTFeed: unsupported parent timeframe {rule!r} "
@@ -73,7 +73,7 @@ class ParentCRTFeed:
         # CH-corpus-clock-contract-v1: candles arrive on canonical UTC; `calendar` is the
         # instrument's market calendar (None = UTC grid, for constructed data).
         self._builder = ParentCandleBuilder(rule, keep=3, calendar=calendar)
-        self._track = ParentCRTTrack()
+        self._track = ParentCRTTrack(bias_start=bias_start)
         self._prev_parent = None
         self._htf_state = HTFState.UNKNOWN
         self._objective = Objective(ObjectiveStatus.NONE, Direction.NONE)
@@ -200,6 +200,12 @@ class ParentCRTFeed:
                 f"parent_crt.objective_gate.mode={obj_mode!r} is not implemented "
                 "(only 'allow_exists_only' exists)"
             )
+        # Optional (2026-12-25): when the bias starts. Absent = "c3_close" = every existing version.
+        bias_start = section.get("bias_start", "c3_close")
+        if bias_start not in BIAS_STARTS:
+            raise ValueError(
+                f"parent_crt.bias_start={bias_start!r} is not one of {BIAS_STARTS} (or absent)"
+            )
         if not enabled:
             return None
-        return cls(timeframe, thresholds, calendar)
+        return cls(timeframe, thresholds, calendar, bias_start=bias_start)
