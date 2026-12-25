@@ -11,7 +11,7 @@ The first one it fails decides.
 | 2. Average | Is its recorded average result after costs above zero? | REJECTED |
 | 3. Proof | Is the cautious low end of that average above zero, counting every rule tried on the same candles? | NOT_PROVEN |
 
-A rule that passes all three is ACCEPTED. Then, for planning only, the check reports risk, trading days and pass chance.
+A rule whose recorded run did not trade its text is NOT_TESTED. A rule that passes all three is ACCEPTED. Then, for planning only, the check reports risk, trading days and pass chance.
 
 **Risk is up to $60, not fixed.** Each trade risks what whole 0.01-lot steps allow with costs included, rounded down. A
 stop too wide for one step is no trade. At the cap, three full losses in a day stay inside the daily limit and a
@@ -28,7 +28,8 @@ at all an account still passes both phases about one time in three.
 |---|---|
 | ACCEPTED | none |
 | NOT_PROVEN | G1, N1, N1b, S3b |
-| REJECTED | the other 32, all on the average |
+| NOT_TESTED | S16, S17: they aim at a price, but their counted runs used a fixed target of 3 and 2 times the stop |
+| REJECTED | the other 30, all on the average |
 
 G1 is judged by its own frozen forward test, not here. N1 and N1b are G1 with one more condition.
 

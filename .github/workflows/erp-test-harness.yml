@@ -48,6 +48,9 @@ jobs:
           tests/research/test_stop_policy.py
           tests/research/test_honesty_gate.py
           tests/research/test_rule_count.py
+          tests/research/test_rule_language.py
+          tests/research/test_english_family.py
+          tests/research/test_account_rule_check.py
           tests/research/test_gate_review_link.py
           tests/test_mlflow_mirror.py
       - name: Research extension with the real required frameworks

@@ -59,8 +59,8 @@ def check_no_lookahead(family: Family, candles: Sequence, picked: Mapping[int, t
         side, was = np.asarray(cut.side)[lo:], np.asarray(full.side)[lo:i + 1]
         same = len(side) == len(was) and np.array_equal(side, was)
         on = was != 0
-        if not same or not np.allclose(np.asarray(cut.stop_distance)[lo:][on], np.asarray(full.stop_distance)[lo:i + 1][on],
-                                       rtol=1e-9, atol=0):
+        levels = ((np.asarray(cut.stop_distance), np.asarray(full.stop_distance)), (cut.target_at(), full.target_at()))
+        if not same or not all(np.allclose(a[lo:][on], b[lo:i + 1][on], rtol=1e-9, atol=0) for a, b in levels):
             raise LookaheadError(f"rule {name!r} gives a different signal at candle {i} ({candles[i].timestamp}) "
                                  "when later candles are removed: it uses data from the future")
     return len(cuts)
@@ -80,7 +80,7 @@ def _mean(booked: Sequence[Booked]) -> Optional[float]:
 def _code_sha256(family: Family) -> str:
     digest = hashlib.sha256()
     source = inspect.getsourcefile(inspect.unwrap(family)) if inspect.isfunction(family) else inspect.getsourcefile(type(family))
-    for path in [*sorted(Path(__file__).parent.glob("*.py")), Path(source)]:
+    for path in [*sorted(Path(__file__).parent.glob("*.py")), Path(source), *getattr(family, "sources", ())]:
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -89,9 +89,12 @@ def rule_fingerprint(s: Signals, inp: BacktestInput) -> str:
     """What the rule trades, whatever it is called: its signals, stops and target, timeframe and session limits."""
     side = np.asarray(s.side)
     stops = np.where(side != 0, np.asarray(s.stop_distance, float), 0.0)
-    digest = hashlib.sha256(json.dumps([inp.timeframe, inp.session.fingerprint, float(s.target_r)]).encode())
+    one = np.ndim(s.target_r) == 0
+    digest = hashlib.sha256(json.dumps([inp.timeframe, inp.session.fingerprint, float(s.target_r) if one else "price"]).encode())
     digest.update(side.astype(np.int8).tobytes())
     digest.update(np.round(stops, 9).tobytes())
+    if not one:
+        digest.update(np.round(np.where(side != 0, s.target_at(), 0.0), 9).tobytes())
     return digest.hexdigest()[:16]
 
 
