@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-25T06:35Z
+Topic: How much of the 36 English rules comes from the codebase, checked directly and scored with Ragas and DeepEval
+Decision/Output: 22 of 36 rules have their logic in code; 14 were composed in this project from registered words. 161 of 163 numbers in the code rules trace to a file and line (the other 2 are E2's stop and target). Ragas faithfulness (qwen2.5:14b on Kaggle): code rules 0.63, composed 0.01, wrong-code control 0.14. DeepEval 0.35, 0.41, 0.08: not reliable here. No repo code changed; HtmlArtifacts/english_rules_20261225.html updated.
+Belief Update / ROI / Goal: Goal: account D, indirectly. Belief: the direct check is the measure; Ragas is a usable second opinion for this, DeepEval with this judge is not. Knowledge ROI: medium. Action: none on trading.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-24T20:20Z
 Topic: Trading rules written in English that run, built on one year of gold and checked once on the next
 Decision/Output: CH-english-rules-20261225. Owner asked for English as code, improved on one year and tested on another. src/research/rule_language.py reads fixed sentence shapes and refuses unclear ones with a line number; rule_words.yaml ties each word to an FM row; rules_in_english.txt holds the 36 rules. Learning year 2024-11-21 to 2025-11-20, then a lock, then one run on 2025-11-21 to 2026-11-20: 36 of 36 rules give the same signals, sides, stops and targets as their code (36,501 signals). Grammar: docs/research/english-rules.md. Tests: tests/research/test_rule_language.py (51). Status page: HtmlArtifacts/english_rules_20261225.html.
