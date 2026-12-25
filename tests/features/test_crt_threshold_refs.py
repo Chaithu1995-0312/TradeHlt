@@ -254,7 +254,7 @@ def test_instrument_thresholds_equal_prod_config():
     for yaml_key, field_name in SHARED_LIFECYCLE_TO_CRT.items():
         assert life[yaml_key] == getattr(cfg, field_name)
     assert resolver.config_source == "XAUUSD"
-    assert resolver.config_version == "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
+    assert resolver.config_version == "v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12"
 
 
 def test_replaced_crt_config_reaches_the_threshold():

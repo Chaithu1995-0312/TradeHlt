@@ -38,7 +38,7 @@ def test_parent_crt_is_armed_on_the_active_config():
     Failure mode: a session reasons about parent bias from the code alone and
     misses that this version, unlike v2_multi_2026_04, actually arms it.
     """
-    assert get_active_version() == "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
+    assert get_active_version() == "v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12"
     parent_crt = get_prod_section("parent_crt")
     assert parent_crt["enabled"] is True
     assert parent_crt["timeframe"]

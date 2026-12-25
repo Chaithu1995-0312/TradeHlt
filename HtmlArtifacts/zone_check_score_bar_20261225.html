@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zone check and score bar</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd3dc;padding:.45rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}</style></head><body>
+<p><a href="system_flow_atlas.html#artifacts">Artifact index</a></p>
+<h1>Zone check on, and one stated score bar</h1>
+<p>Task CH-zone-check-and-score-bar-20261225 (VERIFIED, owner review pending). Last updated 2026-12-25 16:05 IST. Parent design: TradeHlt box of the system design, still open.</p>
+<h2>Goal and scope</h2><p>Owner decision 2026-12-25. Refuse a trade whose price zone is invalid, and make the settings say the 0.60 score the engine already needs. Not in scope: any source change, the frozen gold rule, live orders.</p>
+<h2>Acceptance criteria</h2><p>An invalid zone refuses the trade. Every setting that names the score bar agrees. The gold file gives the same trades as before.</p>
+<h2>Design decisions</h2><p>A new config version, because the old file is sealed by the round-one research policy and past results refer to it. Undo by writing the old name back into ACTIVE_VERSION.</p>
+<h2>Status and evidence</h2><table><tr><th>Item</th><th>Status</th><th>Evidence (2026-12-25)</th></tr>
+<tr><td>Invalid zone refuses the trade</td><td>VERIFIED</td><td>Every zone forced invalid on 5,999 gold candles: 5 trades before, 0 after. The full file has 0 invalid zones in 49 decisions.</td></tr>
+<tr><td>Bar stated as 0.60</td><td>VERIFIED</td><td>tests/core/test_score_bar_and_zone_check.py</td></tr>
+<tr><td>No trade changes</td><td>VERIFIED</td><td>XAUUSD M15, 84,390 candles: same 32 trades, same 49 decisions. 10 refusals are now named low_score instead of weak_setup.</td></tr>
+<tr><td>Governance floor</td><td>VERIFIED</td><td>construction_protocol.py check: 141 passed</td></tr>
+<tr><td>Older failing tests</td><td>OPEN, not caused here</td><td>Config-related tests: the same 115 failures and 62 errors with and without this change, including tests/test_reachability_golden.py</td></tr></table>
+<h2>Limits</h2><p>With the check on, a missing or unusable zone model refuses every trade. No profit claim is made.</p>
+<h2>Next step</h2><p>Owner reviews the pull request.</p>
+<h2>History</h2><p>2026-12-25 16:05 IST: created.</p>
+</body></html>

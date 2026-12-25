@@ -9,6 +9,8 @@ from research.study.input_selection import candidate_inputs, _column_for, input_
 from research.study.lifecycle_profiles import round1_context, round1_policy_packet, freeze_round1_engine_contract
 
 DIRECT = ("FM-025", "FM-077", "FM-099", "FM-254", "FM-079", "FM-080", "FM-256", "FM-257", "FM-325")
+# Round one is sealed to the version it was accepted on, not to whatever is active.
+ROUND1_VERSION = "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
 CFG = {"normalization_basis":"atr_absolute", "sweep_semantics":"e01_lifecycle"}
 
 
@@ -41,7 +43,7 @@ def test_normal_fm_study_profile_is_not_silently_changed():
 
 
 def test_recorded_engine_model_inputs_are_preserved():
-    packet = round1_policy_packet()
+    packet = round1_policy_packet(ROUND1_VERSION)
     root = Path(__file__).resolve().parents[2]
     registry = root/packet["engine_registry_path"]
     before = hashlib.sha256(registry.read_bytes()).hexdigest()
@@ -53,7 +55,7 @@ def test_recorded_engine_model_inputs_are_preserved():
     assert hashlib.sha256(registry.read_bytes()).hexdigest() == before
     cohort = {"corpus_sha256":"synthetic", "window":"2025-01-06..2025-01-07", "timeframe":"M15",
               "direction":"long", "horizon":96, "horizon_clock":"observed_bars"}
-    c = freeze_round1_engine_contract(cohort=cohort)
+    c = freeze_round1_engine_contract(cohort=cohort, version=ROUND1_VERSION)
     assert c["basis"]["research_input_policy"] == packet
     assert c["basis"]["entry_price"] == "approval_bar_close"
 

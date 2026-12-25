@@ -382,3 +382,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the account limits and the 
 Open Questions: none.
 Next Step: owner review of PR 35.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25 16:05 IST
+Topic: Zone check on, and one stated 0.60 score bar (active config version)
+Decision/Output: Owner approved both. CH-zone-check-and-score-bar-20261225: new version v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12, ACTIVE_VERSION moved to it, params and hash unchanged, no source change. backtest.bypass_zone_invalid=false; decision_engine.score_threshold, threshold_min and threshold_max = 0.60. XAUUSD M15, 84,390 candles: same 32 trades and 49 decisions; 10 refusals renamed weak_setup to low_score; 0 invalid zones. With zones forced invalid on 5,999 candles: 5 trades before, 0 after. Round-one research tests now name the version they are sealed to.
+Belief Update / ROI / Goal: Goal: account D, settings that say what the engine does. Belief: the zone bypass never mattered on this file but would have skipped the score bar on the paper rail. Knowledge ROI: medium. Action: read the bar as 0.60 everywhere.
+Open Questions: tests/test_reachability_golden.py was already stale (golden is from v2_htfcrt_2026_08).
+Next Step: owner review of the PR.
+---

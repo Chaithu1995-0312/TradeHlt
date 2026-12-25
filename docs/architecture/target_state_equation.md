@@ -22,7 +22,7 @@ Every row has a **key** that names a row of the current document (`C7.2` = Card 
 | DECISION | The target needs a choice from the user. |
 | DOC | The current document describes the wrong account or value; a text fix. (None left: C8a.3 fixed 2026-11-11.) |
 
-Target line: `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`, the active version since 2026-11-12 (2026-11-11: account C's minimum target judged before tax, C8a.5) on top of `v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11` (the wick version plus FundedNext's rules declared on account C) on top of `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` (sweep and displacement spared by the HTF flip, sweep age 40, retrace reset 0.786, extension reset 2.618, decision threshold fixed 0.55, sessions end at :59, stop past the sweep wick, TP2 = 2R). Values below are that version's unless a row says otherwise. Account C was the active account when this line was built; the same version name now selects account D (`capital_management.active_account`, user 2026-11-16).
+Target line: `v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12`, the active version since 2026-12-25 (C9.10 and C9.11), on top of `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`, active from 2026-11-12 (2026-11-11: account C's minimum target judged before tax, C8a.5) on top of `v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11` (the wick version plus FundedNext's rules declared on account C) on top of `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` (sweep and displacement spared by the HTF flip, sweep age 40, retrace reset 0.786, extension reset 2.618, decision threshold fixed 0.55, sessions end at :59, stop past the sweep wick, TP2 = 2R). Values below are that version's unless a row says otherwise. Account C was the active account when this line was built; the same version name now selects account D (`capital_management.active_account`, user 2026-11-16).
 
 ## Card 0 — The goal: pass FundedNext Stellar 2-Step on account D and reach a payout
 
@@ -123,7 +123,8 @@ Account D: $6,000 initial balance, two phases, then the funded stage (C0.6). The
 | C9.1 | `s_crt` unchanged (two CRT scores are intended) | EQC-11, reviewed | KEEP | f27ef25f |
 | C9.4 | consensus handling unchanged | EQC-14, EQC-15, decided 2026-11-09 | KEEP | 008e7838 |
 | C9.9 | regime gate unchanged | EQC-13, reviewed | KEEP | 9fb17f55 |
-| C9.10 | `τ = 0.55` fixed | EQC-12, decided 2026-11-08 | ON VERSION | f55905f8 |
+| C9.10 | `τ = 0.60` fixed (0.55 until 2026-12-25; the weak-setup check already refused everything below 0.60, so the settings now say it) | EQC-12, decided 2026-11-08; user 2026-12-25 | ON VERSION | f55905f8 |
+| C9.11 | an invalid price zone refuses the trade on the backtest and the paper rail (`backtest.bypass_zone_invalid = false`) | user 2026-12-25, CH-zone-check-and-score-bar-20261225 | ON VERSION | 3d847bba |
 
 ## Card 10 — Pass probability and ROI
 

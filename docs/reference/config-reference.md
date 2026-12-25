@@ -125,6 +125,8 @@ Consumed by `src/core/fusion_engine.py`.
 
 ⚠️ **Runtime status** *(as of 2026-06-07 12:52 UTC+5:30)*: `score_threshold` is documented as a gating threshold but `src/core/decision_engine.py` may not enforce it as a hard gate in all paths. The key exists in config and is read, but its effective role in decision logic should be verified against the actual code path.
 
+**Verified 2026-12-25:** `score_threshold` gates nothing in `DecisionEngine`; it only seeds the `AcceptanceController` theta. The score bar is the stricter of `threshold_min..threshold_max` and `1 - weak_component_threshold`. The active version states 0.60 in all of them, and `tests/core/test_score_bar_and_zone_check.py` keeps them equal.
+
 ---
 
 ## `execution_planner` — Intent-Driven Entry/SL/TP/TTL
@@ -787,7 +789,7 @@ SQLite-like trade store for live mode: `path`, `wal_mode`, `timeout`.
 | `drift_threshold` | `config_layer/rr/` | `rr_model.drift_threshold` | `1.5` | Information — RR path inert while `rr_fusion` disabled |
 | `min_samples` / `dataset_min_samples` | `config_layer/rr/` | `rr_model.min_samples` / `.dataset_min_samples` | `20` / `20` | Authority — training-time admission gate |
 | `rr_threshold` | `core/decision_engine.py` | `decision_engine.rr_threshold` | `1.5` | **RETIRED but retained** — F-048: the DecisionEngine RR gate was removed; economic RR is owned solely by `UltronRiskGate.min_rr_ratio`. Key kept hash-neutral so nobody "restores" it |
-| `p_win_threshold` / `score_threshold` / `weak_component_threshold` | `core/decision_engine.py` | `decision_engine.*` | `0.4` / `0.45` / `0.4` | Authority — live semantic-approval gates |
+| `p_win_threshold` / `score_threshold` / `weak_component_threshold` | `core/decision_engine.py` | `decision_engine.*` | `0.4` / `0.6` / `0.4` | Authority — live semantic-approval gates (`score_threshold` itself gates nothing, see the `decision_engine` section) |
 | `threshold_min` / `threshold_max` / `threshold_percentile` | `core/dynamic_threshold.py` | `decision_engine.threshold_*` | `0.45` / `0.65` / `85` | Authority — fully CONFIG_DRIVEN (census-pinned; zero code constants) |
 | `weight_crt` / `weight_gaussian` / `weight_zone_gate` / `weight_rr` | `core/fusion_engine.py` | `fusion_engine.weight_*` | `0.4` / `0.2` / `0.2` / `0.2` | Authority — live fusion. F-070: the gate vetoed 0/30 CRT entries on the active epoch |
 | `tier_full` / `tier_half` / `tier_quarter` | `core/fusion_engine.py` | `fusion_engine.tier_*` | `0.75` / `0.6` / `0.5` | Authority — live |
