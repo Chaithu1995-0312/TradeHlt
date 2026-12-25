@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-english-words-gate-20261225",
+  "objective": "Owner-requested: new English rules use the standard FM words, and an English rule goes straight into the honesty gate, price targets included. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    ".github/workflows/erp-test-harness.yml",
+    "HtmlArtifacts/account_rule_criteria_20261225.html",
+    "HtmlArtifacts/english_rules_20261225.html",
+    "assistant_project.md",
+    "configs/research/rule_results.json",
+    "configs/research/rule_words.yaml",
+    "docs/governance/FM_CANONICAL_WORD_POLICY.md",
+    "docs/governance/build_manifests/CH-english-words-gate-20261225.impact.json",
+    "docs/research/account-rule-criteria.md",
+    "docs/research/english-rules.md",
+    "docs/research/honesty-gate/README.md",
+    "src/research/account_rule_check.py",
+    "src/research/english_family.py",
+    "src/research/honesty_gate/__main__.py",
+    "src/research/honesty_gate/engine.py",
+    "src/research/honesty_gate/walk_forward.py",
+    "src/research/rule_language.py",
+    "src/research/rule_words.py",
+    "tests/research/test_account_rule_check.py",
+    "tests/research/test_english_family.py",
+    "tests/research/test_rule_language.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the commit. The gate treats a rule with one fixed target exactly as before, so older evidence is unaffected.",
+  "base": "3d847bb",
+  "basis": "Additive for the gate: target_r may be one value per candle; fingerprints of fixed-target rules are unchanged. The 36 rules' text and signals are unchanged. S16 and S17 move from REJECTED to NOT_TESTED because their counted runs did not trade their price target. No FM row, engine, production config, rules-tried count or forward-test change."
+}

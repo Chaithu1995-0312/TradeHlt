@@ -1,9 +1,11 @@
 """Rules in English: every sentence has one meaning, and anything unclear is refused with its line number."""
 import numpy as np
+import pandas as pd
 import pytest
 
 from research.rule_language import Book, RuleError, Word
-from research.rule_words import RULES_PATH, check_words, load_words
+from research import rule_words
+from research.rule_words import RULES_PATH, Values, check_words, load_book, load_words
 
 NAN = np.nan
 WORDS = {
@@ -148,6 +150,58 @@ def test_every_word_is_the_registry_word_and_reads_its_own_column():
 
 
 def test_the_rule_book_compiles():
-    book = Book(RULES_PATH.read_text(encoding="utf-8"), load_words())
+    book = load_book()
     assert sorted(book.rules) == sorted(["G1", "E2", *(f"S{i}" for i in range(1, 18)), *(f"N{i}" for i in range(1, 10)),
                                          *(f"{r}b" for r in ("S1", "S3", "S10", "N1", "N3", "N6", "N7", "N9"))])
+
+
+# ── older words ──────────────────────────────────────────────────────────────────────────────────
+
+OLDER = {**WORDS, "break": Word("state", {"up": 1, "none": 0}, newer="break event"),
+         "break event": Word("state", {"up": 1, "none": 0})}
+
+
+def old_refused(text):
+    with pytest.raises(RuleError, match="'break' is the older formula.*'break event'"):
+        Book(text, OLDER)
+    Book(text, OLDER, past_rules=["T", "U"])          # a rule that repeats a past result keeps its word
+
+
+def test_a_new_rule_cannot_use_an_older_word_even_indirectly():
+    Book(rule("break event is up"), OLDER)
+    old_refused(rule("break is up"))
+    old_refused(rule("the latest break was up"))
+    old_refused(rule("calm", head="Phrase calm means all of:\n  break is up\n"))
+    quoting = rule("break is up") + rule("rule T says buy").replace("Rule T:", "Rule U:")
+    old_refused(quoting)
+    with pytest.raises(RuleError, match="older formula"):
+        Book(quoting, OLDER, past_rules=["T"])
+
+
+def test_older_words_follow_the_owner_policy_and_only_the_known_rules_use_them():
+    policy = (rule_words.ROOT / "docs/governance/FM_CANONICAL_WORD_POLICY.md").read_text(encoding="utf-8")
+    table = rule_words.word_table()
+    pairs = {(e["fm"], table[e["newer"]]["fm"]) for e in table.values() if "newer" in e}
+    for old, new in [("FM-055", "FM-304"), ("FM-056", "FM-305"), ("FM-057", "FM-308"), ("FM-083", "FM-309"),
+                     ("FM-123", "FM-314")]:
+        assert (old, new) in pairs and old in policy and new in policy
+    assert {("FM-058", "FM-090"), ("FM-059", "FM-091"), ("FM-060", "FM-092"), ("FM-065", "FM-093")} <= pairs
+    assert rule_words._table()["past_rules"] == ["N6", "N7", "S1b", "S3b", "S10b", "N7b", "N9b"]
+    text = RULES_PATH.read_text(encoding="utf-8")
+    for name in rule_words._table()["past_rules"]:     # none is on the list without need
+        others = [r for r in rule_words._table()["past_rules"] if r != name]
+        with pytest.raises(RuleError, match="older formula"):
+            Book(text, load_words(), past_rules=others)
+
+
+def test_stricter_words_read_the_strict_formulas():
+    close = [10, 12, 12.5, 11.2, 11, 10, 9, 8.0]
+    frame = pd.DataFrame({
+        "close": close, "high": [10, 12.5, 13, 12, 11.2, 10, 9, 8], "low": [10, 11.5, 12, 10.95, 10.8, 10, 9, 8],
+        "atr_14_raw": 1.0, "swing_high": [1] + [0] * 7, "swing_low": [1] + [0] * 7, "last_swing_high_price": 11.0,
+        "last_swing_low_price": 9.0, "higher_high": 0.0, "lower_low": 0.0})
+    v = Values(frame, instrument="XAUUSD", timeframe="M30")
+    assert v("level break first close").tolist() == [0, 1, 0, 0, 0, 0, 0, -1]      # the level at 11 breaks once
+    assert v("break of structure first close").tolist() == [0] * 8                 # nothing went that way before
+    assert v("level retest touch").tolist() == [0, 0, 0, 1, 0, 0, 0, 0]     # after a whole candle away
+    assert v("sweep beyond noise of a high").sum() == 0

@@ -19,3 +19,5 @@ Owner, 2026-12-24. This policy covers **two** formulas for the same word. One wo
 | Mitigation | FM-100 | FM-313 |
 
 Being the standard formula does not mean the name fits. FM-090, 094, 253, 258, 259, 308 and 314 are standard here and are still looser than their names; the other policy says what to use when the name's full meaning is wanted.
+
+In the English rules this is enforced: a new rule that uses an older word is refused ([english-rules.md](../research/english-rules.md), "Older words").

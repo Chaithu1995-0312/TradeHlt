@@ -23,6 +23,7 @@ def test_the_account_numbers_come_from_the_account_record():
     ({"mean_r": -0.01}, arc.REJECTED, "average"),
     ({"mean_r": 0.0}, arc.REJECTED, "average"),
     ({"se_by_week": 0.1}, arc.NOT_PROVEN, "proof"),
+    ({"tested_differently": "another target"}, arc.NOT_TESTED, "average"),
     ({"stop_percentiles_usd": [61.0, 90.0]}, arc.REJECTED, "limits"),
 ])
 def test_tests_run_in_order_and_the_first_failure_decides(change, status, word):
@@ -94,3 +95,4 @@ def test_every_english_rule_is_judged_and_none_is_accepted():
     got = {v.rule: v.status for v in arc.check_all(CONFIG)}
     assert len(got) == 36 and arc.ACCEPTED not in got.values()
     assert {r for r, s in got.items() if s == arc.NOT_PROVEN} == {"G1", "N1", "N1b", "S3b"}
+    assert {r for r, s in got.items() if s == arc.NOT_TESTED} == {"S16", "S17"}     # they name a price as target

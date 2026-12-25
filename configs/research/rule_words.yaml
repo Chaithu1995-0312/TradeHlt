@@ -8,10 +8,13 @@
 #           name and a newer word's values; tests/research/test_rule_language.py checks each against the FM row.
 #   make    a function in rule_words.py, where no column holds the word
 #   plus    for signed values: what plus means
+#   newer   this word is the older formula; the word named here is the standard one (FM_CANONICAL_WORD_POLICY.md).
+#           Only the rules in past_rules may use an older word, so that they still repeat their old results.
 #
 # Signed distances (FM-075 to 082, 252 to 261, 326 to 333) are left out on purpose: their plus and minus differ
 # from word to word. A rule says "<price> is at least 2 atr above close" instead.
 schema: rule_words.v1
+past_rules: [N6, N7, S1b, S3b, S10b, N7b, N9b]     # closed list: a new rule never joins it
 words:
   open: {fm: FM-085, kind: price, column: open}
   high: {fm: FM-086, kind: price, column: high}
@@ -51,11 +54,11 @@ words:
   last swing low price: {fm: FM-067, kind: price, column: last_swing_low_price}
   nearest active swing high level: {fm: FM-140, kind: price, make: nearest_active_swing_high_level}
   nearest active swing low level: {fm: FM-141, kind: price, make: nearest_active_swing_low_level}
-  higher high: {fm: FM-055, kind: flag, column: high_beyond_swing_high}
-  lower low: {fm: FM-056, kind: flag, column: low_beyond_swing_low}
-  break of structure: {fm: FM-057, kind: state, column: close_beyond_swing}
-  change of character: {fm: FM-083, kind: state, make: change_of_character}
-  sideways: {fm: FM-123, kind: flag, make: sideways}
+  higher high: {fm: FM-055, kind: flag, column: high_beyond_swing_high, newer: higher high sequence}
+  lower low: {fm: FM-056, kind: flag, column: low_beyond_swing_low, newer: lower low sequence}
+  break of structure: {fm: FM-057, kind: state, column: close_beyond_swing, newer: break of structure event}
+  change of character: {fm: FM-083, kind: state, make: change_of_character, newer: change of character structure}
+  sideways: {fm: FM-123, kind: flag, make: sideways, newer: sideways range bound}
   sideways range bound: {fm: FM-314, kind: flag, column: sideways}
   higher low: {fm: FM-121, kind: flag, column: higher_low}
   lower high: {fm: FM-122, kind: flag, column: lower_high}
@@ -64,12 +67,21 @@ words:
   change of character structure: {fm: FM-309, kind: state, column: change_of_character}
   level retest flag: {fm: FM-310, kind: flag, column: level_retest_flag}
   retest depth level: {fm: FM-311, kind: atr, column: retest_depth}
+  higher high sequence: {fm: FM-304, kind: flag, column: higher_high}
+  lower low sequence: {fm: FM-305, kind: flag, column: lower_low}
+  # stricter words: the full meaning of the name (FM_NAME_DEFINITION_POLICY.md)
+  level break first close: {fm: FM-360, kind: state, make: level_break_first_close, states: {bullish break: 1, no break: 0, bearish break: -1}}
+  break of structure first close: {fm: FM-361, kind: state, make: break_of_structure_first_close, states: {bullish break: 1, no break: 0, bearish break: -1}}
+  level retest touch: {fm: FM-362, kind: state, make: level_retest_touch, states: {broken high retested: 1, no retest: 0, broken low retested: -1}}
+  sideways inside range: {fm: FM-365, kind: flag, make: sideways_inside_range}
+  sweep beyond noise of a high: {fm: FM-366, part: true, kind: flag, make: sweep_beyond_noise_of_a_high}
+  sweep beyond noise of a low: {fm: FM-366, part: true, kind: flag, make: sweep_beyond_noise_of_a_low}
   # sweeps: the older family, then the e01 family
-  liquidity sweep: {fm: FM-058, kind: state, make: liquidity_sweep}
-  sweep detected: {fm: FM-059, kind: flag, make: sweep_detected}
-  double sweep: {fm: FM-060, kind: flag, make: double_sweep}
-  retest depth: {fm: FM-021, kind: atr, make: retest_depth}
-  candles since sweep: {fm: FM-065, kind: candles, make: candles_since_sweep}
+  liquidity sweep: {fm: FM-058, kind: state, make: liquidity_sweep, newer: liquidity sweep e01}
+  sweep detected: {fm: FM-059, kind: flag, make: sweep_detected, newer: sweep detected e01}
+  double sweep: {fm: FM-060, kind: flag, make: double_sweep, newer: double sweep e01}
+  retest depth: {fm: FM-021, kind: atr, make: retest_depth, newer: retest depth level}
+  candles since sweep: {fm: FM-065, kind: candles, make: candles_since_sweep, newer: candles since sweep e01}
   liquidity sweep e01: {fm: FM-090, kind: state, column: liquidity_sweep}
   sweep detected e01: {fm: FM-091, kind: flag, column: sweep_detected}
   double sweep e01: {fm: FM-092, kind: flag, column: double_sweep}
@@ -120,7 +132,7 @@ words:
   pattern evidence score for sells: {fm: FM-144, part: true, kind: score, make: pattern_evidence_score_for_sells}
   # scores and votes
   crt vote score: {fm: FM-352, kind: score, make: crt_vote_score}
-  crt vote score with older sweep words: {fm: FM-352, part: true, kind: score, make: crt_vote_score_with_older_sweep_words}
+  crt vote score with older sweep words: {fm: FM-352, part: true, kind: score, make: crt_vote_score_with_older_sweep_words, newer: crt vote score}
   engine runner regime: {fm: FM-298, kind: state, make: engine_runner_regime, states: {trend: 1, range: 2, neutral: 3}}
   engine runner breakout vote score: {fm: FM-299, part: true, kind: score, make: engine_runner_breakout_vote_score}
   engine runner breakout vote direction: {fm: FM-299, part: true, kind: state, make: engine_runner_breakout_vote_direction, states: {buy: 1, none: 0, sell: -1}}

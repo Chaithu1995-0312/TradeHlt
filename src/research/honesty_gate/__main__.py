@@ -1,9 +1,11 @@
 """Command line for the honesty gate.
 
     PYTHONPATH=src python -m research.honesty_gate run INPUT.json module:function CORPUS_M15.csv OUT_DIR
+    PYTHONPATH=src python -m research.honesty_gate run INPUT.json english:RULE[,RULE] CORPUS_M15.csv OUT_DIR
     PYTHONPATH=src python -m research.honesty_gate check OUT_DIR/evidence.json
     PYTHONPATH=src python -m research.honesty_gate count
 
+`english:` takes rules by name from configs/research/rules_in_english.txt (research.english_family).
 `check` exits 1 unless the evidence passes. `run` exits 0 whenever the run itself worked: a rule that
 fails is a result. It exits 2, before scoring anything, when rules_tried_total does not match the count.
 `count` prints how many rules were tried on each set of candles.
@@ -69,7 +71,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("run")
     p.add_argument("input", type=Path)
-    p.add_argument("family", help="module:function returning the rules' signals")
+    p.add_argument("family", help="module:function returning the rules' signals, or english:RULE[,RULE]")
     p.add_argument("corpus", type=Path)
     p.add_argument("out", type=Path, help="new or empty directory")
     p.add_argument("--extra-tries", metavar="WHAT", help="rules tried outside the gate that rules_tried_total includes")
@@ -96,6 +98,11 @@ def main(argv=None) -> int:
 
     inp = BacktestInput.model_validate_json(args.input.read_text(encoding="utf-8"))
     module, _, name = args.family.partition(":")
+    if module == "english":
+        from research.english_family import EnglishFamily
+        family = EnglishFamily(name.split(","), inp)
+    else:
+        family = getattr(importlib.import_module(module), name)
     candles, used, sha = load_candles(args.corpus, inp)
     print(f"{used}: {len(candles)} {inp.timeframe} candles, sha256 {sha[:12]}")
     def count(rules: list[str], code_sha256: str) -> None:
@@ -103,7 +110,7 @@ def main(argv=None) -> int:
                          declared=inp.search.rules_tried_total, rules=rules, extra_tries=args.extra_tries)
 
     try:
-        result = run(candles, getattr(importlib.import_module(module), name), inp, corpus_sha256=sha, out_dir=args.out,
+        result = run(candles, family, inp, corpus_sha256=sha, out_dir=args.out,
                      before_scoring=count)
     except rule_count.RuleCountError as exc:
         print(f"NOT RUN: {exc}", file=sys.stderr)
