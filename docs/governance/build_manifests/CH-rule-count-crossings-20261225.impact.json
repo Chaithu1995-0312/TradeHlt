@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-rule-count-crossings-20261225",
+  "objective": "Raise the starting count of rules tried on the gold file from 4,205 to 4,278, for 41 changes to the frozen gold rule and 32 line-crossing rules, all run outside the repository on 2026-12-25 IST. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "configs/research/rules_tried.json",
+    "docs/research/honesty-gate/README.md",
+    "tests/research/test_rule_count.py",
+    "HtmlArtifacts/rule_count_20261223.html",
+    "docs/governance/build_manifests/CH-rule-count-crossings-20261225.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore 4,205.",
+  "base": "24989e24",
+  "basis": "The frozen rule, its forward test, the gate and the production config are unchanged. A higher count only makes the proof bar stricter. None of the 73 rules passed its own locked test."
+}

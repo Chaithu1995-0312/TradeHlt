@@ -15,8 +15,8 @@
      "what": "data/mt5/XAUUSD_M15.csv, the older two-year export the loader sends XAUUSD M15 requests to; it covers part of the same period"
     }
    ],
-   "rules_tried_before_counting": 4205,
-   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules + 273 FM tests (268 single-value filters, 1 all-values filter, 4 every-candle models), both run on 2026-12-23 + 27 written rules (S1 to S17, N1 to N9, E2) run on 2026-12-24 IST + 9 more (N8 with its buy side corrected, S1b, S3b, S10b, N1b, N3b, N6b, N7b, N9b) run later that day + 1 stricter version of the frozen 30-minute gold rule (G2) run on 2026-12-25 IST.",
+   "rules_tried_before_counting": 4278,
+   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules + 273 FM tests (268 single-value filters, 1 all-values filter, 4 every-candle models), both run on 2026-12-23 + 27 written rules (S1 to S17, N1 to N9, E2) run on 2026-12-24 IST + 9 more (N8 with its buy side corrected, S1b, S3b, S10b, N1b, N3b, N6b, N7b, N9b) run later that day + 1 stricter version of the frozen 30-minute gold rule (G2) run on 2026-12-25 IST + 9 one-change variants of that rule (V1 to V9) and 32 extra entry rules (missed-trades year), run on 2026-12-25 IST + 32 rules at the crossings of price lines, run on 2026-12-25 IST. The last 73 ran outside the gate, so they have no evidence hash here.",
    "not_included": "the CRT studies and the other gold tests in docs/current-findings.md, so the real number is higher.",
    "runs_included": [
     "a26abfaa76725276efe2ebd0a6945544cf011d5da8767e5d6787344928965beb",
