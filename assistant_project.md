@@ -149,6 +149,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-25T16:40Z
+Topic: Down, up, down again, then buy: every case on gold stored and checked; count of rules tried raised to 4,382
+Decision/Output: Owner's idea, two sizes (3 and 6 ATR), stop at the first low, target at the high between. Learn before July 2025, check once after. Small -0.162R (348) then +0.108R (204, range -0.119 to +0.334); big +0.100R (114) then -0.233R (72). A model on 10 facts ranks winners above losers 69 and 72 times in 100 on learn, 58 and 52 on check. 44 tries, no lead.
+Belief Update / ROI / Goal: what separated winners in the older part did not carry over. Action: none on trading; do not re-tune.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-25T16:25Z
 Topic: Four readings of "after a down time price goes up" run once; count of rules tried raised to 4,338
 Decision/Output: Owner asked to find it using the codebase, so all four readings were written in the English rule language, locked and run (30-minute gold, buys only, stop 2 ATR, target 2R). Gate NESTED FAIL: +0.036R over 400 trades, interval -0.095 to +0.178, Deflated Sharpe 0.00. Alone: fall to yesterday's low -0.119R, fall then turn -0.008R, dip inside a rise +0.041R, quiet time +0.003R; none beats buying at any time. CH-rule-count-down-time-20261225 lists the run by evidence hash.

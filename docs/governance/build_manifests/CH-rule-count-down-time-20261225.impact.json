@@ -1,6 +1,6 @@
 {
   "change_id": "CH-rule-count-down-time-20261225",
-  "objective": "Raise the starting count of rules tried on the gold file from 4,334 to 4,338, for 4 readings of buying after a down time, run once through the honesty gate on 2026-12-25 IST. Research only.",
+  "objective": "Raise the starting count of rules tried on the gold file from 4,334 to 4,382, for 4 readings of buying after a down time (run once through the honesty gate) and 44 down-up-down buying rules (run outside it), on 2026-12-25 IST. Research only.",
   "change_classes": [
     "RESEARCH_EXECUTION_CHANGE"
   ],
@@ -22,5 +22,5 @@
   "unknowns": [],
   "rollback_boundary": "Restore 4,334.",
   "base": "e40ed5c8",
-  "basis": "The frozen rule, its forward test, the gate and the production config are unchanged. A higher count only makes the proof bar stricter. The gate run failed."
+  "basis": "The frozen rule, its forward test, the gate and the production config are unchanged. A higher count only makes the proof bar stricter. The gate run failed, and none of the 44 passed its own locked test."
 }
