@@ -69,14 +69,6 @@ replay correctness > explainability > telemetry continuity > advisory-AI >
 > Cross-reference: [`CLAUDE.md`](CLAUDE.md) §2 for the companion docs map.
 
 ---
-📝 SESSION LOG ENTRY
-Date: 2026-12-25T16:25Z
-Topic: Four readings of "after a down time price goes up" run once; count of rules tried raised to 4,338
-Decision/Output: Owner asked to find it using the codebase, so all four readings were written in the English rule language, locked and run (30-minute gold, buys only, stop 2 ATR, target 2R). Gate NESTED FAIL: +0.036R over 400 trades, interval -0.095 to +0.178, Deflated Sharpe 0.00. Alone: fall to yesterday's low -0.119R, fall then turn -0.008R, dip inside a rise +0.041R, quiet time +0.003R; none beats buying at any time. CH-rule-count-down-time-20261225 lists the run by evidence hash.
-Belief Update / ROI / Goal: a fall or a quiet spell alone does not tell the direction on this file. Action: none on trading; do not re-tune them.
-Open Questions: none.
-Next Step: Owner review of the PR into semanticos_impl.
----
 
 **North star — LLM context economy.** We migrate toward an event-driven LLM-event-
 microservices architecture so a future LLM loads only the *one* service it needs
@@ -155,6 +147,14 @@ S7 validation follow-up (2026-10-29): 244 focused tests passed. Documentation/fi
 
 S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/BitNet suites 310 passed. Synthetic two-instrument comparison against pre-edit S8 under identical current helpers and controlled sizing/model calls: 486 decisions and numeric geometry matched excluding intended timestamp/reason/score_evidence fields. Pre-edit source SHA256 e69655da997a0fa755a0ea2dc179939044cf446c843005ee83c64ac2e67016c1. Documentation/findings/topic checks 16 passed/1 failure on three previously identified stale citations; scoped syntax/whitespace, HTML section/links and review index passed. Required construction checks executed: 65 passed, 3 failed, 4 warnings in 811.79s, including census freshness/adjudication; undeclared shared governed changes also block completion. Check state d23701efbcc2+15ae10379645. Later edits are status-only docs/log and final binding is in completion manifest. Scoped correction delivered; SB-07, model training semantics and full certification remain open. Next review: S9.
 
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25T16:25Z
+Topic: Four readings of "after a down time price goes up" run once; count of rules tried raised to 4,338
+Decision/Output: Owner asked to find it using the codebase, so all four readings were written in the English rule language, locked and run (30-minute gold, buys only, stop 2 ATR, target 2R). Gate NESTED FAIL: +0.036R over 400 trades, interval -0.095 to +0.178, Deflated Sharpe 0.00. Alone: fall to yesterday's low -0.119R, fall then turn -0.008R, dip inside a rise +0.041R, quiet time +0.003R; none beats buying at any time. CH-rule-count-down-time-20261225 lists the run by evidence hash.
+Belief Update / ROI / Goal: a fall or a quiet spell alone does not tell the direction on this file. Action: none on trading; do not re-tune them.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-12-25 16:05 IST
