@@ -129,6 +129,26 @@ def test_fn02_below_min_risk_the_trial_ends_stuck():
     assert legacy["outcomes"][0]["result"] == "TIMEOUT" and "STUCK" not in legacy["all"]
 
 
+def test_fn02_min_risk_never_refuses_a_full_size_plan_below_it():
+    """A plan risking $28 a trade (under min_risk $30) still trades at full size; min_risk only binds a size-down."""
+    firm = _firm()
+    small = 28.0
+    wins = [(day(i), day(i, 10), 2 * small) for i in range(12)]
+    out = replay_trials(firm, wins, own_daily_cap_usd=CAP, stop_budget_usd=small, policy=_firm_legal())
+    first = out["outcomes"][0]
+    assert first["result"] == "PASS" and first["trades"] >= 5
+    reason, scale = _admit(firm, day(1), [], [], own_daily_cap_usd=CAP, stop_budget_usd=small, policy=_firm_legal())
+    assert reason is None and scale == pytest.approx(1.0)
+
+
+def test_fn02_shrunk_below_a_small_budget_is_stuck():
+    firm = _firm()
+    taken, n = _down(580.0)                                                     # $20 of room, /1.25 = $16 < $28 budget
+    reason, _ = _admit(firm, day(n + 1), taken, [STOP] * len(taken), own_daily_cap_usd=CAP,
+                       stop_budget_usd=28.0, policy=_firm_legal())
+    assert reason == REASON_STUCK
+
+
 def test_fn02_sized_trade_pnl_is_scaled():
     firm = _firm()
     taken, n = _down(530.0)

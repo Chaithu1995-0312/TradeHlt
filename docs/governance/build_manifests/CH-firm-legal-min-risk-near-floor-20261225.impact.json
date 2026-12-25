@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-firm-legal-min-risk-near-floor-20261225",
+  "objective": "Account D numbers review (2026-12-25): firm_legal applied min_risk_usd ($30) to every trade, so a plan whose stop budget is under $30 (G1 at a $40 cap really risks about $28.4 a trade) took no trades at all in the firm_rules replay, and its equation pass chance (84%) could not be checked. min_risk_usd is an ASSUMED near-floor setting, not a FundedNext rule. The smallest risk is now min(min_risk_usd, stop budget), so it only refuses trades that size-down has shrunk. Replay after the change (1,000 accounts, G1 trades, +0.12R): $40 cap 84% / 28.1 months (equation 85% / 27.8), $45 cap 80% / 22.4 months (equation 81% / 22.4). LEGACY_POLICY unchanged (min_risk_usd 0, no size-down).",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/firm_rules.py",
+    "tests/core/test_firm_trial_policy.py",
+    "docs/architecture/target_state_equation.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-firm-legal-min-risk-near-floor-20261225.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "authorities_inspected": [
+    "src/core/firm_rules.py (_sized, _admit)",
+    "docs/architecture/target_state_equation.md (C8d.6)",
+    "configs/research/accounts/account_d_stellar_2step_6k.json (trial_policies.firm_legal.min_risk_usd 30)",
+    "src/research/account_pass_equation.py (replay), src/research/account_rule_check.py"
+  ],
+  "classification_rationale": "Same class as CH-firm-trial-policy-margin-20261221. Only the opt-in firm_legal policy changes, and only for stop budgets under $30; at $90 and $60 budgets results are identical.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "min_risk_usd 30 itself stays ASSUMED."
+    }
+  ],
+  "rollback_boundary": "Revert _least_risk and its two uses, the two tests, the C8d.6 (b) wording, this manifest and the session log entry."
+}
