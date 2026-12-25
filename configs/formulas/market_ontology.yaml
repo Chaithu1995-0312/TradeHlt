@@ -23841,9 +23841,9 @@ decision_chain_formulas:
       qualname: CRTEngine.process_candle
       output: gate result
       reference: src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
-      ast_sha256: e588f40f2eee69c1d2ae154cc7f319c675994304910c8fc238272c46a76b16b8
+      ast_sha256: e8c4471d421830fe2b7be6ab22e110e73e96bb6bece4902e817d589b9aa768cb
       file_sha256: 97255181d7fc134b34e5f253b36df48f4ed230ee455e79d12f6a356afdc833a6
-      citation: src/config_layer/crt_engine_v2.py:4211
+      citation: src/config_layer/crt_engine_v2.py:4217
     semantic_equality: UNVERIFIED
   crt_entry_location_gate:
     id: FM-350
@@ -23895,9 +23895,9 @@ decision_chain_formulas:
       qualname: CRTEngine.process_candle
       output: gate result
       reference: src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
-      ast_sha256: e588f40f2eee69c1d2ae154cc7f319c675994304910c8fc238272c46a76b16b8
+      ast_sha256: e8c4471d421830fe2b7be6ab22e110e73e96bb6bece4902e817d589b9aa768cb
       file_sha256: 97255181d7fc134b34e5f253b36df48f4ed230ee455e79d12f6a356afdc833a6
-      citation: src/config_layer/crt_engine_v2.py:4211
+      citation: src/config_layer/crt_engine_v2.py:4217
     semantic_equality: UNVERIFIED
   crt_session_admission_gate:
     id: FM-351
@@ -23945,9 +23945,9 @@ decision_chain_formulas:
       qualname: CRTEngine.process_candle
       output: gate result
       reference: src/config_layer/crt_engine_v2.py::CRTEngine.process_candle
-      ast_sha256: e588f40f2eee69c1d2ae154cc7f319c675994304910c8fc238272c46a76b16b8
+      ast_sha256: e8c4471d421830fe2b7be6ab22e110e73e96bb6bece4902e817d589b9aa768cb
       file_sha256: 97255181d7fc134b34e5f253b36df48f4ed230ee455e79d12f6a356afdc833a6
-      citation: src/config_layer/crt_engine_v2.py:4211
+      citation: src/config_layer/crt_engine_v2.py:4217
     semantic_equality: UNVERIFIED
   crt_vote_score:
     id: FM-352
@@ -31934,7 +31934,7 @@ decision_chain_inventory:
     identity_entry: decision_chain_formulas.engine_price_pnl
 
 decision_chain_source_surface:
-  src/config_layer/crt_engine_v2.py: f8562233959c02c03ffd9e0d7b05bf8580074d179f560fbbe1754994b1182da1
+  src/config_layer/crt_engine_v2.py: 39b639911c583aca273d2ab424d5c183c4deb5838e96b6f40587e73e4af51984
   src/config_layer/crt_constructor.py: 326565a5dda2b1cd0f1125222625b2aea2b1e7e1d9ed3b2b4eecb15ca62bdfff
   src/config_layer/crt_transition_ops.py: 645ec58571abed6b4b7733a98fef51e2c41bd17bdcaaccffaddd2e6d95bb5ba5
   src/config_layer/retest_geometry.py: 6d11b0f15ec61755acf40b22a429329a1845fc2b9866ac0c5b027f3c1587fa03
@@ -31944,7 +31944,7 @@ decision_chain_source_surface:
   src/core/ultron_risk_gate.py: 47c9e86df411f24bcf85ee1ed6de4bc2524c75d32ebf960d0c6502b9d92a1ff3
   src/core/gate_intelligence.py: 95017dae47b502d83482016542fe3d7469beb6e9e7e4403769d0ce824434fcad
   src/config_layer/execution_planner.py: 1e840c83c3d5ceaf33a5aed23957210679e985942c3ec368ee29782aa874da00
-  src/runtime/backtest_v2.py: d8e4d31fa6291a03fd4f0c6a70867039d8a66691a0365848689ddff84f39685f
+  src/runtime/backtest_v2.py: 9338aee172f9e254c953f809569bc92281031c730c9d2cbca6d6fd6ad9b725f4
   src/runtime/live_engine_hook.py: 1d2dd3a29102b4436c3fd13ccadf31cba48ea64939cef8f8b896418a8b5c3328
 
 decision_chain_proof_contract:
