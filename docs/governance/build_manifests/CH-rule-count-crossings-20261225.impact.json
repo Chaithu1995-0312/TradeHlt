@@ -10,7 +10,8 @@
     "tests/research/test_rule_count.py",
     "HtmlArtifacts/rule_count_20261223.html",
     "docs/governance/build_manifests/CH-rule-count-crossings-20261225.impact.json",
-    "assistant_project.md"
+    "assistant_project.md",
+    "docs/analysis/session-log-archive/session-log-2026-12-22_to_2026-12-23.md"
   ],
   "required_checks_ack": [
     "tests/test_construction_protocol.py",
