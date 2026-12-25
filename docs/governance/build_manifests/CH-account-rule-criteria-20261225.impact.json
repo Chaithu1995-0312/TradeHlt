@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-account-rule-criteria-20261225",
+  "objective": "Owner-requested: judge the 36 English rules by account D. Risk is any amount up to 60 USD, trading days are worked out. Reads recorded results only. Research only.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/account_rule_criteria_20261225.html",
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "configs/research/account_rule_criteria.json",
+    "configs/research/rule_results.json",
+    "docs/governance/build_manifests/CH-account-rule-criteria-20261225.impact.json",
+    "docs/research/account-rule-criteria.md",
+    "src/research/account_rule_check.py",
+    "tests/research/test_account_rule_check.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the module, its two config files, the note, the page and the test. Nothing else reads them.",
+  "base": "f0f6aa6",
+  "basis": "Additive. Reuses firm_rules, account_pass_equation, size_trade_lots and ComponentCostModel. The trade lists already counted were rebuilt to record them and match the earlier record. No rule, engine, gate, production config, rules-tried count or forward-test change."
+}

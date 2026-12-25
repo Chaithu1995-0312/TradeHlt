@@ -372,3 +372,13 @@ Belief Update / ROI / Goal: Goal: words that mean what they say. Belief: registr
 Open Questions: tolerance for "equal" (owner).
 Next Step: owner review of PR 33.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25 15:00 IST
+Topic: Account D as criteria for the 36 English rules
+Decision/Output: Owner: "link account d rules as a criteria to rules", risk "up to 60$, not fixed", trading days "x which we need to find". CH-account-rule-criteria-20261225: src/research/account_rule_check.py, account_rule_criteria.json, rule_results.json (recorded results tied to each rule's wording), docs/research/account-rule-criteria.md. Accepted none; not proven G1, N1, N1b, S3b; rejected 32 for losing money after costs. Tests: 14.
+Belief Update / ROI / Goal: Goal: account D. Belief: the account limits and the 5-day minimum reject nothing at up to $60; the missing part is a proven edge. Knowledge ROI: medium. Action: G1 waits for its forward test.
+Open Questions: none.
+Next Step: owner review of PR 35.
+---
