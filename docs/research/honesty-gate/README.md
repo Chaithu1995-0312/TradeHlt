@@ -6,6 +6,7 @@ Runs a rule, or a family of rules, through one walk-forward and says whether the
 pip install -e .[honesty_gate]
 set PYTHONPATH=src
 python -m research.honesty_gate run INPUT.json module:function CORPUS_M15.csv OUT_DIR
+python -m research.honesty_gate run INPUT.json english:RULE CORPUS_M15.csv OUT_DIR      # a rule from rules_in_english.txt
 python -m research.honesty_gate check OUT_DIR/evidence.json      (exit code 1 unless it passes)
 python -m research.honesty_gate count                            (rules tried so far on each set of candles)
 mlflow ui --backend-store-uri sqlite:///results/mlflow/mlflow.db
@@ -21,7 +22,7 @@ A rule only says when, which way and how far the stop is. The engine does the en
 
 ```python
 def my_rules(candles, names=None):           # names: only these rules are needed (None = all)
-    return {"rule A": Signals(side, stop_distance, target_r=2.0)}   # one value per candle
+    return {"rule A": Signals(side, stop_distance, target_r=2.0)}   # one value per candle; target_r may be too
 ```
 
 `side` and `stop_distance` at candle i may use candles 0 to i only. [`example_input.json`](example_input.json) is a complete input file.

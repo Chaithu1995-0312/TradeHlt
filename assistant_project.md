@@ -382,3 +382,13 @@ Belief Update / ROI / Goal: Goal: account D. Belief: the account limits and the 
 Open Questions: none.
 Next Step: owner review of PR 35.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25 16:00 IST
+Topic: Newer FM words for new English rules, and English rules in the honesty gate
+Decision/Output: Owner: "Yes and fix the gaps and inconsistencies". CH-english-words-gate-20261225: a new rule that uses an older word is refused and told the standard one (11 words); N6, N7, S1b, S3b, S10b, N7b, N9b keep theirs to repeat past results. Added FM-304, 305, 360, 361, 362, 365, 366 as words. src/research/english_family.py and `english:RULE` run a rule in the gate as written; the gate accepts price targets. Found: S16 and S17 were counted with a fixed target, not their text, so account D now says NOT_TESTED for them instead of REJECTED. No rule was scored; rules tried stay 4,205.
+Belief Update / ROI / Goal: Goal: account D. Belief: a rule's record is only about its text if the run traded that text. Knowledge ROI: medium. Action: score S16 and S17 as written only if the owner wants to spend two tries.
+Open Questions: whether to test S16 and S17 as written.
+Next Step: owner review of the PR.
+---

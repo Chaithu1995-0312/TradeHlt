@@ -47,6 +47,7 @@ class RuleError(ValueError):
 class Word:
     kind: str
     states: dict | None = None         # state name -> value
+    newer: str | None = None           # set on an older word: the standard word for the same thing
 
 
 @dataclass(frozen=True)
@@ -67,13 +68,16 @@ def _id(name):
 
 
 class Book:
-    """A compiled rule book. ``rules`` maps a rule name to its parts; ``run`` gives its signals."""
+    """A compiled rule book. ``rules`` maps a rule name to its parts; ``run`` gives its signals.
 
-    def __init__(self, text: str, words: dict[str, Word]):
+    ``past_rules`` repeat an old result: only they may use a word that has a ``newer`` one."""
+
+    def __init__(self, text: str, words: dict[str, Word], past_rules=()):
         for name, word in words.items():
             if word.kind not in KINDS or (word.kind == "state") != bool(word.states):
                 raise ValueError(f"word {name!r}: bad kind {word.kind!r} or states")
         self.words, self.lets, self.phrases, self.rules, self.titles = dict(words), {}, {}, {}, {}
+        self._older = {name: name for name, word in words.items() if word.newer}      # name -> the older word in it
         lines = [(i, len(raw) - len(raw.lstrip()), re.sub(r"\s+", " ", raw.strip()).replace("−", "-"))
                  for i, raw in enumerate(text.splitlines(), 1) if raw.strip() and not raw.lstrip().startswith("#")]
         at = 0
@@ -96,9 +100,22 @@ class Book:
                 self.rules[m[1]], self.titles[m[1]] = self._rule(no, m[1], body), m[2]
             else:
                 raise RuleError(no, f"start with 'Rule', 'Let' or 'Phrase', not {line!r}")
+            name = m[1] if low.startswith("rule ") else m[1].lower()
+            if found := self._older_word(lines[at:end], skip=name):
+                if name in self.rules and name not in past_rules:
+                    raise RuleError(found[0], f"{found[1]!r} is the older formula and only repeats past results; "
+                                              f"a new rule says {self.words[found[1]].newer!r}")
+                self._older[f"rule {name.lower()} says" if name in self.rules else name] = found[1]
             at = end
 
     # ── names ────────────────────────────────────────────────────────────────────────────────────
+
+    def _older_word(self, lines, skip):
+        """(line, word) of the first older word used, also through a shared name or a quoted rule."""
+        names = [n for n in (*self.words, *self.lets, *self.phrases, *self._older) if n != skip]
+        find = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")(?!\w)")
+        used = ((no, self._older.get(m[0])) for no, _, line in lines for m in find.finditer(line.lower()))
+        return next((x for x in used if x[1]), None)
 
     def _new_name(self, no, name):
         if name in self.words or name in self.lets or name in self.phrases:

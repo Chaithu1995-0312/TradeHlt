@@ -11,6 +11,8 @@ for one step is no trade. Trading days are not fixed either: x is how many a rul
 target of a phase, never below the account's minimum. x and the pass chance are reported and never decide: with no
 edge at all an account still passes by luck, so the chance at an average of 0 R is always shown.
 
+A rule whose recorded run traded something else than its text is NOT_TESTED.
+
 It reads recorded results only (``rule_results.json``) and runs no backtest, so it adds no rule to the count.
 
     PYTHONPATH=src python -m research.account_rule_check [RULE ...]
@@ -36,7 +38,7 @@ from research.account_pass_equation import POLICY, TradeProfile, phase, phases_o
 
 ROOT = Path(__file__).resolve().parents[2]
 CRITERIA = ROOT / "configs/research/account_rule_criteria.json"
-REJECTED, NOT_PROVEN, ACCEPTED = "REJECTED", "NOT_PROVEN", "ACCEPTED"
+REJECTED, NOT_PROVEN, ACCEPTED, NOT_TESTED = "REJECTED", "NOT_PROVEN", "ACCEPTED", "NOT_TESTED"
 
 
 @dataclass(frozen=True)
@@ -169,6 +171,8 @@ def check(rule: str, row: Mapping, c: Criteria) -> Verdict:
     plans = tuple(plan(row, risk, m, c) for m in c.planning_averages)
     if allowed < 1 or c.sizing["risk_usd"] * c.policy.loss_overshoot_multiple >= c.firm.max_loss_usd:
         status, reason = REJECTED, "limits: one full loss can break an account limit"
+    elif row.get("tested_differently"):
+        status, reason = NOT_TESTED, f"average: no result for the rule as written, {row['tested_differently']}"
     elif mean <= 0:
         status, reason = REJECTED, "average: it lost money after costs"
     elif low <= 0:
@@ -206,7 +210,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for p in v.plans:
             print(f"  if the true average were {p.average_r:+.2f}R: x = {' and '.join(map(str, p.days))} days, "
                   f"{p.months:.1f} months, both phases {p.chance:.0%}")
-    print("\n" + ", ".join(f"{s} {sum(v.status == s for v in verdicts)}" for s in (ACCEPTED, NOT_PROVEN, REJECTED)))
+    print("\n" + ", ".join(f"{s} {sum(v.status == s for v in verdicts)}" for s in (ACCEPTED, NOT_PROVEN, NOT_TESTED, REJECTED)))
     return 0
 
 

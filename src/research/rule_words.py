@@ -15,7 +15,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from research.rule_language import Word
+from research import strict_words
+from research.rule_language import Book, Word
 
 ROOT = Path(__file__).resolve().parents[2]
 WORDS_PATH = ROOT / "configs" / "research" / "rule_words.yaml"
@@ -23,8 +24,18 @@ RULES_PATH = ROOT / "configs" / "research" / "rules_in_english.txt"
 GOLD_SPREAD_USD = 0.09           # measured full spread per ounce, as in the 27-rule test of 2026-12-24
 
 
+def _table() -> dict:
+    return yaml.safe_load(WORDS_PATH.read_text(encoding="utf-8"))
+
+
 def word_table() -> dict[str, dict]:
-    return yaml.safe_load(WORDS_PATH.read_text(encoding="utf-8"))["words"]
+    return _table()["words"]
+
+
+def load_book(text: str | None = None) -> Book:
+    """The rule book. A rule that is not in ``past_rules`` is refused when it uses an older word."""
+    return Book(RULES_PATH.read_text(encoding="utf-8") if text is None else text, load_words(),
+                past_rules=_table()["past_rules"])
 
 
 def _ontology_rows() -> dict[str, dict]:
@@ -48,7 +59,7 @@ def load_words() -> dict[str, Word]:
         states = entry.get("states")
         if entry["kind"] == "state" and not states:
             states = {state_name(s["name"]): s["value"] for s in rows[entry["fm"]]["states"]}
-        out[name] = Word(entry["kind"], states)
+        out[name] = Word(entry["kind"], states, entry.get("newer"))
     return out
 
 
@@ -60,6 +71,8 @@ def check_words() -> list[str]:
     for name, entry in word_table().items():
         if ("fm" in entry) == ("code" in entry) or ("column" in entry) == ("make" in entry):
             problems.append(f"{name}: give one of fm / code and one of column / make")
+        if "newer" in entry and (entry["newer"] not in word_table() or "newer" in word_table()[entry["newer"]]):
+            problems.append(f"{name}: {entry['newer']} is not a standard word")
         if "make" in entry and not hasattr(Values, entry["make"]):
             problems.append(f"{name}: rule_words.py has no {entry['make']}")
         if "fm" in entry:
@@ -206,6 +219,47 @@ class Values:
         rising = (self._col("higher_high") == 1) & (self("higher low") == 1)
         falling = (self("lower high") == 1) & (self._col("lower_low") == 1)
         return known & ~rising & ~falling
+
+    # ── stricter words: research.strict_words ────────────────────────────────────────────────────
+
+    @cached_property
+    def _swings(self):
+        return tuple(self._col(k) for k in ("swing_high", "swing_low", "last_swing_high_price", "last_swing_low_price"))
+
+    @cached_property
+    def _noise(self):
+        from config_layer.production_config import get_prod_section
+        return float(get_prod_section("bar_structure_snapshot")["smc"]["eqh_eql_tolerance_atr"])
+
+    @cached_property
+    def _first_breaks(self):
+        return strict_words.level_break_first_close(self("close"), *self._swings)
+
+    def level_break_first_close(self):
+        return self._first_breaks[0]
+
+    def break_of_structure_first_close(self):
+        return strict_words.break_of_structure_first_close(self._first_breaks[0])
+
+    def level_retest_touch(self):
+        from config_layer.production_config import get_prod_section
+        return strict_words.level_retest_touch(
+            self("high"), self("low"), self("close"), self("atr absolute"), *self._first_breaks,
+            lookback=int(get_prod_section("feature_pipeline")["retest_lookback"]), noise_atr=self._noise)
+
+    def sideways_inside_range(self):
+        return strict_words.sideways_inside_range(self("close"), *self._swings)
+
+    @cached_property
+    def _noise_sweeps(self):
+        return strict_words.sweep_beyond_noise(self("high"), self("low"), self("close"), self("atr absolute"),
+                                               *self._swings, noise_atr=self._noise)
+
+    def sweep_beyond_noise_of_a_high(self):
+        return self._noise_sweeps[0]
+
+    def sweep_beyond_noise_of_a_low(self):
+        return self._noise_sweeps[1]
 
     # ── scores and votes: the engine's and strategies' own functions ─────────────────────────────
 

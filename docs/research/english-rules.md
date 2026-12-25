@@ -86,6 +86,44 @@ its FM row, or if a column of the feature table belongs to another FM. Several c
 newer word's values, so a name alone is not enough. To add a word, add one line to `rule_words.yaml`, with a function
 in `rule_words.py` only when no column holds it.
 
+## Older words
+
+Some words have an older and a newer formula, and the owner's standard for new rules is the newer one
+([`FM_CANONICAL_WORD_POLICY.md`](../governance/FM_CANONICAL_WORD_POLICY.md)). A new rule that uses the older word is
+refused, also when the word comes in through a shared name or a quoted rule, and the message names the word to use.
+
+| Older word | A new rule says |
+|---|---|
+| break of structure | break of structure event |
+| change of character | change of character structure |
+| sideways | sideways range bound |
+| higher high, lower low | higher high sequence, lower low sequence |
+| liquidity sweep, sweep detected, double sweep, candles since sweep | the same with `e01` at the end |
+| retest depth | retest depth level |
+| crt vote score with older sweep words | crt vote score |
+
+Seven rules keep their older words, because they repeat a result that is already on record: N6, N7, S1b, S3b, S10b, N7b
+and N9b (`past_rules` in `rule_words.yaml`). The list is closed. Their text and signals did not change.
+
+Being the standard formula does not mean the name fits. For the full meaning of the name there are stricter words:
+`break of structure first close` and `level break first close` (a level breaks once), `level retest touch` (price left
+the level, then came back), `sideways inside range` (off once price closes outside), and `sweep beyond noise of a high` /
+`of a low` (the wick goes at least 0.1 ATR past the level). They say more, and none is shown to earn more.
+
+## Testing a rule
+
+    PYTHONPATH=src python -m research.honesty_gate run INPUT.json english:RULE[,RULE] CORPUS_M15.csv OUT_DIR
+
+This hands the rule to the honesty gate as it is written: its signals, its stop, its target and its longest hold. A
+target that is a price works too. It is traded as its distance from the signal candle's close, measured from the next
+open. The run is refused when the input's hold differs from "Leave after" or the input excludes hours. The text of the
+rules is part of the evidence. **Every new rule run this way counts as one more try.** Allow about 25 minutes on the
+full gold file, because the gate works everything out again on about 20 shortened files to catch a look into the future.
+
+Checked without reading profit: on the whole gold file the 36 rules give the signals, stops and targets their code gave,
+except 581 extra signals in the first two weeks, where the old code still waited for more candles. With the file cut after
+9,000 and after 23,456 candles, no earlier signal changed.
+
 ## How it was checked
 
 The language was written using one year of gold only (30-minute candles, 2024-11-21 to 2025-11-20), then locked, then
@@ -108,6 +146,7 @@ their code did:
 
 ## Limits
 
+- S16 and S17 aim at a price. Their results on record used a fixed target instead, so they are not results of the text.
 - One entry per signal, at the next open. No partial exits, trailing stops, open-position checks or lot sizes.
 - It gives signals only. Costs, fills and account D are handled by the existing parts.
 - It has been compared on 30-minute gold only.
