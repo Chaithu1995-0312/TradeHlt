@@ -48,7 +48,27 @@ const OWNER_HEX = {
 const OWNER_LABEL = { resolver: "resolver formed", engine: "engine took it",
                       engine_rejected: "engine rejected" };
 
-const TIMEFRAMES = ["M15", "H1", "H4", "D1", "W1", "MN1"];
+const TIMEFRAMES = ["M15", "M30", "H1", "H4", "D1", "W1", "MN1"];
+
+// One-click views: a candle size plus how many days back from the LAST candle of the run's corpus.
+// Display-only zoom; the fetched window and every overlay stay as they are.
+const CHART_VIEWS = [
+  { id: "1Y",  label: "1 year",   timeframe: "D1",  days: 365 },
+  { id: "6M",  label: "6 months", timeframe: "D1",  days: 183 },
+  { id: "1M",  label: "1 month",  timeframe: "H4",  days: 31 },
+  { id: "1W",  label: "1 week",   timeframe: "H1",  days: 7 },
+  { id: "4H",  label: "4 hour",   timeframe: "H4",  days: 61 },
+  { id: "1H",  label: "1 hour",   timeframe: "H1",  days: 14 },
+  { id: "30m", label: "30 min",   timeframe: "M30", days: 4 },
+  { id: "15m", label: "15 min",   timeframe: "M15", days: 2 },
+];
+
+// {from,to} in chart seconds for a view, clamped to the loaded bars; null when nothing is loaded.
+function chartViewRange(view, bars) {
+  if (!view || !bars || bars.length < 2) return null;
+  const to = bars[bars.length - 1].time;
+  return { from: Math.max(bars[0].time, to - view.days * 86400), to };
+}
 
 // Payload timestamps are naive ISO strings (broker-local wall clock, F-066) — no timezone
 // suffix. Parsing with `Date.parse` would silently apply the VIEWER's local timezone,
@@ -191,7 +211,7 @@ function tradeChartFocusWindow(trade, timeframe) {
   const open = parseWallClockToUnix(trade?.opened_at);
   if (open == null) return null;
   const close = parseWallClockToUnix(trade?.closed_at);
-  const seconds = {M15:900,H1:3600,H4:14400,D1:86400,W1:604800,MN1:2678400}[timeframe] || 900;
+  const seconds = {M15:900,M30:1800,H1:3600,H4:14400,D1:86400,W1:604800,MN1:2678400}[timeframe] || 900;
   return {from:new Date((open-24*seconds)*1000).toISOString().slice(0,19),
           to:new Date((Math.max(open,close ?? open)+24*seconds)*1000).toISOString().slice(0,19)};
 }
@@ -201,7 +221,7 @@ function tradeChartMarkerTime(time, bars, timeframe="M15") {
   const last=bars[bars.length-1].time;
   const end=new Date(last*1000);
   if(timeframe==="MN1")end.setUTCMonth(end.getUTCMonth()+1);
-  else end.setTime((last+({M15:900,H1:3600,H4:14400,D1:86400,W1:604800}[timeframe] || 900))*1000);
+  else end.setTime((last+({M15:900,M30:1800,H1:3600,H4:14400,D1:86400,W1:604800}[timeframe] || 900))*1000);
   if(time>=end.getTime()/1000)return null;
   let low=0,high=bars.length-1;
   while(low<high) { const mid=Math.ceil((low+high)/2); if(bars[mid].time<=time)low=mid;else high=mid-1; }
@@ -247,8 +267,10 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
   // A focused trade clamps the request to +-24 bars around it; this lifts the clamp so the
   // whole run (up to the API's 5000-bar cap) is shown. Reset whenever the focus changes.
   const [showFullRun, setShowFullRun] = React.useState(false);
-  React.useEffect(() => { setShowFullRun(false); }, [focusedTrade]);
+  React.useEffect(() => { setShowFullRun(false); setView(null); }, [focusedTrade]);
   const [timeframe, setTimeframe] = React.useState("M15");
+  const [view, setView] = React.useState(null);
+  const openView = (v) => { setView(v); setTimeframe(v.timeframe); if (focusedTrade) setShowFullRun(true); };
   const [overlays, setOverlays] = React.useState({
     parentCrt: true, crt: true, resolverRibbon: true, sharedRibbon: true, lifecycleRibbon: true, trades: true, events: true, gaps: true,
   });
@@ -473,13 +495,15 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
       gaps: data.gap_bands || [],
     };
     chart.timeScale().fitContent();
+    const viewRange = chartViewRange(view, bars);
+    if (viewRange) chart.timeScale().setVisibleRange(viewRange);
     drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? (data.gap_bands || []) : []);
     drawRibbon(chart, engineCanvasRef.current, bars, engineStates);
     drawRibbon(chart, resolverCanvasRef.current, bars, resolverStates);
     drawRibbon(chart, sharedCanvasRef.current, bars, sharedStates);
     drawLifecycleRibbon(chart, lifecycleCanvasRef.current, bars, lifecycleStates, lifecycleOwners);
     redrawParentRef.current?.();
-  }, [data, overlays, focusedTrade, directionFilter]);
+  }, [data, overlays, focusedTrade, directionFilter, view]);
 
   React.useEffect(() => {
     chartRef.current?.clearCrosshairPosition();
@@ -590,7 +614,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
         <span style={{ marginLeft: "auto", display: "flex", gap: 2, border: "1px solid rgba(127,141,166,0.3)",
                         borderRadius: 6, overflow: "hidden" }}>
           {TIMEFRAMES.map((tf) => (
-            <span key={tf} onClick={() => setTimeframe(tf)} style={{
+            <span key={tf} onClick={() => { setView(null); setTimeframe(tf); }} style={{
               fontSize: 12, padding: "4px 10px", cursor: "pointer",
               background: tf === timeframe ? "rgba(34,211,238,0.15)" : "transparent",
               color: tf === timeframe ? "var(--accent)" : "var(--muted)",
@@ -612,6 +636,19 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
                          border: "1px solid rgba(127,141,166,0.3)", background: "transparent", color: "var(--accent)" }}>
           {fullscreen ? "Exit full screen (Esc)" : "⛶ Full screen"}
         </button>
+      </div>
+
+      <div role="group" aria-label="Chart views" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {CHART_VIEWS.map((v) => (
+          <button key={v.id} type="button" onClick={() => openView(v)} aria-pressed={view?.id === v.id}
+                  title={`${v.timeframe} candles, last ${v.days} days of this run's data`}
+                  style={{ fontSize: 12, padding: "4px 10px", cursor: "pointer", borderRadius: 6,
+                           border: "1px solid rgba(127,141,166,0.3)",
+                           background: view?.id === v.id ? "rgba(34,211,238,0.15)" : "transparent",
+                           color: view?.id === v.id ? "var(--accent)" : "var(--muted)" }}>
+            {v.label}
+          </button>
+        ))}
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8, fontSize: 12, color: "var(--muted)" }}>

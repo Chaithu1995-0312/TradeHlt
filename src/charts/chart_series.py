@@ -28,7 +28,7 @@ from features.calendar_periods import aggregate_calendar, period_key
 from research.resample import bucket_floor, resample
 
 # Timeframes served by the two delegated aggregators.
-_RESAMPLE_RULES = ("M15", "H1", "H4", "D1")
+_RESAMPLE_RULES = ("M15", "M30", "H1", "H4", "D1")
 _CALENDAR_RULES = ("W1", "MN1")
 TIMEFRAMES = _RESAMPLE_RULES + _CALENDAR_RULES
 
@@ -123,6 +123,15 @@ def to_timeframe(base: Sequence[Candle], timeframe: str, calendar=None) -> list[
     if timeframe in _RESAMPLE_RULES:
         return resample(list(base), timeframe, calendar)
     return aggregate_calendar(list(base), timeframe, calendar)
+
+
+def display_key(stamp, timeframe, calendar):
+    """The displayed bar a base bar belongs to. M30 is a display-only size period_key does not cover."""
+    if timeframe == "M15":
+        return stamp
+    if timeframe == "M30":
+        return bucket_floor(stamp, timeframe, calendar)
+    return period_key(stamp, timeframe, calendar)
 
 
 def downsample_states(

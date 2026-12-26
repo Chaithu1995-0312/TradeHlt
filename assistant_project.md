@@ -350,3 +350,12 @@ Decision/Output: Qwen 2.5 7B, H4, the same 600 moments, rules locked first, gate
 Open Questions: none for this prompt and size.
 Next Step: merge of PR 40 is the owner's.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-27 01:25 IST
+Topic: One-click views and 30-minute candles on the dashboard Trade Chart
+Decision/Output: Trade Chart gets 1 year / 6 months / 1 month / 1 week / 4 hour / 1 hour / 30 min / 15 min buttons (display zoom only) and an M30 size. charts.chart_series.display_key is the one bucket key for the overlay projections. Checked in a browser on the gold file.
+Open Questions: the chart still needs a saved run; the Vihari PC has none.
+Next Step: merge is the owner's.
+---

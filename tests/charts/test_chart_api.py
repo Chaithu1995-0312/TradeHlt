@@ -260,3 +260,21 @@ def test_chart_payload_engine_track_unavailable_on_corpus_mismatch(monkeypatch, 
     assert d["ok"] is True
     assert len(d["bars"]) == 10
     assert d["crt_state"]["engine"]["source"].startswith("UNAVAILABLE")
+
+
+def test_m30_candles_pair_m15_bars_and_drop_the_open_bucket():
+    start = datetime(2026, 11, 18, 23)
+    bars = [chart_api.cs.Candle(start + timedelta(minutes=15 * i), 100 + i, 102 + i, 99 + i, 101 + i)
+            for i in range(5)]
+    m30 = chart_api.cs.to_timeframe(bars, "M30")
+    assert [b.timestamp for b in m30] == [start, start + timedelta(minutes=30)]
+    assert (m30[0].open, m30[0].high, m30[0].low, m30[0].close) == (100, 103, 99, 102)
+    assert chart_api.cs.downsample_states(bars, list("ABCDE"), m30, "M30") == ["B", "D"]
+
+
+def test_recorded_foundings_project_onto_m30_bars():
+    from charts.recorded_foundings import project_founding_ids
+    start = datetime(2026, 11, 18, 23)
+    bars = [chart_api.cs.Candle(start + timedelta(minutes=15 * i), 100, 101, 99, 100) for i in range(5)]
+    m30 = chart_api.cs.to_timeframe(bars, "M30")
+    assert project_founding_ids(bars, ["a", None, None, "b", None], m30, "M30", None) == [["a"], ["b"]]
