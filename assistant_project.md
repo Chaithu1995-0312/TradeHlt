@@ -332,3 +332,12 @@ Decision/Output: TradingEngine pipeline + Qwen 2.5 3B, H4, 600 moments, rule loc
 Open Questions: a stronger model is untested.
 Next Step: merge of PR 40 is the owner's.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-26 08:45 IST
+Topic: S16 and S17 run as written, with their price targets (4,383 -> 4,385)
+Decision/Output: Honesty gate NESTED FAIL (-0.112R). Alone: S16 -0.143R/866, S17 -0.299R/275. rule_results.json rows and the account D table updated: both REJECTED, none NOT_TESTED.
+Open Questions: none for these rules.
+Next Step: merge of PR 40 is the owner's.
+---
