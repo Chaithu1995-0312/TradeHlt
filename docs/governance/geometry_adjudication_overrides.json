@@ -10516,6 +10516,60 @@
         "gate5_followup": ""
       },
       "review_basis": "Reviewed 2026-12-20: census role derivation, read in source (docs/analysis/live_leads_f148_20261129/live_scan.py:48); classification follows GEO-O-6793062934e2 (same math); identity bound to the current census fingerprint."
+    },
+    "GEO-O-1d58cafa5470": {
+      "source_identity": {
+        "file": "tests/config_layer/test_crt_properties.py",
+        "enclosing_qualname": "test_atr_is_non_negative_and_bounded_by_the_true_ranges",
+        "target_symbol": "trs",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "713ce8bf9f9b"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only true-range bound in the ATR property test (tests/config_layer/test_crt_properties.py:148); checks RangeDetector.compute_atr stays within the window's true ranges, emits nothing (CRT chart alignment checks, 2026-12-26)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-12-26 on claude/crt-chart-alignment: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-3a3affbc6060": {
+      "source_identity": {
+        "file": "tests/research/test_crt_independent_oracle.py",
+        "enclosing_qualname": "oracle_atr",
+        "target_symbol": "tr",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "3811d4dc94b7"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only independent pandas true range in oracle_atr (tests/research/test_crt_independent_oracle.py:59); compared bar by bar with RangeDetector.compute_atr on the MT5 gold capture, emits nothing (CRT chart alignment checks, 2026-12-26)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-12-26 on claude/crt-chart-alignment: census role test_oracle, read in source; identity bound to the current census fingerprint."
     }
   }
 }

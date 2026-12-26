@@ -1,0 +1,51 @@
+{
+  "change_id": "CH-crt-proof-checks-20261226",
+  "objective": "Owner (2026-12-26): 'Add 2 to 4 after parity'. (2) Hand-worked cases with exact expected numbers for ATR, the 15-minute sweep range and sweep, the reset range switch, H4/D1 CRT labels and bias, and H4 aggregation, including real gold candles. (3) A second, independent pandas implementation of ATR, H4/D1 aggregation, the CRT labels and bias, and the reset-range window, checked bar by bar against the engine on the gold chart captures. (4) Property tests on seeded random candles plus edge cases: data holes, weekends, the daily break, equal highs and lows, the US daylight-saving change and warm-up.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "tests/config_layer/test_crt_hand_cases.py",
+    "tests/research/test_crt_independent_oracle.py",
+    "tests/config_layer/test_crt_properties.py",
+    "docs/governance/geometry_adjudication_overrides.json",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/analysis/evidence/chart-parity-2026-12-26/README.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-proof-checks-20261226.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/config_layer/test_crt_hand_cases.py",
+    "tests/research/test_crt_independent_oracle.py",
+    "tests/config_layer/test_crt_properties.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_corpus_read_lint.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_current_findings.py",
+    "tests/test_session_log.py"
+  ],
+  "authorities_inspected": [
+    "docs/architecture/execution_state_equation.md Card 1 and Card 11 (rules the oracle is written from)",
+    "src/config_layer/crt_engine_v2.py RangeDetector.compute_atr and detect_sweep",
+    "src/config_layer/parent_crt.py ParentCRTTrack",
+    "src/features/parent_candle.py ParentCandleBuilder; src/runtime/crt_bar_driver.py HTFBuilder",
+    "src/features/market_calendar.py (fx_metals calendar, DST)",
+    "scripts/analysis/gate2b_adjudication.py (TEST_ORACLE adjudication)"
+  ],
+  "classification_rationale": "Tests only; nothing in the engine, configs or registries changes. Two true-range expressions in the tests are census derivations, adjudicated TEST_ORACLE (test-only, emit nothing) and the census regenerated. Results: 14 hand cases, 7 oracle checks (2,645 M15 ATR values; H4 and D1 candles on both feeds; CRT labels on 4 series for both bias starts; 170+ reset windows) and 188 property/edge tests pass. Reverting the both-sides fix makes 50 property tests and both oracle label tests fail, so the checks are not vacuous.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "A bar inside New York's repeated hour on the fall-back Sunday makes the calendar raise (fails closed). The market is closed then, so real data has no such bar; recorded as a test, not changed."
+    }
+  ],
+  "rollback_boundary": "Delete the three test files, the two TEST_ORACLE records, this manifest and the session log entry, and regenerate the geometry census."
+}

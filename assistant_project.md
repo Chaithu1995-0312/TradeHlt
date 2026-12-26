@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-26T07:30Z
+Topic: Proof checks for the CRT calculations: hand cases, an independent second implementation, property tests
+Decision/Output: CH-crt-proof-checks-20261226. Owner: 'Add 2 to 4 after parity'. tests/config_layer/test_crt_hand_cases.py (14 exact cases: ATR, sweep range and sweep incl. equal highs, reset-range switch, D1 Jul 13-15 MT5 vs TradingView, H4 Jul 9 sweep hinging on 2.5 cents, H4 aggregation). tests/research/test_crt_independent_oracle.py (7: pandas oracle from Card 1/11 equals the engine on 2,645 MT5 M15 ATR values, H4/D1 candles on both feeds, native MT5 H4, CRT labels on 4 series for both bias starts, every reset window). tests/config_layer/test_crt_properties.py (188 seeded random/edge tests: holes, weekends, daily break, equal highs, DST, warm-up). All pass; reverting the both-sides fix fails 50 property tests and both oracle label tests. Two test-only true ranges adjudicated TEST_ORACLE; census regenerated.
+Belief Update / ROI / Goal: Goal: account D. Belief: the CRT arithmetic agrees with an independent version on real gold data; no arithmetic bug found beyond the fixes already made. A bar inside New York's repeated fall-back hour makes the calendar raise (market closed then). Knowledge ROI: medium. Action: none on trading.
+Open Questions: corpus-read lint flag on the chart parity reader (owner decides).
+Next Step: Owner decides the lint question and whether to open a PR.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-26T06:30Z
 Topic: Chart vs code parity check on the gold chart captures already in the repo
 Decision/Output: CH-chart-parity-20261226. Owner wants code and charts matched before merging the CRT fixes. src/research/chart_parity.py compares TradingView OANDA M15 (Jul 7-Aug 6 2026, 2,116 bars) and MT5 IC Markets native H4/M15 (Jun 29-Aug 7) with what the code builds. MT5 native H4 vs code H4: 173 of 173 candles and CRT labels identical. TradingView vs MT5: every candle difference is a feed difference (2,098 quote noise, 18 session opens, F-080); 2 of 138 H4 and 2 of 23 D1 CRT readings differ because of them (H4 07-09 20:00 high 2.5 cents apart; D1 07-14 from MT5's 07-13 session-open high). Closed list of intended differences in chart_parity.INTENDED. Evidence: docs/analysis/evidence/chart-parity-2026-12-26/.
