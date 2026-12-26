@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-setup-similarity-gate-20261221",
+  "objective": "Owner-requested (2026-12-21, project thread: 'we need to use these frameworks to move towards goal' -- the goal being FundedNext account D, which needs about +0.19R per trade). Research-only causal similar-past-setups gate: each candidate CRT trade (a backtest trades.csv row) becomes a vector of the engine's own entry features; it is scored by the mean net R of its k nearest PAST candidates whose trades closed strictly before it opened. Measured against the engine's baseline run, the session-filter subset of a harvest run (session filter off), the zero-edge twin under the Account D replay (core.firm_rules.replay_trials) and a random same-size pick. New src/research/setup_similarity/ (gate.py, evaluate.py), thin CLI scripts/research/setup_similarity_gate.py (SCR-552), research config configs/research/setup_similarity.json. Optional ChromaDB backend (exact same neighbours as numpy, tested) and optional MLflow copy (experiment tradehlt-setup-similarity).",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/setup_similarity/__init__.py",
+    "src/research/setup_similarity/gate.py",
+    "src/research/setup_similarity/evaluate.py",
+    "scripts/research/setup_similarity_gate.py",
+    "configs/research/setup_similarity.json",
+    "tests/research/test_setup_similarity.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-setup-similarity-gate-20261221.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "authorities_inspected": [
+    "src/runtime/backtest_v2.py TradeJournal (trades.csv columns: opened_at / closed_at / pnl_rr_net / entry features)",
+    "src/config_layer/crt_engine_v2.py session filter (allowed_sessions vs _session_name_at)",
+    "src/features/feature_schema.py CANONICAL_FEATURES (the gate reads a scale-free subset by name)",
+    "src/core/firm_rules.py replay_trials / TrialPolicy (Account D replay, firm_legal policy)",
+    "src/utils/mlflow_mirror.py (MLflow as a disposable projection, never an input)"
+  ],
+  "classification_rationale": "Reads existing backtest trades files and the account record; writes only its own JSON report and an optional MLflow copy. No engine, production config, ACTIVE_VERSION, formula, gate or promotion code changes, and nothing in the trading path imports the module. The gate is causal by construction (labels visible only after close, scaler frozen on the first labels, cold start = the engine's own session filter) and tests pin that. Result is exploratory research output and grants no production authority (CLAUDE.md 6.5).",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "A dropped candidate could in reality have freed the position slot for a setup the engine skipped while a trade was open; a trades file cannot show that counterfactual, so it is not modelled."
+    },
+    {
+      "blocking": false,
+      "reason": "The harvest run (session filter off) is produced outside this change by running backtest_v2 with crt allowed_sessions widened; its setups can differ from the baseline run's because the filter also resets the CRT state machine."
+    }
+  ],
+  "rollback_boundary": "Delete src/research/setup_similarity/, the CLI, the research config, the test, the SCR-552 stub line and its script-matrix row, this manifest and the session log entry. Delete results/setup_similarity/ and the MLflow experiment on any machine that ran it; nothing else reads them."
+}

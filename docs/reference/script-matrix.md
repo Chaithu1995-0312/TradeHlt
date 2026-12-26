@@ -12,7 +12,7 @@ python scripts/analysis/generate_script_matrix.py
 Authority: **inventory only** (no promote power). Thin-wrapper purity is **not**
 CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` only.
 
-**Records:** 551
+**Records:** 552
 
 | ID | Category | Lifecycle | Impl status | Path | Purpose |
 |---|---|---|---|---|---|
@@ -567,6 +567,7 @@ CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` onl
 | `SCR-549` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/timing_flow_entry_probe.py` | TFE-20261129 one-shot probe: gold daily-timing-flow entries vs the every-bar ... |
 | `SCR-550` | TRAINING | ACTIVE | EXTRACTED_TO_SRC | `scripts/training/mlflow_mirror_tuner.py` | Mirror auto-tuner checkpoints into MLflow so tuning runs can be compared |
 | `SCR-551` | GOVERNANCE | ACTIVE | LOGIC_IN_SCRIPT | `scripts/maintenance/unpack_lookup_data.py` | Restore and verify the gzip-packed llm_lookup data files |
+| `SCR-552` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/setup_similarity_gate.py` | Measure a causal similar-past-setups gate against the session filter, zero-ed... |
 
 ---
 

@@ -350,3 +350,22 @@ Decision/Output: Qwen 2.5 7B, H4, the same 600 moments, rules locked first, gate
 Open Questions: none for this prompt and size.
 Next Step: merge of PR 40 is the owner's.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T19:10Z
+Topic: Causal similar-past-setups gate for CRT candidates (research only, SCR-552)
+Decision/Output: Owner: "we need to use these frameworks to move towards goal" (account D needs about +0.19R/trade; candidate config makes about +0.095R over 40 trades and ties its zero-edge twin). CH-setup-similarity-gate-20261221: src/research/setup_similarity/gate.py scores each candidate trade by the distance-weighted mean pnl_rr_net of its k nearest past candidates (entry-feature vectors, direction-signed trend features, robust scaler frozen on the first labels); a label is visible only once closed_at < the candidate's opened_at; cold start = the engine's session filter. Modes replace_session_filter / veto_only. Backends numpy or ChromaDB (same neighbours, tested). evaluate.py: baseline run vs harvest run (session filter off) vs gate, Account D replay (firm_legal) + zero-edge twin + random same-size pick; optional MLflow copy. Config configs/research/setup_similarity.json (pre-registered k=10, threshold 0R; grid is exploratory). Tests: tests/research/test_setup_similarity.py (20).
+Belief Update / ROI / Goal: Goal: find any admission rule that lifts mean R toward +0.19R without lookahead. Belief: about 40-90 labelled candidates over 3.5 years is a small memory; expect "no detectable edge" unless the gate's admitted set beats random picks clearly. Knowledge ROI: medium. Action: run on the full XAUUSD file once it is available in the session.
+Open Questions: Full-file result pending (data lives on the owner's PC). The slot freed by a dropped candidate is not modelled.
+Next Step: Run baseline + harvest backtests on XAUUSD_M15 2023-05..2026-11, then the CLI; report vs twin and random.
+---
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-21T21:05Z
+Topic: Full-file result of the similar-past-setups gate (SCR-552)
+Decision/Output: XAUUSD M15 2023-05..2026-11 (84,390 bars), candidate config v2_htfcrt_..._setupfix_2026_12. Baseline 40 trades +0.095R, Account D 4/28 = twin 4/28. Harvest (session filter fully off: CRT allowed_sessions + TrapValidator) 68 trades +0.039R, contains all 40 baseline trades. Pre-registered gate (k=10, admit >0R): replace mode 38 trades +0.044R, 2/23 vs twin 1/23, random p 0.51; veto mode 25 trades +0.036R, 0/20, random p 0.62. Grid of 18: best random p 0.23 (admits nearly all). Also fixed: Chroma collection names collided when several gates ran in one process (uuid now).
+Belief Update / ROI / Goal: Goal: lift per-trade R toward +0.19R for account D. Belief: a k-NN score over entry features of 20-60 past CRT candidates carries no detectable information; filtering this setup stream does not create edge. Knowledge ROI: medium (closes the "filter the existing setups" path cheaply). Action: stop tuning this gate; the binding constraint is setup quality/count upstream, not admission.
+Open Questions: Keep PR 14 as a reusable research tool or close it (owner's call).
+Next Step: Owner decision on PR 14; redirect effort to the CRT lifecycle gaps (session-reset of retests, sweep invalidation).
+---
