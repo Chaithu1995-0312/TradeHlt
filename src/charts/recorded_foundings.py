@@ -150,7 +150,7 @@ def project_founding_ids(base_bars, ids, htf_bars, timeframe, calendar):
             return ts
         if timeframe in ("H1", "H4", "D1"):
             return cs.bucket_floor(ts, timeframe, calendar)
-        return cs.period_key(ts, timeframe, calendar)
+        return cs.display_key(ts, timeframe, calendar)
 
     grouped = {}
     for bar, handover_id in zip(base_bars, ids):

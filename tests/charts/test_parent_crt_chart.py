@@ -168,3 +168,13 @@ def test_process_local_snapshot_can_use_the_pinned_csv_without_a_trace(tmp_path,
     clock["timezone"] = "America/New_York"
     with pytest.raises(ValueError, match="clock definition differs"):
         overlay.archived_candles(path, manifest, None, tmp_path, digest)
+
+
+def test_project_supports_m30_display_bars():
+    start = datetime(2026, 11, 18, 23)
+    run_bars = [Candle(start + timedelta(minutes=15 * i), 100, 101, 99, 100) for i in range(4)]
+    samples = {bar.timestamp: {"state": state} for bar, state in zip(run_bars, "AABB")}
+    shown = [run_bars[0], run_bars[2]]
+    rows = overlay._project(samples, run_bars, shown, "M30", None, None)
+    assert [row["state"] for row in rows] == ["A", "B"]
+    assert [row["transitions"] for row in rows] == [0, 1]

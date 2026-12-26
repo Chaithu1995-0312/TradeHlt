@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from charts.chart_series import sha256_file
+from charts.chart_series import display_key, sha256_file
 from config_layer.crt_engine_v2 import Candle
 from config_layer.htf_state import HTFStateThresholds
 from config_layer.state_identity import PARENT_TIMEFRAME_STATES
@@ -251,7 +251,7 @@ def _project(samples, run_bars, displayed, timeframe, calendar, reason):
     previous_state = None
     for bar in run_bars:
         stamp = bar.timestamp
-        key = stamp if timeframe == "M15" else period_key(stamp, timeframe, calendar)
+        key = display_key(stamp, timeframe, calendar)
         sample = samples.get(stamp) or _unavailable(reason or "Parent observation unavailable")
         state = sample["state"]
         previous_count = by_bucket.get(key, {}).get("transitions", 0)
@@ -260,7 +260,7 @@ def _project(samples, run_bars, displayed, timeframe, calendar, reason):
                           "transitions": previous_count + int(changed)}
         previous_state = state
     return [
-        by_bucket.get(bar.timestamp if timeframe == "M15" else period_key(bar.timestamp, timeframe, calendar),
+        by_bucket.get(display_key(bar.timestamp, timeframe, calendar),
                       _unavailable(reason or "Outside the verified run window"))
         for bar in displayed
     ]
