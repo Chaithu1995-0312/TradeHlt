@@ -22,14 +22,14 @@ trades needed (the pass equation) divided by the rule's trades per trading day, 
 It is given for two assumed true averages, 0 R and +0.12 R. x and the pass chance never decide, because with no edge
 at all an account still passes both phases about one time in three.
 
-## Result, 25 December 2026
+## Result, 25 December 2026 (S16 and S17 updated 26 December)
 
 | | Rules |
 |---|---|
 | ACCEPTED | none |
 | NOT_PROVEN | G1, N1, N1b, S3b |
-| NOT_TESTED | S16, S17: they aim at a price, but their counted runs used a fixed target of 3 and 2 times the stop |
-| REJECTED | the other 30, all on the average |
+| NOT_TESTED | none |
+| REJECTED | the other 32, all on the average |
 
 G1 is judged by its own frozen forward test, not here. N1 and N1b are G1 with one more condition.
 
@@ -39,7 +39,8 @@ G1 is judged by its own frozen forward test, not here. N1 and N1b are G1 with on
   frozen rule's specification. Rules tried: `rules_tried.json`. File names are in `account_rule_criteria.json`.
 - Results: `rule_results.json`. The trade lists already counted there were rebuilt with the same signals and settings,
   and the trade count and average of 35 rules equal the earlier record; G1 comes from its reference trades. No new rule
-  was tried. Stops are the 1st to 99th percentile of trades from 2025-11-21 on, because stops have grown with the price.
+  was tried for those. S16 and S17 are the exception: on 2026-12-26 they were run as written, with their price targets
+  (two new tries, through the honesty gate, FAIL), and their rows come from that run. Stops are the 1st to 99th percentile of trades from 2025-11-21 on, because stops have grown with the price.
 - A row is tied to the wording of its rule by a hash. A reworded or new rule is refused until it has its own counted run.
 
 ## Limits of this check

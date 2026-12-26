@@ -149,6 +149,22 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-25T16:40Z
+Topic: Down, up, down again, then buy: every case on gold stored and checked; count of rules tried raised to 4,382
+Decision/Output: Owner's idea, two sizes (3 and 6 ATR), stop at the first low, target at the high between. Learn before July 2025, check once after. Small -0.162R (348) then +0.108R (204, range -0.119 to +0.334); big +0.100R (114) then -0.233R (72). A model on 10 facts ranks winners above losers 69 and 72 times in 100 on learn, 58 and 52 on check. 44 tries, no lead.
+Belief Update / ROI / Goal: what separated winners in the older part did not carry over. Action: none on trading; do not re-tune.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-25T16:25Z
+Topic: Four readings of "after a down time price goes up" run once; count of rules tried raised to 4,338
+Decision/Output: Owner asked to find it using the codebase, so all four readings were written in the English rule language, locked and run (30-minute gold, buys only, stop 2 ATR, target 2R). Gate NESTED FAIL: +0.036R over 400 trades, interval -0.095 to +0.178, Deflated Sharpe 0.00. Alone: fall to yesterday's low -0.119R, fall then turn -0.008R, dip inside a rise +0.041R, quiet time +0.003R; none beats buying at any time. CH-rule-count-down-time-20261225 lists the run by evidence hash.
+Belief Update / ROI / Goal: a fall or a quiet spell alone does not tell the direction on this file. Action: none on trading; do not re-tune them.
+Open Questions: none.
+Next Step: Owner review of the PR into semanticos_impl.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-25 16:05 IST
 Topic: Zone check on, and one stated 0.60 score bar (active config version)
 Decision/Output: Owner approved both. CH-zone-check-and-score-bar-20261225: new version v2_htfcrt_throughput_tau60_sess59_wick_firm_balance_zonecheck_2026_12, ACTIVE_VERSION moved to it, params and hash unchanged, no source change. backtest.bypass_zone_invalid=false; decision_engine.score_threshold, threshold_min and threshold_max = 0.60. XAUUSD M15, 84,390 candles: same 32 trades and 49 decisions; 10 refusals renamed weak_setup to low_score; 0 invalid zones. With zones forced invalid on 5,999 candles: 5 trades before, 0 after. Round-one research tests now name the version they are sealed to.
@@ -306,4 +322,31 @@ Decision/Output: Owner: "update the equation part and register fm id of the new 
 Belief Update / ROI / Goal: none (naming; not evidence of an edge). Action: none on trading.
 Open Questions: none.
 Next Step: Owner review of the PR into semanticos_impl.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-26 01:30 IST
+Topic: Count one more gold test: a local AI model's up-or-down view (4,382 -> 4,383)
+Decision/Output: TradingEngine pipeline + Qwen 2.5 3B, H4, 600 moments, rule locked before scoring. Failed: 588 neutral, lean ranks rises over falls 47.8 of 100; 1 of 30 full answers accepted by its checks. rules_tried.json, README, HtmlArtifact and test updated.
+Open Questions: a stronger model is untested.
+Next Step: merge of PR 40 is the owner's.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-26 08:45 IST
+Topic: S16 and S17 run as written, with their price targets (4,383 -> 4,385)
+Decision/Output: Honesty gate NESTED FAIL (-0.112R). Alone: S16 -0.143R/866, S17 -0.299R/275. rule_results.json rows and the account D table updated: both REJECTED, none NOT_TESTED.
+Open Questions: none for these rules.
+Next Step: merge of PR 40 is the owner's.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-26 14:20 IST
+Topic: A larger local AI model's view of gold, 2 rules (4,385 -> 4,387)
+Decision/Output: Qwen 2.5 7B, H4, the same 600 moments, rules locked first, gate engine and costs, no-skill baseline with the same buys and sells. Trade the call +0.078R/158 (-0.157 to +0.322, p 0.027, needed < 0.0125). Trade the lean +0.033R/256 (p 0.148). Both FAIL. 0 of 20 full answers accepted by TradingEngine's checks.
+Open Questions: none for this prompt and size.
+Next Step: merge of PR 40 is the owner's.
 ---

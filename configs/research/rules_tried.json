@@ -15,8 +15,8 @@
      "what": "data/mt5/XAUUSD_M15.csv, the older two-year export the loader sends XAUUSD M15 requests to; it covers part of the same period"
     }
    ],
-   "rules_tried_before_counting": 4334,
-   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules + 273 FM tests (268 single-value filters, 1 all-values filter, 4 every-candle models), both run on 2026-12-23 + 27 written rules (S1 to S17, N1 to N9, E2) run on 2026-12-24 IST + 9 more (N8 with its buy side corrected, S1b, S3b, S10b, N1b, N3b, N6b, N7b, N9b) run later that day + 1 stricter version of the frozen 30-minute gold rule (G2) run on 2026-12-25 IST + 9 one-change variants of that rule (V1 to V9) and 32 extra entry rules (missed-trades year), run on 2026-12-25 IST + 32 rules at the crossings of price lines and 56 buy-after-a-fall and clock-hour rules, run on 2026-12-25 IST. The last 129 ran outside the gate, so they have no evidence hash here.",
+   "rules_tried_before_counting": 4387,
+   "source": "3,857 candle patterns with at least 300 signals (docs/research/honesty-gate/README.md) + 10 filters tried on the best of them + 28 movement-size rules + 273 FM tests (268 single-value filters, 1 all-values filter, 4 every-candle models), both run on 2026-12-23 + 27 written rules (S1 to S17, N1 to N9, E2) run on 2026-12-24 IST + 9 more (N8 with its buy side corrected, S1b, S3b, S10b, N1b, N3b, N6b, N7b, N9b) run later that day + 1 stricter version of the frozen 30-minute gold rule (G2) run on 2026-12-25 IST + 9 one-change variants of that rule (V1 to V9) and 32 extra entry rules (missed-trades year), run on 2026-12-25 IST + 32 rules at the crossings of price lines and 56 buy-after-a-fall and clock-hour rules, run on 2026-12-25 IST. The last 129 ran outside the gate, so they have no evidence hash here. Then + 4 readings of 'buy after a down time' (DT1 to DT4) run through the gate on 2026-12-25 IST, and 44 down-up-down buying rules (2 patterns, 40 splits, 2 models) run outside it that day, so without an evidence hash. Then + 1 test of a small local AI model's up-or-down view (Qwen 2.5 3B through TradingEngine, H4, 600 moments), run on 2026-12-26 IST outside the gate. Then + S16 and S17 as written, with their price targets, run through the gate on 2026-12-26 IST. Then + 2 rules on a larger local AI model's view (Qwen 2.5 7B, same 600 moments; trade its call, trade its lean), run on 2026-12-26 IST with the gate's engine and costs but outside its verdict, so without an evidence hash.",
    "not_included": "the CRT studies and the other gold tests in docs/current-findings.md, so the real number is higher.",
    "runs_included": [
     "a26abfaa76725276efe2ebd0a6945544cf011d5da8767e5d6787344928965beb",
@@ -31,7 +31,9 @@
     "416f0d6e35805ff6a7894ff529dadfc11266b901d6e908b8487f298e1f658722",
     "a0e5d4f4319d6d2a81906696872f100992f98c8ed234ea7187ed9a7da9eb5d9b",
     "660593ca2ffe39a9d4de49af913e9c37a92870eb25a93701b5f7c0666bdc4174",
-    "da68398f361fa037de8a1efc039ac3d16f1d749a9c211d7ee7c9214f2d36d831"
+    "da68398f361fa037de8a1efc039ac3d16f1d749a9c211d7ee7c9214f2d36d831",
+    "1124197022ac6ddbb9be7142d344efe7521af46a03d1e53809ee28a978ecf020",
+    "5791fb20abee68937f2e646dbec556c2c28db4066e899bc8ed0f1849f2e538fc"
    ]
   }
  ]
