@@ -1,0 +1,63 @@
+{
+  "sources": {
+    "tv_vs_engine_m15": "docs/analysis/evidence/tradingview-2026-10-12/candle-comparison.csv",
+    "mt5_h4": "docs/analysis/evidence/tradingview-replay-day1-2026-10-12/mt5-refetch-H4.csv",
+    "mt5_m15": "docs/analysis/evidence/tradingview-replay-day1-2026-10-12/mt5-refetch-M15.csv"
+  },
+  "tolerance": 0.01,
+  "bias_start": "c3_close",
+  "candles": {
+    "m15_tv_vs_code": {
+      "INTENDED": 2116,
+      "bars": 2116,
+      "by_intended": {
+        "FEED_SESSION_OPEN": 18,
+        "FEED_PRICE": 2098
+      }
+    },
+    "h4_mt5chart_vs_code": {
+      "OK": 173,
+      "bars": 173,
+      "by_intended": {}
+    },
+    "h4_tv_vs_code": {
+      "INTENDED": 138,
+      "bars": 138,
+      "by_intended": {
+        "FEED_PRICE|FEED_SESSION_OPEN": 18,
+        "FEED_PRICE": 120
+      }
+    },
+    "d1_tv_vs_code": {
+      "INTENDED": 23,
+      "bars": 23,
+      "by_intended": {
+        "FEED_PRICE|FEED_SESSION_OPEN": 18,
+        "FEED_PRICE": 5
+      }
+    }
+  },
+  "labels": {
+    "h4_mt5chart_vs_code": {
+      "AGREE": 173,
+      "candles": 173
+    },
+    "h4_tv_vs_code": {
+      "AGREE": 136,
+      "INTENDED": 2,
+      "candles": 138
+    },
+    "d1_tv_vs_code": {
+      "AGREE": 21,
+      "INTENDED": 2,
+      "candles": 23
+    }
+  },
+  "intended": {
+    "FEED_SESSION_OPEN": "Different price feeds at the daily session open: TradingView OANDA prints the 01:00 broker candle (18:00 New York) from OANDA's own first ticks, MT5 IC Markets from its own (F-080). Both are correct for their broker; the code follows the MT5 feed it trades on.",
+    "FEED_PRICE": "Small quote differences between two brokers' feeds (OANDA vs IC Markets) inside the feed tolerance of 3.0 on the sum of |O|+|H|+|L|+|C| used by tools/tv_forensic (engine_data.MATCH_TOLERANCE). Not a code difference.",
+    "PARTIAL_PERIOD": "The chart shows a period that is still open or cut by the capture window; the code only builds a parent candle once all of its bars exist.",
+    "FEED_FLIPS_LABEL": "The same CRT rule read on two brokers' candles: a feed difference (often cents) moved a candle across C1's high or low, so one feed shows a sweep and the other does not. The code follows the MT5 feed it trades on.",
+    "ATR_SMOOTHING": "Engine ATR is the simple mean of 14 true ranges (MT5's ATR); TradingView's ATR uses Wilder smoothing. Not compared bar by bar here; values will differ on TradingView."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "change_id": "CH-chart-parity-20261226",
+  "objective": "Owner (2026-12-26): before merging the CRT alignment fixes, match the code and the charts bar by bar so any difference is visible and explained. New read-only research check src/research/chart_parity.py compares the chart captures already committed (TradingView OANDA M15, MT5 native H4 and M15, Jul-Aug 2026) with what the code builds: M15/H4/D1 candles and H4/D1 CRT labels. Every difference is OK, MISMATCH, or INTENDED with a reason from a closed list.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/chart_parity.py",
+    "tests/research/test_chart_parity.py",
+    "docs/analysis/evidence/chart-parity-2026-12-26/README.md",
+    "docs/analysis/evidence/chart-parity-2026-12-26/summary.json",
+    "docs/analysis/evidence/chart-parity-2026-12-26/candles_m15_tv_vs_code.csv",
+    "docs/analysis/evidence/chart-parity-2026-12-26/candles_h4_mt5chart_vs_code.csv",
+    "docs/analysis/evidence/chart-parity-2026-12-26/candles_h4_tv_vs_code.csv",
+    "docs/analysis/evidence/chart-parity-2026-12-26/candles_d1_tv_vs_code.csv",
+    "docs/analysis/evidence/chart-parity-2026-12-26/labels_h4_mt5chart_vs_code.csv",
+    "docs/analysis/evidence/chart-parity-2026-12-26/labels_h4_tv_vs_code.csv",
+    "docs/analysis/evidence/chart-parity-2026-12-26/labels_d1_tv_vs_code.csv",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-chart-parity-20261226.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/research/test_chart_parity.py",
+    "tests/test_corpus_read_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_current_findings.py",
+    "tests/test_session_log.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_research_execution.py",
+    "tests/test_runtime_boundary.py"
+  ],
+  "authorities_inspected": [
+    "features.parent_candle._aggregate (OHLC aggregation, reused)",
+    "features.calendar_periods.period_key / period_start (H4/D1 grid, reused)",
+    "config_layer.parent_crt.ParentCRTTrack (CRT labels, reused)",
+    "configs/data_provenance/market_calendar.json (fx_metals wall = New York + 7 h = IC Markets server labels)",
+    "docs/analysis/evidence/tradingview-2026-10-12/README.md and tradingview-replay-day1-2026-10-12/README.md (capture provenance, F-080)"
+  ],
+  "classification_rationale": "Research-only reader of committed chart captures; nothing in the engine, configs or registries reads it. No price formula is defined: differences are chart minus code per OHLC field. Result: MT5 native H4 vs code-built H4, 173 of 173 candles and labels identical; TradingView vs MT5, all candle differences are feed differences and 4 H4/D1 CRT readings differ because of them.",
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "tests/test_corpus_read_lint.py flags the module's csv.DictReader on an open file handle as an UNKNOWN corpus read. The files read are chart captures under docs/analysis/evidence (the census classes docs/ as DERIVED), not the trading corpus, but the allowlist only shrinks; the owner decides how it is classified. Left red rather than worked around."
+    },
+    {
+      "blocking": false,
+      "reason": "No chart in the repository carries M15 engine-state or hand-drawn CRT labels, so those are not compared yet."
+    }
+  ],
+  "rollback_boundary": "Delete src/research/chart_parity.py, its test, the evidence folder, this manifest and the session log entry."
+}

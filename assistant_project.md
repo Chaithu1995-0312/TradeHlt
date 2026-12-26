@@ -148,6 +148,14 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-12-26T06:30Z
+Topic: Chart vs code parity check on the gold chart captures already in the repo
+Decision/Output: CH-chart-parity-20261226. Owner wants code and charts matched before merging the CRT fixes. src/research/chart_parity.py compares TradingView OANDA M15 (Jul 7-Aug 6 2026, 2,116 bars) and MT5 IC Markets native H4/M15 (Jun 29-Aug 7) with what the code builds. MT5 native H4 vs code H4: 173 of 173 candles and CRT labels identical. TradingView vs MT5: every candle difference is a feed difference (2,098 quote noise, 18 session opens, F-080); 2 of 138 H4 and 2 of 23 D1 CRT readings differ because of them (H4 07-09 20:00 high 2.5 cents apart; D1 07-14 from MT5's 07-13 session-open high). Closed list of intended differences in chart_parity.INTENDED. Evidence: docs/analysis/evidence/chart-parity-2026-12-26/.
+Belief Update / ROI / Goal: Goal: account D. Belief: on its own feed the code reads candles and H4 CRT exactly as the MT5 chart; a sweep can hinge on cents between feeds. Knowledge ROI: medium. Action: none on trading.
+Open Questions: corpus-read lint flags the new reader of docs/ chart captures (owner decides the classification); no chart carries M15 engine-state or hand-drawn CRT labels yet.
+Next Step: Owner reviews the parity result and the lint decision; add hand-drawn chart labels or a 15-minute export in the documented format.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-12-25T18:10Z
 Topic: CRT rules aligned with how the chart reads (H4 both-sides candle, reset range, parent bias start)
 Decision/Output: CH-crt-chart-alignment-20261225. Owner chose all three fixes. (1) ParentCRTTrack: a parent candle that takes both sides of C1 is no sweep (C1.4 at parent scale; changes every version). H4 XAUUSD Jul 6-Aug 7 2026, 149 candles: 12 of 40 C2 labels took both sides, 8 closed outside C1; C2 40 -> 33, C3 17 -> 14, bias differs on 11 H4 periods. Resolver mirror _detect_htf_range_sweep now follows the engine's both-sides rule. (2) Optional backtest.reset_range_from_closed_parent (absent = false): a reset rebuilds the M15 sweep range from the last closed calendar HTF candle instead of the last 14 M15 bars, which include the current bar and so could never be swept by it. Needs htf_clock_basis calendar. (3) Optional parent_crt.bias_start (absent = c3_close): c2_close makes the bias live from the close of C2 through C3. No config declares (2) or (3); ACTIVE_VERSION unchanged. Tests: tests/config_layer/test_crt_chart_alignment.py (16), Card 11 test updated. Decision-chain file hashes for crt_engine_v2.py and backtest_v2.py re-stamped; active_models.yaml citation moved.
