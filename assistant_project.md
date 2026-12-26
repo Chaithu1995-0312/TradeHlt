@@ -341,3 +341,12 @@ Decision/Output: Honesty gate NESTED FAIL (-0.112R). Alone: S16 -0.143R/866, S17
 Open Questions: none for these rules.
 Next Step: merge of PR 40 is the owner's.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-12-26 14:20 IST
+Topic: A larger local AI model's view of gold, 2 rules (4,385 -> 4,387)
+Decision/Output: Qwen 2.5 7B, H4, the same 600 moments, rules locked first, gate engine and costs, no-skill baseline with the same buys and sells. Trade the call +0.078R/158 (-0.157 to +0.322, p 0.027, needed < 0.0125). Trade the lean +0.033R/256 (p 0.148). Both FAIL. 0 of 20 full answers accepted by TradingEngine's checks.
+Open Questions: none for this prompt and size.
+Next Step: merge of PR 40 is the owner's.
+---
